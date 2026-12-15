@@ -23,7 +23,12 @@ interface Mini {
   status: SubAgent['status'] | '';
 }
 
-export function installInside(ctx: Ctx) {
+export interface InsideDeps {
+  /** Dresses a subagent's Worker as a person, where the office's workers are people (see features/figures). */
+  dress(model: Worker, seed: string): void;
+}
+
+export function installInside(ctx: Ctx, deps: InsideDeps) {
   /** By worker id and subagent id. */
   const minis = new Map<string, Mini>();
   const at = new THREE.Vector3();
@@ -55,6 +60,7 @@ export function installInside(ctx: Ctx) {
           model.root.position.copy(desk.group.worldToLocal(at));
           model.root.rotation.y = desk.seatAnchor.rotation.y;
           desk.group.add(model.root);
+          deps.dress(model, key);
           m = { model, deskId: w.deskId, slot, status: '' };
           minis.set(key, m);
         }

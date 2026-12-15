@@ -88,7 +88,7 @@ Antigravity runs Google's `agy` CLI (the one that took over from Gemini CLI) on 
 
 What goes on inside a session shows in the office while it happens:
 
-- **Subagents.** Each agent a worker spawns stands behind its chair, small and in its parent's color, with its type over its head and whether it's working or done. It stays 20 seconds after it finishes. Up to nine stand behind a desk; the workers list has all of them (up to 24), each with its latest tool call.
+- **Subagents.** Each agent a worker spawns stands behind its chair, a smaller person than the worker (on a map that dresses its workers its own way, a small worker in its parent's color), with its type over its head and whether it's working or done. It stays 20 seconds after it finishes. Up to nine stand behind a desk; the workers list has all of them (up to 24), each with its latest tool call.
 - **The feed.** Under a worker's row in the workers list (and on its card in the 2D view at `/lite`): its last few tool calls (🔧), the hooks that ran in its session (🪝), and its subagents coming and going (🤖). A failed tool call or hook is red.
 
 Where each provider's comes from:

@@ -46,6 +46,7 @@ import { installGolf } from './features/golf';
 import { installGong } from './features/gong';
 import { installGallery, installHanging } from './features/hanging';
 import { installHerald } from './features/herald';
+import { installFigures } from './features/figures';
 import { installHud } from './features/hud';
 import { installInside } from './features/inside';
 import { installJukebox } from './features/jukebox';
@@ -143,7 +144,9 @@ parts.maps = installMaps(ctx, core, parts);
 parts.peers = installPeers(ctx, core, parts);
 parts.walking = installWalking(ctx, core, parts);
 parts.views = installWorkerViews(ctx, core, parts);
-installInside(ctx);
+// The subagents' own tick comes first: the figures then follow every Worker as it was left this frame.
+installInside(ctx, { dress: (model, seed) => figures.dress(model, seed) });
+const figures = installFigures(ctx, parts);
 parts.actions = installWorkerActions(ctx, core, parts);
 parts.waiting = installWaiting(ctx, core, parts);
 parts.needsYou = installNeedsYou(ctx, parts);

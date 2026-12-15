@@ -2,6 +2,7 @@
 // little Worker at a desk, what they hold, and the timing of how they move.
 export { Person, type Pose } from './person';
 export { Worker } from './worker';
+export { figureOf, updateFigures, type Figure } from './figure';
 export type { Stage } from './worker-dance';
 export { BACKSWING_TIME, IMPACT } from './person-golf';
 export { EXHALE_AT, REACH_TIME, SMOKE_CYCLE, dragCurve, emoteEnvelope, popCurve, reachCurve } from './curves';

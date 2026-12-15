@@ -16,6 +16,9 @@ A helper only one model needs lives in that model's script. One that several nee
 function: the kit's existing functions are what every script already counts on, so change them only with
 every script rebuilt and checked.
 
+The people at the desks are the one set of models not made here: they're downloaded as they are from Polyfork
+(`src/client/models/people/`, with their credits and how to add one in `CREDITS.md` there).
+
 ## Running a script
 
 Headless, from the repo root (Blender 5.2, `--factory-startup` so local settings don't matter):

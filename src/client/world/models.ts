@@ -12,6 +12,14 @@ import dogShibaUrl from '../models/dog-shiba.glb?url';
 import kitchenUrl from '../models/kitchen.glb?url';
 import loungeUrl from '../models/lounge.glb?url';
 import plantsUrl from '../models/plants.glb?url';
+import personGraduateUrl from '../models/people/graduate-student-945ef0.glb?url';
+import personOfficeWorkerUrl from '../models/people/office-worker-base.glb?url';
+import personLightSuitUrl from '../models/people/office-worker-in-a-light-suit-base.glb?url';
+import personProfessorUrl from '../models/people/professor-14dc4d.glb?url';
+import personSalarymanUrl from '../models/people/salaryman-commuter-4170c1.glb?url';
+import personSeatedWorkerUrl from '../models/people/seated-office-worker-854671.glb?url';
+import personOnACallUrl from '../models/people/standing-worker-on-a-8a0f9a.glb?url';
+import personVisitorUrl from '../models/people/visitor-with-badge-1005a3.glb?url';
 import { toon } from './toon';
 
 // The things in the world modelled in Blender rather than built in code. Each .glb is exported by a
@@ -30,6 +38,15 @@ const MODELS = {
   kitchen: { url: kitchenUrl, preload: true },
   lounge: { url: loungeUrl, preload: true },
   plants: { url: plantsUrl, preload: true },
+  // The people at the desks (world/character/figure.ts): low-poly humanoids from Polyfork, see models/people/CREDITS.md.
+  'person-graduate': { url: personGraduateUrl, preload: false },
+  'person-office-worker': { url: personOfficeWorkerUrl, preload: false },
+  'person-light-suit': { url: personLightSuitUrl, preload: false },
+  'person-professor': { url: personProfessorUrl, preload: false },
+  'person-salaryman': { url: personSalarymanUrl, preload: false },
+  'person-seated-worker': { url: personSeatedWorkerUrl, preload: false },
+  'person-on-a-call': { url: personOnACallUrl, preload: false },
+  'person-visitor': { url: personVisitorUrl, preload: false },
 } satisfies Record<string, { url: string; preload: boolean }>;
 
 export type ModelName = keyof typeof MODELS;
