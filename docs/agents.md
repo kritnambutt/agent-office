@@ -2,7 +2,7 @@
 
 Back to the [README](../README.md).
 
-Every new worker starts on the office's **Default worker**: a provider, model and effort an admin picks in ⚙️ Settings → **🤖 Workers** (the `--agent` with its own default model until someone does). The hire, ask, queue, issue and meeting windows show it on one line; click **✏️ Edit** there to pick **Claude Code**, **OpenCode**, **Codex**, **Grok**, **Muse**, **DeepSeek Harness**, **Pi** or **Cursor**, a model and an effort for just that worker or task, and **↺ Use the default** to go back. Board agents and tasks the Queue agent adds, which nobody picks for, start on the default too. Existing workers keep their provider when prompted or resumed, and queued tasks keep their choice when retried or restored after a restart.
+Every new worker starts on the office's **Default worker**: a provider, model and effort an admin picks in ⚙️ Settings → **🤖 Workers** (the `--agent` with its own default model until someone does). The hire, ask, queue, issue and meeting windows show it on one line; click **✏️ Edit** there to pick **Claude Code**, **OpenCode**, **Codex**, **Antigravity**, **Grok**, **Muse**, **DeepSeek Harness**, **Pi** or **Cursor**, a model and an effort for just that worker or task, and **↺ Use the default** to go back. Board agents and tasks the Queue agent adds, which nobody picks for, start on the default too. Existing workers keep their provider when prompted or resumed, and queued tasks keep their choice when retried or restored after a restart.
 
 Every harness takes both a **Model** and an **Effort**, each optional: leave one on **Default** and the harness uses its own settings.
 
@@ -75,3 +75,28 @@ DeepSeek Harness metrics come from ACP `usage_update`: tokens in context and the
 ## The office's prompts
 
 Everything the office tells a worker by itself can be rewritten in ⚙️ Settings → **🤖 Workers** → **📝 Edit the prompts…**: what **🤖 Hand to a worker**, **🔍 Review**, **Fix up & merge**, **Fix conflicts & merge** and **✍️ Ask a worker** send from the boards, what a meeting about an issue or a review panel starts with, the note the queue adds to a worktree task, the three board agents' briefs, every part the meeting room hands out, and the instructions for the model that writes the signs over workers' heads. Each one lists its `{{placeholders}}` (the issue number, the PR's branch, the file a meeting waits for…), which the office fills in when it sends it, and warns when one the office counts on is missing. **↺ Default** puts the office's own wording back. Admins edit them; they're the same on every floor and kept in `.agent-office/prompts.json` with the Default worker.
+
+## Antigravity
+
+Antigravity runs Google's `agy` CLI (the one that took over from Gemini CLI) on the office machine's own Antigravity login. Pick **Antigravity** when hiring, or set it as the default with `--agent agy`. A new worker starts with `--model` and `--effort` when they were picked and its prompt as `--prompt-interactive`; **R** resumes its conversation with `--conversation <id>` (the id its first hook names).
+
+`agy` reads hooks from `.agents/hooks.json` in the folder it runs in and from `~/.gemini/config`, which the office never touches. So the office puts one named hook, `agent-office`, in `.agents/hooks.json` of the worker's own folder as it starts, next to whatever hooks the project has there, and takes it out when the last Antigravity worker in that folder ends. A file the office made is listed in `.git/info/exclude`. The hook's commands do nothing outside the office (they go by the worker's environment), report to a loopback endpoint with a per-worker token, and pass on the conversation ids, your prompt, and each tool call's name and arguments cut short: never a tool's output or the assistant's messages. They answer with no decision of their own: before a tool call they print nothing at all, since `agy` reads any JSON there, even `{}`, as a decision on the call.
+
+`agy` has no hook for a permission prompt, so a worker waiting on one shows as *working* until you answer it in its terminal. Usage and cost stay in its terminal; the office doesn't meter them. Written against `agy`'s hook contract as of December 2026.
+
+## Inside a worker
+
+What goes on inside a session shows in the office while it happens:
+
+- **Subagents.** Each agent a worker spawns stands behind its chair, small and in its parent's color, with its type over its head and whether it's working or done. It stays 20 seconds after it finishes. Up to nine stand behind a desk; the workers list has all of them (up to 24), each with its latest tool call.
+- **The feed.** Under a worker's row in the workers list (and on its card in the 2D view at `/lite`): its last few tool calls (🔧), the hooks that ran in its session (🪝), and its subagents coming and going (🤖). A failed tool call or hook is red.
+
+Where each provider's comes from:
+
+| Provider | Subagents | Tool calls | Hooks that ran |
+| --- | --- | --- | --- |
+| Claude Code | `SubagentStart` / `SubagentStop`, and the `agent_id` its hooks carry inside one | Its hooks | Read off the session's transcript: the hooks Claude Code logs there (the ones that print something, fail or block, such as a `Stop` hook that sends it back to fix its tests) |
+| Codex | `SubagentStart` / `SubagentStop`, and the `agent_id` its hooks carry inside one | Its hooks (names only) | Not shown |
+| Antigravity | A subagent's own conversation, which names the worker's as its root | Its hooks | Not shown |
+
+The other providers show their own tool calls in the feed, and no subagents. None of this is saved: after a restart of the office the feed starts over.

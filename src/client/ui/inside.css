@@ -1,0 +1,14 @@
+/* A worker's subagents and feed, under its row in the workers list. */
+.workers li.inside-row { display: block; cursor: default; padding: 0 4px 6px 26px; font-weight: 600; }
+.workers li.inside-row:hover { background: none; }
+.lite-worker { flex-wrap: wrap; }
+.lite-worker .inside { flex-basis: 100%; padding: 0 14px 10px 42px; }
+.inside .sub-agent { display: flex; gap: 6px; align-items: baseline; font-size: 12px; padding: 1px 0; }
+.inside .sub-agent .who { font-weight: 800; white-space: nowrap; }
+.inside .sub-agent .what { flex: 1; min-width: 0; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inside .sub-agent.working .who::after { content: ' ●'; color: var(--warn); }
+.inside .sub-agent.done { opacity: 0.6; }
+.inside .feed { font: 600 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inside .feed.hook { color: #7b2cbf; }
+.inside .feed.agent { color: var(--ink); }
+.inside .feed.bad { color: var(--bad); }

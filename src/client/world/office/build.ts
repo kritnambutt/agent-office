@@ -22,6 +22,7 @@ import { PALETTE, floorTexture, paintPlanks, type Looks } from './materials';
 import { boards, clearOfStairs, lamps, lounge, machineMonitor, nightLights, plants, rugs, tv } from './room';
 import { plug, walls, type Door } from './shell';
 import { balcony } from './balcony';
+import { cubicles } from './cubicles';
 import { downstairs } from './ground';
 import { wing } from './wing';
 import { beanbags, desks, kiosks } from './seats';
@@ -49,6 +50,7 @@ function floorPlan() {
     plug,
     tower,
     desks,
+    cubicles,
     beanbags,
     kiosks,
     boards,
