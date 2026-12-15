@@ -27,14 +27,19 @@ test('normalizes bounded root Codex hook payloads and passes only the metric rea
   }), { sessionId: 'thread-1', event: 'PermissionRequest', tool: 'Bash', toolUseId: 'tool-1' });
 });
 
-test('rejects unknown, malformed, empty, oversized, and child-scoped events', () => {
+test('rejects unknown, malformed, empty and oversized events, and a child-scoped one with no id', () => {
   assert.equal(validateCodexHook('Unknown', { session_id: 'x' }), false);
   assert.equal(validateCodexHook('Stop', null), false);
   assert.equal(validateCodexHook('Stop', { session_id: '' }), false);
   assert.equal(validateCodexHook('Stop', { session_id: 'x'.repeat(161) }), false);
-  assert.equal(validateCodexHook('Stop', { session_id: 'x', agent_id: 'child-1' }), false);
+  assert.equal(validateCodexHook('SubagentStart', { session_id: 'x' }), false);
   assert.equal(validateCodexHook('Stop', { session_id: 'x', agent_type: 'explorer' }), false);
   assert.equal(validateCodexHook('Stop', { session_id: 'x', agent_id: 'c'.repeat(161) }), false);
+});
+
+test('marks child-scoped events with their subagent, apart from the root', () => {
+  assert.deepEqual(normalizeCodexHook('SubagentStart', { session_id: 'x', agent_id: 'child-1', agent_type: 'explorer' }), { sessionId: 'x', event: 'SubagentStart', agentId: 'child-1', agentType: 'explorer' });
+  assert.deepEqual(normalizeCodexHook('PreToolUse', { session_id: 'x', agent_id: 'child-1', tool_name: 'Bash' }), { sessionId: 'x', event: 'PreToolUse', agentId: 'child-1', agentType: undefined, tool: 'Bash' });
 });
 
 test('generates one stable CLI hook override per supported event', () => {

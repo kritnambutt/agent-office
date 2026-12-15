@@ -20,6 +20,33 @@ export type WorkerKind = 'agent' | 'shell';
  */
 export type WorkerAction = 'read' | 'edit' | 'test' | 'web' | 'failing';
 
+/** An agent a worker spawned inside its own session (a subagent, a swarm member): who it is and what it's on. */
+export interface SubAgent {
+  id: string;
+  /** Its kind, as its provider names it: "Explore", "general-purpose", "invoke_subagent". */
+  type: string;
+  /** What it was sent to do, when its parent said. */
+  task?: string;
+  status: 'working' | 'done';
+  /** Its latest tool call. */
+  activity?: string;
+  /** How many tool calls it has made. */
+  tools: number;
+  startedAt: number;
+  endedAt?: number;
+}
+
+/** One thing that happened inside a worker's session: a tool call, a hook that ran, a subagent coming or going. */
+export interface InsideEvent {
+  at: number;
+  kind: 'tool' | 'hook' | 'agent';
+  text: string;
+  /** The subagent it happened in (SubAgent.id), when not the worker itself. */
+  agent?: string;
+  /** False for a tool call that failed, or a hook that failed or blocked. */
+  ok?: boolean;
+}
+
 /** What a worker is on, for the card above its head: "Fix Login Redirect" + what it's doing now. */
 export interface WorkerTask {
   name: string;
@@ -86,6 +113,10 @@ export interface WorkerInfo {
   action?: WorkerAction;
   /** Written by a small model from its prompts and recent tool calls (see server/tasks.ts). */
   task?: WorkerTask;
+  /** The agents it has spawned inside its session, working or just done (see server/workers/inside.ts). */
+  subagents?: SubAgent[];
+  /** The latest things that happened inside its session, oldest first: tool calls, hooks, subagents. */
+  feed?: InsideEvent[];
   /** Reported session tokens and cost, when the provider supplies them (agents only). */
   usage?: Usage;
   /** Who last typed into its terminal (or sent it a prompt), and when. */

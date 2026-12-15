@@ -637,7 +637,7 @@ test('Codex workers preserve native approvals, follow authenticated root hooks, 
   assert.ok(first.args.includes('mcp_servers.agent-office.env_vars=["AGENT_OFFICE_HOOK_URL","AGENT_OFFICE_WORKER_ID","AGENT_OFFICE_HOOK_TOKEN"]'));
   assert.deepEqual(first.args.slice(-2), ['--', '- fix the login']);
   assert.equal(first.args.some(a => /bypass|--yolo|--claude-only|--settings/.test(a)), false);
-  assert.equal(first.args.filter(a => a.startsWith('hooks.')).length, 7);
+  assert.equal(first.args.filter(a => a.startsWith('hooks.')).length, 9);
   assert.equal(calls.some(r => r.kind === 'claude'), false);
   const hook = (event: string, extra = {}) => workers.handleCodexHook(worker.id, token, event, { session_id: 'codex-root', ...extra });
   assert.equal(workers.handleCodexHook(worker.id, 'wrong', 'SessionStart', { session_id: 'codex-root' }), false);
@@ -651,7 +651,13 @@ test('Codex workers preserve native approvals, follow authenticated root hooks, 
   assert.equal(hook('PostToolUse', { tool_name: 'read_file', tool_use_id: 'call-other' }), true);
   assert.equal(worker.status, 'needs_input');
   assert.equal(worker.status, 'needs_input');
-  assert.equal(hook('Stop', { agent_id: 'child' }), false);
+  // Its subagents are shown around its desk, and never move the root's own status.
+  assert.equal(hook('SubagentStart', { agent_id: 'child', agent_type: 'explorer' }), true);
+  assert.equal(hook('PreToolUse', { agent_id: 'child', agent_type: 'explorer', tool_name: 'read_file' }), true);
+  assert.deepEqual(worker.subagents?.map((s) => [s.id, s.type, s.status, s.activity]), [['child', 'explorer', 'working', 'read_file']]);
+  assert.equal(hook('Stop', { agent_id: 'child' }), true);
+  assert.equal(hook('SubagentStop', { agent_id: 'child' }), true);
+  assert.equal(worker.subagents?.[0].status, 'done');
   assert.equal(worker.status, 'needs_input');
   assert.equal(hook('PostToolUse', { tool_name: 'exec_command', tool_use_id: 'call-permission' }), true);
   assert.equal(worker.status, 'working');

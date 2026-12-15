@@ -5,6 +5,7 @@ import path from 'node:path';
 import { codexHookArgs, codexModelArgs, normalizeCodexHook, writeCodexHook } from '../codex.js';
 import { CodexUsageReader } from '../codex-usage.js';
 import { codexMcpArgs } from '../office-workers.js';
+import { subagentStarted, subagentStopped, subagentTool } from '../workers/inside.js';
 import { reduceLifecycle, type ToolTracker } from '../workers/lifecycle.js';
 import type { WorkerHandle } from '../workers/types.js';
 import type { ProviderAdapter } from './types.js';
@@ -71,6 +72,16 @@ function tracker(s: CodexState): ToolTracker {
 function codexHook(h: WorkerHandle<CodexState>, event: string, payload: unknown): boolean {
   const report = normalizeCodexHook(event, payload);
   if (!report) return false;
+  // From inside a subagent: it goes around the worker's desk (see workers/inside.ts), and the root's own state is left alone.
+  if (report.agentId) {
+    if (h.info.sessionId && h.info.sessionId !== report.sessionId) return false;
+    const type = report.agentType ?? 'agent';
+    if (report.event === 'SubagentStart') subagentStarted(h.info, report.agentId, type);
+    else if (report.event === 'SubagentStop') subagentStopped(h.info, report.agentId);
+    else if (report.event === 'PreToolUse') subagentTool(h.info, report.agentId, type, report.tool ?? 'tool');
+    h.emit();
+    return true;
+  }
   const s = h.state;
   return reduceLifecycle(h, report, {
     onSessionSwitch() {

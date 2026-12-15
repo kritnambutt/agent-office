@@ -4,6 +4,7 @@
 // following its tool calls one by one; Claude Code's own hook is built from the same steps (see
 // providers/claude.ts). OpenCode's plugin reports statuses instead (see providers/opencode.ts).
 import { toolAction } from '../../shared/actions.js';
+import { clearInside, noteInside } from './inside.js';
 import type { Worker, WorkerHandle } from './types.js';
 import { truncate } from './util.js';
 
@@ -25,6 +26,9 @@ export interface LifecycleReport {
   source?: string;
   prompt?: string;
   tool?: string;
+  /** The tool with what it's on ("run_command: npm test"), and its arguments, when the provider's hooks say. */
+  detail?: string;
+  input?: unknown;
   toolUseId?: string;
   notificationType?: string;
 }
@@ -99,6 +103,7 @@ export function reduceLifecycle(h: WorkerHandle, report: LifecycleReport, o: Lif
   switch (report.event) {
     case 'SessionStart':
       tools?.clear();
+      clearInside(info);
       if (report.source === 'clear') h.clearTask();
       info.activity = undefined;
       if (info.status === 'starting' || info.status === 'needs_input') h.setStatus('idle');
@@ -119,9 +124,10 @@ export function reduceLifecycle(h: WorkerHandle, report: LifecycleReport, o: Lif
       h.setStatus('working');
       break;
     case 'PreToolUse':
-      info.activity = report.tool ? truncate(report.tool, 80) : 'Using a tool';
-      info.action = toolAction(report.tool);
+      info.activity = truncate(report.detail ?? report.tool ?? 'Using a tool', 80);
+      info.action = toolAction(report.tool, report.input);
       h.noteTool(info.activity);
+      noteInside(info, 'tool', info.activity);
       if (tools) {
         tools.started(report.tool, report.toolUseId);
         busy();

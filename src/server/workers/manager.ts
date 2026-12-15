@@ -883,7 +883,7 @@ export class WorkerManager {
     }
     if (!usage?.transcript || !w.tracker.transcript || this.workers.get(w.info.id) !== w) return;
     try {
-      if (!scanTracker(w.tracker)) return;
+      if (!scanTracker(w.tracker, w.info)) return;
     } catch {
       return; // an unreadable transcript is retried on the next scan
     }

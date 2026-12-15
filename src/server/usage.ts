@@ -1,6 +1,7 @@
 import { closeSync, existsSync, fstatSync, openSync, readdirSync, readFileSync, readSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import type { Usage, UsageState } from '../shared/protocol.js';
+import type { Usage, UsageState, WorkerInfo } from '../shared/protocol.js';
+import { hookFromTranscript, noteInside } from './workers/inside.js';
 
 /*
  * Where a worker's numbers come from
@@ -141,8 +142,11 @@ function subagentFiles(transcript: string): string[] {
   }
 }
 
-/** Reads whatever was appended to the session's transcripts. True when the totals changed. */
-export function scanTracker(t: UsageTracker): boolean {
+/**
+ * Reads whatever was appended to the session's transcripts. True when the totals changed, or when a
+ * hook that ran in the session went on `feed`'s feed (see workers/inside.ts).
+ */
+export function scanTracker(t: UsageTracker, feed?: WorkerInfo): boolean {
   if (!t.transcript) return false;
   let changed = false;
   for (const file of [t.transcript, ...subagentFiles(t.transcript)]) {
@@ -154,7 +158,9 @@ export function scanTracker(t: UsageTracker): boolean {
       } catch {
         continue;
       }
-      if (applyLine(t, cur, obj, file === t.transcript)) changed = true;
+      const hook = feed && hookFromTranscript(obj);
+      if (hook) noteInside(feed, 'hook', hook.text, hook);
+      if (applyLine(t, cur, obj, file === t.transcript) || hook) changed = true;
     }
   }
   return changed;

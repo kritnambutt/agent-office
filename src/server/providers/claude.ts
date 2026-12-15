@@ -5,6 +5,7 @@ import path from 'node:path';
 import { FAILS_TO_DESPAIR, outputFailed, toolAction } from '../../shared/actions.js';
 import { MCP_READ_ONLY, writeClaudeMcpConfig } from '../office-workers.js';
 import { QUEUE_AGENT_DISALLOWED_TOOLS } from '../stations.js';
+import { clearInside, noteInside, subagentAsked, subagentStarted, subagentStopped, subagentTool } from '../workers/inside.js';
 import { answered, notified, wantsPermission } from '../workers/lifecycle.js';
 import { shq } from '../workers/process.js';
 import type { WorkerHandle } from '../workers/types.js';
@@ -40,6 +41,9 @@ function writeHookSettings(dataDir: string): string {
     ['PreToolUse', undefined],
     ['PostToolUse', undefined],
     ['PostToolUseFailure', undefined],
+    // The agents it spawns inside its session, for the office to show around its desk (see workers/inside.ts).
+    ['SubagentStart', undefined],
+    ['SubagentStop', undefined],
   ];
   // Minimal VPS images sometimes lack curl; the office's own node binary is always there.
   const nodeHook = path.join(dataDir, 'hook.cjs');
@@ -112,6 +116,28 @@ function noteOutcome(h: WorkerHandle, payload: any, failed: boolean) {
   h.emit();
 }
 
+/** The tool that spawns a subagent ("Agent"; "Task" before that). */
+const SPAWNS = /^(?:Agent|Task)$/;
+
+/**
+ * A hook event from inside a subagent: it starting or stopping, or a tool call of its own, which
+ * goes on that subagent rather than on the worker's card. True when it was all the subagent's; a
+ * permission prompt or a question there still stops the worker itself (false).
+ */
+function insideSubagent(h: WorkerHandle, event: string, payload: any, sub: { id: string; type: string }): boolean {
+  const { info } = h;
+  if (event === 'SubagentStart') subagentStarted(info, sub.id, sub.type);
+  else if (event === 'SubagentStop') subagentStopped(info, sub.id);
+  else if (event === 'PreToolUse' && payload?.tool_name !== 'AskUserQuestion') subagentTool(info, sub.id, sub.type, describeTool(payload));
+  else if (event === 'PostToolUseFailure' && !payload?.is_interrupt) noteInside(info, 'tool', `${describeTool(payload)} ✗`, { agent: sub.id, ok: false });
+  else if (event !== 'PostToolUse') return false;
+  // A tool call of its subagent's is still the worker at work, and one that ended had its answer.
+  if (event === 'PreToolUse' && info.status !== 'working' && info.status !== 'needs_input') h.setStatus('working');
+  else if (event.startsWith('PostToolUse')) answered(h);
+  h.emit();
+  return true;
+}
+
 /**
  * Claude Code hook callback. Any session id or transcript it names is the worker's now, and a
  * malformed payload still counts as the event. The trust and login screens are also read off its
@@ -129,8 +155,12 @@ function claudeHook(h: WorkerHandle, event: string, payload: any): boolean {
     h.persist();
   }
   h.scheduleScan();
+  // From inside one of its subagents (a hook there names it): that one's doing, not the worker's own.
+  const sub = typeof payload?.agent_id === 'string' && payload.agent_id ? { id: payload.agent_id as string, type: String(payload.agent_type ?? '') } : undefined;
+  if (sub && insideSubagent(h, event, payload, sub)) return true;
   switch (event) {
     case 'SessionStart':
+      if (payload?.source !== 'compact') clearInside(info);
       if (payload?.source === 'clear') {
         h.clearTask();
         h.failStreak = 0;
@@ -154,6 +184,8 @@ function claudeHook(h: WorkerHandle, event: string, payload: any): boolean {
       if (payload?.tool_name === 'AskUserQuestion') h.setStatus('needs_input');
       else {
         info.activity = describeTool(payload);
+        noteInside(info, 'tool', info.activity);
+        if (SPAWNS.test(payload?.tool_name ?? '')) subagentAsked(info, String(payload?.tool_input?.subagent_type ?? 'general-purpose'), String(payload?.tool_input?.description ?? payload?.tool_input?.prompt ?? ''));
         info.action = toolAction(payload?.tool_name, payload?.tool_input);
         h.noteTool(info.activity);
         if (info.status !== 'working') h.setStatus('working');
@@ -162,6 +194,7 @@ function claudeHook(h: WorkerHandle, event: string, payload: any): boolean {
       break;
     case 'PostToolUse':
     case 'PostToolUseFailure':
+      if (event === 'PostToolUseFailure' && !payload?.is_interrupt) noteInside(info, 'tool', `${describeTool(payload)} ✗`, { ok: false });
       noteOutcome(h, payload, event === 'PostToolUseFailure');
       // It opened a pull request itself (`gh pr create`): that one is its own.
       h.notePr(payload?.tool_input?.command, toolOutput(payload));

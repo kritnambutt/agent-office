@@ -4,7 +4,7 @@
 //
 // Browser-safe: no node imports, the hire dialog reads this too.
 
-export const AGENT_PROVIDERS = ['claude', 'opencode', 'codex', 'grok', 'muse', 'dsh', 'pi', 'cursor', 'custom'] as const;
+export const AGENT_PROVIDERS = ['claude', 'opencode', 'codex', 'antigravity', 'grok', 'muse', 'dsh', 'pi', 'cursor', 'custom'] as const;
 
 export type AgentProvider = (typeof AGENT_PROVIDERS)[number];
 
@@ -237,6 +237,23 @@ export const PROVIDER_META: Record<AgentProvider, ProviderMeta> = {
       waiting: 'waiting for first report',
       note: 'Review Office hooks in /hooks to enable tracking. Codex reports root-session tokens; subagents are excluded and cost is unavailable.',
     },
+  },
+  antigravity: {
+    label: 'Antigravity',
+    name: 'Antigravity',
+    bin: 'agy',
+    // Its model ids are argv values like Codex's (`gemini-4-neon-high`).
+    validModel: isValidCodexModel,
+    invalidModel: 'Invalid Antigravity model (expected a model id from `agy models`, without whitespace)',
+    models: {
+      pick: 'typed',
+      unset: 'Default (Antigravity settings)',
+      max: CODEX_MODEL_MAX,
+      hint: 'Optional model id from `agy models`, and effort; leave empty to use your Antigravity settings.',
+      invalid: 'Use an Antigravity model id without whitespace (up to 128 characters).',
+    },
+    takesEffort: true,
+    usage: { note: 'Antigravity (Google\u2019s agy CLI, formerly Gemini CLI) uses its own login. Usage and cost stay in its terminal; the office does not meter them.' },
   },
   grok: {
     label: 'Grok',

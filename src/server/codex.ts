@@ -10,6 +10,8 @@ export const CODEX_HOOK_EVENTS = [
   'PermissionRequest',
   'Stop',
   'Interrupt',
+  'SubagentStart',
+  'SubagentStop',
 ] as const;
 
 export type CodexHookEventName = (typeof CODEX_HOOK_EVENTS)[number];
@@ -23,6 +25,9 @@ export interface CodexHookEvent {
   tool?: string;
   toolUseId?: string;
   turnId?: string;
+  /** Set on an event from inside a subagent: which one, and its type or profile. */
+  agentId?: string;
+  agentType?: string;
   /** Only the server-side metric reader uses this path; never sent to browsers. */
   transcriptPath?: string;
 }
@@ -47,16 +52,22 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 /**
  * Validate and compact a native Codex hook payload. Transcript paths are passed only to the
- * server-side metric reader; message bodies and other unknown fields are discarded. Events carrying an agent id/type are subagent-scoped and are ignored;
- * Codex reports those hooks with the root session id, so adopting them would corrupt root state.
+ * server-side metric reader; message bodies and other unknown fields are discarded. Events carrying an agent id/type are subagent-scoped:
+ * Codex reports those hooks with the root session id, so they're marked (`agentId`) for the adapter
+ * to keep apart from the root's own state (see providers/codex.ts).
  */
 export function normalizeCodexHook(event: string, payload: unknown): CodexHookEvent | undefined {
   if (!EVENT_SET.has(event) || !isRecord(payload)) return undefined;
-  if (hasText(payload.agent_id) || hasText(payload.agent_type)) return undefined;
-
   const sessionId = bounded(payload.session_id, MAX_ID);
   if (!sessionId) return undefined;
   const result: CodexHookEvent = { sessionId, event: event as CodexHookEventName };
+  if (hasText(payload.agent_id) || hasText(payload.agent_type) || event.startsWith('Subagent')) {
+    // An id is what tells one subagent from another: without one there's nothing to show.
+    const agentId = bounded(payload.agent_id, MAX_ID);
+    if (!agentId) return undefined;
+    result.agentId = agentId;
+    result.agentType = bounded(payload.agent_type, MAX_ID);
+  }
 
   const transcriptPath = bounded(payload.transcript_path, 4096);
   if (transcriptPath) result.transcriptPath = transcriptPath;
@@ -151,10 +162,16 @@ process.stdin.on('end', async () => {
   let input;
   try { input = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return finish(false); }
   if (!input || typeof input !== 'object' || Array.isArray(input)) return finish(false);
-  if (hasText(input.agent_id) || hasText(input.agent_type)) return finish(false);
   const session = allowed(input.session_id, MAX_ID);
   if (!session) return finish(false);
   const body = { session_id: session, hook_event_name: event };
+  if (hasText(input.agent_id) || hasText(input.agent_type) || event.startsWith('Subagent')) {
+    const agent = allowed(input.agent_id, MAX_ID);
+    if (!agent) return finish(false);
+    body.agent_id = agent;
+    const type = allowed(input.agent_type, MAX_ID);
+    if (type) body.agent_type = type;
+  }
   const source = event === 'SessionStart' ? allowed(input.source, MAX_ID) : undefined;
   const prompt = event === 'UserPromptSubmit' ? allowed(input.prompt, MAX_TEXT) : undefined;
   const tool = event === 'PreToolUse' || event === 'PostToolUse' || event === 'PermissionRequest' ? allowed(input.tool_name, MAX_ID) : undefined;
