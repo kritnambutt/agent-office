@@ -218,3 +218,31 @@ func (s *Screen) Grid() Grid {
 	}
 	return g
 }
+
+// Mark is a line of a screen's output, counted from its first: it stays on that line as the
+// scrollback fills and drops old lines, as an xterm.js marker does.
+type Mark int
+
+// Mark is the line the cursor is on now.
+func (s *Screen) Mark() Mark {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return Mark(s.e.Pushed() + s.e.CursorPosition().Y)
+}
+
+// TextFrom is the text on the screen from mark down, a line a row, without trailing spaces: all of
+// it when mark has scrolled off, or the alternate screen is up.
+func (s *Screen) TextFrom(mark Mark) string {
+	s.mu.Lock()
+	from := 0
+	if !s.e.IsAltScreen() {
+		from = max(0, int(mark)-s.e.Pushed())
+	}
+	rows := s.rowsOf(s.e.CellAt)
+	s.mu.Unlock()
+	lines := []string{}
+	for _, r := range rows[min(from, len(rows)):] {
+		lines = append(lines, Text(r))
+	}
+	return strings.Join(lines, "\n")
+}

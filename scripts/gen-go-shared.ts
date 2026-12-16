@@ -23,6 +23,10 @@ import { FLAG_BOLD, FLAG_DIM, FLAG_INVERSE, RGB_FLAG } from '../src/shared/proto
 import { PROMPTS, fillPrompt } from '../src/shared/prompts.js';
 import { COLORS, NAMES } from '../src/server/workers/worker.js';
 import { PROVIDERS } from '../src/server/providers/index.js';
+import { OPENCODE_PLUGIN_SOURCE } from '../src/server/opencode.js';
+import { PI_EXTENSION_SOURCE } from '../src/server/pi.js';
+import { MCP_READ_ONLY } from '../src/server/office-workers.js';
+import { QUEUE_AGENT_DISALLOWED_TOOLS } from '../src/server/stations.js';
 
 export const GO_SHARED = path.join(import.meta.dirname, '..', 'internal', 'shared', 'shared_gen.go');
 
@@ -30,6 +34,18 @@ export const GO_SHARED = path.join(import.meta.dirname, '..', 'internal', 'share
 const q = (s: string) => JSON.stringify(s);
 /** A Go list of strings. */
 const strings = (xs: readonly string[]) => `[]string{${xs.map(q).join(', ')}}`;
+/**
+ * Model ids every provider's check is tried on, for the Go checks to give the same answers
+ * (ModelChecks): good ones of each kind, and the ways one can go wrong.
+ */
+const MODEL_SAMPLES = [
+  'opus', 'haiku', 'fable', 'Opus', 'gpt-5.5', 'openai/gpt-4.1', 'gpt-oss:20b', 'grok-4.6', 'muse-spark-1.3-contributor',
+  'claude-opus-4-8[context=1m,effort=high]', 'model[effort=high', 'sonnet:high', 'anthropic/claude@latest+1', '@file', '-rf',
+  '--model', 'a b', 'a\tb', '', 'x'.repeat(64), 'x'.repeat(65), 'x'.repeat(128), 'x'.repeat(129), 'x'.repeat(256), 'x'.repeat(257),
+  `${'é'.repeat(100)}/${'x'.repeat(100)}`, 'a/b', '/b', 'a/', 'x/y/z', '.hidden/x', '-x/y', 'gpt\u200b5', 'deepseek v4', 'ünïcode-model',
+  'model.with_dots-and-dashes', 'a:b/c', '😀', 'ok\u0007',
+];
+
 /** A Go float64 literal for a number as JavaScript prints it. */
 const num = (n: number) => String(n);
 
@@ -138,6 +154,32 @@ const (
 var (
 \tScrubEnv      = ${strings([...Object.values(PROVIDERS).flatMap((p) => p.scrubEnv ?? []), 'NO_COLOR', 'FORCE_COLOR', 'VSCODE_INJECTION', 'TERM_PROGRAM', 'TERM_PROGRAM_VERSION'])}
 \tScrubPrefixes = ${strings([...Object.values(PROVIDERS).flatMap((p) => p.scrubPrefixes ?? []), 'NEBULA_', 'AGENT_OFFICE_'])}
+)
+
+// Providers is what the office knows about each provider (PROVIDER_META in src/shared/providers.ts),
+// as JSON: what it's called, whether a model and an effort can be picked for its workers, what a
+// model it turns down says, and whether its CLI lists its models.
+const Providers = ${q(JSON.stringify(Object.fromEntries(AGENT_PROVIDERS.map((p) => {
+    const m = PROVIDER_META[p];
+    return [p, { name: m.name, model: !!m.validModel, invalidModel: m.invalidModel, effort: !!m.takesEffort, catalog: !!m.models?.catalog }];
+  }))))}
+
+// ModelChecks are sample model ids, with whether each provider takes each one, as
+// [provider, id, taken] (for the Go checks' tests).
+const ModelChecks = ${q(JSON.stringify(AGENT_PROVIDERS.flatMap((p) => MODEL_SAMPLES.map((id) => [p, id, !!PROVIDER_META[p].validModel?.(id)]))))}
+
+// OpenCodePlugin is the plugin OpenCode workers load (src/server/opencode.ts), and PiExtension
+// the extension Pi workers do (src/server/pi.ts): JavaScript, run by those CLIs.
+const (
+\tOpenCodePlugin = ${q(OPENCODE_PLUGIN_SOURCE)}
+\tPiExtension    = ${q(PI_EXTENSION_SOURCE)}
+)
+
+// MCPReadOnly are the office's MCP tools a Claude worker may call without asking (src/server/office-workers.ts),
+// and QueueAgentDisallowedTools the tools the queue agent starts without (src/server/stations.ts).
+var (
+\tMCPReadOnly               = ${strings(MCP_READ_ONLY)}
+\tQueueAgentDisallowedTools = ${strings(QUEUE_AGENT_DISALLOWED_TOOLS)}
 )
 
 // NamerPrompt is the sign writer's instructions as the office ships them ('office.namer' in

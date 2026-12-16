@@ -1,0 +1,758 @@
+{
+ "scenario": "providers",
+ "steps": [
+  {
+   "step": "ada comes in on alpha",
+   "sent": [],
+   "http": [
+    {
+     "who": "ada",
+     "method": "POST",
+     "path": "/api/login",
+     "body": {
+      "password": "<id1>"
+     },
+     "status": 200,
+     "type": "application/json",
+     "cookie": "ao_session_<port>=<cookie>; HttpOnly; Max-Age=1209600; Path=/; SameSite=Lax",
+     "reply": {
+      "ok": true
+     }
+    }
+   ],
+   "got": {
+    "ada": [
+     {
+      "ball": {},
+      "cabinet": {
+       "frame": null,
+       "player": null,
+       "scores": []
+      },
+      "cars": [
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": -14.4,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": -8,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 1.6,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 11.2,
+        "z": -10.3
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": -14.4,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": -4.8,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 4.8,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 14.4,
+        "z": 10.5
+       },
+       {
+        "rotY": 1.5707963267948966,
+        "speed": 0,
+        "steer": 0,
+        "x": 9,
+        "z": 18.2
+       }
+      ],
+      "chat": [],
+      "decor": [],
+      "dog": {},
+      "floor": "alpha",
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "ice": [
+       {
+        "urls": [
+         "stun:stun.l.google.com:19302",
+         "stun:stun1.l.google.com:19302"
+        ]
+       }
+      ],
+      "invites": false,
+      "issues": {},
+      "jail": {
+       "bones": 0,
+       "prisoners": []
+      },
+      "jukebox": {
+       "elapsed": 0,
+       "on": false,
+       "startedAt": 0,
+       "track": "rainy-window"
+      },
+      "leaveOnMerge": {
+       "on": false
+      },
+      "limits": {
+       "at": 0,
+       "windows": []
+      },
+      "machine": {
+       "cpu": 0,
+       "cores": 0,
+       "memUsed": 0,
+       "memTotal": 0,
+       "history": [],
+       "workers": 0
+      },
+      "map": {
+       "custom": [],
+       "pick": "office"
+      },
+      "me": {
+       "admin": true
+      },
+      "meeting": {
+       "current": null,
+       "past": []
+      },
+      "notify": {},
+      "peers": [
+       {
+        "color": "#3366cc",
+        "floor": "alpha",
+        "id": "<id2>",
+        "look": {
+         "hair": 1,
+         "skin": 1,
+         "style": 1
+        },
+        "moving": false,
+        "muted": true,
+        "name": "ada",
+        "rotY": 0,
+        "sharing": false,
+        "voice": false,
+        "x": 2,
+        "y": 0,
+        "z": 2
+       }
+      ],
+      "plan": {
+       "labels": {},
+       "wing": 0
+      },
+      "project": {
+       "agentCmd": "<home>/bin/claude",
+       "agentProviders": [
+        "claude",
+        "opencode",
+        "codex",
+        "antigravity",
+        "grok",
+        "muse",
+        "dsh",
+        "pi",
+        "cursor",
+        "gemini"
+       ],
+       "branch": "main",
+       "defaultProvider": "claude",
+       "dir": "<home>/projects/alpha",
+       "name": "alpha"
+      },
+      "projectsDir": {
+       "custom": false,
+       "dir": "~/office"
+      },
+      "prompts": {
+       "custom": {}
+      },
+      "pulls": {},
+      "queue": {
+       "maxWorkers": 3,
+       "tasks": []
+      },
+      "services": {
+       "items": [],
+       "port": 4600
+      },
+      "sky": {
+       "intensity": 0,
+       "lat": 40,
+       "lon": 0,
+       "utcOffset": 0,
+       "weather": "clear"
+      },
+      "t": "welcome",
+      "theme": {
+       "active": "*",
+       "pick": "auto"
+      },
+      "upgrade": {
+       "available": false,
+       "current": {
+        "sha": "*",
+        "subject": "*",
+        "date": "*"
+       },
+       "phase": "*"
+      },
+      "usage": {
+       "day": "*",
+       "pauseHiring": false,
+       "today": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "calls": 0,
+        "cost": 0,
+        "input": 0,
+        "output": 0
+       },
+       "total": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "calls": 0,
+        "cost": 0,
+        "input": 0,
+        "output": 0
+       }
+      },
+      "version": "*",
+      "whiteboard": {
+       "elements": [],
+       "people": []
+      },
+      "workers": [],
+      "you": "<id2>"
+     },
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     }
+    ]
+   }
+  },
+  {
+   "step": "a model its provider does not take is turned down",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "deskId": "desk-1",
+      "model": "gpt 5",
+      "provider": "codex",
+      "t": "worker.spawn"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "warn",
+      "t": "toast",
+      "text": "Invalid Codex model (expected a model id such as gpt-5.5, without whitespace)"
+     }
+    ]
+   }
+  },
+  {
+   "step": "so is an effort for a provider that takes none",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "deskId": "desk-1",
+      "effort": "high",
+      "provider": "cursor",
+      "t": "worker.spawn"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "warn",
+      "t": "toast",
+      "text": "Reasoning effort can only be selected for Claude Code, OpenCode, Codex, Antigravity, Grok, Muse, DeepSeek Harness or Pi workers"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada hires a Codex worker with its own model and effort",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "deskId": "desk-1",
+      "effort": "high",
+      "model": "gpt-5.5",
+      "prompt": "Say hello",
+      "provider": "codex",
+      "t": "worker.spawn"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "cols": 100,
+      "cursor": [
+       2,
+       1
+      ],
+      "full": true,
+      "lines": {
+       "0": [
+        [
+         "fake agent ready",
+         -1,
+         -1,
+         0
+        ]
+       ],
+       "1": [
+        [
+         ">",
+         -1,
+         -1,
+         0
+        ]
+       ],
+       "2": [],
+       "3": [],
+       "4": [],
+       "5": [],
+       "6": [],
+       "7": [],
+       "8": [],
+       "9": [],
+       "10": [],
+       "11": [],
+       "12": [],
+       "13": [],
+       "14": [],
+       "15": [],
+       "16": [],
+       "17": [],
+       "18": [],
+       "19": [],
+       "20": [],
+       "21": [],
+       "22": [],
+       "23": [],
+       "24": [],
+       "25": [],
+       "26": [],
+       "27": [],
+       "28": [],
+       "29": []
+      },
+      "rows": 30,
+      "t": "screen",
+      "workerId": "<id3>"
+     },
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 1
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "ada hired Pixel with a task"
+     },
+     {
+      "t": "worker.update",
+      "worker": {
+       "acked": true,
+       "activity": "Say hello",
+       "color": "*",
+       "cols": 100,
+       "createdAt": 1111111111111,
+       "createdBy": "ada",
+       "deskId": "desk-1",
+       "effort": "high",
+       "id": "<id3>",
+       "kind": "agent",
+       "model": "gpt-5.5",
+       "name": "Pixel",
+       "prompt": "Say hello",
+       "provider": "codex",
+       "rows": 30,
+       "status": "starting",
+       "task": {
+        "name": "Say hello",
+        "summary": "Say hello"
+       },
+       "viewerIds": [],
+       "viewers": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada hires a Gemini worker with its own model",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "deskId": "desk-2",
+      "model": "gemini-3-pro",
+      "provider": "gemini",
+      "t": "worker.spawn"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "cols": 100,
+      "cursor": [
+       2,
+       1
+      ],
+      "full": true,
+      "lines": {
+       "0": [
+        [
+         "fake agent ready",
+         -1,
+         -1,
+         0
+        ]
+       ],
+       "1": [
+        [
+         ">",
+         -1,
+         -1,
+         0
+        ]
+       ],
+       "2": [],
+       "3": [],
+       "4": [],
+       "5": [],
+       "6": [],
+       "7": [],
+       "8": [],
+       "9": [],
+       "10": [],
+       "11": [],
+       "12": [],
+       "13": [],
+       "14": [],
+       "15": [],
+       "16": [],
+       "17": [],
+       "18": [],
+       "19": [],
+       "20": [],
+       "21": [],
+       "22": [],
+       "23": [],
+       "24": [],
+       "25": [],
+       "26": [],
+       "27": [],
+       "28": [],
+       "29": []
+      },
+      "rows": 30,
+      "t": "screen",
+      "workerId": "<id4>"
+     },
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 2
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "ada hired Byte"
+     },
+     {
+      "t": "worker.update",
+      "worker": {
+       "acked": true,
+       "color": "*",
+       "cols": 100,
+       "createdAt": 1111111111111,
+       "createdBy": "ada",
+       "deskId": "desk-2",
+       "id": "<id4>",
+       "kind": "agent",
+       "model": "gemini-3-pro",
+       "name": "Byte",
+       "provider": "gemini",
+       "rows": 30,
+       "status": "idle",
+       "viewerIds": [],
+       "viewers": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "the hire dialog asks for the models Codex lists",
+   "sent": [],
+   "http": [
+    {
+     "who": "ada",
+     "method": "GET",
+     "path": "/api/agents/codex/models",
+     "status": 502,
+     "type": "application/json",
+     "reply": {
+      "error": "Could not load Codex models"
+     }
+    }
+   ],
+   "got": {}
+  },
+  {
+   "step": "and for a provider whose CLI lists none",
+   "sent": [],
+   "http": [
+    {
+     "who": "ada",
+     "method": "GET",
+     "path": "/api/agents/claude/models",
+     "status": 404,
+     "type": "application/json",
+     "reply": {
+      "error": "Not found"
+     }
+    }
+   ],
+   "got": {}
+  },
+  {
+   "step": "ada sends them home",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "t": "worker.kill",
+      "workerId": "<id3>"
+     }
+    },
+    {
+     "who": "ada",
+     "msg": {
+      "t": "worker.kill",
+      "workerId": "<id4>"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "ada sent Byte home"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "ada sent Pixel home"
+     },
+     {
+      "t": "worker.remove",
+      "workerId": "<id3>"
+     },
+     {
+      "t": "worker.remove",
+      "workerId": "<id4>"
+     }
+    ]
+   }
+  }
+ ]
+}

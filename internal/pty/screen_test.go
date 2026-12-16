@@ -313,3 +313,37 @@ func TestSnapshotKeepsTheScrollRegion(t *testing.T) {
 		t.Fatalf("a whole-screen region is written: %q", full.Snapshot())
 	}
 }
+
+func TestTextFromAMark(t *testing.T) {
+	s := NewScreen(20, 4)
+	defer s.Close()
+	s.Write([]byte("Not logged in\r\nold\r\n"))
+	m := s.Mark()
+	s.Write([]byte("new run\r\n"))
+	if got := s.TextFrom(m); got != "new run\n" {
+		t.Fatalf("%q", got)
+	}
+	// It stays on its line as that scrolls up, and past the top it's the whole screen.
+	s.Write([]byte("a\r\nb\r\n"))
+	if got := s.TextFrom(m); got != "new run\na\nb\n" {
+		t.Fatalf("%q", got)
+	}
+	s.Write([]byte("c\r\nd\r\n"))
+	if got := s.TextFrom(m); got != "b\nc\nd\n" {
+		t.Fatalf("%q", got)
+	}
+	// Old lines dropping off a full scrollback don't move it.
+	f := NewScreen(20, 3)
+	defer f.Close()
+	for range Scrollback + 10 {
+		f.Write([]byte("x\r\n"))
+	}
+	m = f.Mark()
+	f.Write([]byte("Press any key\r\n"))
+	if got := f.TextFrom(m); got != "Press any key\n" {
+		t.Fatalf("%q", got)
+	}
+	if strings.Contains(f.TextFrom(m), "x") {
+		t.Fatalf("old output: %q", f.TextFrom(m))
+	}
+}

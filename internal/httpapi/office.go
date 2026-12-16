@@ -6,10 +6,12 @@ import (
 	"io/fs"
 	"net/http"
 	"path/filepath"
+	"strings"
 
 	"github.com/kritnambutt/agent-office/internal/accounts"
 	"github.com/kritnambutt/agent-office/internal/auth"
 	"github.com/kritnambutt/agent-office/internal/config"
+	"github.com/kritnambutt/agent-office/internal/providers"
 )
 
 // Office is what the routes share. It grows a part at a time as the server is ported.
@@ -21,6 +23,8 @@ type Office struct {
 	Public fs.FS
 	// OfficeName is what the office is called where it has no project of its own to go by.
 	OfficeName string
+	// Models are the models each provider's own CLI lists, for the ones that list them.
+	Models map[string]*providers.Catalogue
 }
 
 // New is an office for cfg, serving the client bundle public.
@@ -30,7 +34,17 @@ func New(cfg *config.Config, public fs.FS) *Office {
 	if cfg.Project != "" {
 		name = filepath.Base(cfg.Project)
 	}
-	return &Office{Cfg: cfg, Accounts: acc, Auth: auth.New(cfg.Verifier, cfg.Salt, cfg.Secret, acc), Public: public, OfficeName: name}
+	// The model lists come from the provider's own CLI: the office's --agent when it's that one.
+	cli := func(provider string) string {
+		command := providers.Command(provider, cfg.AgentCmd)
+		if strings.Contains(command, "/") {
+			if abs, err := filepath.Abs(command); err == nil {
+				return abs
+			}
+		}
+		return command
+	}
+	return &Office{Cfg: cfg, Accounts: acc, Auth: auth.New(cfg.Verifier, cfg.Salt, cfg.Secret, acc), Public: public, OfficeName: name, Models: providers.Catalogues(cli, cfg.Dir)}
 }
 
 // Handler answers every HTTP request the office takes.

@@ -19,6 +19,8 @@ type Scrollback struct {
 	lines    []uv.Line
 	head     int
 	maxLines int
+	// pushed counts every line pushed, less those taken back (office.go).
+	pushed int
 }
 
 // NewScrollback creates a new scrollback buffer with the given maximum number of lines.
@@ -46,6 +48,7 @@ func (s *Scrollback) pushRow(line uv.Line, used int) {
 	if s == nil || s.maxLines <= 0 {
 		return
 	}
+	s.pushed++
 
 	// Trim trailing empty cells. This helps with wrapping and window
 	// resizing.

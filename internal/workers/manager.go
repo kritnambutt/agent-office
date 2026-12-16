@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/agent-office/internal/providers"
 	"github.com/kritnambutt/agent-office/internal/pty"
 	"github.com/kritnambutt/agent-office/internal/shared"
 )
@@ -64,6 +65,8 @@ type Options struct {
 	Wing func() int
 	// Runs the terminals: nil for a new one on DataDir.
 	Host *pty.Client
+	// Exe is the office's own binary, which agents' hooks run: the running one when "".
+	Exe string
 }
 
 type viewer struct{ id, name string }
@@ -87,6 +90,10 @@ type worker struct {
 	interrupted bool
 	// What it was saved with that this office doesn't use yet, to save again as it was.
 	extra map[string]json.RawMessage
+	// A first message its start couldn't put on its command line, typed in once it's up.
+	pendingPrompt string
+	// Where this run's output starts on its screen: only that can say it's stuck on a login.
+	fresh pty.Mark
 }
 
 // Manager is a floor's workers.
@@ -106,6 +113,8 @@ type Manager struct {
 	shut   bool
 	stop   chan struct{}
 	events *queue
+	// What each provider set up on this floor (providers.Adapter.Prepare).
+	setups map[string]any
 }
 
 // New opens a floor's workers, with those saved in workers.json back at their desks, offline until
@@ -120,6 +129,16 @@ func New(o Options) *Manager {
 	m := &Manager{o: o, workers: map[string]*worker{}, statePath: filepath.Join(o.DataDir, "workers.json"), stop: make(chan struct{})}
 	m.events = newQueue()
 	m.agentPath = resolve(o.AgentCmd)
+	if o.Exe == "" {
+		o.Exe, _ = os.Executable()
+		m.o.Exe = o.Exe
+	}
+	m.setups = map[string]any{}
+	for _, a := range providers.All() {
+		if a.Prepare != nil {
+			m.setups[a.ID] = a.Prepare(providers.Floor{DataDir: o.DataDir, Exe: o.Exe})
+		}
+	}
 	m.host = o.Host
 	if m.host == nil {
 		m.host = pty.NewClient(o.DataDir, func() {
@@ -191,6 +210,7 @@ func (m *Manager) Shutdown(keep bool) {
 		}
 		if w.proc != nil {
 			w.proc.Kill()
+			m.exited(w) // its exit won't be heard
 		}
 	}
 	m.persist()
@@ -258,8 +278,10 @@ type Hire struct {
 	// "shell", or an agent.
 	Kind string
 	// The agent's provider: "" for the office's.
-	Provider, Model string
-	Effort          protocol.AgentEffort
+	Provider string
+	// Model is the one picked for it, if one was (nil): it's checked against its provider's.
+	Model  *string
+	Effort protocol.AgentEffort
 }
 
 // Spawn hires a worker at a desk. It returns the worker, or what's wrong.
@@ -272,6 +294,16 @@ func (m *Manager) Spawn(h Hire) (protocol.WorkerInfo, string) {
 	}
 	if kind == "agent" && provider == "" {
 		provider = m.o.DefaultProvider
+	}
+	selected := provider
+	if kind != "agent" {
+		selected = ""
+	}
+	if err := providers.ValidateModel(kind, selected, h.Model); err != "" {
+		return protocol.WorkerInfo{}, err
+	}
+	if err := providers.ValidateEffort(kind, selected, string(h.Effort)); err != "" {
+		return protocol.WorkerInfo{}, err
 	}
 	seat, ok := seats[deskID]
 	switch {
@@ -297,6 +329,9 @@ func (m *Manager) Spawn(h Hire) (protocol.WorkerInfo, string) {
 		return protocol.WorkerInfo{}, "Shell workers do not have an agent provider"
 	case kind == "agent" && provider == "custom" && m.o.DefaultProvider != "custom":
 		return protocol.WorkerInfo{}, "Custom is not the configured agent provider"
+	case kind == "agent" && providers.Get(provider) != nil && providers.Get(provider).Transport == "acp":
+		// Its office draws its terminal over ACP, which comes later in the port.
+		return protocol.WorkerInfo{}, shared.ProviderNames[provider] + " workers aren't in this office yet: hire another agent"
 	}
 	used := map[string]bool{}
 	for _, w := range m.workers {
@@ -333,11 +368,13 @@ func (m *Manager) Spawn(h Hire) (protocol.WorkerInfo, string) {
 	} else {
 		p := protocol.AgentProvider(provider)
 		info.Provider = &p
-		if h.Model != "" {
-			info.Model = &h.Model
+		if h.Model != nil && providers.TakesModel(provider) {
+			model := *h.Model
+			info.Model = &model
 		}
-		if h.Effort != "" && provider == "claude" {
-			info.Effort = &h.Effort
+		if h.Effort != "" && providers.TakesEffort(provider) {
+			effort := h.Effort
+			info.Effort = &effort
 		}
 		if t := strings.TrimSpace(prompt); t != "" {
 			info.Prompt = &t
@@ -415,6 +452,7 @@ func (m *Manager) Kill(id string) {
 	w.proc = nil // so its exit stays quiet
 	if proc != nil {
 		proc.Kill()
+		m.exited(w)
 	}
 	if w.screen != nil {
 		w.screen.Close()
@@ -604,11 +642,20 @@ func (m *Manager) FullScreens() map[string]*pty.Frame {
 
 // ---------------------------------------------------------------------------
 
-var titleNoise = map[string]*regexp.Regexp{"claude": regexp.MustCompile(`(?i)^claude( code)?$`)}
+// adapter is an agent's provider's adapter; nil for a shell.
+func adapter(info *protocol.WorkerInfo) *providers.Adapter {
+	if info.Kind != "agent" {
+		return nil
+	}
+	return providers.Get(deref((*string)(info.Provider)))
+}
 
-// bootHint is what an agent that says itself when it's up is doing while it doesn't: Claude's
-// SessionStart hook.
-var bootHint = map[string]string{"claude": "Waiting on a setup prompt (trust / login) — open the terminal"}
+// exited: a run of a worker is over, so what its provider put in its folder for it can go.
+func (m *Manager) exited(w *worker) {
+	if a := adapter(&w.info); a != nil && a.Exited != nil {
+		a.Exited(m.o.Dir, w.info.Id)
+	}
+}
 
 // launch starts a worker's terminal; m.mu is held.
 func (m *Manager) launch(w *worker, prompt, resumeSession string) {
@@ -623,25 +670,47 @@ func (m *Manager) launch(w *worker, prompt, resumeSession string) {
 	if prelude != "" {
 		w.screen.Write([]byte(prelude))
 	}
+	w.fresh = w.screen.Mark()
 	w.lastLines, w.dirty, w.busy = nil, true, false
 
 	shell := defaultShell()
 	isShell := info.Kind == "shell"
+	a := adapter(info)
 	provider := deref((*string)(info.Provider))
 	command := m.command(info)
+	cwd := m.o.Dir
 	var file string
 	var args []string
-	switch {
-	case isShell:
+	plan := providers.Plan{}
+	if isShell {
 		file, args = shell, []string{"-l"}
-	default:
+	} else {
+		var base []string
 		if provider == m.o.DefaultProvider {
 			file = m.agentPath
-			args = append(args, m.o.AgentArgs...)
+			base = append(base, m.o.AgentArgs...)
 		} else {
 			file = resolve(command)
 		}
-		args = append(args, launchArgs(provider, info, prompt, resumeSession)...)
+		executable := file
+		if executable == "" {
+			executable = command
+		}
+		if a != nil {
+			var err error
+			plan, err = a.Launch(providers.Launch{Info: info, Executable: executable, Args: base, Prompt: prompt, Resume: resumeSession, Station: seats[info.DeskId].Station, Cwd: cwd, Setup: m.setups[a.ID]})
+			if err != nil {
+				m.startFailed(w, err.Error())
+				return
+			}
+		} else {
+			plan.Args = base
+		}
+		args = plan.Args
+		if plan.RotateToken {
+			w.hookToken = newToken()
+		}
+		w.pendingPrompt = plan.PendingPrompt
 		if file == "" {
 			// Not found on PATH: let a login shell find it (nvm, asdf, ~/.local/bin ...).
 			line := "exec " + command
@@ -651,21 +720,30 @@ func (m *Manager) launch(w *worker, prompt, resumeSession string) {
 			file, args = shell, []string{"-l", "-i", "-c", line}
 		}
 	}
-	env := childEnv()
-	env = append(env, "TERM=xterm-256color", "COLORTERM=truecolor", "AGENT_OFFICE_WORKER_ID="+info.Id, "AGENT_OFFICE_HOOK_TOKEN="+w.hookToken)
-	envMap := map[string]string{}
-	for _, kv := range env {
+	env := map[string]string{}
+	for _, kv := range childEnv() {
 		if k, v, ok := strings.Cut(kv, "="); ok {
-			envMap[k] = v
+			env[k] = v
 		}
 	}
-	proc, err := m.host.Spawn(pty.SpawnOpts{File: file, Args: args, Cwd: m.o.Dir, Env: envMap, Cols: int(info.Cols), Rows: int(info.Rows), Prelude: prelude})
+	env["TERM"], env["COLORTERM"] = "xterm-256color", "truecolor"
+	env["AGENT_OFFICE_WORKER_ID"], env["AGENT_OFFICE_HOOK_TOKEN"] = info.Id, w.hookToken
+	for k, v := range plan.Env {
+		env[k] = v
+	}
+	if plan.FinishEnv != nil {
+		if err := plan.FinishEnv(env); err != nil {
+			m.startFailed(w, err.Error())
+			return
+		}
+	}
+	proc, err := m.host.Spawn(pty.SpawnOpts{File: file, Args: args, Cwd: cwd, Env: env, Cols: int(info.Cols), Rows: int(info.Rows), Prelude: prelude})
 	if err != nil {
 		m.startFailed(w, err.Error())
 		return
 	}
 	// One that says itself when it's up starts out 'starting'.
-	if isShell || bootHint[provider] == "" {
+	if a == nil || a.BootHint == "" {
 		clockWork(info, "idle")
 		info.Status = "idle"
 	}
@@ -674,30 +752,10 @@ func (m *Manager) launch(w *worker, prompt, resumeSession string) {
 	m.persist()
 }
 
-// launchArgs is a provider's command line for a run, after the office's --agent-args.
-func launchArgs(provider string, info *protocol.WorkerInfo, prompt, resumeSession string) []string {
-	var args []string
-	if provider == "claude" {
-		if info.Model != nil {
-			args = append(args, "--model", *info.Model)
-		}
-		if info.Effort != nil {
-			args = append(args, "--effort", string(*info.Effort))
-		}
-		if resumeSession != "" {
-			args = append(args, "--resume", resumeSession)
-		}
-		if prompt != "" {
-			// `--` so a prompt like "- fix login" is never read as an option.
-			args = append(args, "--", prompt)
-		}
-		return args
-	}
-	// The other providers' own command lines come with their adapters: until then, the prompt.
-	if prompt != "" {
-		args = append(args, prompt)
-	}
-	return args
+func newToken() string {
+	b := make([]byte, 16)
+	_, _ = rand.Read(b)
+	return hex.EncodeToString(b)
 }
 
 // adopt takes back a terminal the host kept running while the office was down; m.mu is held.
@@ -710,6 +768,8 @@ func (m *Manager) adopt(w *worker, a *pty.Adopted, saved *savedPty) {
 	}
 	w.screen = pty.NewScreen(a.Cols, a.Rows)
 	w.screen.Write([]byte(a.Snapshot))
+	// Scrollback and all: only what it prints from here on can say it's stuck on a login.
+	w.fresh = w.screen.Mark()
 	w.lastLines, w.dirty = nil, true
 	m.setTitle(w, a.Title)
 	if info.Status == "offline" {
@@ -719,7 +779,7 @@ func (m *Manager) adopt(w *worker, a *pty.Adopted, saved *savedPty) {
 		info.WaitingSince = saved.WaitingSince
 	}
 	m.follow(w, a.Proc, "")
-	if a.Busy && w.info.Kind == "agent" && deref((*string)(info.Provider)) == "claude" {
+	if ad := adapter(info); a.Busy && ad != nil && ad.Progress {
 		w.busy = true
 		m.onProgress(w, true)
 	}
@@ -749,6 +809,10 @@ func (m *Manager) follow(w *worker, proc pty.Proc, resumeSession string) {
 	proc.OnExit(func(x pty.Exit) {
 		m.mu.Lock()
 		defer m.mu.Unlock()
+		// Not for a run it has since replaced; one sent home has had its say already.
+		if w.proc == proc {
+			m.exited(w)
+		}
 		if w.proc != proc || m.workers[info.Id] != w {
 			return
 		}
@@ -767,7 +831,7 @@ func (m *Manager) follow(w *worker, proc pty.Proc, resumeSession string) {
 		}
 		// Resuming a conversation Claude no longer has exits before Claude ever starts: start a
 		// fresh one rather than leave the worker asleep.
-		if deref((*string)(info.Provider)) == "claude" && resumeSession != "" && info.Status == "starting" && !m.closing {
+		if a := adapter(info); a != nil && a.FreshIfResumeFails && resumeSession != "" && info.Status == "starting" && !m.closing {
 			n := info.Name
 			m.emit(func(e Events) { e.Toast(n+"'s last conversation couldn't be resumed — starting a fresh one", "warn") })
 			m.launch(w, "", "")
@@ -795,7 +859,8 @@ func (m *Manager) follow(w *worker, proc pty.Proc, resumeSession string) {
 		if info.Status != "starting" || w.proc != proc {
 			return
 		}
-		if hint := bootHint[deref((*string)(info.Provider))]; hint != "" && info.Kind == "agent" {
+		if a := adapter(info); a != nil && a.BootHint != "" {
+			hint := a.BootHint
 			w.bootBlocked = true
 			info.Activity = &hint
 			m.setStatus(w, "needs_input")
@@ -803,6 +868,31 @@ func (m *Manager) follow(w *worker, proc pty.Proc, resumeSession string) {
 			m.setStatus(w, "idle")
 		}
 	})
+}
+
+// checkBlocked: an agent can sit at its prompt without being usable, stuck on a first-run screen
+// or not signed in on this machine (providers.Adapter.Blocked). That needs a human, until the
+// screen moves on; m.mu is held.
+func (m *Manager) checkBlocked(w *worker) {
+	a := adapter(&w.info)
+	if a == nil || a.Blocked == nil || w.screen == nil {
+		return
+	}
+	s := w.info.Status
+	if s != "starting" && s != "idle" && !(w.bootBlocked && s == "needs_input") {
+		return
+	}
+	// Only this run's output counts: a "Not logged in" in the scrollback from before is old news.
+	blocked := a.Blocked(w.screen.TextFrom(w.fresh), s == "starting" || w.bootBlocked)
+	if blocked != "" && s != "needs_input" {
+		w.bootBlocked = true
+		w.info.Activity = &blocked
+		m.setStatus(w, "needs_input")
+	} else if blocked == "" && w.bootBlocked && s == "needs_input" {
+		w.bootBlocked = false
+		w.info.Activity = nil
+		m.setStatus(w, "idle")
+	}
 }
 
 // write puts a line of the office's own on a worker's screen and in its open terminals.
@@ -846,7 +936,7 @@ func (m *Manager) command(info *protocol.WorkerInfo) string {
 
 func (m *Manager) setTitle(w *worker, title string) {
 	clean := strings.TrimSpace(leadingNoise.ReplaceAllString(title, ""))
-	if re := titleNoise[deref((*string)(w.info.Provider))]; clean == "" || clean == deref(w.info.Title) || (re != nil && re.MatchString(clean)) {
+	if clean == "" || clean == deref(w.info.Title) || providers.TitleNoise(clean) {
 		return
 	}
 	w.info.Title = &clean
@@ -906,8 +996,8 @@ func (m *Manager) notePrompt(w *worker, prompt string) {
 		t := fallbackTask(clean)
 		w.info.Task = &t
 	}
-	if deref((*string)(w.info.Provider)) != "claude" {
-		return // the office names tasks for Claude's workers (ProviderAdapter.namesTasks)
+	if a := adapter(&w.info); a == nil || !a.NamesTasks {
+		return // the office names tasks for Claude's workers, and a custom --agent's
 	}
 	// "yes", "go ahead", "2": a reply within the same task.
 	if had && units(clean) < 16 {
@@ -966,7 +1056,7 @@ func (m *Manager) flushLoop() {
 			if w.screen == nil {
 				continue
 			}
-			if w.proc != nil && w.info.Kind == "agent" && deref((*string)(w.info.Provider)) == "claude" {
+			if a := adapter(&w.info); w.proc != nil && a != nil && a.Progress {
 				if busy := w.screen.Busy(); busy != w.busy {
 					w.busy = busy
 					m.onProgress(w, busy)
@@ -985,6 +1075,7 @@ func (m *Manager) flushLoop() {
 				continue
 			}
 			w.dirty = false
+			m.checkBlocked(w)
 			if f := w.screen.Frame(&w.lastLines); f != nil {
 				id := w.info.Id
 				m.emit(func(e Events) { e.Screen(id, f) })

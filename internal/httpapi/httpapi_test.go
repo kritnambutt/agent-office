@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -178,5 +180,34 @@ func TestGuessesAreRateLimited(t *testing.T) {
 	}
 	if res, _ := c.do("POST", "/api/login", `{"password":"hunter2"}`); res.StatusCode != 429 {
 		t.Fatalf("11th guess = %d", res.StatusCode)
+	}
+}
+
+func TestModelsComeFromTheProvidersOwnCLI(t *testing.T) {
+	bin := t.TempDir()
+	// A grok that lists two models, and a codex that can't list any.
+	if err := os.WriteFile(filepath.Join(bin, "grok"), []byte("#!/bin/sh\necho 'Available models:'\necho '  - grok-4.7'\necho '  * grok-4.6 (default)'\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(bin, "codex"), []byte("#!/bin/sh\necho secret >&2\nexit 1\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin)
+	_, srv := office(t)
+	c := newClient(t, srv)
+	if res, _ := c.do("GET", "/api/agents/grok/models", ""); res.StatusCode != 401 {
+		t.Fatalf("signed out: %d", res.StatusCode)
+	}
+	c.do("POST", "/api/login", `{"password":"hunter2"}`)
+	if res, body := c.do("GET", "/api/agents/grok/models", ""); res.StatusCode != 200 || body != `{"models":[{"id":"grok-4.7"},{"id":"grok-4.6"}]}` {
+		t.Fatalf("grok: %d %s", res.StatusCode, body)
+	}
+	if res, body := c.do("GET", "/api/agents/codex/models", ""); res.StatusCode != 502 || body != `{"error":"Could not load Codex models"}` {
+		t.Fatalf("codex: %d %s", res.StatusCode, body)
+	}
+	for _, path := range []string{"/api/agents/claude/models", "/api/agents/nope/models", "/api/agents/grok/models/x", "/api/agents/grok"} {
+		if res, body := c.do("GET", path, ""); res.StatusCode != 404 || body != `{"error":"Not found"}` {
+			t.Errorf("%s: %d %s", path, res.StatusCode, body)
+		}
 	}
 }

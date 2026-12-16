@@ -27,7 +27,7 @@ diff -ruN a/handlers.go b/handlers.go
 diff -ruN a/office.go b/office.go
 --- a/office.go
 +++ b/office.go
-@@ -0,0 +1,89 @@
+@@ -0,0 +1,99 @@
 +package vt
 +
 +import (
@@ -109,7 +109,17 @@ diff -ruN a/office.go b/office.go
 +	}
 +	last := s.lines[len(s.lines)-1]
 +	s.lines = s.lines[:len(s.lines)-1]
++	s.pushed--
 +	return last
++}
++
++// Pushed is how many lines the main screen has ever pushed to its scrollback, less those taken back:
++// a line's number counted that way stays the same as old lines drop off the top.
++func (e *Emulator) Pushed() int {
++	if sb := e.Scrollback(); sb != nil {
++		return sb.pushed
++	}
++	return 0
 +}
 +
 +// VerticalMargins are the active screen's scroll region, rows top to bottom (exclusive).
@@ -152,6 +162,26 @@ diff -ruN a/screen.go b/screen.go
  		for i := range n {
  			s.scrollback.pushRow(s.buf.Lines[y+i], s.used[y+i])
  		}
+diff -ruN a/scrollback.go b/scrollback.go
+--- a/scrollback.go
++++ b/scrollback.go
+@@ -19,6 +19,8 @@
+ 	lines    []uv.Line
+ 	head     int
+ 	maxLines int
++	// pushed counts every line pushed, less those taken back (office.go).
++	pushed int
+ }
+ 
+ // NewScrollback creates a new scrollback buffer with the given maximum number of lines.
+@@ -46,6 +48,7 @@
+ 	if s == nil || s.maxLines <= 0 {
+ 		return
+ 	}
++	s.pushed++
+ 
+ 	// Trim trailing empty cells. This helps with wrapping and window
+ 	// resizing.
 diff -ruN a/utf8.go b/utf8.go
 --- a/utf8.go
 +++ b/utf8.go

@@ -27,8 +27,9 @@ matches it.
 | What the welcome says about parts not ported yet (workers, queue, boards, usage, limits, the settings, the dog, the cars…) | Each as a new office has it (`internal/office/later.go`), until its part is ported |
 | Workers' terminals: the host process that keeps them running across restarts (`agent-office ptyhost`), the office's side of it, and the copy of each screen a browser is shown | Ported (`internal/pty`). The Go and Node offices and hosts speak the same messages, so a terminal started under one office carries on under the other |
 | Workers (below): hiring an agent or a shell at a desk, its terminal and screen, typing and prompting, sending it home, naming its task, and keeping every worker across a restart (`workers.json`) | Ported (`internal/workers`) |
-| What the providers add to a worker (each CLI's own flags, hooks, settings, usage), worktrees and pull requests, the board agents, meetings, the queue | Not yet: with providers, hooks, the event log and GitHub. Hiring with a worktree says so |
-| Everything else: hooks, MCP servers, files, docs, models, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
+| Providers (below): each CLI's own command line, settings and hooks files, model and effort checks, the model lists (`/api/agents/<provider>/models`), a worker that says it can't be used, and the hook helpers (`agent-office hook`) | Ported (`internal/providers`), except `dsh`, which talks ACP and comes next. Hiring it says so |
+| Worktrees and pull requests, the board agents, meetings, the queue, usage | Not yet: with hooks, the event log and GitHub. Hiring with a worktree says so |
+| Everything else: the hook route the helpers post to, MCP servers, files, docs, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
 
 ### Trying it
 
@@ -165,15 +166,15 @@ their messages: `worker.spawn`, `.resume`, `.kill`, `.attach`, `.detach`, `.prom
 `.typing` and `.resize`. Each floor has its own terminal host, as in the Node office. What it does:
 
 - Hires at a desk (not one of the back office's until it's built, nor a board agent's kiosk or the
-  meeting table), names the worker and gives it a colour, and starts the provider's CLI, or a login
-  shell for a shell worker. Claude gets `--model`, `--effort`, `--resume` and the prompt after `--`;
-  the other providers get the prompt, until their adapters are ported. A CLI not on the office's
-  PATH starts through a login shell, as in the Node office.
+  meeting table), names the worker and gives it a colour, and starts the provider's CLI with the
+  command line its adapter makes (Providers, below), or a login shell for a shell worker. A CLI not
+  on the office's PATH starts through a login shell, as in the Node office.
 - Mirrors each screen to the floor (`screen` frames, changed rows every 250 ms and the whole screen
   every 8 s), sends a terminal's output to whoever has it open, and a snapshot to anyone who fell
   behind once they catch up.
-- Follows Claude's OSC 9;4 busy reports and terminal title, and marks a Claude worker that stays
-  quiet 12 s after starting as needing input (a trust or login prompt).
+- Follows a provider's OSC 9;4 busy reports and terminal title, marks a Claude worker that stays
+  quiet 12 s after starting as needing input (a trust or login prompt), and one whose screen says it
+  can't be used (signed out, out of credit) as needing a human, with the reason.
 - Names its task with `claude -p` and Haiku (`src/server/tasks.ts`), with the prompt as the label
   until then.
 - Saves `workers.json` in the Node office's format. On a restart (SIGTERM) the terminals keep
@@ -185,6 +186,38 @@ their messages: `worker.spawn`, `.resume`, `.kill`, `.attach`, `.detach`, `.prom
 Its contract scenario (`workers`) plays on both offices. A terminal snapshot is compared by the text
 it shows: the two offices write the same screen in different escape sequences, and the Go one's are
 checked against xterm.js in `tests/go-pty.test.ts`.
+
+## Providers
+
+`internal/providers` is `src/server/agents/` and `src/server/models.ts`: one adapter per provider,
+registered in the Node office's order, which the workers manager asks how to start a worker.
+
+| Provider | What its adapter does |
+| --- | --- |
+| `claude` | Writes `claude-hooks.json` (the hooks and the read-only MCP tools it may use) and passes it with `--settings`, then `--model`, `--effort`, `--disallowedTools` at the queue's station, `--resume`, and the prompt after `--` |
+| `codex` | Its hooks as `-c hooks.<Event>=…`, `--model` and the effort, `--no-alt-screen`, `resume <session>`, and a token of its own for each start |
+| `antigravity` (`agy`) | Adds the office's entries to the folder's `.agents/hooks.json` while one of its workers runs there and takes them out after (kept out of git), then `--model`, `--effort`, `--conversation`, `--prompt-interactive` |
+| `cursor` | The same with `.cursor/hooks.json`, keeping the file's own indent; `--trust`, `--resume=` or `--model` |
+| `opencode` | A plugin file and `OPENCODE_CONFIG_CONTENT` merged with yours; `mini --standalone` for version 2 |
+| `grok`, `muse` | A home of their own under the data folder with the hooks in it, linked to your sign-in |
+| `pi` | Its extension file and a sessions folder per worker |
+| `gemini`, `custom` | The model and the prompt; a custom command as you wrote it |
+| `dsh` | Talks ACP, not a terminal: comes next, and hiring it says so for now |
+
+`testdata/node.json` holds what the Node adapters make for 34 launches, the folder `hooks.json`
+steps and the hook helpers' posts and answers (`node --import tsx scripts/go-provider-vectors.ts`
+writes it again), and the Go adapters are tested against it.
+
+The Node office runs a `.cjs` helper for each provider's hooks. The Go binary is its own helper:
+`agent-office hook <provider> <event>` reads the hook's JSON, trims it the same way and posts it to
+the office, so a Go office needs no Node. Antigravity's `hooks.json` is shared with the Node office
+and names `$AGENT_OFFICE_NODE "$AGENT_OFFICE_AGY_HOOK"`, so the Go office points those at `/bin/sh`
+and a two-line script that runs the binary. Until the office's hook route is ported (next, with the
+MCP servers) it doesn't set `AGENT_OFFICE_HOOK_URL`, and the helpers do nothing.
+
+The model lists come from each CLI (`opencode models --verbose`, `grok models`, `codex debug models`,
+`cursor-agent models`), kept a minute and served stale while a new one loads, and the last good list
+is kept if the CLI fails.
 
 ## The libraries
 
@@ -248,7 +281,8 @@ for every real one, so nothing reaches the network or a real agent. The recordin
 | `presence` | two people come in, walk, stop, wave, chat, change name and look, say what they're doing, turn the voice on, send a message the office doesn't know, leave | Passes |
 | `floors` | riding the elevator to the other floor and back (to a spot), a floor that isn't there, up to the roof, moving the workspace folder and back, one that isn't a full path, coming back to a floor that has gone | Passes |
 | `desk-signs` | hanging a sign over a desk and taking it down | With the 3D office's part |
-| `workers` | hiring a worker (the fake agent), opening its terminal, typing into it, closing it, sending it home | With the workers |
+| `workers` | hiring a worker (the fake agent), opening its terminal, typing into it, closing it, sending it home | Passes |
+| `providers` | a model and an effort a provider doesn't take, hiring Codex and Gemini with a model, a provider's model list that fails and one that has none, sending them home | Passes |
 
 What changes from run to run is normalized away before comparing: ids become `<id1>`, `<id2>`... in
 the order they're first seen, times become one fixed time, the throwaway home becomes `<home>`, and
@@ -287,9 +321,12 @@ These need CLIs and accounts the cloud machine doesn't have:
 
   Add `--keys keys.json` to send keys (a list of `[delay ms, text]`) and `--wait ms` to keep
   recording after the last one. Check a recording holds nothing private before committing it.
+- **Hiring, talking to and sending home each provider you have installed** (checkpoint B), on the
+  Go office (`make build-go`, then `dist/go/agent-office --port 3100`): at least Codex, OpenCode and
+  Cursor. The adapters are checked against the Node ones here, but not against the real CLIs.
 - **Whether Antigravity's `PreToolUse` hook can rewrite a command.** This decides whether the token
-  filter (PR 17) works for `agy` through its hook or only through the PATH shim. It is checked in
-  PR 16, where the office's `agy` hooks are written.
+  filter (PR 17) works for `agy` through its hook or only through the PATH shim. It can be checked
+  now: the Go office writes the `agy` hooks since PR 7.
 
 ## What comes next
 
@@ -298,5 +335,6 @@ PR 3 added the generated message types and the contract tests (above). From here
 harness first: commanding agents (terminals, workers and their providers, the event log, swarms,
 skills, the desktop app) before the 3D office's own features, which come last. Each part runs the
 contract scenarios that cover it on the Go office as it lands. PR 5 brought in the emulator copy,
-its patches and the recordings as the PTY host's tests, and the spike folder went. Next come the
-workers, which run their terminals through it.
+its patches and the recordings as the PTY host's tests, and the spike folder went. PR 6 brought the
+workers and PR 7 their providers. Next comes `dsh` over ACP, then the hook route, the MCP servers and
+the project, which turn the providers' hooks into what the office shows.

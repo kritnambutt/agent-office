@@ -16,6 +16,8 @@ every change from upstream except `xterm_width.go`:
 - Switching to the alternate screen leaves the cursor where it was.
 - `office.go`: what the office's snapshots read (modes, the main screen behind the alternate one),
   no scrollback on the alternate screen, and resizing the way xterm.js does where rows change.
+- The scrollback counts the lines ever pushed to it (`Pushed`), so a line can be told by number as
+  old ones drop off the top, as an xterm.js marker is.
 
 To take a newer upstream: copy its `.go` files and `LICENSE` here, `patch -p1 < office.patch`, run
 `node --import tsx scripts/gen-go-pty.ts` and `go test ./internal/pty/...`.
