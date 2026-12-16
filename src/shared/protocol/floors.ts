@@ -93,6 +93,19 @@ export interface RepoChoice {
   pushedAt?: string;
 }
 
+/** A folder in the elevator's folder picker (see floor.browse). */
+export interface FolderEntry {
+  name: string;
+  /** Where it is on the office's machine, as floor.add takes it: ~/… under the home folder. */
+  path: string;
+  /** A git checkout of its own, so it can be a floor. */
+  checkout?: boolean;
+  /** owner/name, when its origin is on GitHub. */
+  repo?: string;
+  /** The floor it already is. */
+  floor?: string;
+}
+
 /** Everything that belongs to the floor you're on: sent when you walk in, and when you change floors. */
 
 export interface FloorView {
@@ -141,6 +154,8 @@ export type FloorClientMsg =
   | { t: 'floor.cancel'; floor: string }
   /** Take a floor off the building (admins only). Its checkout stays on disk; everyone on it rides to another floor. */
   | { t: 'floor.remove'; floor: string }
+  /** The folders in a folder on the office's machine (admins only), for picking projects in it; none is the home folder. Answered with `floor.folders`. */
+  | { t: 'floor.browse'; dir?: string }
   /** Where new floors are cloned from now on (admins only); '' goes back to the default. */
   | { t: 'floor.projectsDir'; dir: string };
 
@@ -157,6 +172,8 @@ export type FloorServerMsg =
   | { t: 'floors'; floors: FloorInfo[] }
   /** Sent to whoever asked. */
   | { t: 'floor.repos'; repos: RepoChoice[]; error?: string }
+  /** Sent to whoever asked (floor.browse): the folders in `dir`, and the one it's in. */
+  | { t: 'floor.folders'; dir: string; parent?: string; folders: FolderEntry[]; error?: string }
   /** Sent to whoever asked for the floor, once it's cloned (or couldn't be). */
   | { t: 'floor.added'; repo: string; floor?: string; error?: string }
   /** The projects folder moved (see floor.projectsDir). */

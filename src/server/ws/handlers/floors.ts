@@ -3,6 +3,7 @@
 import type { FloorClientMsg } from '../../../shared/protocol.js';
 import { isLocalPath } from '../../../shared/floors.js';
 import { ROOF } from '../../../shared/rooftop.js';
+import { listFolders } from '../../folders.js';
 import { arrivalSpot, str } from '../../office/input.js';
 import type { HandlerMap, ViewPieces } from './types.js';
 
@@ -23,6 +24,15 @@ export const floorHandlers = {
     void ctx.building.repos(msg.refresh === true).then(
       (repos) => ctx.sendTo(c, { t: 'floor.repos', repos }),
       (err: Error) => ctx.sendTo(c, { t: 'floor.repos', repos: [], error: `Couldn't list your repositories with gh: ${err.message}` }),
+    );
+  },
+  'floor.browse'(ctx, c, msg) {
+    const dir = typeof msg.dir === 'string' ? str(msg.dir, 1024) : '';
+    // It shows what's on the office's machine: admins look, as they pick folders to make floors.
+    if (!ctx.meOf(c.accountId).admin) return ctx.sendTo(c, { t: 'floor.folders', dir, folders: [], error: 'Only admins can look through the folders on this machine' });
+    void listFolders(dir, ctx.building.list()).then(
+      (r) => ctx.sendTo(c, { t: 'floor.folders', ...r }),
+      (err: Error) => ctx.sendTo(c, { t: 'floor.folders', dir, folders: [], error: err.message }),
     );
   },
   'floor.add'(ctx, c, msg) {

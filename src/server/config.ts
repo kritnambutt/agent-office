@@ -84,8 +84,9 @@ pick one of the repositories your \`gh\` login can see, and the office clones it
 into the projects folder as a new floor. Workers, terminals, boards and the
 task queue on a floor all belong to that floor's checkout.
 
-The first time it starts in a terminal with no floors, it walks you through
-where projects are cloned, signing the GitHub CLI in, and your first project.
+It asks nothing as it starts. With no floors yet, the office opens on its
+elevator: type a project's folder (~/code/app) to use it as it is, or pick a
+repository to clone. agent-office setup does the same from the terminal.
 
 Started from anywhere, the office keeps its data in --home. Given a [dir] (or
 started in a project where an office already ran), it keeps its data in

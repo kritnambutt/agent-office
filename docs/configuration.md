@@ -6,7 +6,7 @@ Back to the [README](../README.md).
 
 The office keeps its data in `~/agent-office` (`--home` or `AGENT_OFFICE_HOME` to move it) and clones projects next to it, as `~/agent-office/<owner>/<repo>`. To clone them somewhere else, like `~/Workspace`, an admin picks the **Workspace folder** in ⚙️ Settings → **🏢 Building** (or start with `--projects` or `AGENT_OFFICE_PROJECTS`). Floors you already have stay where they are, and a checkout of the same repository that's already in the new folder is used as it is. The building's map is in `~/agent-office/.agent-office/map.json`, and maps of your own go in `~/agent-office/.agent-office/maps/` (see [Maps](maps.md)). The list of floors is `~/agent-office/.agent-office/floors.json`, and each account's own Claude and GitHub sign-ins are in `~/agent-office/.agent-office/homes/<account>/` (revoking the account deletes them). Each floor keeps its workers, chat, queue, terminals, pictures and worktrees in the office's folder, `~/agent-office/.agent-office/floors/<floor>/` (named after the project), so nothing of the office's goes in your project and one folder holds all of it. Floors added before that, and the project the office was started in, keep theirs in their checkout's `.agent-office/`, as they always have.
 
-Already have the project on this machine, wherever it is? Type its folder in the elevator instead of a repository (`~/code/my-app`, admins only), or `agent-office setup --local ~/code/my-app`: that checkout becomes a floor as it is, with nothing cloned or moved, and its workers' worktrees go in the office's folder. Projects spread over several folders each become a floor this way. A checkout of a repository that's already where the workspace folder would clone it is used as it is too. You can still start the office in a project, `agent-office ~/code/my-project`: that project becomes a floor, and the office keeps its data in `~/code/my-project/.agent-office` as it did before there were floors. An office that already ran in a project carries on in it when you start `agent-office` there again. An admin can take that project off the building in the elevator like any other floor.
+Already have the project on this machine, wherever it is? Press **📂 Choose folders** in the elevator (admins only), go to the folder it's in and tick it (tick several to add them all at once), or run `agent-office setup --local ~/code/my-app`: that checkout becomes a floor as it is, with nothing cloned or moved, and its workers' worktrees go in the office's folder. Projects spread over several folders each become a floor this way. A checkout of a repository that's already where the workspace folder would clone it is used as it is too. You can still start the office in a project, `agent-office ~/code/my-project`: that project becomes a floor, and the office keeps its data in `~/code/my-project/.agent-office` as it did before there were floors. An office that already ran in a project carries on in it when you start `agent-office` there again. An admin can take that project off the building in the elevator like any other floor.
 
 ## Command line
 
@@ -39,8 +39,8 @@ agent-office [dir] [options]
 
 agent-office setup [--projects <dir>] [--project <owner/repo>]... [--local <dir>]... [--home <dir>]
 
-  The first-start walkthrough again: the workspace folder, projects already on
-  this machine, GitHub sign-in and repositories to clone as floors. --local <dir>
+  Adding floors from the terminal instead of the elevator: the workspace folder,
+  projects already on this machine, GitHub sign-in and repositories to clone. --local <dir>
   makes the git checkout in <dir> a floor as it is (repeat it for more). With
   --projects / --project / --local it asks nothing.
   Run it while the office is stopped.

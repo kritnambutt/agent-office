@@ -5,10 +5,12 @@ import { ROOF, ROOF_NAME } from '../../shared/rooftop';
 import type { Net } from '../net';
 import { store } from '../state';
 import { h, openModal, timeAgo, toast, type Modal } from './dom';
+import { openFolderPicker, routeFolderPickerMessage } from './folderpicker';
 import { confirmDialog } from './prompt';
 
-// The elevator's panel: a button for every floor (every project), and "add a project", which clones
-// one of the repositories the office's gh login can see and makes it a new floor. The first time
+// The elevator's panel: a button for every floor (every project), and "add a project": admins pick
+// folders on the office's machine that are checkouts already (the folder picker), or anyone clones
+// one of the repositories the office's gh login can see, and each becomes a new floor. The first time
 // the office runs there are no floors, and this is where you start. Admins can take a floor off the
 // building here too; its checkout stays on disk. Under the floors, it goes down to the garage.
 
@@ -38,6 +40,7 @@ const addedWaiters = new Set<(msg: Extract<ServerMsg, { t: 'floor.added' }>) => 
 
 /** Main feeds server messages through here, so a panel waiting on its clone hears back. */
 export function routeElevatorMessage(msg: ServerMsg) {
+  routeFolderPickerMessage(msg);
   if (msg.t !== 'floor.added') return;
   let heard = false;
   for (const fn of addedWaiters) heard = fn(msg) || heard;
@@ -76,11 +79,29 @@ export function openElevator(opts: ElevatorOptions): void {
 
   const floorsEl = h('div.floors');
   const addEl = h('div.add');
-  const input = h('input', { type: 'text', placeholder: 'Search your repositories, type owner/name, or a folder like ~/code/app', 'aria-label': 'Repository', autocomplete: 'off', spellcheck: 'false' }) as HTMLInputElement;
+  const input = h('input', { type: 'text', placeholder: 'Search your repositories, or type owner/name', 'aria-label': 'Repository', autocomplete: 'off', spellcheck: 'false' }) as HTMLInputElement;
   const listEl = h('div.repo-list', { role: 'listbox', 'aria-label': 'Repositories' });
   const statusEl = h('div');
   const addBtn = h('button.btn.primary', { type: 'button' }, '🛗 Add floor');
   const refreshBtn = h('button.btn', { type: 'button', title: 'Ask GitHub for the list again' }, '↻');
+  const pickRow = h('div.add-btns');
+  /** Admins pick projects already on the office's machine, by folder. */
+  const folderBtn = () => {
+    const b = h('button.btn.pick-folders', { type: 'button', title: 'Pick projects already checked out on the office’s machine: nothing is cloned' }, '📂 Choose folders');
+    b.addEventListener('click', pickFolders);
+    return b;
+  };
+  const pickFolders = () =>
+    openFolderPicker({
+      net,
+      watchAdded: (fn) => (addedWaiters.add(fn), () => addedWaiters.delete(fn)),
+      // Nowhere to be yet: ride to the first one. Otherwise they're on the list here.
+      done: (floors) => {
+        if (store.floor || !floors.length || !current) return;
+        modal.close();
+        opts.ride(floors[0]);
+      },
+    });
   const close = h('button.btn.close', { type: 'button', 'aria-label': 'Close', title: 'Close (Esc)' }, '✕');
 
   // Where clones go. Admins can move it right here: the first project is when it matters.
@@ -263,11 +284,13 @@ export function openElevator(opts: ElevatorOptions): void {
         renderAdd();
         setTimeout(() => input.focus(), 0);
       });
-      addEl.replaceChildren(open);
+      addEl.replaceChildren(h('div.add-btns', {}, open, store.me.admin ? folderBtn() : null));
       addBtn.classList.add('hidden');
       return;
     }
     addBtn.classList.remove('hidden');
+    pickRow.replaceChildren(...(store.me.admin ? [folderBtn(), h('span.or', {}, 'pick projects already on this machine, or clone one of your repositories below')] : []));
+    pickRow.classList.toggle('hidden', !store.me.admin);
     const r = store.repos;
     const q = filter.trim().toLowerCase();
     const local = isLocalPath(filter) ? filter.trim() : undefined;
@@ -304,6 +327,7 @@ export function openElevator(opts: ElevatorOptions): void {
       built = true;
       addEl.replaceChildren(
         h('h3', {}, setup && !store.floors.length ? 'Pick your first project' : '➕ Add a project'),
+        pickRow,
         h('div.repo-search', {}, input, refreshBtn),
         listEl,
         statusEl,
@@ -393,7 +417,7 @@ export function openElevator(opts: ElevatorOptions): void {
         {},
         store.floors.length
           ? 'Every project is a floor of this building. Pick a floor to ride to, or add another project.'
-          : "Every project is a floor of this building, and it doesn't have any yet. Pick one of your repositories: the office clones it and it becomes the first floor.",
+          : "Every project is a floor of this building, and it doesn't have any yet. Choose the folders of projects already on this machine to use them as they are, or pick one of your repositories for the office to clone.",
       )
     : null;
   const el = h(
