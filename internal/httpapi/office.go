@@ -3,6 +3,7 @@
 package httpapi
 
 import (
+	"context"
 	"io/fs"
 	"net/http"
 	"path/filepath"
@@ -25,6 +26,11 @@ type Office struct {
 	OfficeName string
 	// Models are the models each provider's own CLI lists, for the ones that list them.
 	Models map[string]*providers.Catalogue
+	// Journals are the open floors' event logs, for replaying; the live office sets it.
+	Journals func() []Journal
+
+	done context.Context
+	stop context.CancelFunc
 }
 
 // New is an office for cfg, serving the client bundle public.
@@ -44,8 +50,14 @@ func New(cfg *config.Config, public fs.FS) *Office {
 		}
 		return command
 	}
-	return &Office{Cfg: cfg, Accounts: acc, Auth: auth.New(cfg.Verifier, cfg.Salt, cfg.Secret, acc), Public: public, OfficeName: name, Models: providers.Catalogues(cli, cfg.Dir)}
+	done, stop := context.WithCancel(context.Background())
+	return &Office{Cfg: cfg, Accounts: acc, Auth: auth.New(cfg.Verifier, cfg.Salt, cfg.Secret, acc), Public: public, OfficeName: name, Models: providers.Catalogues(cli, cfg.Dir), done: done, stop: stop}
 }
+
+// Close ends what the routes keep open (the replay streams), as the office closes.
+func (o *Office) Close() { o.stop() }
+
+func (o *Office) closing() context.Context { return o.done }
 
 // Handler answers every HTTP request the office takes.
 func (o *Office) Handler() http.Handler { return o.handler(Routes) }

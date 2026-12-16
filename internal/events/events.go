@@ -21,7 +21,7 @@ type Kind string
 
 const (
 	// From the office.
-	Hire   Kind = "hire"   // a worker was hired: by, provider, text (its first prompt), status (agent or shell)
+	Hire   Kind = "hire"   // a worker was hired: by, name, provider, text (its first prompt), status (agent or shell)
 	Ask    Kind = "ask"    // someone sent it a prompt from the office: by, text
 	Resume Kind = "resume" // it was started again, carrying on its session
 	Exit   Kind = "exit"   // its program ended: text (the exit code)
@@ -77,7 +77,9 @@ type Event struct {
 	Status  string          `json:"status,omitempty"`
 	Rule    string          `json:"rule,omitempty"`
 	By      string          `json:"by,omitempty"`
-	Usage   *protocol.Usage `json:"usage,omitempty"`
+	// Name is the worker's name, on its hire: what a replay calls it once it has gone home.
+	Name  string          `json:"name,omitempty"`
+	Usage *protocol.Usage `json:"usage,omitempty"`
 }
 
 // SetArgs keeps v as the event's arguments: secrets out, cut at MaxField.

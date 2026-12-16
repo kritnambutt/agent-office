@@ -32,6 +32,7 @@ matches it.
 | Usage (below): reading what each worker spends off its transcript (Claude Code, a custom `--agent`) or rollout (Codex), the prices per model, and the office's ledger (`usage.json`: all time and per day, 90 days kept, the daily `--budget` and `--budget-pause`) | Ported (`internal/usage`, `internal/workers/usage.go`) |
 | The event log (below): what every worker does, a JSON line per event in `events/<worker>.jsonl`, each CLI's hooks in one vocabulary | New in the Go office (`internal/events`); the Node office has none |
 | The guard (below): rules in `guard.json` checked before a worker's tool call runs, answered in each CLI's own terms | New in the Go office (`internal/guard`) |
+| Replay (below): `/api/replay` (the workers with a log, a page of one, and one followed live) and the page at `/replay` that scrubs back through a worker's log | New in the Go office (`internal/httpapi/routes_replay.go`, `src/client/replay.ts`). The Node office serves the page, which says it needs the Go one |
 | Worktrees and pull requests, the board agents, meetings, the queue | Not yet: with the swarm and GitHub. Hiring with a worktree says so |
 | The floor's workers for the agents (below): `agent-office office-workers` on every worker's PATH, the same as an MCP server for Claude Code, Codex and OpenCode, and `/office/workers` on the hook server (list, hire, send home, tell) | Ported (`internal/officeworkers`, `internal/office/officeworkers.go`). Saying which pull request is a worker's (`/pr`) and sending home everyone whose work merged wait for GitHub; a hire gets no worktree until worktrees come |
 | Everything else: the board agents' routes on the hook server (`/office/queue`, `/office/project`), files, docs, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
@@ -321,6 +322,32 @@ the contract tests hold the two offices to the same messages; it is read from th
 is cut out (step 16). `internal/events/testdata/convert.json` is what every hook in the workers'
 recorded runs (`internal/workers/testdata/hooks.json`, each CLI's) becomes.
 
+### Replay
+
+What a worker did can be gone back over at `/replay` (⏪ on the 2D view's bar), off its floor's event
+log. The page lists the floors and, on each, the workers with a log (the one written to last first,
+up to 200), at work now or sent home. Pick one and its whole log is loaded (up to 50,000 events);
+then scrub back through it, step it one event at a time (← →, Home, End), or play it back
+(Space) at 1 to 64 times the speed it happened, with no wait between two events longer than 1.5 s.
+With "Follow live" on, a worker still at work streams its new events in as they're written. Beside
+the list of events, the worker as it was at the one you're on: what it was doing and for how long
+(working, waiting on someone, ready, stopped, sent home), the prompt and who gave it, what it was
+asking for, the tools it had running and its subagents, the last thing that went wrong, and what it
+had done and spent so far (turns, tool calls, failures, model calls, tokens, cost, the guard's
+decisions, models). A strip above the scrubber shows those stretches along the whole log. All of
+that is folded from the log by `src/client/replay/timeline.ts`, which keeps every 256th moment so
+going back and forth in a long log stays quick.
+
+| Route (signed in) | Answers |
+|---|---|
+| `GET /api/replay` | `{floors: [{id, name, workers: [{id, name, provider, live, since, last, bytes}]}]}` |
+| `GET /api/replay/<floor>/<worker>?after=<seq>&since=<ms>&until=<ms>&limit=<n>` | a page of its log, `{events, skipped, more}`: up to `limit` (1000 unless asked, at most 5000) events after `after`, at or after `since` and before `until`; read the next page from the last `seq` |
+| `GET /api/replay/<floor>/<worker>/stream?after=<seq>` | server-sent events: each event after `after` (or the browser's `Last-Event-ID` when it reconnects), then each new one as it's written (`id` is its `seq`), with a ping every 20 s; it ends when the office closes |
+
+A worker's hire now carries its `name`, so a replay can call it by name once it has gone home.
+Playing a worker's moves back in the 3D office itself comes with the office's part of the port
+(step 17), and a GIF of a stretch of the log next (9f).
+
 ### The guard
 
 `internal/guard` checks a worker's tool calls before they run, against rules in `guard.json`: the
@@ -516,4 +543,5 @@ which turns the providers' hooks into what the office shows, and the floor's wor
 (`office-workers` and its MCP server on `/office/workers`). The board agents' `/office/queue` and
 `/office/project` come with the queue and swarms (step 11). Step 9 started with usage: what each
 worker spends, read off its transcript, and the office's ledger and budget, then the event log
-(`internal/events`) and the guard (`internal/guard`). Replay and the token panel come next in it.
+(`internal/events`), the guard (`internal/guard`) and replay (`/replay`). A GIF of a stretch of a
+replay and the token panel come next in it.

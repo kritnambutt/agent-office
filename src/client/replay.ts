@@ -1,0 +1,316 @@
+// The replay page (/replay): what one worker did, event by event, off its floor's event log (the Go
+// office's internal/events). Pick a floor and a worker, then scrub back through its log, step it, or
+// play it back; with "Follow live" on, new events come in as the worker works. What the worker was
+// doing at each event (its prompt, the tools it had running, its subagents, what it had spent) is
+// folded from the log by replay/timeline.ts. Playing the worker's moves back in the 3D office comes
+// with the office's own part of the port (step 17).
+
+import { $, clip, h, timeAgo, toast } from './ui/dom';
+import { argsLine, describe, short, Timeline, type Doing, type Moment, type ReplayEvent } from './replay/timeline';
+
+interface ReplayWorker {
+  id: string;
+  name: string;
+  provider?: string;
+  live: boolean;
+  since?: number;
+  last: number;
+}
+interface ReplayFloor {
+  id: string;
+  name: string;
+  workers: ReplayWorker[];
+}
+
+/** The most events the page loads of one log. */
+const MAX_EVENTS = 50_000;
+/** How many events the list shows around the one you're at. */
+const AROUND = 120;
+/** The longest and shortest wait between two events played back (ms). */
+const LONGEST = 1500;
+const SHORTEST = 40;
+
+const DOING: Record<Doing, string> = { new: 'not started', working: 'working', waiting: 'waiting on someone', idle: 'ready', stopped: 'stopped', home: 'sent home' };
+const ICON: Partial<Record<ReplayEvent['kind'], string>> = {
+  hire: '🧑‍💼', ask: '💬', prompt: '💬', resume: '🔁', exit: '⏹', home: '🏠', usage: '🪙', guard: '🛡',
+  'session.start': '🚪', 'session.end': '🚪', 'tool.start': '🔧', 'tool.end': '✔', permission: '✋', notify: '🔔',
+  'subagent.start': '👥', 'subagent.stop': '👥', 'turn.end': '🏁', 'turn.fail': '❌', interrupt: '⛔', compact: '🗜',
+  'step.start': '🧠', 'step.end': '🧠', status: 'ℹ', error: '❗',
+};
+
+const params = new URLSearchParams(location.search);
+let floors: ReplayFloor[] = [];
+let floorId = params.get('floor') ?? '';
+let workerId = params.get('worker') ?? '';
+let timeline = new Timeline();
+let index = -1;
+let playing: ReturnType<typeof setTimeout> | null = null;
+let stream: EventSource | null = null;
+/** Bumped on every pick, so a load still running for the last one drops what it gets. */
+let loading = 0;
+
+const floorSel = $('floor') as HTMLSelectElement;
+const workerSel = $('worker') as HTMLSelectElement;
+const scrub = $('scrub') as HTMLInputElement;
+const live = $('live') as HTMLInputElement;
+const speed = $('speed') as HTMLSelectElement;
+
+function note(text: string): void {
+  $('note').textContent = text;
+  $('note').classList.toggle('hidden', !text);
+}
+
+async function getJSON<T>(url: string): Promise<{ status: number; body?: T }> {
+  const res = await fetch(url, { credentials: 'same-origin' });
+  if (res.status === 401) {
+    location.href = `/login?next=${encodeURIComponent(location.pathname + location.search)}`;
+    return { status: 401 };
+  }
+  return { status: res.status, body: res.ok ? ((await res.json()) as T) : undefined };
+}
+
+async function loadFloors(): Promise<void> {
+  const { status, body } = await getJSON<{ floors: ReplayFloor[] }>('/api/replay');
+  if (status === 404) {
+    note('Replay reads the event log the Go office keeps of every worker. This office keeps none: start it with the Go build (make build-go).');
+    return;
+  }
+  if (!body) {
+    note(`Couldn't load the workers (${status}).`);
+    return;
+  }
+  floors = body.floors;
+  if (!floors.some((f) => f.id === floorId)) floorId = floors.find((f) => f.workers.length)?.id ?? floors[0]?.id ?? '';
+  floorSel.replaceChildren(...floors.map((f) => h('option', { value: f.id, selected: f.id === floorId }, `${f.name} (${f.workers.length})`)));
+  fillWorkers();
+}
+
+function fillWorkers(): void {
+  const floor = floors.find((f) => f.id === floorId);
+  const workers = floor?.workers ?? [];
+  if (!workers.some((w) => w.id === workerId)) workerId = workers[0]?.id ?? '';
+  workerSel.replaceChildren(
+    ...workers.map((w) => h('option', { value: w.id, selected: w.id === workerId }, `${w.live ? '🟢' : '⚪'} ${w.name} · ${timeAgo(w.last)}`)),
+  );
+  workerSel.disabled = !workers.length;
+  if (!workers.length) {
+    note(floor ? `Nobody on ${floor.name} has done anything yet.` : 'There are no floors open.');
+    $('player').classList.add('hidden');
+    return;
+  }
+  void openWorker();
+}
+
+/** Loads the picked worker's whole log, a page at a time, then follows it if asked to. */
+async function openWorker(): Promise<void> {
+  const mine = ++loading;
+  pause();
+  stream?.close();
+  stream = null;
+  timeline = new Timeline();
+  index = -1;
+  history.replaceState(null, '', `/replay?floor=${encodeURIComponent(floorId)}&worker=${encodeURIComponent(workerId)}`);
+  note('Loading…');
+  const base = `/api/replay/${encodeURIComponent(floorId)}/${encodeURIComponent(workerId)}`;
+  for (;;) {
+    const { body } = await getJSON<{ events: ReplayEvent[]; more: boolean }>(`${base}?after=${timeline.lastSeq}&limit=5000`);
+    if (mine !== loading) return;
+    if (!body) {
+      note("Couldn't load that worker's log.");
+      return;
+    }
+    timeline.add(body.events);
+    if (!body.more) break;
+    if (timeline.length >= MAX_EVENTS) {
+      toast(`Showing the first ${MAX_EVENTS.toLocaleString()} events of a long log`, 'warn');
+      break;
+    }
+  }
+  note('');
+  $('player').classList.remove('hidden');
+  index = timeline.length - 1;
+  render();
+  follow();
+}
+
+/** Opens the stream of new events when "Follow live" is on and the worker is still at work. */
+function follow(): void {
+  stream?.close();
+  stream = null;
+  const worker = floors.find((f) => f.id === floorId)?.workers.find((w) => w.id === workerId);
+  if (!live.checked || !worker?.live || timeline.length >= MAX_EVENTS) return;
+  const url = `/api/replay/${encodeURIComponent(floorId)}/${encodeURIComponent(workerId)}/stream?after=${timeline.lastSeq}`;
+  const mine = loading;
+  stream = new EventSource(url);
+  stream.onmessage = (msg) => {
+    if (mine !== loading) return;
+    const atEnd = index === timeline.length - 1;
+    if (!timeline.add([JSON.parse(msg.data) as ReplayEvent])) return;
+    // At the end, it stays at the end; scrubbed back, it stays where it was.
+    if (atEnd && !playing) index = timeline.length - 1;
+    render();
+  };
+}
+
+function go(i: number): void {
+  index = Math.max(0, Math.min(i, timeline.length - 1));
+  render();
+}
+
+function play(): void {
+  if (playing) return pause();
+  if (index >= timeline.length - 1) index = -1;
+  $('play').textContent = '⏸ Pause';
+  const tick = () => {
+    if (index >= timeline.length - 1) return pause();
+    const cur = timeline.events[index];
+    const next = timeline.events[index + 1];
+    const gap = cur ? (next.at - cur.at) / Number(speed.value) : 0;
+    playing = setTimeout(() => {
+      go(index + 1);
+      tick();
+    }, Math.max(SHORTEST, Math.min(LONGEST, gap)));
+  };
+  playing = setTimeout(tick, 0);
+}
+
+function pause(): void {
+  if (playing) clearTimeout(playing);
+  playing = null;
+  $('play').textContent = '▶ Play';
+}
+
+function render(): void {
+  const n = timeline.length;
+  scrub.max = String(Math.max(0, n - 1));
+  scrub.value = String(Math.max(0, index));
+  const m = timeline.at(index);
+  const e = timeline.events[index];
+  $('where').textContent = e ? `${index + 1} of ${n} · ${new Date(e.at).toLocaleString()}` : 'No events';
+  renderWho(m);
+  renderStrip();
+  renderMoment(m);
+  renderEvents();
+}
+
+function renderWho(m: Moment): void {
+  const w = floors.find((f) => f.id === floorId)?.workers.find((x) => x.id === workerId);
+  const first = timeline.events[0];
+  $('who').replaceChildren(
+    `${m.name || w?.name || workerId}`,
+    h('span.muted', {}, ` · ${m.provider || w?.provider || 'unknown CLI'}${first ? ` · hired ${new Date(first.at).toLocaleString()}` : ''} · ${w?.live ? 'at work' : 'gone home'}`),
+  );
+}
+
+let stripFor = -1;
+function renderStrip(): void {
+  // The strip only changes when the log grows.
+  if (stripFor === timeline.length) return;
+  stripFor = timeline.length;
+  const n = Math.max(1, timeline.length);
+  $('strip').replaceChildren(
+    ...timeline.spans().map((s) => h('span', { class: `d-${s.doing}`, style: `flex: ${Math.max(1, s.to - s.from)} 0 0`, title: `${DOING[s.doing]} (events ${s.from + 1}–${s.to + 1} of ${n})` })),
+  );
+}
+
+function since(at: number, now: number): string {
+  const s = Math.max(0, Math.round((now - at) / 1000));
+  return s < 60 ? `${s}s` : s < 3600 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`;
+}
+
+function renderMoment(m: Moment): void {
+  const parts: (Node | string)[] = [
+    h('h3', {}, 'Doing'),
+    h('p', {}, h('span', { class: `rp-doing d-${m.doing}` }, DOING[m.doing]), m.since ? ` for ${since(m.since, m.at)}` : ''),
+  ];
+  if (m.prompt) parts.push(h('h3', {}, m.promptBy ? `Prompt, from ${m.promptBy}` : 'Prompt'), h('p', {}, clip(m.prompt, 600)));
+  if (m.asking) parts.push(h('h3', {}, 'Asking'), h('p', {}, m.asking));
+  if (m.tools.length) {
+    parts.push(h('h3', {}, `Tools running (${m.tools.length})`), h('ul', {}, ...m.tools.map((t) => h('li', {}, `${t.agent ? '[sub] ' : ''}${t.tool} ${argsLine(t.args, 80)} · ${since(t.since, m.at)}`))));
+  }
+  if (m.subagents.length) parts.push(h('h3', {}, 'Subagents'), h('ul', {}, ...m.subagents.map((s) => h('li', {}, `${s.type || 'subagent'} · ${since(s.since, m.at)}`))));
+  if (m.problem) parts.push(h('h3', {}, 'Last problem'), h('p.rp-problem', {}, clip(m.problem, 300)));
+  const sp = m.spent;
+  parts.push(
+    h('h3', {}, 'So far'),
+    h('div.rp-nums', {},
+      h('span', {}, `Turns: ${m.turns}`),
+      h('span', {}, `Tool calls: ${m.toolCalls}`),
+      h('span', {}, `Failed: ${m.failedTools}`),
+      h('span', {}, `Model calls: ${m.steps}`),
+      h('span', {}, `Input: ${short(sp.input)}`),
+      h('span', {}, `Output: ${short(sp.output)}`),
+      h('span', {}, `Cache read: ${short(sp.cacheRead)}`),
+      h('span', {}, `Cache write: ${short(sp.cacheWrite)}`),
+      h('span', {}, `Cost: ${sp.costKnown ? `$${sp.cost.toFixed(2)}` : sp.cost ? `≥ $${sp.cost.toFixed(2)}` : 'not known'}`),
+      h('span', {}, `Guard: ${m.guard.allow}✓ ${m.guard.ask}? ${m.guard.deny}✗`),
+    ),
+  );
+  if (m.models.length) parts.push(h('h3', {}, 'Models'), h('p', {}, m.models.join(', ')));
+  $('moment').replaceChildren(...parts);
+}
+
+function renderEvents(): void {
+  const n = timeline.length;
+  const from = Math.max(0, index - AROUND / 2);
+  const to = Math.min(n, from + AROUND);
+  const rows: HTMLElement[] = [];
+  if (from > 0) rows.push(h('li.more', {}, `${from} earlier`));
+  for (let i = from; i < to; i++) {
+    const e = timeline.events[i];
+    const cls = i === index ? 'now' : i > index ? 'later' : '';
+    rows.push(
+      h('li', { class: cls, 'data-i': String(i), title: `#${e.seq} ${e.kind}${e.raw ? ` (${e.raw})` : ''}` },
+        h('time', {}, new Date(e.at).toLocaleTimeString()),
+        h('span', {}, e.ok === false ? '❌' : (ICON[e.kind] ?? '·')),
+        h('span.txt', {}, clip(describe(e), 300)),
+      ),
+    );
+  }
+  if (to < n) rows.push(h('li.more', {}, `${n - to} later`));
+  $('events').replaceChildren(...rows);
+  $('events').querySelector('li.now')?.scrollIntoView({ block: 'nearest' });
+}
+
+floorSel.addEventListener('change', () => {
+  floorId = floorSel.value;
+  workerId = '';
+  fillWorkers();
+});
+workerSel.addEventListener('change', () => {
+  workerId = workerSel.value;
+  void openWorker();
+});
+scrub.addEventListener('input', () => {
+  pause();
+  go(Number(scrub.value));
+});
+live.addEventListener('change', follow);
+$('events').addEventListener('click', (ev) => {
+  const li = (ev.target as HTMLElement).closest('li[data-i]');
+  if (!li) return;
+  pause();
+  go(Number(li.getAttribute('data-i')));
+});
+$('play').addEventListener('click', play);
+$('first').addEventListener('click', () => (pause(), go(0)));
+$('prev').addEventListener('click', () => (pause(), go(index - 1)));
+$('next').addEventListener('click', () => (pause(), go(index + 1)));
+$('last').addEventListener('click', () => (pause(), go(timeline.length - 1)));
+addEventListener('keydown', (ev) => {
+  const t = ev.target as HTMLElement;
+  if (t.tagName === 'SELECT' || (t.tagName === 'INPUT' && (t as HTMLInputElement).type !== 'checkbox')) return;
+  const keys: Record<string, () => void> = {
+    ArrowLeft: () => (pause(), go(index - 1)),
+    ArrowRight: () => (pause(), go(index + 1)),
+    Home: () => (pause(), go(0)),
+    End: () => (pause(), go(timeline.length - 1)),
+    ' ': play,
+  };
+  const f = keys[ev.key];
+  if (!f || !timeline.length) return;
+  ev.preventDefault();
+  f();
+});
+
+void loadFloors();

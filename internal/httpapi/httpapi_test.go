@@ -85,7 +85,7 @@ func (c *client) do(method, path, body string) (*http.Response, string) {
 func TestSignedOutBrowserIsSentToLogin(t *testing.T) {
 	_, srv := office(t)
 	c := newClient(t, srv)
-	for path, want := range map[string]string{"/": "/login", "/lite": "/login?next=/lite", "/anything": "/login"} {
+	for path, want := range map[string]string{"/": "/login", "/lite": "/login?next=/lite", "/replay": "/login?next=/replay", "/anything": "/login"} {
 		res, _ := c.do("GET", path, "")
 		if res.StatusCode != 302 || res.Header.Get("Location") != want {
 			t.Errorf("GET %s = %d %q, want 302 %q", path, res.StatusCode, res.Header.Get("Location"), want)

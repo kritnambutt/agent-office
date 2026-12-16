@@ -1,0 +1,55 @@
+@import './styles/base.css';
+
+/* The replay page (replay.html): a page that scrolls, like the 2D view. */
+html, body { height: auto; min-height: 100%; overflow: auto; }
+body.replay { min-height: 100dvh; background: var(--paper); }
+.hidden { display: none !important; }
+
+.rp-bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 10px 12px; background: var(--paper-2); border-bottom: 3px solid var(--ink); }
+.rp-bar .btn { height: 40px; flex: none; text-decoration: none; }
+.rp-title { font-size: 18px; font-weight: 900; }
+.rp-pick { display: flex; flex-direction: column; min-width: 0; margin: 0; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.rp-pick select { max-width: 100%; font: 800 15px/1.2 var(--font); color: var(--ink); text-transform: none; letter-spacing: 0; }
+.rp-grow { flex: 1; }
+
+.rp-main { width: 100%; max-width: 1200px; margin: 0 auto; padding: 14px 12px 40px; }
+.rp-note { padding: 14px 16px; background: #fff; border: 3px solid var(--ink); border-radius: var(--radius); font-weight: 700; }
+.rp-who { margin: 0 0 10px; font-weight: 800; }
+.rp-who .muted { color: var(--muted); font-weight: 700; }
+
+/* What it was doing along the log, a span per stretch, above the scrubber. */
+.rp-strip { display: flex; height: 14px; border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; background: #fff; }
+.rp-strip > span { height: 100%; min-width: 1px; }
+.d-new, .d-idle { background: #e9e2d8; }
+.d-working { background: var(--good); }
+.d-waiting { background: var(--bad); }
+.d-stopped { background: #b8b0a6; }
+.d-home { background: var(--ink); }
+.rp-scrub { width: 100%; margin: 8px 0; accent-color: var(--accent); }
+
+.rp-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.rp-controls .btn { height: 38px; }
+.rp-speed, .rp-live { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; }
+.rp-where { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--muted); }
+
+.rp-cols { display: grid; grid-template-columns: minmax(260px, 380px) 1fr; gap: 14px; align-items: start; }
+@media (max-width: 760px) { .rp-cols { grid-template-columns: 1fr; } }
+
+.rp-moment { position: sticky; top: 76px; padding: 14px; background: #fff; border: 3px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow); }
+.rp-moment h3 { margin: 12px 0 4px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.rp-moment h3:first-child { margin-top: 0; }
+.rp-moment p { margin: 0; overflow-wrap: anywhere; }
+.rp-moment ul { margin: 0; padding-left: 18px; }
+.rp-doing { display: inline-block; padding: 2px 10px; border-radius: 999px; border: 2px solid var(--ink); font-weight: 900; color: #fff; }
+.rp-doing.d-new, .rp-doing.d-idle { color: var(--ink); }
+.rp-problem { color: #c9184a; font-weight: 700; }
+.rp-nums { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px 12px; font-size: 13px; }
+
+.rp-events { list-style: none; margin: 0; padding: 0; background: #fff; border: 3px solid var(--ink); border-radius: var(--radius); overflow: hidden; }
+.rp-events li { display: grid; grid-template-columns: 96px 22px 1fr; gap: 8px; padding: 5px 10px; border-bottom: 1px solid #eee3d6; font-size: 13px; cursor: pointer; }
+.rp-events li:hover { background: var(--paper-2); }
+.rp-events li.now { background: #ffe8a3; }
+.rp-events li.later { opacity: .45; }
+.rp-events li.more { display: block; text-align: center; color: var(--muted); cursor: default; }
+.rp-events time { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rp-events .txt { overflow-wrap: anywhere; }

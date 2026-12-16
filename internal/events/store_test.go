@@ -2,6 +2,7 @@ package events
 
 import (
 	"bufio"
+	"context"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -153,5 +154,54 @@ func TestOldLogsAreLetGo(t *testing.T) {
 		if _, err := os.Stat(filepath.Join(dir, name)); (err == nil) != want {
 			t.Errorf("%s kept: %v", name, err == nil)
 		}
+	}
+}
+
+// A reader following a log is woken by the next event, and List finds every log, latest first.
+func TestWaitingForTheNextEventAndListingLogs(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "events")
+	s := Open(dir)
+	if got := s.List(); len(got) != 0 {
+		t.Fatalf("no logs yet: %+v", got)
+	}
+	s.Append(Event{Worker: "w-1", Kind: Hire, Name: "Ada"})
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	defer cancel()
+	if !s.Wait(ctx, "w-1", 0) {
+		t.Fatal("an event already there didn't count")
+	}
+	if s.Wait(ctx, "w-1", 1) {
+		t.Fatal("woke with nothing new")
+	}
+	woke := make(chan bool)
+	go func() { woke <- s.Wait(context.Background(), "w-1", 1) }()
+	time.Sleep(10 * time.Millisecond)
+	s.Append(Event{Worker: "w-1", Kind: Prompt})
+	select {
+	case ok := <-woke:
+		if !ok {
+			t.Fatal("woke without an event")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("never woke")
+	}
+	if s.Wait(context.Background(), "../x", 0) {
+		t.Fatal("waited on a bad id")
+	}
+
+	s.Append(Event{Worker: "w-2", Kind: Hire})
+	old := time.Now().Add(-time.Hour)
+	_ = os.Chtimes(filepath.Join(dir, "w-1.jsonl"), old, old)
+	_ = os.WriteFile(filepath.Join(dir, "notes.txt"), []byte("x"), 0o600)
+	got := s.List()
+	if len(got) != 2 || got[0].Worker != "w-2" || got[1].Worker != "w-1" || got[1].Bytes == 0 {
+		t.Fatalf("list %+v", got)
+	}
+	if !s.Has("w-1") || s.Has("w-3") || s.Has("../w-1") {
+		t.Fatal("Has")
+	}
+	first, _ := s.Read("w-1", 0, 0, 0, 1)
+	if first.Events[0].Name != "Ada" || !first.More {
+		t.Fatalf("hire %+v", first)
 	}
 }

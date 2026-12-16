@@ -90,9 +90,25 @@ func New(h *httpapi.Office) *Office {
 	for _, def := range o.building.list() {
 		o.openFloor(def)
 	}
+	h.Journals = o.journals
 	go o.heartbeat(ctx)
 	go o.resyncLoop(ctx)
 	return o
+}
+
+// journals are the open floors' event logs, with who's at work on each, for the replay routes.
+func (o *Office) journals() []httpapi.Journal {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	out := make([]httpapi.Journal, 0, len(o.floors))
+	for _, f := range o.floors {
+		live := map[string]string{}
+		for _, w := range f.workers.List() {
+			live[w.Id] = w.Name
+		}
+		out = append(out, httpapi.Journal{Floor: f.id, Name: f.def.Name, Store: f.workers.Journal(), Live: live})
+	}
+	return out
 }
 
 // Close says goodbye to everyone and stops the office's clocks. keep leaves the workers running in

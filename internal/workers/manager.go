@@ -443,7 +443,7 @@ func (m *Manager) Spawn(h Hire) (protocol.WorkerInfo, string) {
 	w := m.newWorker(info, "")
 	m.workers[id] = w
 	m.order = append(m.order, id)
-	hire := events.Event{Kind: events.Hire, By: h.By, Status: string(info.Kind)}
+	hire := events.Event{Kind: events.Hire, By: h.By, Name: info.Name, Status: string(info.Kind)}
 	hire.SetText(deref(info.Prompt))
 	m.record(w, hire)
 	if info.Prompt != nil {

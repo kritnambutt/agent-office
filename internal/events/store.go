@@ -3,12 +3,15 @@ package events
 import (
 	"bufio"
 	"bytes"
+	"cmp"
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -40,6 +43,8 @@ type log struct {
 	// torn: the file ends in a line cut short (the office stopped mid-write), which the next
 	// event mustn't be glued to.
 	torn bool
+	// wake is closed (and made anew) when an event is written, for those waiting on one.
+	wake chan struct{}
 }
 
 // Open opens the logs in dir (made when the first event comes), and lets go of those whose
@@ -81,7 +86,7 @@ func (s *Store) log(worker string) *log {
 	defer s.mu.Unlock()
 	l := s.logs[worker]
 	if l == nil {
-		l = &log{next: lastSeq(s.file(worker)) + 1, torn: torn(s.file(worker))}
+		l = &log{next: lastSeq(s.file(worker)) + 1, torn: torn(s.file(worker)), wake: make(chan struct{})}
 		s.logs[worker] = l
 	}
 	return l
@@ -133,7 +138,67 @@ func (s *Store) Append(e Event) (Event, bool) {
 	}
 	l.next++
 	l.torn = false
+	close(l.wake)
+	l.wake = make(chan struct{})
 	return e, true
+}
+
+// Wait waits until worker's log has an event after seq after, or ctx is done, and says which.
+func (s *Store) Wait(ctx context.Context, worker string, after int64) bool {
+	if !workerID.MatchString(worker) {
+		return false
+	}
+	l := s.log(worker)
+	l.mu.Lock()
+	have, wake := l.next-1 > after, l.wake
+	l.mu.Unlock()
+	if have {
+		return true
+	}
+	select {
+	case <-wake:
+		return true
+	case <-ctx.Done():
+		return false
+	}
+}
+
+// Log is one worker's log, as List finds it.
+type Log struct {
+	Worker string `json:"worker"`
+	// Bytes is how big the file is, Last when it was last written to (ms).
+	Bytes int64 `json:"bytes"`
+	Last  int64 `json:"last"`
+}
+
+// List is every worker's log in the store, the one written to last first.
+func (s *Store) List() []Log {
+	out := []Log{}
+	entries, err := os.ReadDir(s.dir)
+	if err != nil {
+		return out
+	}
+	for _, d := range entries {
+		name := d.Name()
+		worker := strings.TrimSuffix(name, ".jsonl")
+		if d.IsDir() || worker == name || !workerID.MatchString(worker) {
+			continue
+		}
+		if info, err := d.Info(); err == nil {
+			out = append(out, Log{Worker: worker, Bytes: info.Size(), Last: info.ModTime().UnixMilli()})
+		}
+	}
+	slices.SortStableFunc(out, func(a, b Log) int { return cmp.Compare(b.Last, a.Last) })
+	return out
+}
+
+// Has says whether worker has a log in the store.
+func (s *Store) Has(worker string) bool {
+	if !workerID.MatchString(worker) {
+		return false
+	}
+	_, err := os.Stat(s.file(worker))
+	return err == nil
 }
 
 // Page is a stretch of a worker's log.

@@ -69,10 +69,10 @@ func (o *Office) handler(routes []Route) http.Handler {
 				Send(w, 401, map[string]string{"error": "Not logged in"})
 				return
 			}
-			// Back to the 2D view after signing in, if that's where they were going.
+			// Back to the 2D view or the replay page after signing in, if that's where they were going.
 			to := "/login"
-			if p == "/lite" {
-				to = "/login?next=/lite"
+			if p == "/lite" || p == "/replay" {
+				to = "/login?next=" + p
 			}
 			w.Header().Set("Location", to)
 			w.WriteHeader(http.StatusFound)

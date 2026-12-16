@@ -151,6 +151,7 @@ func run(args []string) int {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 	live.Close(keep)
+	office.Close()
 	srv.Shutdown(ctx)
 	return 0
 }

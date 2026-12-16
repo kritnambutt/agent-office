@@ -23,8 +23,11 @@ var Routes = []Route{
 	// Signed in.
 	whoamiRoute,
 	modelsRoute,
+	replayRoute,
 	page([]string{"/", "/index.html"}, "index.html", false),
 	// The 2D view: the workers, their terminals and the boards, without the 3D office.
 	page([]string{"/lite", "/lite.html"}, "lite.html", false),
+	// What a worker did, event by event (replay.ts): the Go office's event log.
+	page([]string{"/replay", "/replay.html"}, "replay.html", false),
 	bundleRoute,
 }

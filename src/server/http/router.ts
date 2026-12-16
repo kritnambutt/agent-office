@@ -67,8 +67,8 @@ export function requestHandler(ctx: Ctx, routes: readonly Route[]) {
       const session = auth.fromRequest(req);
       if (!session) {
         if (p.startsWith('/api/')) return send(res, 401, { error: 'Not logged in' });
-        // Back to the 2D view after signing in, if that's where they were going.
-        res.writeHead(302, { location: p === '/lite' ? '/login?next=/lite' : '/login' }).end();
+        // Back to the 2D view or the replay page after signing in, if that's where they were going.
+        res.writeHead(302, { location: p === '/lite' || p === '/replay' ? `/login?next=${p}` : '/login' }).end();
         return;
       }
       for (const route of signedIn) if (route.auth === 'session' && matches(route, req.method, p)) return await route.handle(ctx, { ...r, session });

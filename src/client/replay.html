@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fff1de" />
+    <title>Replay · Agent Office</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="./replay.css" />
+  </head>
+  <body class="replay">
+    <!-- Replay (replay.ts): what one worker did, event by event, off the office's event log. -->
+    <header class="rp-bar">
+      <strong class="rp-title">⏪ Replay</strong>
+      <label class="rp-pick"><span>Floor</span><select id="floor" aria-label="Floor"></select></label>
+      <label class="rp-pick rp-grow"><span>Worker</span><select id="worker" aria-label="Worker"></select></label>
+      <a class="btn" href="/lite" title="The 2D view">📋 2D</a>
+      <a class="btn" href="/" title="The 3D office">🏢 3D</a>
+    </header>
+    <main class="rp-main">
+      <p id="note" class="rp-note hidden"></p>
+      <section id="player" class="rp-player hidden">
+        <p id="who" class="rp-who"></p>
+        <div id="strip" class="rp-strip" aria-hidden="true"></div>
+        <input id="scrub" class="rp-scrub" type="range" min="0" max="0" value="0" aria-label="Event" />
+        <div class="rp-controls">
+          <button id="first" class="btn" type="button" title="First event (Home)">⏮</button>
+          <button id="prev" class="btn" type="button" title="Previous event (←)">◀</button>
+          <button id="play" class="btn primary" type="button" title="Play or pause (Space)">▶ Play</button>
+          <button id="next" class="btn" type="button" title="Next event (→)">▶</button>
+          <button id="last" class="btn" type="button" title="Last event (End)">⏭</button>
+          <label class="rp-speed">Speed
+            <select id="speed" aria-label="Speed">
+              <option value="1">1×</option>
+              <option value="4" selected>4×</option>
+              <option value="16">16×</option>
+              <option value="64">64×</option>
+            </select>
+          </label>
+          <label class="rp-live"><input id="live" type="checkbox" checked /> Follow live</label>
+          <span id="where" class="rp-where"></span>
+        </div>
+        <div class="rp-cols">
+          <div id="moment" class="rp-moment"></div>
+          <ol id="events" class="rp-events"></ol>
+        </div>
+      </section>
+    </main>
+    <div id="toasts"></div>
+    <script type="module" src="./replay.ts"></script>
+  </body>
+</html>
