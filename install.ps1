@@ -59,17 +59,26 @@
     # C: in a path as a remote host.
     $tar = Join-Path $env:SystemRoot 'System32\tar.exe'
 
-    # npm.cmd (nvm-windows, fnm, the Node installer) or npm.exe (Volta's shim), never npm.ps1, which the
-    # execution policy may block, nor the extensionless sh script next to npm.cmd.
-    $npm = Get-Command npm -CommandType Application -ErrorAction SilentlyContinue |
-      Where-Object { $_.Source -match '\.(cmd|bat|exe)$' } | Select-Object -First 1 | ForEach-Object { $_.Source }
+    # pnpm.cmd or pnpm.exe, never pnpm.ps1, which the execution policy may block, nor an extensionless
+    # sh script next to it. Without pnpm, Node's own corepack (Node 20 to 24 come with it) fetches the
+    # pnpm the release names.
+    function Find-Command([string]$name) {
+      Get-Command $name -CommandType Application -ErrorAction SilentlyContinue |
+        Where-Object { $_.Source -match '\.(cmd|bat|exe)$' } | Select-Object -First 1 | ForEach-Object { $_.Source }
+    }
+    $pnpm = Find-Command 'pnpm'
+    $pnpmArgs = @()
+    if (-not $pnpm) {
+      $pnpm = Find-Command 'corepack'
+      if ($pnpm) { $pnpmArgs = @('pnpm'); $env:COREPACK_ENABLE_DOWNLOAD_PROMPT = '0' }
+    }
 
     function Check-Requirements {
       if (-not (Have 'node')) { throw 'Agent Office needs Node.js 20 or newer. Get it from https://nodejs.org (or nvm-windows), then run this again.' }
       # No quotes in the expression: Windows PowerShell 5.1 strips them from native command arguments.
       $major = [int](& node -p 'parseInt(process.versions.node)')
       if ($major -lt 20) { throw "Agent Office needs Node.js 20 or newer, and this is $(& node -v). Update it, then run this again." }
-      if (-not $npm) { throw "Agent Office needs npm, which comes with Node.js." }
+      if (-not $pnpm) { throw "Agent Office needs pnpm. Install it (https://pnpm.io/installation), then run this again." }
       if (-not (Test-Path -LiteralPath $tar)) { throw "this needs Windows' tar.exe (Windows 10 1803 or newer)." }
       if (-not (Have 'git')) { Warn "git isn't installed. The office needs it for projects and worker worktrees." }
       if (-not ((Have 'claude') -or (Have 'opencode') -or (Have 'codex') -or (Have 'dsh'))) {
@@ -123,18 +132,13 @@
           # still open when it was pruned) is the usual cause.
           if (Test-Path -LiteralPath $dest) { throw "$dest is in the way; remove it and run this again" }
           Step "Installing Agent Office $tag"
-          # Exactly the dependency versions the release was tested with (its npm-shrinkwrap.json). npm
-          # 12's `npm ci` reads only package-lock.json and refuses a package with just a shrinkwrap
-          # (#278), so give it the same file under that name too; older npm read the shrinkwrap first.
-          $shrinkwrap = Join-Path $pkg 'npm-shrinkwrap.json'
-          $lockfile = Join-Path $pkg 'package-lock.json'
-          if ((Test-Path -LiteralPath $shrinkwrap) -and -not (Test-Path -LiteralPath $lockfile)) {
-            Copy-Item -LiteralPath $shrinkwrap -Destination $lockfile
-          }
+          # Exactly the dependency versions the release was tested with (its pnpm-lock.yaml). It's
+          # built already, so no package's install scripts run.
+          if (-not (Test-Path -LiteralPath (Join-Path $pkg 'pnpm-lock.yaml'))) { throw "that release tarball has no pnpm-lock.yaml" }
           Push-Location -LiteralPath $pkg
-          # Out-Host, or npm's output would become part of this function's return value.
-          try { & $npm ci --omit=dev --no-audit --no-fund --loglevel=error | Out-Host } finally { Pop-Location }
-          if ($LASTEXITCODE -ne 0) { throw "npm couldn't install Agent Office's dependencies (see above)" }
+          # Out-Host, or pnpm's output would become part of this function's return value.
+          try { & $pnpm @pnpmArgs install --prod --frozen-lockfile --ignore-scripts --reporter=append-only | Out-Host } finally { Pop-Location }
+          if ($LASTEXITCODE -ne 0) { throw "pnpm couldn't install Agent Office's dependencies (see above)" }
           [IO.File]::WriteAllText((Join-Path $pkg '.installed'), '')
           # Another run may have installed the same version meanwhile; either copy will do.
           if (-not (Test-Path -LiteralPath $dest)) { Move-Item -LiteralPath $pkg -Destination $dest }

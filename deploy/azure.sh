@@ -1087,7 +1087,7 @@ cmd_update() {
     git -C /opt/agent-office fetch --depth 1 origin \"\$ref\" -q
     git -C /opt/agent-office reset --hard FETCH_HEAD -q
     echo \"   at \$(git -C /opt/agent-office log -1 --format='%h %s')\"
-    cd /opt/agent-office && npm install --no-audit --no-fund --loglevel=error >/dev/null
+    cd /opt/agent-office && COREPACK_ENABLE_DOWNLOAD_PROMPT=0 corepack pnpm install --frozen-lockfile --reporter=silent >/dev/null
     sudo systemctl restart agent-office" || die "update failed"
   wait_healthy || die "the office didn't come back — check: deploy/azure.sh logs$NAME_FLAG"
   ok "Updated and restarted (workers carry on through it)"

@@ -28,6 +28,7 @@ VERSIONS="$INSTALL_DIR/versions"
 BIN_DIR="${AGENT_OFFICE_BIN_DIR-$HOME/.local/bin}"
 STAGE=""
 TAG=""
+PNPM=()
 LAUNCHER=""
 
 if [ -t 2 ]; then BOLD=$'\033[1m' CYAN=$'\033[1;36m' YELLOW=$'\033[1;33m' RED=$'\033[1;31m' RESET=$'\033[0m'
@@ -52,7 +53,11 @@ check_requirements() {
   local major
   major="$(node -p 'process.versions.node.split(".")[0]')"
   [ "$major" -ge 20 ] || die "Agent Office needs Node.js 20 or newer, and this is $(node -v). Update it, then run this again."
-  have npm || die "Agent Office needs npm, which comes with Node.js."
+  if have pnpm; then PNPM=(pnpm)
+  # Node 20 to 24 come with corepack, which fetches the pnpm the release names.
+  elif have corepack; then PNPM=(env COREPACK_ENABLE_DOWNLOAD_PROMPT=0 corepack pnpm)
+  else die "Agent Office needs pnpm. Install it (https://pnpm.io/installation), then run this again."
+  fi
   have curl || die "this needs curl."
   have tar || die "this needs tar."
   have git || warn "git isn't installed. The office needs it for projects and worker worktrees."
@@ -96,14 +101,11 @@ install_release() {
   dest="$VERSIONS/$tag"
   if [ ! -f "$dest/.installed" ]; then
     step "Installing Agent Office $tag"
-    # Exactly the dependency versions the release was tested with (its npm-shrinkwrap.json). npm 12's
-    # `npm ci` reads only package-lock.json and refuses a package with just a shrinkwrap (#278), so
-    # give it the same file under that name too; older npm read the shrinkwrap first either way.
-    if [ -f "$STAGE/package/npm-shrinkwrap.json" ] && [ ! -e "$STAGE/package/package-lock.json" ]; then
-      cp "$STAGE/package/npm-shrinkwrap.json" "$STAGE/package/package-lock.json"
-    fi
-    (cd "$STAGE/package" && npm ci --omit=dev --no-audit --no-fund --loglevel=error >&2) ||
-      die "npm couldn't install Agent Office's dependencies (see above)"
+    # Exactly the dependency versions the release was tested with (its pnpm-lock.yaml). It's built
+    # already, so no package's install scripts run.
+    [ -f "$STAGE/package/pnpm-lock.yaml" ] || die "that release tarball has no pnpm-lock.yaml"
+    (cd "$STAGE/package" && "${PNPM[@]}" install --prod --frozen-lockfile --ignore-scripts --reporter=append-only >&2) ||
+      die "pnpm couldn't install Agent Office's dependencies (see above)"
     touch "$STAGE/package/.installed"
     # Another run may have installed the same version meanwhile; either copy will do.
     if [ ! -e "$dest" ]; then mv "$STAGE/package" "$dest"

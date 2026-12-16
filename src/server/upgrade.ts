@@ -26,9 +26,9 @@ const SHOW_CHANGES = 15;
 
 const tail = (s: string, lines = 25) => s.trim().split('\n').slice(-lines).join('\n');
 
-function run(cmd: string, args: string[], opts: { cwd?: string; timeout?: number } = {}): Promise<string> {
+function run(cmd: string, args: string[], opts: { cwd?: string; timeout?: number; env?: NodeJS.ProcessEnv } = {}): Promise<string> {
   return new Promise((resolve, reject) => {
-    execFile(cmd, args, { cwd: opts.cwd ?? APP_DIR, timeout: opts.timeout ?? 60_000, maxBuffer: 64 * 1024 * 1024, encoding: 'utf8' }, (err, out, errOut) => {
+    execFile(cmd, args, { cwd: opts.cwd ?? APP_DIR, env: opts.env ?? process.env, timeout: opts.timeout ?? 60_000, maxBuffer: 64 * 1024 * 1024, encoding: 'utf8' }, (err, out, errOut) => {
       if (err) reject(new Error(tail(`${out}\n${errOut}`) || err.message));
       else resolve(out.trim());
     });
@@ -193,8 +193,9 @@ export class Upgrader {
       await rm(STAGE, { recursive: true, force: true });
       await mkdir(next, { recursive: true });
       await run('sh', ['-c', 'git archive "$1" | tar -x -C "$2"', 'sh', sha, next]);
-      // npm install runs the prepare script, which builds the client and the server.
-      await run('npm', ['install', '--no-audit', '--no-fund'], { cwd: next, timeout: 15 * 60_000 });
+      // pnpm install runs the prepare script, which builds the client and the server. pnpm comes
+      // through Node's own corepack, at the version package.json's packageManager names.
+      await run('corepack', ['pnpm', 'install', '--frozen-lockfile'], { cwd: next, timeout: 15 * 60_000, env: { ...process.env, COREPACK_ENABLE_DOWNLOAD_PROMPT: '0' } });
       for (const f of ['dist/server/server/cli.js', 'dist/public/index.html']) {
         if (!existsSync(path.join(next, f))) throw new Error(`the build didn't produce ${f}`);
       }

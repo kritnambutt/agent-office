@@ -861,7 +861,7 @@ cmd_update() {
     git -C /opt/agent-office fetch --depth 1 origin \"\$ref\" -q
     git -C /opt/agent-office reset --hard FETCH_HEAD -q
     echo \"   at \$(git -C /opt/agent-office log -1 --format='%h %s')\"
-    cd /opt/agent-office && npm install --no-audit --no-fund --loglevel=error >/dev/null
+    cd /opt/agent-office && COREPACK_ENABLE_DOWNLOAD_PROMPT=0 corepack pnpm install --frozen-lockfile --reporter=silent >/dev/null
     # Offices provisioned before KillMode=process: without it the restart stops every worker too.
     if [ \"\$(systemctl show --property=KillMode --value agent-office)\" != process ]; then
       sudo mkdir -p /etc/systemd/system/agent-office.service.d

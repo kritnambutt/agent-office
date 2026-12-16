@@ -11,13 +11,16 @@
 # Build it from the repository root: docker build -f deploy/container/Dockerfile .
 FROM node:22-bookworm-slim AS build
 WORKDIR /opt/agent-office
-COPY package.json package-lock.json ./
+# pnpm, at the version package.json's packageManager names, through Node's own corepack.
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+RUN corepack enable pnpm
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 # No install scripts: `prepare` would build before the sources are here.
-RUN npm ci --ignore-scripts --no-audit --no-fund
+RUN pnpm install --frozen-lockfile --ignore-scripts
 COPY . .
 # Dokploy unpacks deploy/dokploy.sh's upload without file modes, so the scripts get theirs back here.
 RUN chmod 755 bin/*.js deploy/container/*.sh \
-  && npm run build && npm prune --omit=dev --ignore-scripts --no-audit --no-fund
+  && pnpm run build && pnpm prune --prod --ignore-scripts
 
 FROM node:22-bookworm-slim
 ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8

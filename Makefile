@@ -1,0 +1,47 @@
+# Shortcuts for running and working on Agent Office. `make` alone lists them.
+# Options for the office go in ARGS: make start ARGS="--port 4700 --no-open"
+
+SHELL := /bin/bash
+PNPM ?= pnpm
+ARGS ?=
+IMAGE ?= agent-office
+
+.DEFAULT_GOAL := help
+.PHONY: help setup install start dev build typecheck test check doctor clean docker
+
+help: ## List the commands
+	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  \033[1mmake %-10s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+setup: ## First time: check Node.js, get pnpm, check git/gh/agent CLIs, install and build
+	@bash scripts/setup.sh
+
+install: ## Install dependencies from pnpm-lock.yaml (also builds)
+	$(PNPM) install --frozen-lockfile
+
+start: ## Start the office (make start ARGS="--port 4700")
+	$(PNPM) start $(ARGS)
+
+dev: ## Vite with hot reload on :5173 and the server on :4600 (password: dev)
+	$(PNPM) dev
+
+build: ## Build the client and the server into dist/
+	$(PNPM) run build
+
+typecheck: ## Type-check the server and the client
+	$(PNPM) run typecheck
+
+test: ## Run the tests
+	$(PNPM) test
+
+check: typecheck test build ## Everything a change has to pass: typecheck, tests and build
+
+doctor: ## Show the versions of everything the office uses
+	@for tool in node pnpm git gh claude codex agy; do \
+	  printf '  %-8s %s\n' "$$tool" "$$($$tool --version 2>/dev/null | head -1 || true)"; \
+	done
+
+clean: ## Remove the build output (dist/)
+	rm -rf dist
+
+docker: ## Build the container image the cloud deploys use (IMAGE=agent-office)
+	docker build -f deploy/container/Dockerfile -t $(IMAGE) .

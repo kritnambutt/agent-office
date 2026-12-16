@@ -329,8 +329,9 @@ else
   quiet as_user git clone --depth 1 --branch "$APP_REF" "$APP_REPO" /opt/agent-office
 fi
 echo "    at $(as_user git -C /opt/agent-office log -1 --format='%h %s')"
-step "npm install (builds the office)"
-quiet as_user sh -c 'cd /opt/agent-office && npm install --no-audit --no-fund'
+step "pnpm install (builds the office)"
+# pnpm comes through Node's own corepack, at the version package.json's packageManager names.
+quiet as_user sh -c 'cd /opt/agent-office && COREPACK_ENABLE_DOWNLOAD_PROMPT=0 corepack pnpm install --frozen-lockfile'
 
 # The office keeps its data (password, accounts, the list of floors) in ~/agent-office and clones
 # projects into ~/workspace/<owner>/<repo>. It starts with no project: its elevator lists every

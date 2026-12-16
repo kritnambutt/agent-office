@@ -4,7 +4,7 @@
 //
 // e.g. node src/client/lab/shot.mjs "http://localhost:5173/lab/props.html?show=jukebox&t=2" jukebox.png
 // It waits for the page's window.__ready (see stage.ts), prints it, and prints any console errors.
-// The page needs the Vite dev server running (npm run dev, or npx vite). It uses the installed Edge on
+// The page needs the Vite dev server running (pnpm dev, or pnpm exec vite). It uses the installed Edge on
 // Windows and Chrome elsewhere; LAB_BROWSER=chrome|msedge|chromium picks one.
 import { chromium } from 'playwright-core';
 

@@ -14,7 +14,8 @@ on:
       - 'src/**'
       - 'bin/**'
       - 'package.json'
-      - 'package-lock.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
       - 'tsconfig*.json'
       - 'vite.config.ts'
       - '.github/workflows/release.yml'
@@ -24,7 +25,8 @@ on:
       - 'bin/**'
       - 'tests/**'
       - 'package.json'
-      - 'package-lock.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
       - 'tsconfig*.json'
       - 'vite.config.ts'
       - 'install.sh'
@@ -51,28 +53,39 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
+
+      # pnpm, at the version package.json's packageManager names.
+      - run: corepack enable pnpm
+        env:
+          COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
 
       - name: Install and build
-        run: npm ci # its prepare script builds the client and the server
+        run: pnpm install --frozen-lockfile # its prepare script builds the client and the server
 
-      - run: npm run typecheck
+      - run: pnpm run typecheck
 
-      - run: npm test
+      - run: pnpm test
 
       - name: Pack the release
         id: pack
         run: |
           version="$(node -p 'require("./package.json").version.split(".").slice(0, 2).join(".")').$(git rev-list --count HEAD)"
-          npm version "$version" --no-git-tag-version --allow-same-version
-          # It's built already, and installs don't have the build tools.
-          npm pkg delete scripts.prepare
-          # Installs get exactly the dependency versions tested here.
-          cp package-lock.json npm-shrinkwrap.json
-          npm pkg set 'files[]=npm-shrinkwrap.json'
-          npm pack --ignore-scripts
-          mv "agent-office-$version.tgz" agent-office.tgz
-          tar -tzf agent-office.tgz | grep -qx 'package/npm-shrinkwrap.json'
+          # The release's version, and no prepare script: it's built already, and installs don't
+          # have the build tools.
+          node -e '
+            const fs = require("fs");
+            const p = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            p.version = process.argv[1];
+            delete p.scripts.prepare;
+            p.files = [...p.files, "pnpm-workspace.yaml"];
+            fs.writeFileSync("package.json", JSON.stringify(p, null, 2) + "\n");' "$version"
+          pnpm pack --out agent-office.tgz
+          # Installs get exactly the dependency versions tested here. pnpm pack leaves the lockfile
+          # out whatever `files` says, so it goes into the tarball here.
+          mkdir .pack && tar -xzf agent-office.tgz -C .pack
+          cp pnpm-lock.yaml .pack/package/
+          tar -czf agent-office.tgz -C .pack package && rm -rf .pack
+          tar -tzf agent-office.tgz | grep -qx 'package/pnpm-lock.yaml'
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Install it with install.sh and start it
