@@ -93,6 +93,7 @@ func (o *Office) goToFloor(c *Client, f *Floor, at *spot) {
 	o.leave(c, at)
 	c.peer.Floor = &f.id
 	o.sendTo(c, floorEnter{T: "floor.enter", Peers: o.peers(), floorView: o.floorView(f)})
+	o.screensOf(c, f)
 	o.arrived(c)
 	o.floorsChanged()
 }
@@ -112,6 +113,7 @@ func (o *Office) goToRoof(c *Client) {
 
 // leave takes c off the floor (or the roof) they were on, to at on the next one, or into its elevator car.
 func (o *Office) leave(c *Client, at *spot) {
+	o.leftFloor(c, o.floorOf(c))
 	s := spot{}
 	if at != nil {
 		s = *at

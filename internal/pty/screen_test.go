@@ -291,3 +291,25 @@ func TestSnapshotKeepsModesAndLinks(t *testing.T) {
 		t.Errorf("modes left after a reset: %q", snap)
 	}
 }
+
+func TestSnapshotKeepsTheScrollRegion(t *testing.T) {
+	s := NewScreen(20, 6)
+	defer s.Close()
+	s.Write([]byte("\x1b[2;5r\x1b[3;4Hx"))
+	snap := s.Snapshot()
+	if !strings.Contains(snap, "\x1b[2;5r\x1b[3;5H") {
+		t.Fatalf("snapshot %q", snap)
+	}
+	// Replayed, a line fed at the region's bottom scrolls only the region.
+	r := NewScreen(20, 6)
+	defer r.Close()
+	r.Write([]byte(snap + "\x1b[1;1Htop\x1b[6;1Hbottom\x1b[5;1H\n"))
+	if g := r.Grid(); Text(g.Screen[0]) != "top" || Text(g.Screen[5]) != "bottom" {
+		t.Fatalf("region lost: %q", r.ScreenText())
+	}
+	full := NewScreen(20, 6)
+	defer full.Close()
+	if strings.Contains(full.Snapshot(), "r\x1b[") {
+		t.Fatalf("a whole-screen region is written: %q", full.Snapshot())
+	}
+}

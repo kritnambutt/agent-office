@@ -18,6 +18,11 @@ import { DEALT, DEALT_COATS, DOG_NAMES } from '../src/shared/dog.js';
 import { LOUNGE } from '../src/server/dog.js';
 import { parked } from '../src/shared/garage.js';
 import { JUKEBOX_TUNES } from '../src/shared/jukebox.js';
+import { DESK_BY_ID, STATION_AGENT } from '../src/shared/layout.js';
+import { FLAG_BOLD, FLAG_DIM, FLAG_INVERSE, RGB_FLAG } from '../src/shared/protocol/workers.js';
+import { PROMPTS, fillPrompt } from '../src/shared/prompts.js';
+import { COLORS, NAMES } from '../src/server/workers/worker.js';
+import { PROVIDERS } from '../src/server/providers/index.js';
 
 export const GO_SHARED = path.join(import.meta.dirname, '..', 'internal', 'shared', 'shared_gen.go');
 
@@ -105,6 +110,39 @@ const ParkedCars = ${q(JSON.stringify(parked()))}
 
 // FirstTune is the jukebox's first tune (src/shared/jukebox.ts), which a floor's starts on.
 const FirstTune = ${q(JUKEBOX_TUNES[0].id)}
+
+// Seats is every seat a worker can be hired at (DESK_BY_ID in src/shared/layout.ts), as JSON:
+// id, label, and station, room, beanbag or wing where it is one.
+const Seats = ${q(JSON.stringify([...DESK_BY_ID.values()].map(({ id, label, station, room, beanbag, wing }) => ({ id, label, station, room, beanbag, wing }))))}
+
+// StationAgents are the board agents' names and colours (src/shared/layout.ts), as JSON.
+const StationAgents = ${q(JSON.stringify(STATION_AGENT))}
+
+// WorkerNames and WorkerColors are what new workers are called and wear (src/server/workers/worker.ts).
+var (
+\tWorkerNames  = ${strings(NAMES)}
+\tWorkerColors = ${strings(COLORS)}
+)
+
+// How a screen frame's runs mark colours and styles (src/shared/protocol/workers.ts).
+const (
+\tRGBFlag     = ${RGB_FLAG}
+\tFlagBold    = ${FLAG_BOLD}
+\tFlagInverse = ${FLAG_INVERSE}
+\tFlagDim     = ${FLAG_DIM}
+)
+
+// ScrubEnv and ScrubPrefixes are what's taken out of the environment workers start with: a parent
+// agent session's variables, which would make a worker think it's a nested session (see
+// src/server/workers/env.ts and each provider's scrubEnv).
+var (
+\tScrubEnv      = ${strings([...Object.values(PROVIDERS).flatMap((p) => p.scrubEnv ?? []), 'NO_COLOR', 'FORCE_COLOR', 'VSCODE_INJECTION', 'TERM_PROGRAM', 'TERM_PROGRAM_VERSION'])}
+\tScrubPrefixes = ${strings([...Object.values(PROVIDERS).flatMap((p) => p.scrubPrefixes ?? []), 'NEBULA_', 'AGENT_OFFICE_'])}
+)
+
+// NamerPrompt is the sign writer's instructions as the office ships them ('office.namer' in
+// src/shared/prompts.ts).
+const NamerPrompt = ${q(fillPrompt(PROMPTS['office.namer'].text, {}))}
 `;
 }
 

@@ -127,15 +127,21 @@ func run(args []string) int {
 
 	sig := make(chan os.Signal, 2)
 	signal.Notify(sig, os.Interrupt, syscall.SIGTERM)
-	<-sig
-	fmt.Println("\n  closing the office…")
+	// SIGTERM is a restart (a plain `kill`, systemd): workers keep running in their terminal host and
+	// the next office picks them back up. Ctrl+C closes the office and stops them.
+	keep := <-sig == syscall.SIGTERM
+	if keep {
+		fmt.Println("\n  closing the office — workers keep running for the next one…")
+	} else {
+		fmt.Println("\n  closing the office…")
+	}
 	go func() {
 		<-sig
 		os.Exit(1)
 	}()
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
-	live.Close()
+	live.Close(keep)
 	srv.Shutdown(ctx)
 	return 0
 }

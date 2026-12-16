@@ -32,6 +32,11 @@ type Client struct {
 	emotes    emoteBucket
 	// alive is cleared at each heartbeat ping and set again by the pong; still clear at the next one means gone.
 	alive bool
+	// The workers whose terminals they have open; when they last said they're typing in each; and
+	// the ones whose output they fell behind on, to send afresh once they catch up.
+	attached map[string]bool
+	typingAt map[string]time.Time
+	stale    map[string]bool
 
 	box outbox
 }
@@ -56,6 +61,7 @@ func newClient(id string, conn *websocket.Conn, accountID string, admin bool, pe
 	return &Client{
 		id: id, conn: conn, accountID: accountID, admin: admin, peer: peer, alive: true,
 		throttles: map[string]time.Time{},
+		attached:  map[string]bool{}, typingAt: map[string]time.Time{}, stale: map[string]bool{},
 		// A little more lenient than the page's own, so emotes it let through aren't dropped for arriving bunched up.
 		emotes: emoteBucket{every: shared.EmoteEvery * 0.8, tokens: shared.EmoteBurst},
 		box:    outbox{wake: make(chan struct{}, 1)},
@@ -76,6 +82,13 @@ func (c *Client) send(frame []byte, droppable bool) {
 	case b.wake <- struct{}{}:
 	default:
 	}
+}
+
+// waiting is how much is queued to go out.
+func (b *outbox) waiting() int {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.bytes
 }
 
 // close sends what's queued, then closes the socket with code and reason.

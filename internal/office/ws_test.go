@@ -47,7 +47,7 @@ func building(t *testing.T) (*Office, *httptest.Server) {
 		}
 		pages.ServeHTTP(w, r)
 	}))
-	t.Cleanup(func() { o.Close(); srv.Close() })
+	t.Cleanup(func() { o.Close(false); srv.Close() })
 	return o, srv
 }
 
