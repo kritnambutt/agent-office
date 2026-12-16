@@ -1,0 +1,59 @@
+[filters.go-test]
+description = "go test: drop passing tests and packages, keep failures and their output"
+match_command = "^go\\s+test\\b"
+# -json is for a program to read: leave it as it is.
+exclude_command = "\\s-json\\b"
+strip_ansi = true
+strip_lines_matching = [
+  "^=== (RUN|PAUSE|CONT|NAME)\\s",
+  "^\\s*--- (PASS|SKIP): ",
+  "^PASS$",
+  "^ok\\s+\\S+\\s",
+  "^\\?\\s+\\S+\\s+\\[no test files\\]$",
+  "^\\s*$",
+]
+on_empty = "go test: ok"
+
+[[tests.go-test]]
+name = "all passing is one line"
+input = """
+ok  	example.com/a	0.12s
+?   	example.com/b	[no test files]
+ok  	example.com/c	(cached)
+"""
+expected = "go test: ok"
+
+[[tests.go-test]]
+name = "verbose passes go, a failure stays"
+input = """
+=== RUN   TestA
+--- PASS: TestA (0.00s)
+=== RUN   TestB
+=== RUN   TestB/sub
+    b_test.go:9: want 2, got 3
+--- FAIL: TestB (0.00s)
+    --- FAIL: TestB/sub (0.00s)
+FAIL
+FAIL	example.com/b	0.02s
+ok  	example.com/a	0.01s
+FAIL
+"""
+expected = """
+    b_test.go:9: want 2, got 3
+--- FAIL: TestB (0.00s)
+    --- FAIL: TestB/sub (0.00s)
+FAIL
+FAIL	example.com/b	0.02s
+FAIL
+"""
+
+[[tests.go-test]]
+name = "a build failure stays"
+input = """
+FAIL	example.com/c [build failed]
+FAIL
+"""
+expected = """
+FAIL	example.com/c [build failed]
+FAIL
+"""

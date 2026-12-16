@@ -335,7 +335,7 @@ export function describe(e: ReplayEvent): string {
     case 'exit': return `Its program ended${text ? ` (code ${text})` : ''}`;
     case 'home': return 'Sent home';
     case 'usage': return `Spent ${tokens(e.usage)}${e.usage?.model ? ` on ${e.usage.model}` : ''}`;
-    case 'guard': return `Guard: ${e.status} ${e.tool ?? ''}${text ? ` (${text})` : ''}`;
+    case 'guard': return e.status === 'squeeze' ? `Output cut down: ${argsLine(e.args)}` : `Guard: ${e.status} ${e.tool ?? ''}${text ? ` (${text})` : ''}`;
     case 'session.start': return `Session started${text ? ` (${text})` : ''}`;
     case 'session.end': return 'Session ended';
     case 'tool.start': return `${who}${e.tool ?? 'Tool'} ${argsLine(e.args)}`.trim();

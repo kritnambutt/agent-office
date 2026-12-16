@@ -69,4 +69,20 @@ func TestToolCallsAreCheckedAgainstTheGuard(t *testing.T) {
 	if page.Events[2].Rule != rules+"#1" || page.Events[2].Text != "No" || !*page.Events[2].OK {
 		t.Fatalf("guard event %+v", page.Events[2])
 	}
+
+	// A plain command a filter is for goes through squeeze, and is asked about as it would have been.
+	if got := call("go test ./..."); got != `{"hookSpecificOutput":{"hookEventName":"PreToolUse","updatedInput":{"command":"squeeze go test ./..."}}}` {
+		t.Fatalf("squeeze: %s", got)
+	}
+	if _, got := m.Hook("claude", info.Id, tok, "PreToolUse", map[string]any{"tool_name": "Bash", "tool_input": map[string]any{"command": "go test ./...", "run_in_background": true}}); got != "{}" {
+		t.Fatalf("in the background: %s", got)
+	}
+	if got := call("go test ./... | tail"); got != "{}" {
+		t.Fatalf("piped: %s", got)
+	}
+	page, _ = m.Journal().Read(info.Id, 0, 0, 0, 0)
+	last := page.Events[len(page.Events)-3]
+	if last.Kind != "guard" || last.Status != "squeeze" || last.Rule != "squeeze" || string(last.Args) != `{"command":"squeeze go test ./..."}` {
+		t.Fatalf("squeeze event %+v", last)
+	}
 }

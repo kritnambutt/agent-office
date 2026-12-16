@@ -33,6 +33,7 @@ matches it.
 | The event log (below): what every worker does, a JSON line per event in `events/<worker>.jsonl`, each CLI's hooks in one vocabulary | New in the Go office (`internal/events`); the Node office has none |
 | The guard (below): rules in `guard.json` checked before a worker's tool call runs, answered in each CLI's own terms | New in the Go office (`internal/guard`) |
 | Replay (below): `/api/replay` (the workers with a log, a page of one, and one followed live) and the page at `/replay` that scrubs back through a worker's log; its 💰 tab, what the workers spent per worker and model (`/api/spend`); its 🐝 tab, Antigravity's own swarms on this machine, read-only (`/api/agy-swarms`, `internal/agyswarm`) | New in the Go office (`internal/httpapi/routes_replay.go`, `src/client/replay.ts`). The Node office serves the page, which says it needs the Go one |
+| Squeeze (below): a worker's plain command that a filter covers runs through `squeeze`, which cuts its output down before the agent reads it and keeps the whole of it for `squeeze --full` | New in the Go office (`internal/squeeze`), with RTK's filters (Apache-2.0) |
 | Worktrees and pull requests, the board agents, meetings, the queue | Not yet: with the swarm and GitHub. Hiring with a worktree says so |
 | The floor's workers for the agents (below): `agent-office office-workers` on every worker's PATH, the same as an MCP server for Claude Code, Codex and OpenCode, and `/office/workers` on the hook server (list, hire, send home, tell) | Ported (`internal/officeworkers`, `internal/office/officeworkers.go`). Saying which pull request is a worker's (`/pr`) and sending home everyone whose work merged wait for GitHub; a hire gets no worktree until worktrees come |
 | Everything else: the board agents' routes on the hook server (`/office/queue`, `/office/project`), files, docs, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
@@ -581,6 +582,43 @@ These need CLIs and accounts the cloud machine doesn't have:
   `transcriptPath` as expected and that `PostInvocation` reaches the office: hire an `agy` worker on
   the Go office, give it a task, and watch its card's tokens.
 
+### Squeeze
+
+`internal/squeeze` cuts a command's output down to what an agent needs before it goes into the
+agent's context: a passing `go test` is one line, `pnpm install` loses its progress bars, `make`
+keeps the last 50 lines of a long run. It runs RTK's filters (`internal/squeeze/filters/rtk`, 62
+files copied unchanged from RTK 0.49.0, Apache-2.0, see the NOTICE there) and the office's own
+(`filters/office`: `go test`, `pnpm install`). A filter is a TOML file with its own tests, which
+`go test ./internal/squeeze` runs; `filter.go` is a port of RTK's runner, with its stages in the
+same order (strip ANSI, replace, match whole output, strip or keep lines, cut long lines, head or
+tail, a line limit, a line for empty output).
+
+`agent-office squeeze [--store dir] command args…` runs the command and prints what its filter
+leaves. It never gets in the way:
+
+- the exit code is the command's;
+- stderr goes straight through, unless the filter is for it too;
+- with no filter for the command, with stdout on a screen, or with `AGENT_OFFICE_SQUEEZE=off`, the
+  output goes through as it is, and if a filter fails, all of it does;
+- past 32 MB of output, the rest goes straight through.
+
+When it cut something (not only lines a filter calls noise), it keeps the whole output in the
+floor's data folder (`squeeze/`, the last 100 or 64 MB) and ends with
+`[squeeze: cut from N lines; all of it: squeeze --full <id>]`.
+
+Every worker has `squeeze` on its PATH, next to `office-workers`. When a Claude Code worker's Bash
+call is one plain command a filter covers, the office's answer to its PreToolUse hook rewrites it
+to `squeeze <command>` (`updatedInput` with no `permissionDecision`, so Claude Code asks about it or
+not as it would have). A `cd dir &&` before it is kept. Anything with a pipe, a redirect, a list,
+`$`, a glob or a subshell is left alone, as is a command asked for a format (`--json`, `--format`,
+`--porcelain`, `--reporter`) and one run in the background. The rewrite goes in the event log as a
+`guard` event with status `squeeze`. A guard rule that denies a call, or changes it, comes first.
+
+Codex takes a changed command only with `allow`, which would also let it run without asking, so
+Codex, agy and the rest aren't rewritten yet. A Claude Code permission rule written for the
+command itself (`Bash(make:*)`) doesn't match `squeeze make`, so such a command is asked about; set
+`AGENT_OFFICE_SQUEEZE=off` on the office to turn the rewriting off.
+
 ## What comes next
 
 PR 2 started the Go module at the repo root with the command line, the config and signing in, and
@@ -595,5 +633,5 @@ which turns the providers' hooks into what the office shows, and the floor's wor
 `/office/project` come with the queue and swarms (step 11). Step 9 started with usage: what each
 worker spends, read off its transcript, and the office's ledger and budget, then the event log
 (`internal/events`), the guard (`internal/guard`), replay (`/replay`) and the spend
-panel, and a read-only view of Antigravity's own swarms. That ends step 9; the next is step 10,
-squeezing tool output and the office's code tools.
+panel, and a read-only view of Antigravity's own swarms. That ended step 9. Step 10 started with
+squeeze (cutting a command's output down for the agent); the office's code tools come next.

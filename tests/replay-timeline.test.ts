@@ -150,6 +150,7 @@ test('each event reads as a line', () => {
   assert.equal(lines[7], '[Explore] Grep');
   assert.equal(lines[10], 'Bash failed: exit 1');
   assert.equal(lines[12], 'Spent 1.2k tokens on claude-x');
+  assert.equal(describe(ev('guard', { status: 'squeeze', tool: 'Bash', args: { command: 'squeeze go test ./...' } })), 'Output cut down: squeeze go test ./...');
   assert.equal(argsLine({ CommandLine: 'ls   -la\n' }), 'ls -la');
   assert.equal(argsLine({ a: 1 }), '{"a":1}');
   assert.equal(argsLine('x'.repeat(200), 10), `${'x'.repeat(9)}…`);

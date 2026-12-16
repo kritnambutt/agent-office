@@ -50,10 +50,16 @@ func WriteOfficeCommands(dataDir, exe string) string {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return ""
 	}
-	file := filepath.Join(dir, "office-workers")
-	script := "#!/bin/sh\n# Agent Office's workers, for every worker (agent-office office-workers).\nexec " + shellJoin(exe, "office-workers") + " \"$@\"\n"
-	if os.WriteFile(file, []byte(script), 0o700) != nil || os.Chmod(file, 0o700) != nil {
-		return ""
+	scripts := map[string]string{
+		"office-workers": "# Agent Office's workers, for every worker (agent-office office-workers).\nexec " + shellJoin(exe, "office-workers"),
+		// The office's hooks run some commands through it to cut their output down (internal/squeeze).
+		"squeeze": "# A command with its output cut down to what an agent needs (agent-office squeeze).\nexec " + shellJoin(exe, "squeeze", "--store", filepath.Join(dataDir, "squeeze")),
+	}
+	for name, body := range scripts {
+		file := filepath.Join(dir, name)
+		if os.WriteFile(file, []byte("#!/bin/sh\n"+body+" \"$@\"\n"), 0o700) != nil || os.Chmod(file, 0o700) != nil {
+			return ""
+		}
 	}
 	return dir
 }

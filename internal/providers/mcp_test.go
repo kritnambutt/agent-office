@@ -81,6 +81,10 @@ func TestWriteOfficeCommands(t *testing.T) {
 	if fi, _ := os.Stat(filepath.Join(dir, "office-workers")); fi.Mode().Perm() != 0o700 {
 		t.Errorf("mode %v", fi.Mode())
 	}
+	b, _ = os.ReadFile(filepath.Join(dir, "squeeze"))
+	if want := "exec '/opt/it'\"'\"'s/agent-office' 'squeeze' '--store' '" + filepath.Join(filepath.Dir(dir), "squeeze") + "' \"$@\"\n"; !strings.HasSuffix(string(b), want) {
+		t.Errorf("%s", b)
+	}
 }
 
 func info(id string) *protocol.WorkerInfo { return &protocol.WorkerInfo{Id: id} }

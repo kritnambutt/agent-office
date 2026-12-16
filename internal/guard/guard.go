@@ -84,6 +84,7 @@ type Call struct {
 
 // Decision is what the rules say of a call.
 type Decision struct {
+	// Action is allow, ask or deny; "" leaves that as it would have been, and only changes Args.
 	Action string
 	Reason string
 	// Args is the call's arguments as changed, and Changed the keys that changed (nil: none).

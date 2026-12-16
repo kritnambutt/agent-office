@@ -10,6 +10,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/events"
 	"github.com/kritnambutt/agent-office/internal/guard"
 	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/agent-office/internal/squeeze"
 	"github.com/kritnambutt/agent-office/internal/usage"
 )
 
@@ -171,12 +172,10 @@ func (m *Manager) FreeSeat() (Seat, bool) {
 // DefaultProvider is the provider a worker hired without one runs.
 func (m *Manager) DefaultProvider() string { return m.o.DefaultProvider }
 
-// guard checks a tool call a worker's hook names against the guard's rules, logs what they
-// decided, and is the answer for its CLI (ok false: no rule holds). m.mu is held.
+// guard checks a tool call a worker's hook names against the guard's rules, and runs a plain
+// command a filter is for through squeeze; it logs what was decided, and is the answer for its CLI
+// (ok false: nothing was). m.mu is held.
 func (m *Manager) guard(w *worker, route string, e events.Event, payload any) (string, bool) {
-	if m.o.Guard == nil {
-		return "", false
-	}
 	p, _ := payload.(map[string]any)
 	args, _ := p["tool_input"].(map[string]any)
 	cutAt := 0
@@ -189,16 +188,51 @@ func (m *Manager) guard(w *worker, route string, e events.Event, payload any) (s
 	if args == nil {
 		args = map[string]any{}
 	}
-	d := m.o.Guard.Decide(guard.Call{Provider: route, Tool: e.Tool, Args: args, CutAt: cutAt})
+	var d *guard.Decision
+	if m.o.Guard != nil {
+		d = m.o.Guard.Decide(guard.Call{Provider: route, Tool: e.Tool, Args: args, CutAt: cutAt})
+	}
+	d = m.squeeze(route, e.Tool, args, d)
 	if d == nil {
 		return "", false
 	}
 	answer, applied := guard.Answer(route, d)
 	ev := events.Event{Kind: events.Guard, Session: e.Session, Agent: e.Agent, Tool: e.Tool, Call: e.Call, Status: d.Action, Rule: d.Rule, OK: &applied}
+	if d.Action == "" {
+		ev.Status = "squeeze"
+	}
 	ev.SetText(d.Reason)
 	if d.Args != nil {
 		ev.SetArgs(d.Args)
 	}
 	m.record(w, ev)
 	return answer, true
+}
+
+// squeeze is d with a Claude Code Bash command run through squeeze when a filter is for it, or a
+// decision that does only that when the guard made none. Only Claude Code takes a changed command
+// without the office also letting it run unasked, so it's the only CLI this is done for; one
+// running in the background is read while it runs, so it's left as it is.
+func (m *Manager) squeeze(route, tool string, args map[string]any, d *guard.Decision) *guard.Decision {
+	if !m.squeezes || route != "claude" || tool != "Bash" || (d != nil && (d.Action == "deny" || d.Args != nil)) {
+		return d
+	}
+	command, _ := args["command"].(string)
+	if bg, _ := args["run_in_background"].(bool); bg || command == "" {
+		return d
+	}
+	rewritten := squeeze.Rewrite(command)
+	if rewritten == "" {
+		return d
+	}
+	if d == nil {
+		d = &guard.Decision{Rule: "squeeze"}
+	}
+	changed := make(map[string]any, len(args))
+	for k, v := range args {
+		changed[k] = v
+	}
+	changed["command"] = rewritten
+	d.Args, d.Changed = changed, []string{"command"}
+	return d
 }

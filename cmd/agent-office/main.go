@@ -29,6 +29,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/officeworkers"
 	"github.com/kritnambutt/agent-office/internal/providers"
 	"github.com/kritnambutt/agent-office/internal/pty"
+	"github.com/kritnambutt/agent-office/internal/squeeze"
 	"github.com/kritnambutt/agent-office/internal/version"
 	"github.com/kritnambutt/agent-office/internal/web"
 )
@@ -56,6 +57,9 @@ func main() {
 			// What an agent's hooks run to report to the office (internal/providers): not for people.
 			providers.RunHook(args[1:], os.Stdin, os.Stdout, os.Getenv)
 			return
+		case "squeeze":
+			// A command with its output cut down for an agent (internal/squeeze): workers' hooks use it.
+			os.Exit(squeeze.Main(args[1:], squeeze.IO{}))
 		case "office-workers":
 			// The office's workers, from a worker's terminal or as an MCP server (internal/officeworkers).
 			os.Exit(officeworkers.Main(args[1:], officeworkers.IO{}))

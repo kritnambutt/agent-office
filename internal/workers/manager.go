@@ -150,6 +150,8 @@ type Manager struct {
 	setups map[string]any
 	// Where the office's commands are (office-workers), for the workers' PATH; "" for none.
 	officeBin string
+	// squeezes: Claude Code's plain commands that a filter is for go through squeeze (guard).
+	squeezes bool
 	// journal is the floor's event log (events/ in its data folder).
 	journal *events.Store
 	// home is the user's home folder, which agy keeps its transcripts under.
@@ -183,6 +185,7 @@ func New(o Options) *Manager {
 	}
 	if o.HookURL != "" {
 		m.officeBin = providers.WriteOfficeCommands(o.DataDir, o.Exe)
+		m.squeezes = m.officeBin != "" && os.Getenv("AGENT_OFFICE_SQUEEZE") != "off"
 	}
 	m.host = o.Host
 	if m.host == nil {

@@ -9,19 +9,23 @@ import (
 // that can't gets "{}" (no decision of the office's: it goes as it would have).
 //
 //   - Claude Code (and a custom --agent on its hooks): permissionDecision allow, ask or deny, with
-//     updatedInput for changed arguments.
+//     updatedInput for changed arguments; a decision with no Action changes only the arguments.
 //   - Codex: deny, and allow with updatedInput; it has no "ask", and a bare allow isn't one of its
 //     answers, so those change nothing.
 //   - Antigravity (agy): decision auto_approve, force_ask or deny, and overwrite for the changed
 //     arguments (merged into the call's).
 //   - Cursor, Grok, Muse, OpenCode, Pi: none yet.
 func Answer(provider string, d *Decision) (string, bool) {
-	if d == nil {
+	if d == nil || (d.Action == "" && (provider != "claude" || d.Args == nil)) {
 		return "{}", false
 	}
 	switch provider {
 	case "claude":
-		out := map[string]any{"hookEventName": "PreToolUse", "permissionDecision": d.Action}
+		out := map[string]any{"hookEventName": "PreToolUse"}
+		if d.Action != "" {
+			// With none, only the arguments change: it's asked about or not as it would have been.
+			out["permissionDecision"] = d.Action
+		}
 		if d.Action == "deny" {
 			out["permissionDecisionReason"] = reason(d)
 		} else if d.Reason != "" {

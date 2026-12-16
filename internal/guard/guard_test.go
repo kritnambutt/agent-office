@@ -109,6 +109,11 @@ func TestEachCLIHearsTheDecisionItsOwnWay(t *testing.T) {
 		{"antigravity", ask, `{"decision":"force_ask","reason":"Check first"}`, true},
 		{"cursor", deny, `{}`, false},
 		{"claude", nil, `{}`, false},
+		// Arguments changed with no decision of the rules (squeeze): only Claude Code takes that.
+		{"claude", &Decision{Args: map[string]any{"command": "squeeze make"}}, `{"hookSpecificOutput":{"hookEventName":"PreToolUse","updatedInput":{"command":"squeeze make"}}}`, true},
+		{"codex", &Decision{Args: map[string]any{"command": "squeeze make"}}, `{}`, false},
+		{"antigravity", &Decision{Args: map[string]any{"command": "squeeze make"}}, `{}`, false},
+		{"claude", &Decision{}, `{}`, false},
 	} {
 		got, ok := Answer(c.provider, c.d)
 		if got != c.want || ok != c.ok {
