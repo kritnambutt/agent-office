@@ -2,11 +2,14 @@
 // office's internal/events). Pick a floor and a worker, then scrub back through its log, step it, or
 // play it back; with "Follow live" on, new events come in as the worker works. What the worker was
 // doing at each event (its prompt, the tools it had running, its subagents, what it had spent) is
-// folded from the log by replay/timeline.ts. Playing the worker's moves back in the 3D office comes
-// with the office's own part of the port (step 17).
+// folded from the log by replay/timeline.ts. A stretch of it (or all of it) saves as a GIF of at most
+// 200 frames, drawn and encoded here in the browser (replay/frame.ts, replay/gif.ts). Playing the
+// worker's moves back in the 3D office comes with the office's own part of the port (step 17).
 
 import { $, clip, h, timeAgo, toast } from './ui/dom';
 import { argsLine, describe, short, Timeline, type Doing, type Moment, type ReplayEvent } from './replay/timeline';
+import { changed, crop, encodeGif, frameDelay, pickFrames, Quantizer, type GifFrame } from './replay/gif';
+import { drawFrame, FRAME_HEIGHT, FRAME_WIDTH, PALETTE } from './replay/frame';
 
 interface ReplayWorker {
   id: string;
@@ -46,6 +49,10 @@ let timeline = new Timeline();
 let index = -1;
 let playing: ReturnType<typeof setTimeout> | null = null;
 let stream: EventSource | null = null;
+/** The stretch a GIF is made of (event indices), -1 for the log's start or end. */
+let markIn = -1;
+let markOut = -1;
+let makingGif = false;
 /** Bumped on every pick, so a load still running for the last one drops what it gets. */
 let loading = 0;
 
@@ -109,6 +116,7 @@ async function openWorker(): Promise<void> {
   stream = null;
   timeline = new Timeline();
   index = -1;
+  markIn = markOut = -1;
   history.replaceState(null, '', `/replay?floor=${encodeURIComponent(floorId)}&worker=${encodeURIComponent(workerId)}`);
   note('Loading…');
   const base = `/api/replay/${encodeURIComponent(floorId)}/${encodeURIComponent(workerId)}`;
@@ -189,6 +197,7 @@ function render(): void {
   $('where').textContent = e ? `${index + 1} of ${n} · ${new Date(e.at).toLocaleString()}` : 'No events';
   renderWho(m);
   renderStrip();
+  renderMarks();
   renderMoment(m);
   renderEvents();
 }
@@ -272,6 +281,70 @@ function renderEvents(): void {
   $('events').querySelector('li.now')?.scrollIntoView({ block: 'nearest' });
 }
 
+function renderMarks(): void {
+  const n = timeline.length;
+  const from = markIn >= 0 ? markIn : 0;
+  const to = markOut >= 0 ? markOut : n - 1;
+  $('marks').textContent = markIn >= 0 || markOut >= 0 ? `GIF: events ${from + 1}–${to + 1}` : '';
+}
+
+const nextFrame = () => new Promise<void>((done) => requestAnimationFrame(() => done()));
+
+/** Saves the marked stretch (else the whole log) as a GIF: at most 200 frames, made here in the browser. */
+async function saveGif(): Promise<void> {
+  if (makingGif || !timeline.length) return;
+  const from = markIn >= 0 ? markIn : 0;
+  const to = markOut >= 0 ? markOut : timeline.length - 1;
+  if (to < from) {
+    toast('The GIF has to end after it starts: mark "From here" before "To here"', 'warn');
+    return;
+  }
+  makingGif = true;
+  pause();
+  const button = $('gif') as HTMLButtonElement;
+  button.disabled = true;
+  try {
+    const canvas = h('canvas', { width: String(FRAME_WIDTH), height: String(FRAME_HEIGHT) });
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+    const quantizer = new Quantizer(PALETTE);
+    const spans = timeline.spans();
+    const picks = pickFrames(from, to);
+    const frames: GifFrame[] = [];
+    let prev: Uint8Array | null = null;
+    for (let k = 0; k < picks.length; k++) {
+      const i = picks[k];
+      drawFrame(ctx, timeline, i, spans);
+      const all = quantizer.map(ctx.getImageData(0, 0, FRAME_WIDTH, FRAME_HEIGHT).data);
+      const next = picks[k + 1];
+      const delayMs = next === undefined ? 2500 : frameDelay(timeline.events[next].at - timeline.events[i].at, Number(speed.value));
+      const rect = changed(prev, all, FRAME_WIDTH, FRAME_HEIGHT);
+      prev = all;
+      // Nothing changed: the last frame shows for longer instead.
+      if (!rect && frames.length) frames[frames.length - 1].delayMs += delayMs;
+      else frames.push({ ...(rect ?? { left: 0, top: 0, width: FRAME_WIDTH, height: FRAME_HEIGHT }), indices: crop(all, FRAME_WIDTH, rect ?? { left: 0, top: 0, width: FRAME_WIDTH, height: FRAME_HEIGHT }), delayMs });
+      if (k % 8 === 0) {
+        button.textContent = `🎞 ${Math.round((100 * k) / picks.length)}%`;
+        await nextFrame();
+      }
+    }
+    const gif = encodeGif(FRAME_WIDTH, FRAME_HEIGHT, PALETTE, frames);
+    const url = URL.createObjectURL(new Blob([gif.buffer as ArrayBuffer], { type: 'image/gif' }));
+    const name = (timeline.at(0).name || workerId).replace(/[^\w.-]+/g, '-');
+    const a = h('a', { href: url, download: `replay-${name}-${from + 1}-${to + 1}.gif` });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    toast(`Saved a GIF of ${picks.length} frames (${Math.round(gif.length / 1024)} KB)`);
+  } catch (err) {
+    toast(`Couldn't make the GIF: ${(err as Error).message}`, 'error');
+  } finally {
+    makingGif = false;
+    button.disabled = false;
+    button.textContent = '🎞 GIF';
+  }
+}
+
 floorSel.addEventListener('change', () => {
   floorId = floorSel.value;
   workerId = '';
@@ -293,6 +366,15 @@ $('events').addEventListener('click', (ev) => {
   go(Number(li.getAttribute('data-i')));
 });
 $('play').addEventListener('click', play);
+$('mark-in').addEventListener('click', () => {
+  markIn = markIn === index ? -1 : index;
+  renderMarks();
+});
+$('mark-out').addEventListener('click', () => {
+  markOut = markOut === index ? -1 : index;
+  renderMarks();
+});
+$('gif').addEventListener('click', () => void saveGif());
 $('first').addEventListener('click', () => (pause(), go(0)));
 $('prev').addEventListener('click', () => (pause(), go(index - 1)));
 $('next').addEventListener('click', () => (pause(), go(index + 1)));
@@ -306,6 +388,8 @@ addEventListener('keydown', (ev) => {
     Home: () => (pause(), go(0)),
     End: () => (pause(), go(timeline.length - 1)),
     ' ': play,
+    '[': () => $('mark-in').click(),
+    ']': () => $('mark-out').click(),
   };
   const f = keys[ev.key];
   if (!f || !timeline.length) return;
