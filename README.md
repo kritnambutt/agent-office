@@ -90,6 +90,7 @@ Run `make` on its own to list every command:
 | `make doctor` | Show the versions of node, pnpm, git, gh, claude, codex and agy |
 | `make clean` | Remove the build output (`dist/`) |
 | `make docker` | Build the container image the cloud deploys use |
+| `make start-go` / `make check-go` | The Go office being ported (needs Go 1.26): build and start it, or run its checks. It only signs people in so far, so keep using `make start`. See [docs/go-port.md](docs/go-port.md) |
 
 The same commands work without make as `pnpm install`, `pnpm start`, `pnpm dev`, `pnpm test` and so on.
 
@@ -173,6 +174,7 @@ Where this fork's pieces live:
 - [Configuration](docs/configuration.md): every command-line option, and where the office keeps its data
 - [Maps](docs/maps.md): the castle, the space station, and making your own map
 - [Code layout](docs/code-layout.md): where the code lives, and how to add a feature or an agent provider
+- [Moving the server to Go](docs/go-port.md): what is ported so far and how to try it
 
 ## Credits and license
 

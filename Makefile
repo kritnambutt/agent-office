@@ -7,7 +7,7 @@ ARGS ?=
 IMAGE ?= agent-office
 
 .DEFAULT_GOAL := help
-.PHONY: help setup install start dev build typecheck test check doctor clean docker
+.PHONY: help setup install start dev build typecheck test check doctor clean docker build-go start-go check-go
 
 help: ## List the commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  \033[1mmake %-10s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -42,6 +42,25 @@ doctor: ## Show the versions of everything the office uses
 
 clean: ## Remove the build output (dist/)
 	rm -rf dist
+
+# The Go office (docs/go-port.md): one binary with the client built in. It needs Go 1.26.
+GO ?= go
+GO_BIN ?= dist/go/agent-office
+GO_PKGS := ./cmd/... ./internal/...
+GO_VERSION := $(shell node -p "require('./package.json').version" 2>/dev/null || echo dev)
+
+build-go: build ## Build the Go office into dist/go/agent-office, with the client built in
+	find internal/web/public -mindepth 1 ! -name README.md ! -name .gitignore -delete
+	cp -R dist/public/. internal/web/public/
+	$(GO) build -trimpath -ldflags "-s -w -X github.com/kritnambutt/agent-office/internal/version.Version=$(GO_VERSION)" -o $(GO_BIN) ./cmd/agent-office
+
+start-go: build-go ## Start the Go office (so far signing in and the client only)
+	$(GO_BIN) $(ARGS)
+
+check-go: ## What a Go change has to pass: gofmt, go vet and the Go tests
+	@test -z "$$(gofmt -l cmd internal)" || { gofmt -l cmd internal; echo 'run gofmt -w cmd internal'; exit 1; }
+	$(GO) vet $(GO_PKGS)
+	$(GO) test $(GO_PKGS)
 
 docker: ## Build the container image the cloud deploys use (IMAGE=agent-office)
 	docker build -f deploy/container/Dockerfile -t $(IMAGE) .
