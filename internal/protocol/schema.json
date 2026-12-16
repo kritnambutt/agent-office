@@ -4369,7 +4369,7 @@
    },
    "additionalProperties": false
   },
-  "Partial<Record<PromptId,structure-1924298066-567-608-1924298066-551-609-1924298066-542-610-1924298066-464-611-1924298066-262-833-1924298066-0-8512>>": {
+  "Partial<Record<PromptId,structure>>": {
    "type": "object",
    "properties": {
     "issue.work": {
@@ -6443,7 +6443,7 @@
    "type": "object",
    "properties": {
     "custom": {
-     "$ref": "#/definitions/Partial%3CRecord%3CPromptId%2Cstructure-1924298066-567-608-1924298066-551-609-1924298066-542-610-1924298066-464-611-1924298066-262-833-1924298066-0-8512%3E%3E",
+     "$ref": "#/definitions/Partial%3CRecord%3CPromptId%2Cstructure%3E%3E",
      "description": "Prompts someone rewrote, by id; the rest are the defaults."
     },
     "agent": {
@@ -6837,7 +6837,7 @@
    ],
    "additionalProperties": false
   },
-  "Record<number,def-alias-1345131568-7914-8037-1345131568-0-117521813985396[]>": {
+  "Record<number,def-alias[]>": {
    "type": "object",
    "additionalProperties": {
     "type": "array",
@@ -9856,7 +9856,7 @@
        "type": "number"
       },
       "lines": {
-       "$ref": "#/definitions/Record%3Cnumber%2Cdef-alias-1345131568-7914-8037-1345131568-0-117521813985396%5B%5D%3E"
+       "$ref": "#/definitions/Record%3Cnumber%2Cdef-alias%5B%5D%3E"
       },
       "full": {
        "type": "boolean"
