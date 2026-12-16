@@ -6,6 +6,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/kritnambutt/agent-office/internal/events"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/usage"
 )
@@ -35,7 +36,21 @@ func (m *Manager) HandleHook(route, workerID, token, event string, payload any) 
 	if reports != route || subtle.ConstantTimeCompare([]byte(token), []byte(w.hookToken)) != 1 {
 		return false
 	}
-	return r.handle(m.handleOf(w), event, payload)
+	var before *protocol.Usage
+	if w.info.Usage != nil {
+		u := *w.info.Usage
+		before = &u
+	}
+	taken := r.handle(m.handleOf(w), event, payload)
+	for _, e := range events.Convert(route, event, payload) {
+		if e.Kind == events.Usage {
+			// What it reports is its session's total: the log keeps what's new.
+			m.recordSpend(w, before, w.info.Usage)
+			continue
+		}
+		m.record(w, e)
+	}
+	return taken
 }
 
 // hookState is its provider's own state on w, made the first time it's asked for.

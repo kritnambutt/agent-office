@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/kritnambutt/agent-office/internal/dsh"
+	"github.com/kritnambutt/agent-office/internal/events"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/providers"
 	"github.com/kritnambutt/agent-office/internal/pty"
@@ -144,6 +145,8 @@ type Manager struct {
 	setups map[string]any
 	// Where the office's commands are (office-workers), for the workers' PATH; "" for none.
 	officeBin string
+	// journal is the floor's event log (events/ in its data folder).
+	journal *events.Store
 }
 
 // New opens a floor's workers, with those saved in workers.json back at their desks, offline until
@@ -157,6 +160,7 @@ func New(o Options) *Manager {
 	}
 	m := &Manager{o: o, workers: map[string]*worker{}, statePath: filepath.Join(o.DataDir, "workers.json"), stop: make(chan struct{})}
 	m.events = newQueue()
+	m.journal = events.Open(filepath.Join(o.DataDir, "events"))
 	m.agentPath = resolve(o.AgentCmd)
 	if o.Exe == "" {
 		o.Exe, _ = os.Executable()
@@ -431,6 +435,9 @@ func (m *Manager) Spawn(h Hire) (protocol.WorkerInfo, string) {
 	w := m.newWorker(info, "")
 	m.workers[id] = w
 	m.order = append(m.order, id)
+	hire := events.Event{Kind: events.Hire, By: h.By, Status: string(info.Kind)}
+	hire.SetText(deref(info.Prompt))
+	m.record(w, hire)
 	if info.Prompt != nil {
 		m.notePrompt(w, *info.Prompt)
 	}
@@ -479,6 +486,9 @@ func (m *Manager) resume(w *worker, prompt string) {
 		prompt = CarryOnPrompt
 	}
 	w.interrupted = false
+	ev := events.Event{Kind: events.Resume, Session: session}
+	ev.SetText(prompt)
+	m.record(w, ev)
 	m.launch(w, prompt, session)
 }
 
@@ -490,6 +500,7 @@ func (m *Manager) Kill(id string) {
 	if w == nil {
 		return
 	}
+	m.record(w, events.Event{Kind: events.Home})
 	delete(m.workers, id)
 	m.namer.forget(id)
 	w.stopScan()
@@ -658,6 +669,9 @@ func (m *Manager) prompt(w *worker, text, by string) string {
 	a := truncate(clean, 80)
 	w.info.Activity = &a
 	m.notePrompt(w, clean)
+	ask := events.Event{Kind: events.Ask, By: by}
+	ask.SetText(clean)
+	m.record(w, ask)
 	if by != "" {
 		w.info.LastInput = &protocol.WorkerInfoLastInput{By: by, At: float64(time.Now().UnixMilli())}
 	}
@@ -925,6 +939,7 @@ func (m *Manager) follow(w *worker, proc pty.Proc, resumeSession string) {
 		}
 		code := float64(x.Code)
 		info.ExitCode = &code
+		m.record(w, events.Event{Kind: events.Exit, Session: deref(info.SessionId), Text: fmt.Sprint(x.Code)})
 		clockWork(info, "exited")
 		info.Status = "exited"
 		hint := ""
@@ -1000,6 +1015,9 @@ func (m *Manager) startFailed(w *worker, message string) {
 	w.info.Status = "exited"
 	code := -1.0
 	w.info.ExitCode = &code
+	failed := events.Event{Kind: events.Error, Status: "exited"}
+	failed.SetText("Failed to start " + what + ": " + message)
+	m.record(w, failed)
 	m.write(w, fmt.Sprintf("\r\n\x1b[31mFailed to start %s: %s\x1b[0m\r\n", what, message))
 	m.emit(func(e Events) { e.Toast(fmt.Sprintf("Could not start %s: %s", what, message), "error") })
 	m.update(w)

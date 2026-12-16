@@ -30,6 +30,7 @@ matches it.
 | Providers (below): each CLI's own command line, settings and hooks files, model and effort checks, the model lists (`/api/agents/<provider>/models`), a worker that says it can't be used, and the hook helpers (`agent-office hook`) | Ported (`internal/providers`), and `dsh` over ACP (`internal/dsh`) |
 | The hook server (below): each provider's route `/hooks/<provider>`, the token check, and what every provider's hooks do to a worker's card, its subagents and its feed | Ported (`internal/office/hooks.go`, `internal/workers`) |
 | Usage (below): reading what each worker spends off its transcript (Claude Code, a custom `--agent`) or rollout (Codex), the prices per model, and the office's ledger (`usage.json`: all time and per day, 90 days kept, the daily `--budget` and `--budget-pause`) | Ported (`internal/usage`, `internal/workers/usage.go`) |
+| The event log (below): what every worker does, a JSON line per event in `events/<worker>.jsonl`, each CLI's hooks in one vocabulary | New in the Go office (`internal/events`); the Node office has none |
 | Worktrees and pull requests, the board agents, meetings, the queue | Not yet: with the swarm and GitHub. Hiring with a worktree says so |
 | The floor's workers for the agents (below): `agent-office office-workers` on every worker's PATH, the same as an MCP server for Claude Code, Codex and OpenCode, and `/office/workers` on the hook server (list, hire, send home, tell) | Ported (`internal/officeworkers`, `internal/office/officeworkers.go`). Saying which pull request is a worker's (`/pr`) and sending home everyone whose work merged wait for GitHub; a hire gets no worktree until worktrees come |
 | Everything else: the board agents' routes on the hook server (`/office/queue`, `/office/project`), files, docs, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
@@ -273,6 +274,41 @@ message in parts, a half-written line, hooks, Claude Code's tally, a file cut sh
 restored from saved ones and Codex rollouts into `internal/usage/testdata/node.json`; the Go tests
 match all of it.
 
+### The event log
+
+The Node office has no event log, so `internal/events` is new. Every worker of a floor has a file,
+`events/<worker>.jsonl` in the floor's data folder (mode 0600), that is only ever appended to: one
+JSON line per event, numbered from 1 (`seq`) and stamped (`at`, ms). A worker is the log's unit
+rather than a CLI session, since a worker carries on across sessions (each event names its
+`session`). What goes in:
+
+- what the office does with it: `hire`, `ask` (a prompt sent from the office), `resume`, `exit`,
+  `home`, and an `error` when its program won't start;
+- every hook its CLI posts that the hook server takes, turned into the log's own words by
+  `events.Convert`: `session.start`, `prompt`, `tool.start`, `tool.end` (with `ok`), `permission`,
+  `notify`, `subagent.start` / `subagent.stop`, `turn.end`, `turn.fail`, `interrupt`, `compact`,
+  and `status` / `error` from OpenCode's and Pi's plugins and `dsh`; a hook it has no word for is
+  `other`, with the CLI's own name in `raw`. Each CLI's names for the same thing (`session_id`,
+  `sessionId`, `conversationId`; `tool_name`, `toolName`, `toolCall.name`; Antigravity's and
+  Muse's subagent conversations) come out as one;
+- `usage`: what it spent since the last one, read off its transcript or reported by its CLI, so
+  summing a log's `usage` gives what it spent, with the model it ran on.
+
+A tool call's arguments are kept as JSON up to 2 KB, and past that as the first 2 KB with
+`argsCut` saying how long they were; a text (a prompt, an error) the same, with `textCut`. Secrets
+are taken out first: the values of fields named like one (`token`, `password`, `api_key`,
+`authorization`…) and text that looks like one (API keys, GitHub, GitLab, Slack and AWS tokens,
+JWTs, private keys, bearer headers, a password in a URL, `SOMETHING_TOKEN=...`). Terminal
+keystrokes are never logged. A line that isn't an event (cut short by a crash, not JSON, too
+long) is passed over and counted when the log is read, and the next event never lands on the
+end of one. Each line is one write, so writers never mix. A log nothing was written to for 90
+days is deleted, when the office starts and once a day.
+
+The feed of 14 lines on a worker's card is still made the way the Node office makes it, since
+the contract tests hold the two offices to the same messages; it is read from the log once Node
+is cut out (step 16). `internal/events/testdata/convert.json` is what every hook in the workers'
+recorded runs (`internal/workers/testdata/hooks.json`, each CLI's) becomes.
+
 ### The floor's workers, for the agents
 
 `agent-office office-workers` is `bin/office-workers.js` (`internal/officeworkers`): `list`, `hire`,
@@ -424,5 +460,5 @@ workers and PR 7 their providers, then `dsh` over ACP followed. Step 8 brought t
 which turns the providers' hooks into what the office shows, and the floor's workers for the agents
 (`office-workers` and its MCP server on `/office/workers`). The board agents' `/office/queue` and
 `/office/project` come with the queue and swarms (step 11). Step 9 started with usage: what each
-worker spends, read off its transcript, and the office's ledger and budget. The event log, replay
-and the token panel come next in it.
+worker spends, read off its transcript, and the office's ledger and budget, then the event log
+(`internal/events`). Replay, the guard before tool calls and the token panel come next in it.

@@ -78,6 +78,7 @@ func (m *Manager) scanUsage(w *worker) {
 			return
 		}
 		if u := s.reader.Read(s.transcript, session, s.home); u != nil && !reflect.DeepEqual(u, w.info.Usage) {
+			m.recordSpend(w, w.info.Usage, u)
 			w.info.Usage = u
 			m.update(w)
 			m.persist()
@@ -109,6 +110,7 @@ func (m *Manager) scanUsage(w *worker) {
 	}
 	after := t.Usage()
 	w.info.Usage = &after
+	m.recordSpend(w, &before, &after)
 	if m.o.Ledger != nil {
 		m.o.Ledger.Add(usage.Add(after, before, -1))
 	}

@@ -1,0 +1,1702 @@
+{
+ "antigravity-turn": [
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "session.start",
+   "provider": "antigravity",
+   "raw": "SessionStart",
+   "session": "g1"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "prompt",
+   "provider": "antigravity",
+   "raw": "PreInvocation",
+   "session": "g1",
+   "text": "Build the page"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "prompt",
+   "provider": "antigravity",
+   "raw": "PreInvocation",
+   "session": "g1",
+   "text": "again"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "antigravity",
+   "raw": "PreToolUse",
+   "session": "g1",
+   "tool": "run_command",
+   "call": "c1",
+   "args": {
+    "CommandLine": "npm test",
+    "toolSummary": ""
+   }
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.end",
+   "provider": "antigravity",
+   "raw": "PostToolUse",
+   "session": "g1",
+   "tool": "run_command",
+   "call": "c1",
+   "args": {
+    "CommandLine": "npm test"
+   },
+   "ok": false,
+   "text": "exit 1"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "antigravity",
+   "raw": "PreToolUse",
+   "session": "g1",
+   "tool": "invoke_subagent",
+   "call": "c2",
+   "args": {
+    "Prompt": "Look around",
+    "Role": "Researcher"
+   }
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "session.start",
+   "provider": "antigravity",
+   "raw": "SessionStart",
+   "session": "g1",
+   "agent": "sub1"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "prompt",
+   "provider": "antigravity",
+   "raw": "PreInvocation",
+   "session": "g1",
+   "agent": "sub1",
+   "text": "x"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "antigravity",
+   "raw": "PreToolUse",
+   "session": "g1",
+   "agent": "sub1",
+   "tool": "view_file",
+   "args": {
+    "Path": "/a.ts"
+   }
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.end",
+   "provider": "antigravity",
+   "raw": "PostToolUse",
+   "session": "g1",
+   "agent": "sub1",
+   "tool": "view_file",
+   "args": {
+    "Path": "/a.ts"
+   },
+   "ok": false,
+   "text": "nope"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "turn.end",
+   "provider": "antigravity",
+   "raw": "Stop",
+   "session": "g1",
+   "agent": "sub1"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "turn.end",
+   "provider": "antigravity",
+   "raw": "Stop",
+   "session": "gX",
+   "agent": "sub2"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "antigravity",
+   "raw": "PreToolUse",
+   "session": "g1",
+   "tool": "search_web",
+   "args": {
+    "Query": "go vt"
+   }
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.end",
+   "provider": "antigravity",
+   "raw": "PostToolUse",
+   "session": "g1",
+   "tool": "search_web",
+   "ok": true
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "turn.end",
+   "provider": "antigravity",
+   "raw": "Stop",
+   "session": "g1"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "prompt",
+   "provider": "antigravity",
+   "raw": "PreInvocation",
+   "session": "g2",
+   "text": "Fresh one"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "antigravity",
+   "raw": "PreToolUse",
+   "session": "g2"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "turn.end",
+   "provider": "antigravity",
+   "raw": "Stop"
+  }
+ ],
+ "claude-booting": [
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "notify",
+   "provider": "claude",
+   "raw": "Notification",
+   "text": "permission_prompt"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "session.start",
+   "provider": "claude",
+   "raw": "SessionStart",
+   "session": "s1"
+  }
+ ],
+ "claude-odd": [
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "session.start",
+   "provider": "claude",
+   "raw": "SessionStart"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "claude",
+   "raw": "PreToolUse",
+   "tool": "AskUserQuestion",
+   "args": {}
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "claude",
+   "raw": "PreToolUse",
+   "args": {
+    "command": 42
+   }
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "claude",
+   "raw": "PreToolUse",
+   "args": {
+    "description": "a thing"
+   }
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "claude",
+   "raw": "PreToolUse",
+   "tool": "Bash",
+   "args": {
+    "command": [
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "claude",
+   "raw": "PreToolUse",
+   "tool": "Edit",
+   "args": {
+    "file_path": {
+     "x": 1
+    }
+   }
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.end",
+   "provider": "claude",
+   "raw": "PostToolUseFailure",
+   "tool": "Bash",
+   "args": {
+    "command": "npm test"
+   },
+   "ok": false,
+   "text": "interrupted"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "prompt",
+   "provider": "claude",
+   "raw": "UserPromptSubmit"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "prompt",
+   "provider": "claude",
+   "raw": "UserPromptSubmit"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "other",
+   "provider": "claude",
+   "raw": "Mystery"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "session.start",
+   "provider": "claude",
+   "raw": "SessionStart",
+   "text": "clear"
+  }
+ ],
+ "claude-subagents": [
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "prompt",
+   "provider": "claude",
+   "raw": "UserPromptSubmit",
+   "session": "s1",
+   "text": "Research it"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "claude",
+   "raw": "PreToolUse",
+   "session": "s1",
+   "tool": "Task",
+   "args": {
+    "description": "Find the login code",
+    "subagent_type": "Explore"
+   }
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "claude",
+   "raw": "PreToolUse",
+   "session": "s1",
+   "tool": "Agent",
+   "args": {
+    "prompt": "Look at the tests and see which fail"
+   }
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "subagent.start",
+   "provider": "claude",
+   "raw": "SubagentStart",
+   "session": "s1",
+   "agent": "a1",
+   "agentType": "Explore"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "claude",
+   "raw": "PreToolUse",
+   "session": "s1",
+   "agent": "a1",
+   "agentType": "Explore",
+   "tool": "Grep",
+   "args": {
+    "pattern": "login"
+   }
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.end",
+   "provider": "claude",
+   "raw": "PostToolUseFailure",
+   "session": "s1",
+   "agent": "a1",
+   "agentType": "Explore",
+   "tool": "Grep",
+   "args": {
+    "pattern": "login"
+   },
+   "ok": false
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "claude",
+   "raw": "PreToolUse",
+   "session": "s1",
+   "agent": "a2",
+   "agentType": "general-purpose",
+   "tool": "Read",
+   "args": {
+    "file_path": "/a.test.ts"
+   }
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "claude",
+   "raw": "PreToolUse",
+   "session": "s1",
+   "agent": "a1",
+   "agentType": "Explore",
+   "tool": "AskUserQuestion",
+   "args": {}
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "permission",
+   "provider": "claude",
+   "raw": "PermissionRequest",
+   "session": "s1",
+   "agent": "a1",
+   "agentType": "Explore",
+   "tool": "WebFetch",
+   "args": {
+    "url": "https://x.dev"
+   }
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.end",
+   "provider": "claude",
+   "raw": "PostToolUse",
+   "session": "s1",
+   "agent": "a1",
+   "agentType": "Explore",
+   "tool": "WebFetch",
+   "ok": true
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "subagent.stop",
+   "provider": "claude",
+   "raw": "SubagentStop",
+   "session": "s1",
+   "agent": "a1",
+   "agentType": "Explore"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "subagent.stop",
+   "provider": "claude",
+   "raw": "SubagentStop",
+   "session": "s1",
+   "agent": "a1",
+   "agentType": "Explore"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "subagent.stop",
+   "provider": "claude",
+   "raw": "SubagentStop",
+   "session": "s1",
+   "agent": "a2",
+   "agentType": "general-purpose"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "turn.end",
+   "provider": "claude",
+   "raw": "Stop",
+   "session": "s1"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "notify",
+   "provider": "claude",
+   "raw": "Notification",
+   "session": "s1",
+   "text": "idle_prompt"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "session.start",
+   "provider": "claude",
+   "raw": "SessionStart",
+   "session": "s2",
+   "text": "clear"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "session.start",
+   "provider": "claude",
+   "raw": "SessionStart",
+   "session": "s2",
+   "text": "compact"
+  }
+ ],
+ "claude-turn": [
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "session.start",
+   "provider": "claude",
+   "raw": "SessionStart",
+   "session": "s1",
+   "text": "startup"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "prompt",
+   "provider": "claude",
+   "raw": "UserPromptSubmit",
+   "session": "s1",
+   "text": "Fix   the\nlogin bug please, it fails on every single attempt to sign in with a long password"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "claude",
+   "raw": "PreToolUse",
+   "session": "s1",
+   "tool": "Read",
+   "args": {
+    "file_path": "/src/login.ts"
+   }
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.end",
+   "provider": "claude",
+   "raw": "PostToolUse",
+   "session": "s1",
+   "tool": "Read",
+   "args": {
+    "file_path": "/src/login.ts"
+   },
+   "ok": true
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "claude",
+   "raw": "PreToolUse",
+   "session": "s1",
+   "tool": "Bash",
+   "args": {
+    "command": "npm test"
+   }
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.end",
+   "provider": "claude",
+   "raw": "PostToolUseFailure",
+   "session": "s1",
+   "tool": "Bash",
+   "args": {
+    "command": "npm test"
+   },
+   "ok": false,
+   "text": "exit 1"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "claude",
+   "raw": "PreToolUse",
+   "session": "s1",
+   "tool": "Bash",
+   "args": {
+    "command": "npm test"
+   }
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.end",
+   "provider": "claude",
+   "raw": "PostToolUse",
+   "session": "s1",
+   "tool": "Bash",
+   "args": {
+    "command": "npm test | tail"
+   },
+   "ok": true
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "claude",
+   "raw": "PreToolUse",
+   "session": "s1",
+   "tool": "Bash",
+   "args": {
+    "command": "pnpm test"
+   }
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.end",
+   "provider": "claude",
+   "raw": "PostToolUseFailure",
+   "session": "s1",
+   "tool": "Bash",
+   "args": {
+    "command": "pnpm test"
+   },
+   "ok": false,
+   "text": "exit 1"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "claude",
+   "raw": "PreToolUse",
+   "session": "s1",
+   "tool": "Bash",
+   "args": {
+    "command": "go test ./..."
+   }
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.end",
+   "provider": "claude",
+   "raw": "PostToolUse",
+   "session": "s1",
+   "tool": "Bash",
+   "args": {
+    "command": "go test ./..."
+   },
+   "ok": true
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "claude",
+   "raw": "PreToolUse",
+   "session": "s1",
+   "tool": "Bash",
+   "args": {
+    "command": "gh pr create --fill"
+   }
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.end",
+   "provider": "claude",
+   "raw": "PostToolUse",
+   "session": "s1",
+   "tool": "Bash",
+   "args": {
+    "command": "gh pr create --fill"
+   },
+   "ok": true
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "permission",
+   "provider": "claude",
+   "raw": "PermissionRequest",
+   "session": "s1",
+   "tool": "Bash",
+   "args": {
+    "command": "rm -rf build"
+   }
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "notify",
+   "provider": "claude",
+   "raw": "Notification",
+   "session": "s1",
+   "text": "permission_prompt"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.end",
+   "provider": "claude",
+   "raw": "PostToolUse",
+   "session": "s1",
+   "tool": "Bash",
+   "args": {
+    "command": "rm -rf build"
+   },
+   "ok": true
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "notify",
+   "provider": "claude",
+   "raw": "Notification",
+   "session": "s1",
+   "text": "permission_prompt"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "notify",
+   "provider": "claude",
+   "raw": "Notification",
+   "session": "s1",
+   "text": "permission_prompt"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.end",
+   "provider": "claude",
+   "raw": "PostToolUse",
+   "session": "s1",
+   "tool": "Bash",
+   "args": {
+    "command": "ls"
+   },
+   "ok": true
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "notify",
+   "provider": "claude",
+   "raw": "Notification",
+   "session": "s1",
+   "text": "idle_prompt"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "turn.end",
+   "provider": "claude",
+   "raw": "Stop",
+   "session": "s1"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "notify",
+   "provider": "claude",
+   "raw": "Notification",
+   "session": "s1",
+   "text": "idle_prompt"
+  }
+ ],
+ "codex-turn": [
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "session.start",
+   "provider": "codex",
+   "raw": "SessionStart",
+   "session": "c1",
+   "text": "startup"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "prompt",
+   "provider": "codex",
+   "raw": "UserPromptSubmit",
+   "session": "c1",
+   "text": "Add a flag"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "codex",
+   "raw": "PreToolUse",
+   "session": "c1",
+   "tool": "shell",
+   "call": "u1"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "codex",
+   "raw": "PreToolUse",
+   "session": "c1",
+   "tool": "apply_patch",
+   "call": "u2"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "permission",
+   "provider": "codex",
+   "raw": "PermissionRequest",
+   "session": "c1",
+   "tool": "shell"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.end",
+   "provider": "codex",
+   "raw": "PostToolUse",
+   "session": "c1",
+   "tool": "apply_patch",
+   "call": "u2",
+   "ok": true
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.end",
+   "provider": "codex",
+   "raw": "PostToolUse",
+   "session": "c1",
+   "tool": "shell",
+   "call": "u1",
+   "ok": true
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "codex",
+   "raw": "PreToolUse",
+   "session": "c1",
+   "tool": "request_user_input",
+   "call": "u3"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.end",
+   "provider": "codex",
+   "raw": "PostToolUse",
+   "session": "c1",
+   "tool": "request_user_input",
+   "call": "u3",
+   "ok": true
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "permission",
+   "provider": "codex",
+   "raw": "PermissionRequest",
+   "session": "c1",
+   "tool": "web"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "codex",
+   "raw": "PreToolUse",
+   "session": "c1",
+   "tool": "web",
+   "call": "u4"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.end",
+   "provider": "codex",
+   "raw": "PostToolUse",
+   "session": "c1",
+   "tool": "web",
+   "call": "u4",
+   "ok": true
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "subagent.start",
+   "provider": "codex",
+   "raw": "SubagentStart",
+   "session": "c1",
+   "agent": "g1",
+   "agentType": "worker"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "codex",
+   "raw": "PreToolUse",
+   "session": "c1",
+   "agent": "g1",
+   "tool": "shell"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "subagent.stop",
+   "provider": "codex",
+   "raw": "SubagentStop",
+   "session": "c1",
+   "agent": "g1"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "subagent.start",
+   "provider": "codex",
+   "raw": "SubagentStart",
+   "session": "c1"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "codex",
+   "raw": "PreToolUse",
+   "session": "other",
+   "agent": "g2",
+   "tool": "shell"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "turn.end",
+   "provider": "codex",
+   "raw": "Stop",
+   "session": "c1"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "interrupt",
+   "provider": "codex",
+   "raw": "Interrupt",
+   "session": "c1"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "prompt",
+   "provider": "codex",
+   "raw": "UserPromptSubmit",
+   "session": "c2",
+   "text": "other session"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "session.start",
+   "provider": "codex",
+   "raw": "SessionStart",
+   "session": "c2",
+   "text": "resume"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "other",
+   "provider": "codex",
+   "raw": "Nope",
+   "session": "c2"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "turn.end",
+   "provider": "codex",
+   "raw": "Stop"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "turn.end",
+   "provider": "codex",
+   "raw": "Stop"
+  }
+ ],
+ "cursor-chat": [
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "session.start",
+   "provider": "cursor",
+   "raw": "sessionStart",
+   "session": "chat-1"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "prompt",
+   "provider": "cursor",
+   "raw": "beforeSubmitPrompt",
+   "session": "chat-1",
+   "text": "Rename it"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "cursor",
+   "raw": "preToolUse",
+   "session": "chat-1",
+   "tool": "Shell",
+   "call": "x"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.end",
+   "provider": "cursor",
+   "raw": "postToolUseFailure",
+   "session": "chat-1",
+   "tool": "Shell",
+   "ok": false
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "cursor",
+   "raw": "preToolUse",
+   "session": "chat-1",
+   "agent": "k"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "cursor",
+   "raw": "preToolUse",
+   "session": "chat-1"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "turn.end",
+   "provider": "cursor",
+   "raw": "stop",
+   "session": "chat-1"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "prompt",
+   "provider": "cursor",
+   "raw": "beforeSubmitPrompt",
+   "session": "chat-2",
+   "text": "New chat"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "turn.end",
+   "provider": "cursor",
+   "raw": "stop",
+   "session": "bad id!"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "session.start",
+   "provider": "cursor",
+   "raw": "SessionStart",
+   "session": "chat-2"
+  }
+ ],
+ "grok-turn": [
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "session.start",
+   "provider": "grok",
+   "raw": "SessionStart",
+   "session": "k1",
+   "text": "startup"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "prompt",
+   "provider": "grok",
+   "raw": "UserPromptSubmit",
+   "session": "k1",
+   "text": "Explain"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "grok",
+   "raw": "PreToolUse",
+   "session": "k1",
+   "tool": "read_file",
+   "call": "r1"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "grok",
+   "raw": "PreToolUse",
+   "session": "k1",
+   "tool": "ask_user_question"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.end",
+   "provider": "grok",
+   "raw": "PostToolUse",
+   "session": "k1",
+   "tool": "ask_user_question",
+   "ok": true
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "notify",
+   "provider": "grok",
+   "raw": "Notification",
+   "session": "k1",
+   "text": "permission_prompt"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.end",
+   "provider": "grok",
+   "raw": "PostToolUse",
+   "session": "k1",
+   "tool": "read_file",
+   "ok": true
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "grok",
+   "raw": "PreToolUse",
+   "session": "k1",
+   "agentType": "x",
+   "tool": "read_file"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "interrupt",
+   "provider": "grok",
+   "raw": "StopCancelled",
+   "session": "k1",
+   "text": "esc"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "notify",
+   "provider": "grok",
+   "raw": "Notification",
+   "session": "k1",
+   "text": "idle_prompt"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "turn.fail",
+   "provider": "grok",
+   "raw": "StopFailure",
+   "session": "k1"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "permission",
+   "provider": "grok",
+   "raw": "PermissionRequest",
+   "session": "k1"
+  }
+ ],
+ "muse-resume": [
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "session.start",
+   "provider": "muse",
+   "raw": "SessionStart",
+   "session": "m1",
+   "text": "resume"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "prompt",
+   "provider": "muse",
+   "raw": "UserPromptSubmit",
+   "session": "m1",
+   "text": "carry on with it"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "permission",
+   "provider": "muse",
+   "raw": "PermissionRequest",
+   "session": "m1",
+   "tool": "bash"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.end",
+   "provider": "muse",
+   "raw": "PostToolUseFailure",
+   "session": "m1",
+   "tool": "bash",
+   "ok": false
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "muse",
+   "raw": "PreToolUse",
+   "session": "p",
+   "agent": "m1",
+   "tool": "bash"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "turn.fail",
+   "provider": "muse",
+   "raw": "StopFailure",
+   "session": "m1",
+   "text": "quota"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "turn.end",
+   "provider": "muse",
+   "raw": "Stop",
+   "session": "m1"
+  }
+ ],
+ "opencode-statuses": [
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "status",
+   "provider": "opencode",
+   "raw": "session",
+   "session": "o1",
+   "status": "starting"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "prompt",
+   "provider": "opencode",
+   "raw": "prompt",
+   "session": "o1",
+   "text": "Refactor the parser",
+   "status": "working"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "opencode",
+   "raw": "tool",
+   "session": "o1",
+   "tool": "bash",
+   "status": "working"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "permission",
+   "provider": "opencode",
+   "raw": "permission",
+   "session": "o1",
+   "text": "Run make?",
+   "status": "needs_input"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "status",
+   "provider": "opencode",
+   "raw": "session",
+   "session": "o1",
+   "status": "working"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "usage",
+   "provider": "opencode",
+   "raw": "usage",
+   "session": "o1",
+   "usage": {
+    "input": 10,
+    "output": 5,
+    "costKnown": true,
+    "cacheWrite": 0,
+    "cacheRead": 1,
+    "cost": 0.01,
+    "calls": 2
+   }
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "usage",
+   "provider": "opencode",
+   "raw": "usage",
+   "session": "other",
+   "usage": {
+    "input": 10,
+    "output": 5,
+    "cacheWrite": 0,
+    "cacheRead": 1,
+    "cost": 0.01,
+    "calls": 2
+   }
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "usage",
+   "provider": "opencode",
+   "raw": "usage",
+   "session": "o1"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "error",
+   "provider": "opencode",
+   "raw": "error",
+   "session": "o1",
+   "text": "Rate limited",
+   "status": "needs_input"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "status",
+   "provider": "opencode",
+   "raw": "session",
+   "session": "o1",
+   "status": "done"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "status",
+   "provider": "opencode",
+   "raw": "session",
+   "session": "o2",
+   "status": "working"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "status",
+   "provider": "opencode",
+   "raw": "session",
+   "session": "o2",
+   "status": "starting"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "status",
+   "provider": "opencode",
+   "raw": "session",
+   "session": "o2",
+   "status": "done"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "opencode",
+   "raw": "tool",
+   "session": "o2",
+   "status": "bogus"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "opencode",
+   "raw": "tool",
+   "session": "o2",
+   "status": "working"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "other",
+   "provider": "opencode"
+  }
+ ],
+ "opencode-stopped": [
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "status",
+   "provider": "opencode",
+   "raw": "session",
+   "session": "o1",
+   "status": "done"
+  }
+ ],
+ "pi-statuses": [
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "status",
+   "provider": "pi",
+   "raw": "session",
+   "session": "p1",
+   "status": "starting"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "status",
+   "provider": "pi",
+   "raw": "session",
+   "session": "p1",
+   "status": "starting"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "prompt",
+   "provider": "pi",
+   "raw": "prompt",
+   "session": "p1",
+   "text": "Hi there",
+   "status": "working"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "pi",
+   "raw": "tool",
+   "session": "p1",
+   "tool": "bash",
+   "status": "working"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "permission",
+   "provider": "pi",
+   "raw": "question",
+   "session": "p1",
+   "status": "needs_input"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "error",
+   "provider": "pi",
+   "raw": "error",
+   "session": "p1",
+   "status": "working"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "status",
+   "provider": "pi",
+   "raw": "session",
+   "session": "p1",
+   "status": "done"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "pi",
+   "raw": "tool",
+   "session": "p1",
+   "status": "working"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "tool.start",
+   "provider": "pi",
+   "raw": "tool",
+   "session": "p1",
+   "tool": "x​z",
+   "status": "working"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "status",
+   "provider": "pi",
+   "raw": "session",
+   "session": "bad id",
+   "status": "done"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "permission",
+   "provider": "pi",
+   "raw": "permission",
+   "session": "p1",
+   "status": "done"
+  },
+  {
+   "seq": 0,
+   "at": 0,
+   "worker": "",
+   "kind": "status",
+   "provider": "pi",
+   "raw": "session",
+   "session": "p1",
+   "status": "starting"
+  }
+ ]
+}

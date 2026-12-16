@@ -85,4 +85,13 @@ func TestHooksAreTakenOnlyFromTheirOwnWorker(t *testing.T) {
 	if m.HandleHook("claude", info.Id, token, "Stop", map[string]any{}) {
 		t.Fatal("taken after it was sent home")
 	}
+	// Only the hooks it took are in its log, in the log's words, and its going home last.
+	page, _ := m.Journal().Read(info.Id, 0, 0, 0, 0)
+	var kinds []string
+	for _, e := range page.Events {
+		kinds = append(kinds, string(e.Kind))
+	}
+	if got := strings.Join(kinds, " "); got != "hire session.start prompt tool.start permission tool.end notify turn.end turn.end home" {
+		t.Fatalf("logged %q", got)
+	}
 }

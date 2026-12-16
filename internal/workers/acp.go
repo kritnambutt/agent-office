@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/kritnambutt/agent-office/internal/dsh"
+	"github.com/kritnambutt/agent-office/internal/events"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 )
 
@@ -40,6 +41,9 @@ func (m *Manager) launchACP(w *worker, file string, args []string, cwd string, e
 			m.mu.Lock()
 			defer m.mu.Unlock()
 			if current() {
+				if info.Status != status {
+					m.record(w, events.Event{Kind: events.Status, Session: deref(info.SessionId), Status: string(status)})
+				}
 				m.setStatus(w, status)
 			}
 		},
@@ -63,6 +67,7 @@ func (m *Manager) launchACP(w *worker, file string, args []string, cwd string, e
 			if !current() {
 				return
 			}
+			m.recordSpend(w, info.Usage, u)
 			info.Usage = u
 			m.keepUsage(w)
 			m.update(w)
@@ -83,6 +88,9 @@ func (m *Manager) launchACP(w *worker, file string, args []string, cwd string, e
 			m.mu.Lock()
 			defer m.mu.Unlock()
 			if current() {
+				e := events.Event{Kind: events.Prompt, Session: deref(info.SessionId)}
+				e.SetText(text)
+				m.record(w, e)
 				m.notePrompt(w, text)
 				m.update(w)
 			}

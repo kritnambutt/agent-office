@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strings"
 	"sync"
 	"testing"
 
@@ -97,6 +98,33 @@ func TestUsageIsReadOffTheTranscript(t *testing.T) {
 	saved, _ := os.ReadFile(m.statePath)
 	if !regexp.MustCompile(`"tracker": \{`).Match(saved) {
 		t.Fatalf("workers.json has no tracker:\n%s", saved)
+	}
+
+	// Its log has what happened, the spend as differences that add up to its total.
+	page, err := m.Journal().Read(info.Id, 0, 0, 0, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var kinds []string
+	spent := protocol.Usage{}
+	for _, e := range page.Events {
+		kinds = append(kinds, string(e.Kind))
+		if e.Provider != "claude" {
+			t.Fatalf("provider %q", e.Provider)
+		}
+		if e.Usage != nil {
+			spent.Input += e.Usage.Input
+			spent.Output += e.Usage.Output
+			if deref(e.Usage.Model) != "claude-sonnet-4-5" {
+				t.Fatalf("usage without its model: %+v", e.Usage)
+			}
+		}
+	}
+	if got := strings.Join(kinds, " "); got != "hire turn.end usage tool.end usage" {
+		t.Fatalf("logged %q", got)
+	}
+	if spent.Input != 1200 || spent.Output != 170 {
+		t.Fatalf("logged spend %+v", spent)
 	}
 
 	// Once the day's budget is spent and hiring pauses, no agent is hired; a shell still is.
