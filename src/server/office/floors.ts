@@ -6,6 +6,7 @@ import { ROOF } from '../../shared/rooftop.js';
 import type { FloorInfo, ServerMsg } from '../../shared/protocol.js';
 import type { Ctx, FloorHelpers, FloorsOpen } from './context.js';
 import { SLOW_CLIENT_BYTES, type Client } from './client.js';
+import { overviewChanged } from '../ws/handlers/overview.js';
 
 /** Finding floors, the elevator's list of them, and taking one off the building. */
 export function floorHelpers(ctx: Ctx): FloorHelpers {
@@ -101,6 +102,7 @@ export async function openFloors(ctx: Ctx, hookPort: number): Promise<FloorsOpen
         ctx.webhook.onWorkerGone(w);
         ctx.pumpQueues(floor);
       } else ctx.webhook.onWorker(w);
+      overviewChanged(ctx, w);
       ctx.machine.workersChanged();
       ctx.floorsChanged();
     },

@@ -72,8 +72,8 @@ export const EN: TourCopy = {
     overview: {
       title: 'The whole building at once',
       body: [
-        'Press **I** for the building overview: every floor at once, seen from above, with each agent and its subagents standing where they sit.',
-        'Click a floor or an agent for what it is working on, the steps it has taken, the tools it called, its tokens and its cost.',
+        'Press **I** to see the floor you’re on from high above, as it really is. Drag or use WASD to move, the wheel to zoom in on a desk, and right-drag or Q/E to turn.',
+        '**🏢 All floors** shows every floor at once, with each agent and its subagents where they sit. Click a floor or an agent for what it is working on, the tools it called, its tokens and its cost.',
       ],
     },
     needsyou: {

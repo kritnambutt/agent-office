@@ -2,14 +2,30 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 let gradient: THREE.DataTexture | null = null;
+/** Where the light ramp starts to lift off black, how it bends, and how finely the texture samples it. */
+const RAMP = { from: 0.3, curve: 0.9, steps: 64 };
 
-/** Three-step ramp that gives MeshToonMaterial its flat cartoon banding. */
+/**
+ * How bright a face is for the angle the light meets it at (0 facing away, 0.5 side-on, 1 facing it).
+ * A smooth ramp, not cartoon bands: every flat face of a low-poly shape takes its own shade, so the
+ * facets read in the light, and a face turned from the light falls off to dark like a lit model's.
+ */
+export function lightRamp(x: number): number {
+  const t = Math.min(1, Math.max(0, (x - RAMP.from) / (1 - RAMP.from)));
+  return Math.pow(t, RAMP.curve);
+}
+
+/** The light ramp as the texture MeshToonMaterial reads it (see lightRamp). */
 function gradientMap(): THREE.DataTexture {
   if (gradient) return gradient;
-  const data = new Uint8Array([90, 90, 90, 255, 185, 185, 185, 255, 255, 255, 255, 255]);
-  gradient = new THREE.DataTexture(data, 3, 1, THREE.RGBAFormat);
-  gradient.minFilter = THREE.NearestFilter;
-  gradient.magFilter = THREE.NearestFilter;
+  const data = new Uint8Array(RAMP.steps * 4);
+  for (let i = 0; i < RAMP.steps; i++) {
+    const v = Math.round(255 * lightRamp(i / (RAMP.steps - 1)));
+    data.set([v, v, v, 255], i * 4);
+  }
+  gradient = new THREE.DataTexture(data, RAMP.steps, 1, THREE.RGBAFormat);
+  gradient.minFilter = THREE.LinearFilter;
+  gradient.magFilter = THREE.LinearFilter;
   gradient.needsUpdate = true;
   return gradient;
 }
