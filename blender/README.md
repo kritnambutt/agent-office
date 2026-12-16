@@ -16,8 +16,8 @@ A helper only one model needs lives in that model's script. One that several nee
 function: the kit's existing functions are what every script already counts on, so change them only with
 every script rebuilt and checked.
 
-The people at the desks are the one set of models not made here: they're downloaded as they are from Polyfork
-(`src/client/models/people/`, with their credits and how to add one in `CREDITS.md` there).
+The people at the desks aren't made here either: they're built in code, faceted on purpose
+(`src/client/world/character/figure-*.ts`), and looked at in the people lab (`src/client/lab/people.html`).
 
 ## Running a script
 

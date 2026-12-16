@@ -100,7 +100,7 @@ export class Worker {
 
   constructor(
     name: string,
-    private color: string,
+    readonly color: string,
   ) {
     const skin = (this.skin = toonUnique(color));
     const white = toon('#ffffff');
