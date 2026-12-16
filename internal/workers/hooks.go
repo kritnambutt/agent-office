@@ -3,9 +3,11 @@ package workers
 import (
 	"crypto/subtle"
 	"encoding/json"
+	"os"
 	"time"
 
 	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/agent-office/internal/usage"
 )
 
 // HandleHook takes an event on the hook route /hooks/route (hooks_providers.go): only from a
@@ -43,6 +45,7 @@ func (m *Manager) hookState(w *worker) any {
 		// What the last office knew of its rollout.
 		if s, ok := w.hookState.(*codexState); ok {
 			_ = json.Unmarshal(w.extra["codexTranscript"], &s.transcript)
+			s.home = usage.CodexHome(m.o.Dir, os.Getenv)
 		}
 	}
 	return w.hookState
@@ -90,27 +93,12 @@ func (h workerHandle) Keep(key string, value any) {
 }
 
 // Transcript is the session transcript its usage tracker (workers.json "tracker") reads.
-func (h workerHandle) Transcript() string {
-	var t struct {
-		Transcript string `json:"transcript"`
-	}
-	_ = json.Unmarshal(h.w.extra["tracker"], &t)
-	return t.Transcript
-}
+func (h workerHandle) Transcript() string { return h.m.tracker(h.w).Transcript }
 
-// SetTranscript points its usage tracker at path, keeping what it has read so far. Reading it is
-// still the Node office's (step 9 of the port).
+// SetTranscript points its usage tracker at path, keeping what it has read so far.
 func (h workerHandle) SetTranscript(path string) {
-	tracker := map[string]json.RawMessage{}
-	if json.Unmarshal(h.w.extra["tracker"], &tracker) != nil || len(tracker) == 0 {
-		// A new tracker, as the Node office starts one (usage.ts newTracker).
-		tracker = map[string]json.RawMessage{
-			"files": json.RawMessage(`{}`),
-			"since": json.RawMessage(`{"input":0,"output":0,"cacheWrite":0,"cacheRead":0,"cost":0,"calls":0}`),
-		}
-	}
-	tracker["transcript"], _ = json.Marshal(path)
-	h.Keep("tracker", tracker)
+	h.m.tracker(h.w).Transcript = path
+	h.m.keepTracker(h.w)
 }
 
 func (h workerHandle) SetStatus(s protocol.WorkerStatus) { h.m.setStatus(h.w, s) }
@@ -125,8 +113,8 @@ func (h workerHandle) Prompt(text string) string         { return h.m.prompt(h.w
 // requests are ported (src/server/workers/pr.ts); until then the Node office keeps them.
 func (h workerHandle) NotePr(any, string) {}
 
-// ScheduleScan: its usage is read from its transcript once that's ported (step 9).
-func (h workerHandle) ScheduleScan() {}
+// ScheduleScan reads its usage a moment from now (usage.go).
+func (h workerHandle) ScheduleScan() { h.m.scheduleScan(h.w) }
 
 // Authenticate is the worker a call to the office's routes comes from: a running one, with its
 // own hook token (src/server/workers/manager.ts authenticate).

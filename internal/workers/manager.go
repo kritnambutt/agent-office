@@ -26,6 +26,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/providers"
 	"github.com/kritnambutt/agent-office/internal/pty"
 	"github.com/kritnambutt/agent-office/internal/shared"
+	"github.com/kritnambutt/agent-office/internal/usage"
 )
 
 const (
@@ -73,6 +74,8 @@ type Options struct {
 	HookURL string
 	// DshProfile is the DSH profile a DeepSeek Harness worker boots ("acp" when "").
 	DshProfile string
+	// Ledger books what the workers spend, and can pause hiring: nil for none.
+	Ledger Ledger
 }
 
 type viewer struct{ id, name string }
@@ -115,6 +118,9 @@ type worker struct {
 	// Its provider's own state, for its hooks (newHookState), and what goes on inside its session.
 	hookState any
 	inside    inside
+	// Its usage tracker (usage.go), and a read of it still to come.
+	tracker   *usage.Tracker
+	scanTimer *time.Timer
 }
 
 // Manager is a floor's workers.
@@ -366,6 +372,11 @@ func (m *Manager) Spawn(h Hire) (protocol.WorkerInfo, string) {
 	case kind == "agent" && provider == "custom" && m.o.DefaultProvider != "custom":
 		return protocol.WorkerInfo{}, "Custom is not the configured agent provider"
 	}
+	if kind == "agent" && m.o.Ledger != nil {
+		if paused := m.o.Ledger.HiringPaused(); paused != "" {
+			return protocol.WorkerInfo{}, paused
+		}
+	}
 	used := map[string]bool{}
 	for _, w := range m.workers {
 		used[strings.TrimSuffix(w.info.Name, " 🐚")] = true
@@ -481,6 +492,7 @@ func (m *Manager) Kill(id string) {
 	}
 	delete(m.workers, id)
 	m.namer.forget(id)
+	w.stopScan()
 	proc := w.proc
 	w.proc = nil // so its exit stays quiet
 	if proc != nil {
@@ -786,6 +798,10 @@ func (m *Manager) launch(w *worker, prompt, resumeSession string) {
 	for k, v := range plan.Env {
 		env[k] = v
 	}
+	// Where Codex logs its sessions, for reading its token counts (usage.go).
+	if s, ok := m.hookState(w).(*codexState); ok && info.Kind == "agent" {
+		s.home = usage.CodexHome(cwd, func(k string) string { return env[k] })
+	}
 	// Whichever agent it runs, a worker reaches the office's workers with office-workers.
 	if m.officeBin != "" {
 		env["PATH"] = strings.Join(slices.DeleteFunc([]string{m.officeBin, env["PATH"]}, func(s string) bool { return s == "" }), string(os.PathListSeparator))
@@ -895,6 +911,9 @@ func (m *Manager) follow(w *worker, proc pty.Proc, resumeSession string) {
 			}
 			m.resume(w, "")
 			return
+		}
+		if a := adapter(info); a != nil && a.ScanOnExit && !m.closing {
+			m.scheduleScan(w)
 		}
 		// Resuming a conversation Claude no longer has exits before Claude ever starts: start a
 		// fresh one rather than leave the worker asleep.

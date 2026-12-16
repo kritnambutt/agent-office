@@ -50,8 +50,11 @@ func codexModelArgs(args []string, model, effort string) []string {
 }
 
 var codex = register(&Adapter{
-	ID:      "codex",
-	Prepare: func(f Floor) any { return codexSetup{Exe: f.Exe, MCP: f.MCP} },
+	ID: "codex",
+	// Its rollout's token counts, read as its hooks fire and once more as it exits.
+	PersistUsage: true,
+	ScanOnExit:   true,
+	Prepare:      func(f Floor) any { return codexSetup{Exe: f.Exe, MCP: f.MCP} },
 	Launch: func(l Launch) (Plan, error) {
 		s, _ := l.Setup.(codexSetup)
 		// Resumed too: Codex resumes on whatever its config says now, not the model the session ran on.

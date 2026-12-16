@@ -24,12 +24,13 @@ matches it.
 | The WebSocket (`/ws`): coming in, the welcome, the heartbeat, signing out anyone revoked, telling admins about accounts | Ported (`internal/office`) |
 | People: walking about, emotes, name and look, what they have open, voice, WebRTC signalling, chat (kept in `chat.jsonl`) | Ported. Sitting, carrying issue cards and the rooftop's drinks and games wait for the 3D office's part |
 | The building: `floors.json`, the checkout the office was started in as a floor, the elevator's list, going between floors and up to the roof, the workspace folder | Ported. Adding, cloning and taking floors off come with GitHub |
-| What the welcome says about parts not ported yet (workers, queue, boards, usage, limits, the settings, the dog, the cars…) | Each as a new office has it (`internal/office/later.go`), until its part is ported |
+| What the welcome says about parts not ported yet (queue, boards, limits, the settings, the dog, the cars…) | Each as a new office has it (`internal/office/later.go`), until its part is ported |
 | Workers' terminals: the host process that keeps them running across restarts (`agent-office ptyhost`), the office's side of it, and the copy of each screen a browser is shown | Ported (`internal/pty`). The Go and Node offices and hosts speak the same messages, so a terminal started under one office carries on under the other |
 | Workers (below): hiring an agent or a shell at a desk, its terminal and screen, typing and prompting, sending it home, naming its task, and keeping every worker across a restart (`workers.json`) | Ported (`internal/workers`) |
 | Providers (below): each CLI's own command line, settings and hooks files, model and effort checks, the model lists (`/api/agents/<provider>/models`), a worker that says it can't be used, and the hook helpers (`agent-office hook`) | Ported (`internal/providers`), and `dsh` over ACP (`internal/dsh`) |
-| The hook server (below): each provider's route `/hooks/<provider>`, the token check, and what every provider's hooks do to a worker's card, its subagents and its feed | Ported (`internal/office/hooks.go`, `internal/workers`). Reading usage off transcripts waits for the event log |
-| Worktrees and pull requests, the board agents, meetings, the queue, usage | Not yet: with the event log and GitHub. Hiring with a worktree says so |
+| The hook server (below): each provider's route `/hooks/<provider>`, the token check, and what every provider's hooks do to a worker's card, its subagents and its feed | Ported (`internal/office/hooks.go`, `internal/workers`) |
+| Usage (below): reading what each worker spends off its transcript (Claude Code, a custom `--agent`) or rollout (Codex), the prices per model, and the office's ledger (`usage.json`: all time and per day, 90 days kept, the daily `--budget` and `--budget-pause`) | Ported (`internal/usage`, `internal/workers/usage.go`) |
+| Worktrees and pull requests, the board agents, meetings, the queue | Not yet: with the swarm and GitHub. Hiring with a worktree says so |
 | The floor's workers for the agents (below): `agent-office office-workers` on every worker's PATH, the same as an MCP server for Claude Code, Codex and OpenCode, and `/office/workers` on the hook server (list, hire, send home, tell) | Ported (`internal/officeworkers`, `internal/office/officeworkers.go`). Saying which pull request is a worker's (`/pr`) and sending home everyone whose work merged wait for GitHub; a hire gets no worktree until worktrees come |
 | Everything else: the board agents' routes on the hook server (`/office/queue`, `/office/project`), files, docs, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
 
@@ -249,9 +250,28 @@ plugin and Pi's extension report), `inside.go` (subagents and the feed around th
 the Node office does). `scripts/go-hooks-vectors.ts` plays 12 runs of events through the Node
 office's hooks against a handle that logs every call and writes `internal/workers/testdata/hooks.json`;
 the Go tests play the same runs and have to match every call, the card, the handle and the
-provider's own state after each event. Two things the hooks hand on wait for their parts: the
-transcript Claude Code names is kept with the worker, but reading its usage comes with the event
-log, and a pull request a worker opens itself is noted once pull requests are ported.
+provider's own state after each event. The transcript Claude Code names is kept with the worker
+for its usage to be read from (below); a pull request a worker opens itself is noted once pull
+requests are ported.
+
+### Usage
+
+`internal/usage` is `src/server/usage.ts`. A Claude Code worker's hooks name its transcript; a
+moment after they fire (300 ms, so a burst of tool calls is one read) the office reads what was
+added to it and its subagents' transcripts since last time, prices each message by its model,
+counts a message streamed in parts once, and takes Claude Code's own `cost-state` tally where it
+has one. Where it read to is kept with the worker (`tracker` in `workers.json`), so the next office
+carries on from there. Codex's usage is the last `token_count` in its rollout, read only from under
+its own `sessions` folder. OpenCode, Pi and `dsh` report their own, which is saved with the worker.
+
+What is new each time is booked in the office's ledger (`usage.json`, the same file as Node's):
+all time and per day, the last 90 days kept, broadcast as `usage` a moment after it changes and at
+midnight. With `--budget` the office warns once a day when the day's spend passes it, and with
+`--budget-pause` no agent is hired for the rest of the day (a shell still is).
+`scripts/go-usage-vectors.ts` records Node's prices, messages, a transcript read as it grows (a
+message in parts, a half-written line, hooks, Claude Code's tally, a file cut short), trackers
+restored from saved ones and Codex rollouts into `internal/usage/testdata/node.json`; the Go tests
+match all of it.
 
 ### The floor's workers, for the agents
 
@@ -403,5 +423,6 @@ its patches and the recordings as the PTY host's tests, and the spike folder wen
 workers and PR 7 their providers, then `dsh` over ACP followed. Step 8 brought the hook server,
 which turns the providers' hooks into what the office shows, and the floor's workers for the agents
 (`office-workers` and its MCP server on `/office/workers`). The board agents' `/office/queue` and
-`/office/project` come with the queue and swarms (step 11); step 9, the event log, replay and
-tokens, is next.
+`/office/project` come with the queue and swarms (step 11). Step 9 started with usage: what each
+worker spends, read off its transcript, and the office's ledger and budget. The event log, replay
+and the token panel come next in it.

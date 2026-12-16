@@ -46,6 +46,8 @@ func (m *Manager) persist() {
 	var buf bytes.Buffer
 	buf.WriteString("[")
 	for i, w := range m.list() {
+		// The usage a provider reports, for one whose usage nothing else keeps.
+		m.keepUsage(w)
 		in := w.info
 		fields := []kv{{"id", in.Id}}
 		if v, ok := w.extra["owner"]; ok {
@@ -231,7 +233,14 @@ func (m *Manager) restore() {
 				w.extra[k] = v
 			}
 		}
-		// Usage nothing else keeps comes back with it (providers.Adapter.PersistUsage).
+		// Usage read off its transcript comes back with its tracker, and usage nothing else keeps
+		// with it (providers.Adapter.PersistUsage).
+		if a := adapter(&w.info); a != nil && a.TranscriptUsage {
+			if t := m.tracker(w); t.Transcript != "" {
+				u := t.Usage()
+				w.info.Usage = &u
+			}
+		}
 		if a := adapter(&w.info); a != nil && a.PersistUsage {
 			if raw, ok := w.extra["usage"]; ok {
 				if u := reportedUsage(raw); u != nil {

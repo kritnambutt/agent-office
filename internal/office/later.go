@@ -2,9 +2,8 @@ package office
 
 // What the Go office sends for the parts of the office it hasn't ported yet: each as a new office,
 // or a new floor, has it. Each comes out of here as its part is ported, in the order of the port's
-// plan (docs/go-port.md): the queue with the swarm, usage and limits with the event
-// log, the settings in one place, GitHub, invites, the tunnel and upgrades with the accounts and
-// GitHub part, and the 3D office's own things (the dog, the cars, the jukebox…) last.
+// plan (docs/go-port.md): the queue with the swarm, limits with the event log, the settings in
+// one place, GitHub, invites, the tunnel and upgrades with the accounts and GitHub part, and the 3D office's own things (the dog, the cars, the jukebox…) last.
 
 import (
 	"encoding/json"
@@ -39,15 +38,10 @@ func (o *Office) officeLater() officeLater {
 	now := time.Now()
 	_, offset := now.Zone()
 	utcOffset := float64(offset / 60)
-	zero := protocol.Usage{}
-	usage := protocol.UsageState{Total: zero, Today: zero, Day: now.Format("2006-01-02"), PauseHiring: o.cfg.BudgetPause}
-	if o.cfg.Budget > 0 {
-		usage.Budget = &o.cfg.Budget
-	}
 	return officeLater{
 		Invites:      o.cfg.Tailnet != "",
 		Upgrade:      protocol.UpgradeState{Current: o.current, Phase: "idle"},
-		Usage:        usage,
+		Usage:        o.ledger.State(),
 		Limits:       protocol.PlanLimits{Windows: []protocol.PlanWindow{}},
 		Machine:      protocol.MachineState{Cores: float64(runtime.NumCPU()), History: [][]float64{}},
 		Sky:          o.sky(now, utcOffset),

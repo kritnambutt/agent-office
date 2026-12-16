@@ -1,0 +1,1487 @@
+{
+ "prices": [
+  {
+   "model": "claude-fable-5-1",
+   "price": [
+    10,
+    50,
+    0.25
+   ]
+  },
+  {
+   "model": "claude-mythos-5-2",
+   "price": [
+    10,
+    50,
+    1
+   ]
+  },
+  {
+   "model": "claude-opus-5-5",
+   "price": [
+    4,
+    20,
+    0.2
+   ]
+  },
+  {
+   "model": "claude-opus-5",
+   "price": [
+    5,
+    25,
+    0.5
+   ]
+  },
+  {
+   "model": "claude-opus-4-8",
+   "price": [
+    5,
+    25,
+    0.5
+   ]
+  },
+  {
+   "model": "claude-opus-4-1",
+   "price": [
+    15,
+    75,
+    1.5
+   ]
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "price": [
+    2,
+    10,
+    0.2
+   ]
+  },
+  {
+   "model": "Claude-Sonnet-4-5",
+   "price": [
+    3,
+    15,
+    0.3
+   ]
+  },
+  {
+   "model": "claude-haiku-4-5",
+   "price": [
+    1,
+    5,
+    0.1
+   ]
+  },
+  {
+   "model": "claude-3-5-haiku",
+   "price": [
+    0.25,
+    1.25,
+    0.03
+   ]
+  },
+  {
+   "model": "claude-haiku-3-5",
+   "price": [
+    0.8,
+    4,
+    0.08
+   ]
+  },
+  {
+   "model": "claude-3-haiku",
+   "price": [
+    0.25,
+    1.25,
+    0.03
+   ]
+  },
+  {
+   "model": "gpt-5.5",
+   "price": [
+    5,
+    25,
+    0.5
+   ]
+  },
+  {
+   "model": "",
+   "price": [
+    5,
+    25,
+    0.5
+   ]
+  }
+ ],
+ "messages": [
+  {
+   "model": "claude-opus-5-5",
+   "usage": {
+    "input_tokens": 10,
+    "output_tokens": 200,
+    "cache_creation_input_tokens": 3000,
+    "cache_read_input_tokens": 40000
+   },
+   "result": {
+    "input": 10,
+    "output": 200,
+    "cacheWrite": 3000,
+    "cacheRead": 40000,
+    "cost": 0.02704,
+    "calls": 1
+   }
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "usage": {
+    "input_tokens": 7,
+    "output_tokens": 3,
+    "cache_creation_input_tokens": 1000,
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 400
+    },
+    "cache_read_input_tokens": 5,
+    "server_tool_use": {
+     "web_search_requests": 2
+    }
+   },
+   "result": {
+    "input": 7,
+    "output": 3,
+    "cacheWrite": 1000,
+    "cacheRead": 5,
+    "cost": 0.023145,
+    "calls": 1
+   }
+  },
+  {
+   "model": "claude-haiku-4-5",
+   "usage": {
+    "input_tokens": -5,
+    "output_tokens": "x",
+    "cache_creation_input_tokens": 100,
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 900
+    }
+   },
+   "result": {
+    "input": 0,
+    "output": 0,
+    "cacheWrite": 100,
+    "cacheRead": 0,
+    "cost": 0.0002,
+    "calls": 1
+   }
+  },
+  {
+   "model": "x",
+   "usage": null,
+   "result": {
+    "input": 0,
+    "output": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "cost": 0,
+    "calls": 1
+   }
+  }
+ ],
+ "scans": [
+  {
+   "file": "main",
+   "text": "{\"type\":\"user\",\"timestamp\":\"2026-12-16T10:00:01.000Z\",\"message\":{\"content\":\"hi\"}}\n",
+   "truncate": false,
+   "changed": false,
+   "tracker": {
+    "files": {
+     "<dir>/sess.jsonl": {
+      "offset": 82
+     }
+    },
+    "since": {
+     "input": 0,
+     "output": 0,
+     "cacheWrite": 0,
+     "cacheRead": 0,
+     "cost": 0,
+     "calls": 0
+    },
+    "transcript": "<dir>/sess.jsonl",
+    "at": 1797415201000
+   },
+   "usage": {
+    "input": 0,
+    "output": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "cost": 0,
+    "calls": 0
+   },
+   "feed": []
+  },
+  {
+   "file": "main",
+   "text": "{\"type\":\"assistant\",\"timestamp\":\"2026-12-16T10:00:02.000Z\",\"message\":{\"id\":\"m1\",\"model\":\"claude-opus-5-5\",\"usage\":{\"input_tokens\":10,\"output_tokens\":20,\"cache_read_input_tokens\":1000},\"content\":[]}}\n",
+   "truncate": false,
+   "changed": true,
+   "tracker": {
+    "files": {
+     "<dir>/sess.jsonl": {
+      "offset": 281,
+      "lastId": "m1",
+      "lastUsage": {
+       "input": 10,
+       "output": 20,
+       "cacheWrite": 0,
+       "cacheRead": 1000,
+       "cost": 0.00064,
+       "calls": 1
+      }
+     }
+    },
+    "since": {
+     "input": 10,
+     "output": 20,
+     "cacheWrite": 0,
+     "cacheRead": 1000,
+     "cost": 0.00064,
+     "calls": 1
+    },
+    "transcript": "<dir>/sess.jsonl",
+    "at": 1797415202000,
+    "model": "claude-opus-5-5"
+   },
+   "usage": {
+    "input": 10,
+    "output": 20,
+    "cacheWrite": 0,
+    "cacheRead": 1000,
+    "cost": 0.00064,
+    "calls": 1,
+    "model": "claude-opus-5-5"
+   },
+   "feed": []
+  },
+  {
+   "file": "main",
+   "text": "{\"type\":\"assistant\",\"timestamp\":\"2026-12-16T10:00:03.000Z\",\"message\":{\"id\":\"m1\",\"model\":\"claude-opus-5-5\",\"usage\":{\"input_tokens\":10,\"output_tokens\":50,\"cache_read_input_tokens\":1000},\"content\":[]}}\n",
+   "truncate": false,
+   "changed": true,
+   "tracker": {
+    "files": {
+     "<dir>/sess.jsonl": {
+      "offset": 480,
+      "lastId": "m1",
+      "lastUsage": {
+       "input": 10,
+       "output": 50,
+       "cacheWrite": 0,
+       "cacheRead": 1000,
+       "cost": 0.00124,
+       "calls": 1
+      }
+     }
+    },
+    "since": {
+     "input": 10,
+     "output": 50,
+     "cacheWrite": 0,
+     "cacheRead": 1000,
+     "cost": 0.00124,
+     "calls": 1
+    },
+    "transcript": "<dir>/sess.jsonl",
+    "at": 1797415203000,
+    "model": "claude-opus-5-5"
+   },
+   "usage": {
+    "input": 10,
+    "output": 50,
+    "cacheWrite": 0,
+    "cacheRead": 1000,
+    "cost": 0.00124,
+    "calls": 1,
+    "model": "claude-opus-5-5"
+   },
+   "feed": []
+  },
+  {
+   "file": "main",
+   "text": "not json\n{\"type\":\"assistant\",\"timestamp\":\"2026-12-16T10:00:04.000Z\",\"message\":{\"id\":\"m2\",\"model\":\"<synthetic>\",\"usage\":{\"input_tokens\":0,\"output_tokens\":0},\"content\":[]}}\n",
+   "truncate": false,
+   "changed": true,
+   "tracker": {
+    "files": {
+     "<dir>/sess.jsonl": {
+      "offset": 651,
+      "lastId": "m2",
+      "lastUsage": {
+       "input": 0,
+       "output": 0,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0,
+       "calls": 1
+      }
+     }
+    },
+    "since": {
+     "input": 10,
+     "output": 50,
+     "cacheWrite": 0,
+     "cacheRead": 1000,
+     "cost": 0.00124,
+     "calls": 2
+    },
+    "transcript": "<dir>/sess.jsonl",
+    "at": 1797415204000,
+    "model": "claude-opus-5-5"
+   },
+   "usage": {
+    "input": 10,
+    "output": 50,
+    "cacheWrite": 0,
+    "cacheRead": 1000,
+    "cost": 0.00124,
+    "calls": 2,
+    "model": "claude-opus-5-5"
+   },
+   "feed": []
+  },
+  {
+   "file": "main",
+   "text": "{\"type\":\"assistant\",\"timestamp",
+   "truncate": false,
+   "changed": false,
+   "tracker": {
+    "files": {
+     "<dir>/sess.jsonl": {
+      "offset": 651,
+      "lastId": "m2",
+      "lastUsage": {
+       "input": 0,
+       "output": 0,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0,
+       "calls": 1
+      }
+     }
+    },
+    "since": {
+     "input": 10,
+     "output": 50,
+     "cacheWrite": 0,
+     "cacheRead": 1000,
+     "cost": 0.00124,
+     "calls": 2
+    },
+    "transcript": "<dir>/sess.jsonl",
+    "at": 1797415204000,
+    "model": "claude-opus-5-5"
+   },
+   "usage": {
+    "input": 10,
+    "output": 50,
+    "cacheWrite": 0,
+    "cacheRead": 1000,
+    "cost": 0.00124,
+    "calls": 2,
+    "model": "claude-opus-5-5"
+   },
+   "feed": []
+  },
+  {
+   "file": "main",
+   "text": "\":\"2026-12-16T10:00:05.000Z\",\"message\":{\"id\":\"m3\",\"model\":\"claude-sonnet-5-5\",\"usage\":{\"input_tokens\":1,\"output_tokens\":2},\"content\":[]}}\n",
+   "truncate": false,
+   "changed": true,
+   "tracker": {
+    "files": {
+     "<dir>/sess.jsonl": {
+      "offset": 819,
+      "lastId": "m3",
+      "lastUsage": {
+       "input": 1,
+       "output": 2,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.000022,
+       "calls": 1
+      }
+     }
+    },
+    "since": {
+     "input": 11,
+     "output": 52,
+     "cacheWrite": 0,
+     "cacheRead": 1000,
+     "cost": 0.001262,
+     "calls": 3
+    },
+    "transcript": "<dir>/sess.jsonl",
+    "at": 1797415205000,
+    "model": "claude-sonnet-5-5"
+   },
+   "usage": {
+    "input": 11,
+    "output": 52,
+    "cacheWrite": 0,
+    "cacheRead": 1000,
+    "cost": 0.001262,
+    "calls": 3,
+    "model": "claude-sonnet-5-5"
+   },
+   "feed": []
+  },
+  {
+   "file": "sub",
+   "text": "{\"type\":\"assistant\",\"timestamp\":\"2026-12-16T10:00:06.000Z\",\"message\":{\"id\":\"s1\",\"model\":\"claude-haiku-4-5\",\"usage\":{\"input_tokens\":100,\"output_tokens\":10},\"content\":[]},\"isSidechain\":true}\n",
+   "truncate": false,
+   "changed": true,
+   "tracker": {
+    "files": {
+     "<dir>/sess.jsonl": {
+      "offset": 819,
+      "lastId": "m3",
+      "lastUsage": {
+       "input": 1,
+       "output": 2,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.000022,
+       "calls": 1
+      }
+     },
+     "<dir>/sess/subagents/agent-a.jsonl": {
+      "offset": 189,
+      "lastId": "s1",
+      "lastUsage": {
+       "input": 100,
+       "output": 10,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.00015,
+       "calls": 1
+      }
+     }
+    },
+    "since": {
+     "input": 111,
+     "output": 62,
+     "cacheWrite": 0,
+     "cacheRead": 1000,
+     "cost": 0.001412,
+     "calls": 4
+    },
+    "transcript": "<dir>/sess.jsonl",
+    "at": 1797415206000,
+    "model": "claude-sonnet-5-5"
+   },
+   "usage": {
+    "input": 111,
+    "output": 62,
+    "cacheWrite": 0,
+    "cacheRead": 1000,
+    "cost": 0.001412,
+    "calls": 4,
+    "model": "claude-sonnet-5-5"
+   },
+   "feed": []
+  },
+  {
+   "file": "main",
+   "text": "{\"type\":\"attachment\",\"timestamp\":\"2026-12-16T10:00:07.000Z\",\"attachment\":{\"type\":\"hook_success\",\"hookName\":\"PostToolUse:Edit\",\"command\":\"/home/me/.claude/hooks/format.sh\"}}\n",
+   "truncate": false,
+   "changed": true,
+   "tracker": {
+    "files": {
+     "<dir>/sess.jsonl": {
+      "offset": 992,
+      "lastId": "m3",
+      "lastUsage": {
+       "input": 1,
+       "output": 2,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.000022,
+       "calls": 1
+      }
+     },
+     "<dir>/sess/subagents/agent-a.jsonl": {
+      "offset": 189,
+      "lastId": "s1",
+      "lastUsage": {
+       "input": 100,
+       "output": 10,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.00015,
+       "calls": 1
+      }
+     }
+    },
+    "since": {
+     "input": 111,
+     "output": 62,
+     "cacheWrite": 0,
+     "cacheRead": 1000,
+     "cost": 0.001412,
+     "calls": 4
+    },
+    "transcript": "<dir>/sess.jsonl",
+    "at": 1797415207000,
+    "model": "claude-sonnet-5-5"
+   },
+   "usage": {
+    "input": 111,
+    "output": 62,
+    "cacheWrite": 0,
+    "cacheRead": 1000,
+    "cost": 0.001412,
+    "calls": 4,
+    "model": "claude-sonnet-5-5"
+   },
+   "feed": [
+    {
+     "text": "PostToolUse:Edit · format.sh",
+     "kind": "hook",
+     "ok": true,
+     "at": 1797415207000
+    }
+   ]
+  },
+  {
+   "file": "main",
+   "text": "{\"type\":\"attachment\",\"timestamp\":\"2026-12-16T10:00:08.000Z\",\"attachment\":{\"type\":\"hook_error_blocking\",\"hookName\":\"Stop\",\"command\":\"command hook\",\"pluginId\":\"lint@market\"}}\n",
+   "truncate": false,
+   "changed": true,
+   "tracker": {
+    "files": {
+     "<dir>/sess.jsonl": {
+      "offset": 1165,
+      "lastId": "m3",
+      "lastUsage": {
+       "input": 1,
+       "output": 2,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.000022,
+       "calls": 1
+      }
+     },
+     "<dir>/sess/subagents/agent-a.jsonl": {
+      "offset": 189,
+      "lastId": "s1",
+      "lastUsage": {
+       "input": 100,
+       "output": 10,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.00015,
+       "calls": 1
+      }
+     }
+    },
+    "since": {
+     "input": 111,
+     "output": 62,
+     "cacheWrite": 0,
+     "cacheRead": 1000,
+     "cost": 0.001412,
+     "calls": 4
+    },
+    "transcript": "<dir>/sess.jsonl",
+    "at": 1797415208000,
+    "model": "claude-sonnet-5-5"
+   },
+   "usage": {
+    "input": 111,
+    "output": 62,
+    "cacheWrite": 0,
+    "cacheRead": 1000,
+    "cost": 0.001412,
+    "calls": 4,
+    "model": "claude-sonnet-5-5"
+   },
+   "feed": [
+    {
+     "text": "PostToolUse:Edit · format.sh",
+     "kind": "hook",
+     "ok": true,
+     "at": 1797415207000
+    },
+    {
+     "text": "Stop · lint ✗",
+     "kind": "hook",
+     "ok": false,
+     "at": 1797415208000
+    }
+   ]
+  },
+  {
+   "file": "main",
+   "text": "{\"type\":\"attachment\",\"timestamp\":\"2026-12-16T10:00:08.000Z\",\"attachment\":{\"type\":\"hook_success\",\"hookName\":\"Stop\",\"command\":\"curl $AGENT_OFFICE_HOOK_URL\"}}\n",
+   "truncate": false,
+   "changed": false,
+   "tracker": {
+    "files": {
+     "<dir>/sess.jsonl": {
+      "offset": 1321,
+      "lastId": "m3",
+      "lastUsage": {
+       "input": 1,
+       "output": 2,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.000022,
+       "calls": 1
+      }
+     },
+     "<dir>/sess/subagents/agent-a.jsonl": {
+      "offset": 189,
+      "lastId": "s1",
+      "lastUsage": {
+       "input": 100,
+       "output": 10,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.00015,
+       "calls": 1
+      }
+     }
+    },
+    "since": {
+     "input": 111,
+     "output": 62,
+     "cacheWrite": 0,
+     "cacheRead": 1000,
+     "cost": 0.001412,
+     "calls": 4
+    },
+    "transcript": "<dir>/sess.jsonl",
+    "at": 1797415208000,
+    "model": "claude-sonnet-5-5"
+   },
+   "usage": {
+    "input": 111,
+    "output": 62,
+    "cacheWrite": 0,
+    "cacheRead": 1000,
+    "cost": 0.001412,
+    "calls": 4,
+    "model": "claude-sonnet-5-5"
+   },
+   "feed": [
+    {
+     "text": "PostToolUse:Edit · format.sh",
+     "kind": "hook",
+     "ok": true,
+     "at": 1797415207000
+    },
+    {
+     "text": "Stop · lint ✗",
+     "kind": "hook",
+     "ok": false,
+     "at": 1797415208000
+    }
+   ]
+  },
+  {
+   "file": "main",
+   "text": "{\"type\":\"cost-state\",\"timestamp\":\"2026-12-16T10:00:09.000Z\",\"totalCostUSD\":0.5,\"modelUsage\":{\"a\":{\"inputTokens\":11,\"outputTokens\":60,\"cacheCreationInputTokens\":5,\"cacheReadInputTokens\":1000},\"b\":{\"inputTokens\":100,\"outputTokens\":10},\"c\":null}}\n",
+   "truncate": false,
+   "changed": true,
+   "tracker": {
+    "files": {
+     "<dir>/sess.jsonl": {
+      "offset": 1565,
+      "lastId": "m3",
+      "lastUsage": {
+       "input": 1,
+       "output": 2,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.000022,
+       "calls": 1
+      }
+     },
+     "<dir>/sess/subagents/agent-a.jsonl": {
+      "offset": 189,
+      "lastId": "s1",
+      "lastUsage": {
+       "input": 100,
+       "output": 10,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.00015,
+       "calls": 1
+      }
+     }
+    },
+    "since": {
+     "input": 0,
+     "output": 0,
+     "cacheWrite": 0,
+     "cacheRead": 0,
+     "cost": 0,
+     "calls": 0
+    },
+    "transcript": "<dir>/sess.jsonl",
+    "at": 1797415209000,
+    "model": "claude-sonnet-5-5",
+    "base": {
+     "input": 111,
+     "output": 70,
+     "cacheWrite": 5,
+     "cacheRead": 1000,
+     "cost": 0.5,
+     "calls": 4,
+     "at": 1797415209000
+    }
+   },
+   "usage": {
+    "input": 111,
+    "output": 70,
+    "cacheWrite": 5,
+    "cacheRead": 1000,
+    "cost": 0.5,
+    "calls": 4,
+    "model": "claude-sonnet-5-5"
+   },
+   "feed": [
+    {
+     "text": "PostToolUse:Edit · format.sh",
+     "kind": "hook",
+     "ok": true,
+     "at": 1797415207000
+    },
+    {
+     "text": "Stop · lint ✗",
+     "kind": "hook",
+     "ok": false,
+     "at": 1797415208000
+    }
+   ]
+  },
+  {
+   "file": "sub",
+   "text": "{\"type\":\"assistant\",\"timestamp\":\"2026-12-16T10:00:08.000Z\",\"message\":{\"id\":\"s2\",\"model\":\"claude-haiku-4-5\",\"usage\":{\"input_tokens\":5,\"output_tokens\":5},\"content\":[]},\"isSidechain\":true}\n",
+   "truncate": false,
+   "changed": false,
+   "tracker": {
+    "files": {
+     "<dir>/sess.jsonl": {
+      "offset": 1565,
+      "lastId": "m3",
+      "lastUsage": {
+       "input": 1,
+       "output": 2,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.000022,
+       "calls": 1
+      }
+     },
+     "<dir>/sess/subagents/agent-a.jsonl": {
+      "offset": 375,
+      "lastId": "s1",
+      "lastUsage": {
+       "input": 100,
+       "output": 10,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.00015,
+       "calls": 1
+      }
+     }
+    },
+    "since": {
+     "input": 0,
+     "output": 0,
+     "cacheWrite": 0,
+     "cacheRead": 0,
+     "cost": 0,
+     "calls": 0
+    },
+    "transcript": "<dir>/sess.jsonl",
+    "at": 1797415209000,
+    "model": "claude-sonnet-5-5",
+    "base": {
+     "input": 111,
+     "output": 70,
+     "cacheWrite": 5,
+     "cacheRead": 1000,
+     "cost": 0.5,
+     "calls": 4,
+     "at": 1797415209000
+    }
+   },
+   "usage": {
+    "input": 111,
+    "output": 70,
+    "cacheWrite": 5,
+    "cacheRead": 1000,
+    "cost": 0.5,
+    "calls": 4,
+    "model": "claude-sonnet-5-5"
+   },
+   "feed": [
+    {
+     "text": "PostToolUse:Edit · format.sh",
+     "kind": "hook",
+     "ok": true,
+     "at": 1797415207000
+    },
+    {
+     "text": "Stop · lint ✗",
+     "kind": "hook",
+     "ok": false,
+     "at": 1797415208000
+    }
+   ]
+  },
+  {
+   "file": "main",
+   "text": "{\"type\":\"assistant\",\"timestamp\":\"2026-12-16T10:00:12.000Z\",\"message\":{\"id\":\"m4\",\"model\":\"claude-opus-5-5\",\"usage\":{\"input_tokens\":3,\"output_tokens\":4},\"content\":[]}}\n",
+   "truncate": false,
+   "changed": true,
+   "tracker": {
+    "files": {
+     "<dir>/sess.jsonl": {
+      "offset": 1731,
+      "lastId": "m4",
+      "lastUsage": {
+       "input": 3,
+       "output": 4,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.000092,
+       "calls": 1
+      }
+     },
+     "<dir>/sess/subagents/agent-a.jsonl": {
+      "offset": 375,
+      "lastId": "s1",
+      "lastUsage": {
+       "input": 100,
+       "output": 10,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.00015,
+       "calls": 1
+      }
+     }
+    },
+    "since": {
+     "input": 3,
+     "output": 4,
+     "cacheWrite": 0,
+     "cacheRead": 0,
+     "cost": 0.000092,
+     "calls": 1
+    },
+    "transcript": "<dir>/sess.jsonl",
+    "at": 1797415212000,
+    "model": "claude-opus-5-5",
+    "base": {
+     "input": 111,
+     "output": 70,
+     "cacheWrite": 5,
+     "cacheRead": 1000,
+     "cost": 0.5,
+     "calls": 4,
+     "at": 1797415209000
+    }
+   },
+   "usage": {
+    "input": 114,
+    "output": 74,
+    "cacheWrite": 5,
+    "cacheRead": 1000,
+    "cost": 0.500092,
+    "calls": 5,
+    "model": "claude-opus-5-5"
+   },
+   "feed": [
+    {
+     "text": "PostToolUse:Edit · format.sh",
+     "kind": "hook",
+     "ok": true,
+     "at": 1797415207000
+    },
+    {
+     "text": "Stop · lint ✗",
+     "kind": "hook",
+     "ok": false,
+     "at": 1797415208000
+    }
+   ]
+  },
+  {
+   "file": "main",
+   "text": "{\"type\":\"cost-state\",\"totalCostUSD\":1,\"modelUsage\":{},\"hasUnknownModelCost\":true}\n",
+   "truncate": false,
+   "changed": false,
+   "tracker": {
+    "files": {
+     "<dir>/sess.jsonl": {
+      "offset": 1813,
+      "lastId": "m4",
+      "lastUsage": {
+       "input": 3,
+       "output": 4,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.000092,
+       "calls": 1
+      }
+     },
+     "<dir>/sess/subagents/agent-a.jsonl": {
+      "offset": 375,
+      "lastId": "s1",
+      "lastUsage": {
+       "input": 100,
+       "output": 10,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.00015,
+       "calls": 1
+      }
+     }
+    },
+    "since": {
+     "input": 3,
+     "output": 4,
+     "cacheWrite": 0,
+     "cacheRead": 0,
+     "cost": 0.000092,
+     "calls": 1
+    },
+    "transcript": "<dir>/sess.jsonl",
+    "at": 1797415212000,
+    "model": "claude-opus-5-5",
+    "base": {
+     "input": 111,
+     "output": 70,
+     "cacheWrite": 5,
+     "cacheRead": 1000,
+     "cost": 0.5,
+     "calls": 4,
+     "at": 1797415209000
+    }
+   },
+   "usage": {
+    "input": 114,
+    "output": 74,
+    "cacheWrite": 5,
+    "cacheRead": 1000,
+    "cost": 0.500092,
+    "calls": 5,
+    "model": "claude-opus-5-5"
+   },
+   "feed": [
+    {
+     "text": "PostToolUse:Edit · format.sh",
+     "kind": "hook",
+     "ok": true,
+     "at": 1797415207000
+    },
+    {
+     "text": "Stop · lint ✗",
+     "kind": "hook",
+     "ok": false,
+     "at": 1797415208000
+    }
+   ]
+  },
+  {
+   "file": "other",
+   "text": "",
+   "truncate": true,
+   "changed": false,
+   "tracker": {
+    "files": {
+     "<dir>/sess.jsonl": {
+      "offset": 0
+     },
+     "<dir>/sess/subagents/agent-a.jsonl": {
+      "offset": 375,
+      "lastId": "s1",
+      "lastUsage": {
+       "input": 100,
+       "output": 10,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.00015,
+       "calls": 1
+      }
+     }
+    },
+    "since": {
+     "input": 3,
+     "output": 4,
+     "cacheWrite": 0,
+     "cacheRead": 0,
+     "cost": 0.000092,
+     "calls": 1
+    },
+    "transcript": "<dir>/sess.jsonl",
+    "at": 1797415212000,
+    "model": "claude-opus-5-5",
+    "base": {
+     "input": 111,
+     "output": 70,
+     "cacheWrite": 5,
+     "cacheRead": 1000,
+     "cost": 0.5,
+     "calls": 4,
+     "at": 1797415209000
+    }
+   },
+   "usage": {
+    "input": 114,
+    "output": 74,
+    "cacheWrite": 5,
+    "cacheRead": 1000,
+    "cost": 0.500092,
+    "calls": 5,
+    "model": "claude-opus-5-5"
+   },
+   "feed": [
+    {
+     "text": "PostToolUse:Edit · format.sh",
+     "kind": "hook",
+     "ok": true,
+     "at": 1797415207000
+    },
+    {
+     "text": "Stop · lint ✗",
+     "kind": "hook",
+     "ok": false,
+     "at": 1797415208000
+    }
+   ]
+  },
+  {
+   "file": "main",
+   "text": "{\"type\":\"assistant\",\"timestamp\":\"2026-12-16T10:00:13.000Z\",\"message\":{\"id\":\"m5\",\"model\":\"claude-opus-5-5\",\"usage\":{\"input_tokens\":1,\"output_tokens\":1},\"content\":[]}}\n",
+   "truncate": false,
+   "changed": true,
+   "tracker": {
+    "files": {
+     "<dir>/sess.jsonl": {
+      "offset": 166,
+      "lastId": "m5",
+      "lastUsage": {
+       "input": 1,
+       "output": 1,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.000024,
+       "calls": 1
+      }
+     },
+     "<dir>/sess/subagents/agent-a.jsonl": {
+      "offset": 375,
+      "lastId": "s1",
+      "lastUsage": {
+       "input": 100,
+       "output": 10,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.00015,
+       "calls": 1
+      }
+     }
+    },
+    "since": {
+     "input": 4,
+     "output": 5,
+     "cacheWrite": 0,
+     "cacheRead": 0,
+     "cost": 0.000116,
+     "calls": 2
+    },
+    "transcript": "<dir>/sess.jsonl",
+    "at": 1797415213000,
+    "model": "claude-opus-5-5",
+    "base": {
+     "input": 111,
+     "output": 70,
+     "cacheWrite": 5,
+     "cacheRead": 1000,
+     "cost": 0.5,
+     "calls": 4,
+     "at": 1797415209000
+    }
+   },
+   "usage": {
+    "input": 115,
+    "output": 75,
+    "cacheWrite": 5,
+    "cacheRead": 1000,
+    "cost": 0.500116,
+    "calls": 6,
+    "model": "claude-opus-5-5"
+   },
+   "feed": [
+    {
+     "text": "PostToolUse:Edit · format.sh",
+     "kind": "hook",
+     "ok": true,
+     "at": 1797415207000
+    },
+    {
+     "text": "Stop · lint ✗",
+     "kind": "hook",
+     "ok": false,
+     "at": 1797415208000
+    }
+   ]
+  }
+ ],
+ "restores": [
+  {
+   "saved": null,
+   "tracker": {
+    "files": {},
+    "since": {
+     "input": 0,
+     "output": 0,
+     "cacheWrite": 0,
+     "cacheRead": 0,
+     "cost": 0,
+     "calls": 0
+    }
+   },
+   "usage": {
+    "input": 0,
+    "output": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "cost": 0,
+    "calls": 0
+   }
+  },
+  {
+   "saved": 3,
+   "tracker": {
+    "files": {},
+    "since": {
+     "input": 0,
+     "output": 0,
+     "cacheWrite": 0,
+     "cacheRead": 0,
+     "cost": 0,
+     "calls": 0
+    }
+   },
+   "usage": {
+    "input": 0,
+    "output": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "cost": 0,
+    "calls": 0
+   }
+  },
+  {
+   "saved": {},
+   "tracker": {
+    "files": {},
+    "since": {
+     "input": 0,
+     "output": 0,
+     "cacheWrite": 0,
+     "cacheRead": 0,
+     "cost": 0,
+     "calls": 0
+    }
+   },
+   "usage": {
+    "input": 0,
+    "output": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "cost": 0,
+    "calls": 0
+   }
+  },
+  {
+   "saved": {
+    "transcript": "/t.jsonl",
+    "files": {
+     "/t.jsonl": {
+      "offset": 12,
+      "lastId": "m",
+      "lastUsage": {
+       "input": 1,
+       "output": "x"
+      }
+     },
+     "bad": null
+    },
+    "base": {
+     "input": 1,
+     "cost": 2,
+     "at": 5
+    },
+    "since": {
+     "calls": 2
+    },
+    "at": 9,
+    "model": "claude-opus-5-5"
+   },
+   "tracker": {
+    "files": {
+     "/t.jsonl": {
+      "offset": 12,
+      "lastId": "m",
+      "lastUsage": {
+       "input": 1,
+       "output": 0,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0,
+       "calls": 0
+      }
+     }
+    },
+    "since": {
+     "input": 0,
+     "output": 0,
+     "cacheWrite": 0,
+     "cacheRead": 0,
+     "cost": 0,
+     "calls": 2
+    },
+    "transcript": "/t.jsonl",
+    "base": {
+     "input": 1,
+     "output": 0,
+     "cacheWrite": 0,
+     "cacheRead": 0,
+     "cost": 2,
+     "calls": 0,
+     "at": 5
+    },
+    "at": 9,
+    "model": "claude-opus-5-5"
+   },
+   "usage": {
+    "input": 1,
+    "output": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "cost": 2,
+    "calls": 2,
+    "model": "claude-opus-5-5"
+   }
+  },
+  {
+   "saved": {
+    "model": "<synthetic>",
+    "at": -1,
+    "since": "x"
+   },
+   "tracker": {
+    "files": {},
+    "since": {
+     "input": 0,
+     "output": 0,
+     "cacheWrite": 0,
+     "cacheRead": 0,
+     "cost": 0,
+     "calls": 0
+    }
+   },
+   "usage": {
+    "input": 0,
+    "output": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "cost": 0,
+    "calls": 0
+   }
+  }
+ ],
+ "hooks": [
+  {
+   "line": {
+    "type": "attachment",
+    "attachment": {
+     "type": "hook_success",
+     "hookName": "PreToolUse:Bash",
+     "command": "C:\\hooks\\check.cmd"
+    },
+    "timestamp": "nope"
+   },
+   "hook": {
+    "text": "PreToolUse:Bash · check.cmd",
+    "ok": true
+   }
+  },
+  {
+   "line": {
+    "type": "attachment",
+    "attachment": {
+     "type": "async_hook_response",
+     "hookName": "PostToolUse",
+     "command": "",
+     "exitCode": 2,
+     "pluginId": "p@x"
+    }
+   },
+   "hook": {
+    "text": "PostToolUse · p ✗",
+    "ok": false
+   }
+  },
+  {
+   "line": {
+    "type": "attachment",
+    "attachment": {
+     "type": "async_hook_response",
+     "hookName": "PostToolUse",
+     "command": "x/y"
+    }
+   },
+   "hook": {
+    "text": "PostToolUse · y",
+    "ok": true
+   }
+  },
+  {
+   "line": {
+    "type": "attachment",
+    "attachment": {
+     "type": "hook_cancelled",
+     "hookName": "Stop"
+    }
+   },
+   "hook": {
+    "text": "Stop ✗",
+    "ok": false
+   }
+  },
+  {
+   "line": {
+    "type": "attachment",
+    "attachment": {
+     "type": "stopped_by_hook",
+     "hookName": "Stop"
+    }
+   },
+   "hook": null
+  },
+  {
+   "line": {
+    "type": "attachment",
+    "attachment": {
+     "type": "hook_stopped_continuation",
+     "hookName": "Stop"
+    }
+   },
+   "hook": {
+    "text": "Stop ✗",
+    "ok": false
+   }
+  },
+  {
+   "line": {
+    "type": "attachment",
+    "attachment": {
+     "type": "hook_success",
+     "hookName": 3
+    }
+   },
+   "hook": null
+  },
+  {
+   "line": {
+    "type": "user"
+   },
+   "hook": null
+  }
+ ],
+ "codex": [
+  {
+   "value": {
+    "input_tokens": 100,
+    "output_tokens": 50,
+    "cached_input_tokens": 40,
+    "reasoning_output_tokens": 10,
+    "total_tokens": 150
+   },
+   "usage": {
+    "input": 60,
+    "output": 40,
+    "reasoning": 10,
+    "cacheRead": 40,
+    "cacheWrite": 0,
+    "totalTokens": 150,
+    "cost": 0,
+    "costKnown": false,
+    "calls": 0,
+    "callsKnown": false
+   }
+  },
+  {
+   "value": {
+    "input_tokens": 100,
+    "output_tokens": 50,
+    "cached_input_tokens": 40,
+    "reasoning_output_tokens": 10,
+    "total_tokens": 170,
+    "cache_write_input_tokens": 5
+   },
+   "usage": {
+    "input": 60,
+    "output": 40,
+    "reasoning": 10,
+    "cacheRead": 40,
+    "cacheWrite": 5,
+    "totalTokens": 170,
+    "cost": 0,
+    "costKnown": false,
+    "calls": 0,
+    "callsKnown": false,
+    "incomplete": true
+   }
+  },
+  {
+   "value": {
+    "input_tokens": 10,
+    "output_tokens": 5,
+    "cached_input_tokens": 40,
+    "reasoning_output_tokens": 0,
+    "total_tokens": 15
+   },
+   "usage": null
+  },
+  {
+   "value": {
+    "input_tokens": 10,
+    "output_tokens": 5,
+    "cached_input_tokens": 0,
+    "reasoning_output_tokens": 0,
+    "total_tokens": 15.5
+   },
+   "usage": null
+  },
+  {
+   "value": {
+    "input_tokens": 10,
+    "output_tokens": 5,
+    "cached_input_tokens": 0,
+    "reasoning_output_tokens": 0
+   },
+   "usage": null
+  },
+  {
+   "value": null,
+   "usage": null
+  }
+ ]
+}

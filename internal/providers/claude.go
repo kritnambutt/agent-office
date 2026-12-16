@@ -67,7 +67,8 @@ func writeClaudeSettings(f Floor) string {
 }
 
 var claude = register(&Adapter{
-	ID: "claude",
+	ID:              "claude",
+	TranscriptUsage: true,
 	Prepare: func(f Floor) any {
 		s := claudeSetup{Settings: writeClaudeSettings(f)}
 		if f.MCP {
@@ -123,7 +124,8 @@ var custom = register(&Adapter{
 	Blocked:    ClaudeBlocked,
 	NamesTasks: true,
 	// It reports on Claude Code's hook route when it speaks Claude Code's hooks.
-	HooksAs: "claude",
+	HooksAs:         "claude",
+	TranscriptUsage: true,
 })
 
 // Gemini CLI: an interactive terminal with the first task, keeping its own permission prompts.

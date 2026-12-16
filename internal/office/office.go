@@ -22,6 +22,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/httpapi"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/shared"
+	"github.com/kritnambutt/agent-office/internal/usage"
 	"github.com/kritnambutt/agent-office/internal/version"
 )
 
@@ -48,6 +49,8 @@ type Office struct {
 	// hooks is the loopback server the workers' hooks report to, at hookURL.
 	hooks   *http.Server
 	hookURL string
+	// ledger is what every floor's workers have spent (usage.json), and the daily budget.
+	ledger *usage.Ledger
 
 	floorsSent  string
 	floorsTimer *time.Timer
@@ -65,6 +68,19 @@ func New(h *httpapi.Office) *Office {
 			log.Printf("agent-office: --projects: %s", err)
 		}
 	}
+	var budget *float64
+	if cfg.Budget > 0 {
+		budget = &cfg.Budget
+	}
+	o.ledger = usage.NewLedger(cfg.DataDir, budget, cfg.BudgetPause, func(state protocol.UsageState) {
+		o.mu.Lock()
+		defer o.mu.Unlock()
+		o.broadcast(protocol.UsageMsg{T: "usage", State: state}, "", false)
+	}, func(text, level string) {
+		o.mu.Lock()
+		defer o.mu.Unlock()
+		o.toastAll(text, level)
+	})
 	// The hook server already answers the workers still running from the last office as the floors open.
 	o.hookURL = o.startHooks()
 	// Started in a project: it's a floor too (the one it has always been).
@@ -99,6 +115,7 @@ func (o *Office) Close(keep bool) {
 	if o.hooks != nil {
 		_ = o.hooks.Close()
 	}
+	o.ledger.Close()
 }
 
 // ServeWS takes the office's own WebSocket, /ws: it needs a session, from a page that is the office itself.

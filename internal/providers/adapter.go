@@ -94,6 +94,11 @@ type Adapter struct {
 	HooksAs string
 	// PersistUsage: the usage it reports is saved with its worker, since nothing else keeps it.
 	PersistUsage bool
+	// TranscriptUsage: the office reads its session's transcript itself for its usage (the tracker
+	// in internal/usage) and books it in the budget.
+	TranscriptUsage bool
+	// ScanOnExit: its process ended, so its numbers are read once more, for the end of its last turn.
+	ScanOnExit bool
 }
 
 var registry = map[string]*Adapter{}

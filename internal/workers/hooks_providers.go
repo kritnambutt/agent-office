@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strings"
 	"unicode"
+
+	"github.com/kritnambutt/agent-office/internal/usage"
 )
 
 // The hook routes of the providers whose hooks the office compacts itself (src/server/codex.ts,
@@ -96,8 +98,11 @@ func normalizeCodexHook(event string, payload any) (codexReport, bool) {
 
 // codexState is what the office keeps of a Codex worker's session.
 type codexState struct {
-	// transcript is its root session's rollout, as its hooks name it.
+	// transcript is its root session's rollout, as its hooks name it; home is where Codex logs its
+	// sessions, and reader reads its token counts off the rollout (usage.go).
 	transcript string
+	home       string
+	reader     usage.CodexReader
 	// Its tool calls in flight, in the order they started, and which of them wait on the person.
 	toolIDs   []string
 	toolNames map[string]string

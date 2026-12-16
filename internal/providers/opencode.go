@@ -137,7 +137,8 @@ func fileURL(file string) string {
 }
 
 var opencode = register(&Adapter{
-	ID: "opencode",
+	ID:           "opencode",
+	PersistUsage: true,
 	Prepare: func(f Floor) any {
 		file := filepath.Join(f.DataDir, "agent-office-opencode.mjs")
 		_ = writePrivate(file, shared.OpenCodePlugin)
