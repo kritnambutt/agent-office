@@ -90,7 +90,7 @@ Run `make` on its own to list every command:
 
 The same commands work without make as `pnpm install`, `pnpm start`, `pnpm dev`, `pnpm test` and so on.
 
-The first time it starts, it walks you through setup in the terminal: where to clone projects, which projects already on your machine to use as they are (wherever they are, as `~/code/my-app`), signing in to GitHub, and choosing your first project. Each floor's workers, chat and worktrees are kept in `~/agent-office/.agent-office/floors/<project>/`, not in your project. Then it opens the office in your browser, already signed in. The terminal also prints the office password so you can sign in from another browser.
+It asks nothing in the terminal: it opens the office in your browser, already signed in. With no projects yet, the office opens on its elevator. Press **📂 Choose folders**, look through the folders on your machine and tick the projects that are already there (any number, wherever they are), and each becomes a floor as it is, with nothing cloned or moved. Or pick one of your GitHub repositories for the office to clone. Each floor's workers, chat and worktrees are kept in `~/agent-office/.agent-office/floors/<project>/`, not in your project. (`agent-office setup` does the same from the terminal.) The terminal also prints the office password so you can sign in from another browser.
 
 Walk to an empty desk, press **E** and hire a worker. Pick **Claude Code**, **Codex** or **Antigravity**, and optionally a model and effort.
 

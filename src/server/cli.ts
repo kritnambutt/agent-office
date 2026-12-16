@@ -25,10 +25,10 @@ if (argv[0] === 'tunnel') {
 
 const cfg = loadConfig(argv);
 await ensureSelfSigned(cfg);
-const { interactive, welcome } = await import('./setup.js');
+// It asks nothing in the terminal: an office with no floors opens on its elevator, where the first
+// project is added (a folder on this machine, or a repository to clone). `agent-office setup` asks here.
+const { interactive } = await import('./setup.js');
 const atTerminal = interactive();
-// A new office started in a terminal: where projects go, GitHub, and the first floor, before it opens.
-if (!cfg.project && atTerminal) await welcome(cfg);
 
 let office: Awaited<ReturnType<typeof startServer>>;
 try {

@@ -8,13 +8,12 @@ import tty from 'node:tty';
 import { isLocalPath, normalizeRepo, sameRepo } from '../shared/floors.js';
 import type { RepoChoice } from '../shared/protocol.js';
 import { Building, tildify } from './building.js';
-import { officeHome, type Config } from './config.js';
+import { officeHome } from './config.js';
 
 // Setting up an office from its terminal: where projects are cloned, signing the GitHub CLI in, and
 // picking the first repositories to clone as floors. A new office walks you through it the first time
-// it starts in a terminal, so it opens on projects of your own instead of an empty building (or
-// whatever folder it happened to be started in). `agent-office setup` runs it again, or does it
-// without asking when given --projects / --project (deploy/provision.sh does).
+// you run `agent-office setup` (the office itself asks nothing as it starts: it opens on its elevator),
+// or does it without asking when given --projects / --project / --local (deploy/provision.sh does).
 
 /** How many repositories a list shows; typing a word narrows it down. */
 const SHOWN = 12;
@@ -32,8 +31,9 @@ into, checkouts already on this machine to use as they are, signing the GitHub C
 in, and picking repositories to clone as floors. Given --projects, --project or
 --local it does just that and asks nothing, for scripts.
 
-A new office runs this by itself the first time it starts in a terminal. Run it
-while the office is stopped; while it runs, use its elevator and ⚙️ Settings.
+The office asks nothing as it starts: with no floors yet it opens on its elevator,
+which does the same. Run this while the office is stopped; while it runs, use its
+elevator and ⚙️ Settings.
 
 Options:
       --home <dir>        The office to set up (default ~/agent-office, env AGENT_OFFICE_HOME)
@@ -53,26 +53,6 @@ Options:
  */
 export function interactive(): boolean {
   return tty.isatty(1) && tty.isatty(0) && !process.env.CI;
-}
-
-/**
- * The office starting in a terminal with no floors yet: walk through the workspace folder, GitHub
- * sign-in and the first projects before it opens. Enter skips any of it; the elevator does the same.
- */
-export async function welcome(cfg: Config): Promise<void> {
-  const building = new Building(cfg.dataDir, cfg.projectsDir, { terminal: true });
-  if (building.list().length) return;
-  // --projects is the answer to the first question (the office applies it again as it starts).
-  const folderGiven = !!cfg.projects && !building.setProjectsDir(cfg.projects, 'the command line');
-  console.log(`
-  👋 Welcome to Agent Office!
-
-  Every project is a floor of the building, and this one doesn't have any yet.
-  Let's add your first: pick one of your GitHub repositories and the office
-  clones it. Press Enter to skip any question and do it from the office's
-  elevator instead.`);
-  await walkthrough(building, cfg.dataDir, !folderGiven && !building.projectsDirState().custom);
-  console.log(building.list().length ? '\n  All set. Opening the office…' : '\n  Opening the office: its elevator asks for your first project.');
 }
 
 /** `agent-office setup …`: returns the exit code. */
