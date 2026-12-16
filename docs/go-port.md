@@ -32,7 +32,7 @@ matches it.
 | Usage (below): reading what each worker spends off its transcript (Claude Code, a custom `--agent`) or rollout (Codex), the prices per model, and the office's ledger (`usage.json`: all time and per day, 90 days kept, the daily `--budget` and `--budget-pause`) | Ported (`internal/usage`, `internal/workers/usage.go`) |
 | The event log (below): what every worker does, a JSON line per event in `events/<worker>.jsonl`, each CLI's hooks in one vocabulary | New in the Go office (`internal/events`); the Node office has none |
 | The guard (below): rules in `guard.json` checked before a worker's tool call runs, answered in each CLI's own terms | New in the Go office (`internal/guard`) |
-| Replay (below): `/api/replay` (the workers with a log, a page of one, and one followed live) and the page at `/replay` that scrubs back through a worker's log and saves a stretch of it as a GIF; its 💰 tab, what the workers spent per worker and model (`/api/spend`) | New in the Go office (`internal/httpapi/routes_replay.go`, `src/client/replay.ts`). The Node office serves the page, which says it needs the Go one |
+| Replay (below): `/api/replay` (the workers with a log, a page of one, and one followed live) and the page at `/replay` that scrubs back through a worker's log and saves a stretch of it as a GIF; its 💰 tab, what the workers spent per worker and model (`/api/spend`); its 🐝 tab, Antigravity's own swarms on this machine, read-only (`/api/agy-swarms`, `internal/agyswarm`) | New in the Go office (`internal/httpapi/routes_replay.go`, `src/client/replay.ts`). The Node office serves the page, which says it needs the Go one |
 | Worktrees and pull requests, the board agents, meetings, the queue | Not yet: with the swarm and GitHub. Hiring with a worktree says so |
 | The floor's workers for the agents (below): `agent-office office-workers` on every worker's PATH, the same as an MCP server for Claude Code, Codex and OpenCode, and `/office/workers` on the hook server (list, hire, send home, tell) | Ported (`internal/officeworkers`, `internal/office/officeworkers.go`). Saying which pull request is a worker's (`/pr`) and sending home everyone whose work merged wait for GitHub; a hire gets no worktree until worktrees come |
 | Everything else: the board agents' routes on the hook server (`/office/queue`, `/office/project`), files, docs, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
@@ -375,6 +375,35 @@ since. What squeezing tool output and the office's code tools save comes with th
 |---|---|
 | `GET /api/spend?since=<ms>&until=<ms>` | `{total, models: [tally], workers: [{floor, floorName, id, name, provider, live, total, models}], ledger: {total, today, day, budget, pauseHiring, days: [{day, …usage}]}}`, a tally being `{model, input, output, cacheRead, cacheWrite, cost, calls, costUnknown}` |
 
+### Antigravity's swarms
+
+Antigravity runs swarms of its own (a coordinator and named workers on one message board), and
+leaves each on disk in its coordinator's conversation folder:
+`~/.gemini/<app>/brain/<conversation>/.system_generated/swarm/`, where `<app>` is `antigravity`
+(the desktop app), `antigravity-cli` (`agy`) or `antigravity-ide`. The office reads them there and
+shows them on the replay page's **🐝 agy swarms** tab (`/replay?view=swarms`), taking no part: it
+never writes to them. The tab lists every swarm found, the one posted to last first, and shows the
+one picked: its goal and the plan's threads, each agent (role, phase, model, what wakes it, how many
+posts it made and how many it hasn't read, its task), and the board, with `@names` and `#n`
+references picked out (a reference jumps to its post) and long posts folded. An open board is read
+again every 4 s while the page is in view.
+
+| File | What the office reads |
+|---|---|
+| `board.jsonl` | a post a line: `seq`, `agent`, `kind` (`brief` on the coordinator's briefs), `text`, `time` (`2006-01-02 15:04:05` on the machine's own clock) |
+| `members.json` | `title`, and per agent: `conversation_id`, `role`, `phase`, `model` (or `applied_model`), `wake_mode`, `last_read_seq`, `killed` |
+| `plan.json` | `goal` (`title`, `line`), `tasks` per agent, `threads` |
+| `swarm.json` | `backend`, `created_at` |
+
+The format was read off a real swarm (Antigravity 2.41, read-only, its content not kept); the tests
+lay out a made-up one. A post's text goes through the event log's secret scrubbing and is cut at
+16 KB; a field the office doesn't know is passed over, and a file it can't read is left out.
+
+| Route (signed in) | Answers |
+|---|---|
+| `GET /api/agy-swarms` | `{swarms: [{id, app, title, goal, goalLine, backend, createdAt, lastAt, posts, agents, running}]}` |
+| `GET /api/agy-swarms/<id>?after=<seq>&limit=<n>` | `{swarm: {…, members, threads}, posts: [{seq, agent, kind, at, text, textCut, mentions, refs}], more}` |
+
 ### The guard
 
 `internal/guard` checks a worker's tool calls before they run, against rules in `guard.json`: the
@@ -571,4 +600,5 @@ which turns the providers' hooks into what the office shows, and the floor's wor
 `/office/project` come with the queue and swarms (step 11). Step 9 started with usage: what each
 worker spends, read off its transcript, and the office's ledger and budget, then the event log
 (`internal/events`), the guard (`internal/guard`), replay (`/replay`, with its GIFs) and the spend
-panel. A read-only view of an Antigravity swarm's board comes last in it.
+panel, and a read-only view of Antigravity's own swarms. That ends step 9; the next is step 10,
+squeezing tool output and the office's code tools.

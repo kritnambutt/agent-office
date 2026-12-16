@@ -4,11 +4,13 @@ import (
 	"bufio"
 	"encoding/json"
 	"net/http"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/kritnambutt/agent-office/internal/agyswarm"
 	"github.com/kritnambutt/agent-office/internal/events"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 )
@@ -181,5 +183,37 @@ func TestSpendAddsUpTheLog(t *testing.T) {
 	json.Unmarshal([]byte(body), &some)
 	if len(some.Workers) != 2 || some.Total.Cost != 3 || some.Since != 1500 || some.Until != 4000 {
 		t.Fatalf("between %s", body)
+	}
+}
+
+// Antigravity's swarms, read off its files under the home folder.
+func TestAgySwarmsAreListedAndRead(t *testing.T) {
+	o, srv := office(t)
+	home := t.TempDir()
+	o.Swarms = agyswarm.New(home)
+	id := "11111111-2222-3333-4444-555555555555"
+	dir := filepath.Join(home, ".gemini", "antigravity-cli", "brain", id, ".system_generated", "swarm")
+	os.MkdirAll(dir, 0o700)
+	os.WriteFile(filepath.Join(dir, "members.json"), []byte(`{"title":"T","members":{"coordinator":{"role":"coordinator","phase":"RUNNING"}}}`), 0o600)
+	os.WriteFile(filepath.Join(dir, "board.jsonl"), []byte(`{"seq":1,"agent":"coordinator","text":"hi @w","time":"2026-12-09 22:52:44"}`+"\n"+`{"seq":2,"agent":"w","text":"ok","time":"2026-12-09 22:53:00"}`+"\n"), 0o600)
+	c := newClient(t, srv)
+	if res, _ := c.do("GET", "/api/agy-swarms", ""); res.StatusCode != 401 {
+		t.Fatalf("signed out: %d", res.StatusCode)
+	}
+	c.do("POST", "/api/login", `{"password":"hunter2"}`)
+	var list struct{ Swarms []agyswarm.Swarm }
+	_, body := c.do("GET", "/api/agy-swarms", "")
+	if json.Unmarshal([]byte(body), &list); len(list.Swarms) != 1 || list.Swarms[0].ID != id || list.Swarms[0].App != "antigravity-cli" || list.Swarms[0].Posts != 2 {
+		t.Fatalf("list %s", body)
+	}
+	var b agyswarm.Board
+	_, body = c.do("GET", "/api/agy-swarms/"+id+"?after=1", "")
+	if json.Unmarshal([]byte(body), &b); len(b.Posts) != 1 || b.Posts[0].Agent != "w" || b.Swarm.Title != "T" || len(b.Swarm.Members) != 1 {
+		t.Fatalf("board %s", body)
+	}
+	for _, path := range []string{"/api/agy-swarms/nope", "/api/agy-swarms/" + id + "/x", "/api/agy-swarms/..%2F" + id} {
+		if res, _ := c.do("GET", path, ""); res.StatusCode != 404 {
+			t.Errorf("%s: %d", path, res.StatusCode)
+		}
 	}
 }

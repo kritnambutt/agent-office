@@ -80,6 +80,9 @@ func empty(v any) bool {
 var urlPassword = regexp.MustCompile(`(?i)^(://[^/\s:@]+:)[^@\s/]+@$`)
 var assignment = regexp.MustCompile(`(?i)^([A-Z0-9_]*(TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|ACCESS_KEY|PRIVATE_KEY)[A-Z0-9_]*\s*=\s*)`)
 
+// ScrubText is s with anything that looks like a secret taken out.
+func ScrubText(s string) string { return scrubString(s) }
+
 func scrubString(s string) string {
 	return secretValue.ReplaceAllStringFunc(s, func(m string) string {
 		// Keep what says where the secret was: the URL's user, the variable's name.

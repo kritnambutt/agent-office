@@ -6,10 +6,12 @@ import (
 	"context"
 	"io/fs"
 	"net/http"
+	"os"
 	"path/filepath"
 	"strings"
 
 	"github.com/kritnambutt/agent-office/internal/accounts"
+	"github.com/kritnambutt/agent-office/internal/agyswarm"
 	"github.com/kritnambutt/agent-office/internal/auth"
 	"github.com/kritnambutt/agent-office/internal/config"
 	"github.com/kritnambutt/agent-office/internal/providers"
@@ -30,6 +32,8 @@ type Office struct {
 	Journals func() []Journal
 	// Ledger is the office's ledger of spend, for the spend route; the live office sets it.
 	Ledger func() LedgerView
+	// Swarms reads the swarms Antigravity runs on this machine (~/.gemini).
+	Swarms *agyswarm.Reader
 
 	done context.Context
 	stop context.CancelFunc
@@ -53,7 +57,11 @@ func New(cfg *config.Config, public fs.FS) *Office {
 		return command
 	}
 	done, stop := context.WithCancel(context.Background())
-	return &Office{Cfg: cfg, Accounts: acc, Auth: auth.New(cfg.Verifier, cfg.Salt, cfg.Secret, acc), Public: public, OfficeName: name, Models: providers.Catalogues(cli, cfg.Dir), done: done, stop: stop}
+	var swarms *agyswarm.Reader
+	if home, err := os.UserHomeDir(); err == nil {
+		swarms = agyswarm.New(home)
+	}
+	return &Office{Swarms: swarms, Cfg: cfg, Accounts: acc, Auth: auth.New(cfg.Verifier, cfg.Salt, cfg.Secret, acc), Public: public, OfficeName: name, Models: providers.Catalogues(cli, cfg.Dir), done: done, stop: stop}
 }
 
 // Close ends what the routes keep open (the replay streams), as the office closes.

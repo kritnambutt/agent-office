@@ -5,13 +5,15 @@
 // folded from the log by replay/timeline.ts. A stretch of it (or all of it) saves as a GIF of at most
 // 200 frames, drawn and encoded here in the browser (replay/frame.ts, replay/gif.ts). Playing the
 // worker's moves back in the 3D office comes with the office's own part of the port (step 17).
-// Its 💰 tab (?view=spend) is what the workers spent, per worker and model (replay/spend-view.ts).
+// Its 💰 tab (?view=spend) is what the workers spent, per worker and model (replay/spend-view.ts),
+// and its 🐝 tab (?view=swarms) the swarms Antigravity runs on this machine (replay/swarms-view.ts).
 
 import { $, clip, h, timeAgo, toast } from './ui/dom';
 import { argsLine, describe, short, Timeline, type Doing, type Moment, type ReplayEvent } from './replay/timeline';
 import { changed, crop, encodeGif, frameDelay, pickFrames, Quantizer, type GifFrame } from './replay/gif';
 import { drawFrame, FRAME_HEIGHT, FRAME_WIDTH, PALETTE } from './replay/frame';
 import { showSpend } from './replay/spend-view';
+import { showSwarms } from './replay/swarms-view';
 
 interface ReplayWorker {
   id: string;
@@ -407,4 +409,15 @@ if (params.get('view') === 'spend') {
   void showSpend($('spend'), (floor, worker) => {
     location.href = `/replay?floor=${encodeURIComponent(floor)}&worker=${encodeURIComponent(worker)}`;
   });
+} else if (params.get('view') === 'swarms') {
+  // ?view=swarms: the swarms Antigravity runs on this machine, read-only.
+  document.body.classList.add('view-swarms');
+  $('tab-replay').classList.remove('on');
+  $('tab-swarms').classList.add('on');
+  const show = (id: string | null) =>
+    void showSwarms($('swarms'), id, (next) => {
+      history.replaceState(null, '', `/replay?view=swarms&swarm=${encodeURIComponent(next)}`);
+      show(next);
+    });
+  show(params.get('swarm'));
 } else void loadFloors();
