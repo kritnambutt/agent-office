@@ -57,6 +57,9 @@ export function createScene(canvas: HTMLCanvasElement, renderer: THREE.WebGLRend
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const effect = new OutlineEffect(renderer, { defaultThickness: 0.0032, defaultColor: [0.17, 0.18, 0.26] });
+  // Low-poly, not cartoon: the faces' own light and shade draw the shapes, with no ink line round them.
+  // The effect still draws each pass (its way of not clearing lets your hands go over the scene), only without the line.
+  effect.renderOutline = () => {};
 
   const scene = new THREE.Scene();
   // The sky's color and the fog change with the time of day and the weather (world/sky.ts).
