@@ -29,3 +29,65 @@ var ProviderNames = map[string]string{
 	"gemini":      "Gemini CLI",
 	"custom":      "Custom",
 }
+
+// ProviderBins are the executables they run as, for the providers that have one of their own.
+var ProviderBins = map[string]string{
+	"claude":      "claude",
+	"opencode":    "opencode",
+	"codex":       "codex",
+	"antigravity": "agy",
+	"grok":        "grok",
+	"muse":        "muse",
+	"dsh":         "dsh",
+	"pi":          "pi",
+	"cursor":      "cursor-agent",
+	"gemini":      "gemini",
+}
+
+// How many skin tones, hair colours and hair styles there are to pick from (src/shared/avatar.ts).
+const (
+	SkinTones  = 8
+	HairColors = 10
+	HairStyles = 7
+)
+
+// Emotes are the emotes' ids, and how many can go in a row before one every EmoteEvery ms (src/shared/emotes.ts).
+var Emotes = []string{"wave", "thumbs", "clap", "dance", "point", "facepalm"}
+
+const (
+	EmoteBurst = 3
+	EmoteEvery = 2000
+)
+
+// Where the elevator's car is (src/shared/layout.ts): people come in there, spread out a little.
+const (
+	ElevatorX       = 8.5
+	ElevatorCarMinZ = -13
+	ElevatorCarMaxZ = -10.74
+)
+
+// LowestStreet is how far down the street is from the top floor there can be, the lowest
+// anyone going between floors can say they arrive (src/server/office/input.ts).
+const LowestStreet = -110.1
+
+// FloorPalettes is how many looks a floor can be painted in (src/shared/floors.ts).
+const FloorPalettes = 10
+
+// Roof is the rooftop bar's floor id (src/shared/rooftop.ts).
+const Roof = "@roof"
+
+// What a floor's dog is dealt from its floor's id (dogDefaults in src/shared/dog.ts), and the spots
+// on the lounge rug it lies on (src/server/dog.ts).
+var (
+	DogNames  = []string{"Biscuit", "Pancake", "Peanut", "Pepper", "Cookie", "Bagel", "Ziggy", "Pretzel", "Maple", "Scout"}
+	DogBreeds = []string{"pup", "corgi", "dachshund", "pug", "shiba"}
+	DogLounge = [][2]float64{{16, 1.6}, {16, -1.5}, {14.8, 1.9}, {11.8, 2.4}, {11.8, -2.6}, {14.6, -1.3}}
+)
+
+const DogCoats = 6
+
+// ParkedCars is the garage as every floor's starts out (parked() in src/shared/garage.ts), as JSON.
+const ParkedCars = "[{\"x\":-14.4,\"z\":-10.3,\"rotY\":3.141592653589793,\"speed\":0,\"steer\":0},{\"x\":-8,\"z\":-10.3,\"rotY\":3.141592653589793,\"speed\":0,\"steer\":0},{\"x\":1.6,\"z\":-10.3,\"rotY\":3.141592653589793,\"speed\":0,\"steer\":0},{\"x\":11.2,\"z\":-10.3,\"rotY\":3.141592653589793,\"speed\":0,\"steer\":0},{\"x\":-14.4,\"z\":10.5,\"rotY\":0,\"speed\":0,\"steer\":0},{\"x\":-4.8,\"z\":10.5,\"rotY\":0,\"speed\":0,\"steer\":0},{\"x\":4.8,\"z\":10.5,\"rotY\":0,\"speed\":0,\"steer\":0},{\"x\":14.4,\"z\":10.5,\"rotY\":0,\"speed\":0,\"steer\":0},{\"x\":9,\"z\":18.2,\"rotY\":1.5707963267948966,\"speed\":0,\"steer\":0}]"
+
+// FirstTune is the jukebox's first tune (src/shared/jukebox.ts), which a floor's starts on.
+const FirstTune = "rainy-window"

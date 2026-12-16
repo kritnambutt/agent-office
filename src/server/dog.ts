@@ -8,7 +8,7 @@ import type { PeerInfo, WorkerInfo } from '../shared/protocol.js';
 // ---- Its day ------------------------------------------------------------------------------------
 
 /** Spots on the lounge rug, by the TV. */
-const LOUNGE: Pt[] = [
+export const LOUNGE: Pt[] = [
   [16, 1.6],
   [16, -1.5],
   [14.8, 1.9],

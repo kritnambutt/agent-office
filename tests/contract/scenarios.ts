@@ -5,6 +5,8 @@ import type { Session } from './recorder.js';
 
 export interface Scenario {
   name: string;
+  /** The Go office plays it too: what it does has been ported (see docs/go-port.md). */
+  go?: true;
   run(s: Session): Promise<void>;
 }
 
@@ -17,6 +19,7 @@ const elevator = { mask: ['x', 'z'] };
 export const SCENARIOS: Scenario[] = [
   {
     name: 'sign-in',
+    go: true,
     async run(s) {
       await s.step('health and the sign-in options, signed out', async () => {
         await s.http('ada', 'GET', '/api/health');
@@ -46,6 +49,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     name: 'presence',
+    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       await s.step('bob comes in on alpha', () => s.enter('bob', at('alpha', 4, 2, 2)));
@@ -62,15 +66,29 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     name: 'floors',
+    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       await s.step('bob comes in on beta', () => s.enter('bob', at('beta', 2, 2, 2)));
       await s.step('ada rides the elevator to beta', () => s.send('ada', { t: 'floor.go', floor: 'beta' }), elevator);
       await s.step('ada goes back to alpha, arriving where she says', () => s.send('ada', { t: 'floor.go', floor: 'alpha', at: { x: 5, y: 0, z: 5, rotY: 0 } }));
       await s.step('a floor that is not there', () => s.send('ada', { t: 'floor.go', floor: 'gamma' }));
-      await s.step('ada labels a desk', () => s.send('ada', { t: 'desk.label', deskId: 'desk-1', text: 'Front desk', color: '#ffcc00' }));
+      await s.step('ada goes up to the roof', () => s.send('ada', { t: 'floor.go', floor: '@roof' }), elevator);
+      await s.step('ada moves the workspace folder, then puts it back', async () => {
+        await s.send('ada', { t: 'floor.projectsDir', dir: '~/work' });
+        await s.send('ada', { t: 'floor.projectsDir', dir: '' });
+      });
+      await s.step('a workspace folder that is not a full path', () => s.send('ada', { t: 'floor.projectsDir', dir: 'work' }));
       await s.step('bob leaves', () => s.leave('bob'));
       await s.step('someone coming back to a floor that has gone lands on the first one', () => s.enter('carol', at('gamma', 1, 1, 3)), elevator);
+    },
+  },
+  {
+    name: 'desk-signs',
+    async run(s) {
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      await s.step('ada labels a desk', () => s.send('ada', { t: 'desk.label', deskId: 'desk-1', text: 'Front desk', color: '#ffcc00' }));
+      await s.step('ada takes the sign down', () => s.send('ada', { t: 'desk.label', deskId: 'desk-1', text: '' }));
     },
   },
   {

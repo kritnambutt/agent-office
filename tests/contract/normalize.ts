@@ -23,9 +23,7 @@ const MASK = [
   // CPU and memory.
   '*/machine',
   'machine/*',
-  // The holiday the calendar says it is, and today's date.
-  '*/theme/active',
-  'theme/state/active',
+  // Today's date.
   '*/usage/day',
   'usage/state/day',
   // The jukebox plays on a clock of its own.
@@ -44,9 +42,16 @@ const MASK = [
 
 /**
  * Parts that are emptied altogether ({} for an object), since even which keys they have changes:
- * the dog wanders on a clock of its own, and says where it's facing only when it stops.
+ * the dog wanders on a clock of its own, and says where it's facing only when it stops. The issues
+ * and pull request boards are whatever the machine's gh says (signed in or not, and as whom).
  */
-const BLANK = ['*/dog', 'dog/*'];
+const BLANK = ['*/dog', 'dog/*', '*/issues', '*/pulls', 'issues/*', 'pulls/*'];
+
+/** Parts that come out as "*" whatever they are: the holiday the calendar says it is, or none (null). */
+const ANY = ['*/theme/active', 'theme/state/active'];
+
+/** An object with its keys in order: which order a server writes them in doesn't count. */
+const sorted = (entries: [string, unknown][]) => Object.fromEntries(entries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 
 const blank = (v: unknown) => (Array.isArray(v) ? [] : v && typeof v === 'object' ? {} : mask(v));
 
@@ -89,18 +94,23 @@ export class Normalizer {
   extra = new Set<string>();
 
   value(v: unknown, at: string[]): unknown {
+    if (ANY.some((p) => match(p, at))) return '*';
     if (BLANK.some((p) => match(p, at))) return blank(v);
     if (MASK.some((p) => match(p, at)) || this.extra.has(at[at.length - 1])) return mask(v);
     if (typeof v === 'string') return this.string(v);
     if (typeof v === 'number') return v > 1.5e12 && v < 2.5e12 ? TIME : v === this.port ? 4600 : v;
     if (Array.isArray(v)) return v.map((x) => this.value(x, [...at, '*']));
-    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [this.string(k), this.value(x, [...at, k])]));
+    if (v && typeof v === 'object') {
+      const entries = Object.entries(v).map(([k, x]): [string, unknown] => [this.string(k), this.value(x, [...at, k])]);
+      // An HTTP reply's keys stay in the order they came: both offices write them in the same one.
+      return at[0] === 'http' ? Object.fromEntries(entries) : sorted(entries);
+    }
     return v;
   }
 
   /** A message, either way: paths in MASK start with its t. */
   message(m: Record<string, unknown>): Record<string, unknown> {
     const t = typeof m.t === 'string' ? m.t : '?';
-    return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, this.value(v, [t, k])])) as Record<string, unknown>;
+    return sorted(Object.entries(m).map(([k, v]) => [k, this.value(v, [t, k])]));
   }
 }

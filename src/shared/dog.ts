@@ -44,7 +44,7 @@ export const DOG_BREED_NAMES: Record<DogBreed, string> = { pup: '🐶 Pup', corg
  * got breeds, so a floor's dog doesn't turn into another one when a breed is added. Any breed can be
  * picked in ⚙️ Settings.
  */
-const DEALT: readonly DogBreed[] = ['pup', 'corgi', 'dachshund', 'pug', 'shiba'];
+export const DEALT: readonly DogBreed[] = ['pup', 'corgi', 'dachshund', 'pug', 'shiba'];
 
 /** A breed as the office sent it, or the pup when there's none (an older office) or it's one this page doesn't know (a newer one). */
 export function dogBreed(breed: unknown): DogBreed {
@@ -71,7 +71,7 @@ export const DOG_COAT_NAMES = ['Golden', 'Black and white', 'Chocolate', 'Cream'
 export const DOG_COAT_GLOW: readonly number[] = [0, 0, 0, 0, 0, 0, 0.42];
 
 /** How many coats a floor's dog is dealt from (see dogDefaults): the ones there were, so none changes colour when one is added. */
-const DEALT_COATS = 6;
+export const DEALT_COATS = 6;
 
 /** Once it gets to a desk whose worker needs input, it barks this often... */
 export const BARK_EVERY_S = 14;

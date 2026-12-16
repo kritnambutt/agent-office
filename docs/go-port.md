@@ -20,8 +20,12 @@ matches it.
 | Serving the client: pages, hashed assets, built into the binary with `go:embed` | Ported (`internal/web`) |
 | `--self-signed` TLS | Ported (same certificate files) |
 | Message types: every message a browser and the office send, as Go types | Generated from `src/shared` (`internal/protocol`, below) |
-| Contract tests: scenarios played on a running office, recorded and compared | On the Node office; the Go one runs each as the part it covers is ported (below) |
-| Everything else: floors, workers, terminals, WebSocket, hooks, MCP servers, files, docs, models, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
+| Contract tests: scenarios played on a running office, recorded and compared | On the Node office; the Go one plays each as the part it covers is ported (below) |
+| The WebSocket (`/ws`): coming in, the welcome, the heartbeat, signing out anyone revoked, telling admins about accounts | Ported (`internal/office`) |
+| People: walking about, emotes, name and look, what they have open, voice, WebRTC signalling, chat (kept in `chat.jsonl`) | Ported. Sitting, carrying issue cards and the rooftop's drinks and games wait for the 3D office's part |
+| The building: `floors.json`, the checkout the office was started in as a floor, the elevator's list, going between floors and up to the roof, the workspace folder | Ported. Adding, cloning and taking floors off come with GitHub |
+| What the welcome says about parts not ported yet (workers, queue, boards, usage, limits, the settings, the dog, the cars…) | Each as a new office has it (`internal/office/later.go`), until its part is ported |
+| Everything else: workers, terminals, hooks, MCP servers, files, docs, models, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
 
 ### Trying it
 
@@ -32,12 +36,13 @@ make start-go ARGS="--port 4700"   # builds the client, then the binary into dis
 make check-go                      # gofmt, go vet and the Go tests
 ```
 
-It opens the sign-in page and signs you in, and the office page loads, but it has no floors or
-workers yet, since the WebSocket isn't ported. Run it on a port of its own so it doesn't clash with
-the Node office. Go code lives in `cmd/agent-office` and `internal/`; `go test ./...` would also walk
+It opens the sign-in page and signs you in, and the office page loads with the building's floors,
+everyone in it and chat, but no workers yet. Run it on a port of its own so it doesn't clash with
+the Node office (and not on the same data folder while that one's running: both would keep chat). Go code lives in `cmd/agent-office` and `internal/`; `go test ./...` would also walk
 `node_modules`, so the Makefile names `./cmd/... ./internal/...`.
 
-Values the two servers must agree on (the help text, worker limit, weathers, agent providers) are
+Values the two servers must agree on (the help text, worker limit, weathers, agent providers, the
+looks people pick from, emotes, where the elevator is) are
 generated from `src/shared` and `src/server/config.ts` into `internal/shared/shared_gen.go` by
 `node --import tsx scripts/gen-go-shared.ts`; `tests/go-shared.test.ts` fails when it's out of date.
 `internal/auth/testdata/node.json` holds a password hash and cookies made by the Node office
@@ -185,23 +190,31 @@ throwaway home with two floors (git checkouts, `alpha` and `beta`) and a fake ag
 for every real one, so nothing reaches the network or a real agent. The recordings are kept in
 `tests/contract/fixtures/`, recorded from the Node office, and the Go office has to give the same.
 
-| Scenario | What it does |
-| --- | --- |
-| `sign-in` | health, sign-in options, redirects and 401s signed out, wrong and right password, bad bodies, a used-up link, signing out |
-| `presence` | two people come in, walk, stop, wave, chat, change name and look, say what they're doing, turn the voice on, send a message the office doesn't know, leave |
-| `floors` | riding the elevator to the other floor and back (to a spot), a floor that isn't there, labelling a desk, coming back to a floor that has gone |
-| `workers` | hiring a worker (the fake agent), opening its terminal, typing into it, closing it, sending it home |
+| Scenario | What it does | Go office |
+| --- | --- | --- |
+| `sign-in` | health, sign-in options, redirects and 401s signed out, wrong and right password, bad bodies, a used-up link, signing out | Passes |
+| `presence` | two people come in, walk, stop, wave, chat, change name and look, say what they're doing, turn the voice on, send a message the office doesn't know, leave | Passes |
+| `floors` | riding the elevator to the other floor and back (to a spot), a floor that isn't there, up to the roof, moving the workspace folder and back, one that isn't a full path, coming back to a floor that has gone | Passes |
+| `desk-signs` | hanging a sign over a desk and taking it down | With the 3D office's part |
+| `workers` | hiring a worker (the fake agent), opening its terminal, typing into it, closing it, sending it home | With the workers |
 
 What changes from run to run is normalized away before comparing: ids become `<id1>`, `<id2>`... in
 the order they're first seen, times become one fixed time, the throwaway home becomes `<home>`, and
 what's drawn at random or belongs to the machine (where the elevator lets someone out, a new worker's
-colour, CPU and memory, the dog, the holiday) is masked, keeping its JSON type. The messages that
-come on a clock of their own (`dog`, `machine`) are left out. Within a step, each person's messages
-are compared as a set, since the order two broadcasts go out in isn't part of the contract.
+colour, CPU and memory, the dog, the holiday) is masked, keeping its JSON type. The issues and pull
+request boards are emptied, since they're whatever the machine's `gh` says. The messages that come on
+a clock of their own (`dog`, `machine`) are left out. Within a step, each person's messages are
+compared as a set, since the order two broadcasts go out in isn't part of the contract, and a
+message's keys are compared in order of name, since the page doesn't care which order they come in
+(an HTTP reply's keep the order they came in, which both offices write the same). A scenario fails
+too if the office crashed, or, on a Go build with `-race`, raced.
+
+Each scenario the Go office plays is marked `go: true` in `scenarios.ts`; the others are skipped on it
+until their part is ported.
 
 ```sh
 make contract                    # the Node office against the fixtures (also part of pnpm test)
-make contract OFFICE=go          # the Go office (once it has a WebSocket)
+make build-go contract OFFICE=go # the Go office, on the scenarios it has ported
 node --import tsx tests/contract/run.ts --update   # record the fixtures again, after a deliberate change
 ```
 

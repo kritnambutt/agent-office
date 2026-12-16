@@ -1,0 +1,296 @@
+// Package office is the office's live side: the browsers connected over the WebSocket, who they are
+// and where they stand, the building's floors and going between them, and chat
+// (src/server/ws/ and src/server/office/). It grows a part at a time as the server is ported.
+package office
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"log"
+	"net/http"
+	"net/url"
+	"sync"
+	"time"
+
+	"github.com/coder/websocket"
+	"github.com/kritnambutt/agent-office/internal/auth"
+	"github.com/kritnambutt/agent-office/internal/config"
+	"github.com/kritnambutt/agent-office/internal/httpapi"
+	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/agent-office/internal/shared"
+	"github.com/kritnambutt/agent-office/internal/version"
+)
+
+// maxPayload is the most a browser may send in one message.
+const maxPayload = 2 * 1024 * 1024
+
+// heartbeatEvery is how often everyone is pinged; anyone who hasn't answered the last one is gone.
+const heartbeatEvery = 20 * time.Second
+
+// Office is everyone in the office and the building they're in. Like the Node office, it does one
+// thing at a time: everything that reads or changes it holds mu.
+type Office struct {
+	http *httpapi.Office
+	cfg  *config.Config
+
+	mu       sync.Mutex
+	clients  []*Client
+	building *Building
+	floors   []*Floor
+	chat     *chatLog
+	// current is the commit the office was built from, for the upgrade state.
+	current *protocol.VersionInfo
+
+	floorsSent  string
+	floorsTimer *time.Timer
+	stop        context.CancelFunc
+	done        context.Context
+}
+
+// New opens the office of h: its building's floors, and the clocks it keeps.
+func New(h *httpapi.Office) *Office {
+	cfg := h.Cfg
+	ctx, stop := context.WithCancel(context.Background())
+	o := &Office{http: h, cfg: cfg, building: newBuilding(cfg.DataDir, cfg.ProjectsDir), chat: newChatLog(cfg.DataDir), current: appVersion(), stop: stop, done: ctx}
+	if cfg.Projects != "" {
+		if err := o.building.setProjectsDir(cfg.Projects, "the command line"); err != "" {
+			log.Printf("agent-office: --projects: %s", err)
+		}
+	}
+	// Started in a project: it's a floor too (the one it has always been).
+	if cfg.Project != "" {
+		o.building.ensureLocal(cfg.Project, "the office")
+	}
+	for _, def := range o.building.list() {
+		o.openFloor(def)
+	}
+	go o.heartbeat(ctx)
+	return o
+}
+
+// Close says goodbye to everyone and stops the office's clocks.
+func (o *Office) Close() {
+	o.stop()
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	if o.floorsTimer != nil {
+		o.floorsTimer.Stop()
+	}
+	for _, c := range o.clients {
+		c.close(websocket.StatusGoingAway, "")
+	}
+}
+
+// ServeWS takes the office's own WebSocket, /ws: it needs a session, from a page that is the office itself.
+func (o *Office) ServeWS(w http.ResponseWriter, r *http.Request) {
+	var session *auth.Session
+	if r.URL.Path == "/ws" && httpapi.SameOrigin(r, o.cfg) {
+		session = o.http.Auth.FromRequest(r)
+	}
+	if session == nil {
+		// As Node refuses the upgrade: a bare 401, and the connection closed.
+		w.Header().Set("Connection", "close")
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
+	// The origin was checked above, the way the office checks it (behind a proxy too).
+	conn, err := websocket.Accept(w, r, &websocket.AcceptOptions{InsecureSkipVerify: true})
+	if err != nil {
+		return
+	}
+	conn.SetReadLimit(maxPayload)
+	c := o.connect(conn, r.URL.Query(), session)
+	ctx, cancel := context.WithCancel(o.done)
+	defer cancel()
+	go c.write(ctx)
+	for {
+		_, data, err := conn.Read(ctx)
+		if err != nil {
+			break
+		}
+		o.receive(c, data)
+	}
+	conn.CloseNow()
+	o.disconnect(c)
+}
+
+// connect is someone coming in: where they arrive and who they are, the welcome with everything
+// they see, and everyone else hearing they're here (onConnection in src/server/ws/connection.ts).
+func (o *Office) connect(conn *websocket.Conn, q url.Values, session *auth.Session) *Client {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	idBytes := make([]byte, 5)
+	rand.Read(idBytes)
+	id := hex.EncodeToString(idBytes)
+	// Back on the floor they were on before a reload, a restart or closing the tab, else the first floor.
+	wanted, asked := q.Get("floor"), q.Has("floor")
+	// Their floor's gone since (taken off the building, or its checkout deleted): up to the roof instead.
+	gone := wanted != "" && wanted != shared.Roof && o.floor(wanted) == nil
+	// Up on the roof, as long as there's a building under it.
+	onRoof := (wanted == shared.Roof || gone) && len(o.floors) > 0
+	var floor *Floor
+	if !onRoof {
+		floor = o.arrivalFloor(wanted)
+	}
+	// Back where they were standing on it too; anywhere else, they arrive by elevator.
+	back := !gone && asked && (onRoof || floor != nil && floor.id == wanted)
+	at := spot{}
+	if s := spotFrom(q); back && s != nil {
+		at = *s
+	} else {
+		e := elevatorSpot()
+		at = spot{X: e.X, Z: e.Z}
+	}
+	var accountID string
+	name := jsTrim(str(q.Get("name"), 24))
+	if session.Account != nil {
+		// An account's name is its own; on the shared password people pick one.
+		accountID, name = session.Account.ID, session.Account.Name
+	} else if name == "" {
+		name = "Guest " + id[:3]
+	}
+	color := "#4f86f7"
+	if isColor(q.Get("color")) {
+		color = q.Get("color")
+	}
+	me := o.meOf(accountID)
+	peer := protocol.PeerInfo{
+		Id: id, Name: name, Color: color,
+		Look: sanitizeLook(map[string]any{"skin": queryInt(q, "skin"), "hair": queryInt(q, "hair"), "style": queryInt(q, "style")}, lookFromSeed(id)),
+		X:    at.X, Y: at.Y, Z: at.Z, RotY: at.RotY, Muted: true,
+	}
+	yes := true
+	if accountID != "" {
+		peer.Account = &yes
+	}
+	if q.Get("lite") == "1" {
+		peer.Lite = &yes
+	}
+	if onRoof {
+		roof := shared.Roof
+		peer.Floor = &roof
+	} else if floor != nil {
+		peer.Floor = &floor.id
+	}
+	c := newClient(id, conn, accountID, me.Admin, peer)
+	o.clients = append(o.clients, c)
+	if accountID != "" {
+		o.http.Accounts.Seen(accountID)
+	}
+	view := o.floorView(floor)
+	if onRoof {
+		view = o.roofView()
+	}
+	o.sendTo(c, welcome{
+		T: "welcome", You: id, Peers: o.peers(), Floors: o.floorInfos(), ProjectsDir: o.building.projectsDirState(),
+		Ice: o.ice(), Chat: o.chat.recent(50), Version: version.Version, Me: me,
+		officeLater: o.officeLater(), floorView: view,
+	})
+	o.broadcast(protocol.PeerJoinMsg{T: "peer.join", Peer: c.peer}, id, false)
+	if accountID != "" {
+		o.accountsChanged() // now online
+	}
+	o.floorsChanged()
+	return c
+}
+
+// receive hands a message to the handler for its type. A message that isn't an object, or is of a
+// type nobody handles, goes nowhere, like anything someone signed out while connected still sends.
+func (o *Office) receive(c *Client, data []byte) {
+	var msg Msg
+	if json.Unmarshal(data, &msg) != nil || msg == nil {
+		return
+	}
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	if c.out {
+		return
+	}
+	t, _ := msg["t"].(string)
+	if h, ok := handlers[t]; ok {
+		h(o, c, msg)
+	}
+}
+
+// disconnect is someone leaving the office.
+func (o *Office) disconnect(c *Client) {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	for i, x := range o.clients {
+		if x == c {
+			o.clients = append(o.clients[:i:i], o.clients[i+1:]...)
+			break
+		}
+	}
+	o.broadcast(protocol.PeerLeaveMsg{T: "peer.leave", Id: c.id}, "", false)
+	if c.accountID != "" {
+		o.accountsChanged()
+	}
+	o.floorsChanged()
+}
+
+// heartbeat drops dead connections so ghosts don't linger in the office. It also signs out anyone
+// `agent-office accounts` revoked, and passes on role changes made there.
+func (o *Office) heartbeat(ctx context.Context) {
+	tick := time.NewTicker(heartbeatEvery)
+	defer tick.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+		}
+		o.mu.Lock()
+		moved := false
+		for _, c := range o.clients {
+			if !c.alive {
+				c.conn.CloseNow()
+				continue
+			}
+			if !c.out && (!o.stillIn(c) || c.admin != o.meOf(c.accountID).Admin) {
+				moved = true
+			}
+			c.alive = false
+			go func(c *Client) {
+				pctx, cancel := context.WithTimeout(ctx, heartbeatEvery)
+				defer cancel()
+				if err := c.conn.Ping(pctx); err == nil || errors.Is(err, context.Canceled) {
+					o.mu.Lock()
+					c.alive = true
+					o.mu.Unlock()
+				}
+			}(c)
+		}
+		if moved {
+			o.accountsChanged()
+		}
+		o.mu.Unlock()
+	}
+}
+
+// ice is the STUN and TURN servers browsers reach each other through for voice.
+func (o *Office) ice() []config.IceServer {
+	if o.cfg.IceServers == nil {
+		return []config.IceServer{}
+	}
+	return o.cfg.IceServers
+}
+
+// handler handles one type of message from a browser.
+type handler func(o *Office, c *Client, msg Msg)
+
+// handlers is every message a browser can send that the Go office handles yet, by type.
+var handlers = map[string]handler{}
+
+// handle adds a domain's handlers.
+func handle(hs map[string]handler) {
+	for t, h := range hs {
+		if _, dup := handlers[t]; dup {
+			panic("office: two handlers for " + t)
+		}
+		handlers[t] = h
+	}
+}
