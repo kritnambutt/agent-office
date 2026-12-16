@@ -1,16 +1,20 @@
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { WORKSPACE_FILES, WORKTREES_DIR, Worktrees, describeWork, gitError } from './worktrees.js';
+import { officeHome } from './config.js';
+import { dataDirOf } from './floordata.js';
 
 const HELP = `agent-office prune — remove leftover worker worktrees and branches
 
 Usage:
   agent-office prune [dir] [options]
 
-Removes the worktrees under ${WORKTREES_DIR}/ and the office/* branches that
-no worker of the office in [dir] (default: current directory) uses any more.
+Removes the worktrees under ${WORKTREES_DIR}/ (or, for a floor that keeps its
+data in the office's folder, under ~/agent-office/.agent-office/floors/<floor>/worktrees/)
+and the office/* branches that no worker of the office in [dir] (default: current
+directory) uses any more.
 Anything with uncommitted changes, or with commits that no remote has, is kept
 and listed, so nothing is lost by accident. A worker across several projects has
 worktrees of them in its own floor's workspace: they're kept while the office
@@ -29,10 +33,10 @@ interface SavedWorker {
   repos?: { path?: string; branch?: string }[];
 }
 
-/** The workers an office keeps in a project's .agent-office/workers.json; none when it has no office there. */
-function savedWorkers(dir: string): SavedWorker[] {
+/** The workers an office keeps in a floor's data folder (workers.json); none when it has no office there. */
+function savedWorkers(dataDir: string): SavedWorker[] {
   try {
-    const saved = JSON.parse(readFileSync(path.join(dir, '.agent-office', 'workers.json'), 'utf8'));
+    const saved = JSON.parse(readFileSync(path.join(dataDir, 'workers.json'), 'utf8'));
     return Array.isArray(saved) ? saved : [];
   } catch {
     return [];
@@ -86,7 +90,10 @@ export async function prune(argv: string[]): Promise<number> {
   // Workers the office still has, awake or asleep, keep theirs: send them home from the office instead.
   const ownerOfBranch = new Map<string, string>();
   const ownerOfPath = new Map<string, string>();
-  for (const w of savedWorkers(dir)) {
+  // Where the floor keeps its data: its own .agent-office, or the office's folder (see floordata.ts).
+  const dataDir = dataDirOf(dir, officeHome());
+  const root = realpathSync(dir);
+  for (const w of savedWorkers(dataDir)) {
     if (!w.worktree) continue;
     ownerOfBranch.set(w.worktree.branch, w.name ?? 'a worker');
     if (w.worktree.made) ownerOfBranch.set(w.worktree.made, w.name ?? 'a worker');
@@ -95,7 +102,8 @@ export async function prune(argv: string[]): Promise<number> {
     if (w.repos?.length) ownerOfPath.set(path.normalize(path.dirname(w.worktree.path)), w.name ?? 'a worker');
   }
 
-  const trees = new Worktrees(dir);
+  const trees = new Worktrees(dir, dataDir);
+  const home = existsSync(trees.home) ? realpathSync(trees.home) : path.resolve(trees.home);
   const { worktrees, branches, strays, elsewhere } = await trees.list();
   /** Workspaces a worktree was just taken out of: gone too once nothing but the brief is left. */
   const emptied = new Set<string>();
@@ -134,17 +142,18 @@ export async function prune(argv: string[]): Promise<number> {
       continue;
     }
     await drop(label, work ? `${work} (forced)` : 'clean, nothing unpushed', () => trees.remove(ref, wt.branch ? 'all' : 'worktree'));
-    if (path.dirname(path.normalize(wt.path)) !== path.normalize(WORKTREES_DIR)) emptied.add(path.dirname(wt.path));
+    if (path.dirname(path.resolve(root, wt.path)) !== home) emptied.add(path.dirname(wt.path));
   }
   // This project's worktrees in another floor's workspace, made for a worker there across repositories.
   for (const [branch, abs] of elsewhere) {
     withWorktree.add(branch);
-    const at = abs.lastIndexOf(`${path.sep}${WORKTREES_DIR}${path.sep}`);
-    if (at < 0) {
+    // In a floor's worktrees folder: <project>/.agent-office/worktrees, or <office>/.agent-office/floors/<floor>/worktrees.
+    const at = abs.lastIndexOf(`${path.sep}worktrees${path.sep}`);
+    const office = at < 0 ? '' : abs.slice(0, at);
+    if (!office || (path.basename(office) !== '.agent-office' && path.basename(path.dirname(office)) !== 'floors')) {
       keep(branch, `checked out at ${abs}`);
       continue;
     }
-    const office = abs.slice(0, at);
     const owner = savedWorkers(office).find((w) => w.worktree?.branch === branch || w.repos?.some((r) => r.branch === branch));
     if (owner) {
       const name = owner.name ?? 'a worker';
@@ -173,13 +182,13 @@ export async function prune(argv: string[]): Promise<number> {
     }
     await drop(branch, work ? `${work} (forced); its worktree was already gone` : 'branch only, its worktree was already gone', () => trees.remove({ branch }, 'all'));
   }
-  for (const rel of [...strays, ...[...emptied].filter((e) => !strays.includes(e) && workspaceLeft(path.join(dir, e)) === 'empty')]) {
+  for (const rel of [...strays, ...[...emptied].filter((e) => !strays.includes(e) && workspaceLeft(path.join(root, e)) === 'empty')]) {
     const owner = ownerOfPath.get(path.normalize(rel));
     if (owner) {
       keep(rel, `${owner}'s folder`);
       continue;
     }
-    const left = workspaceLeft(path.join(dir, rel));
+    const left = workspaceLeft(path.join(root, rel));
     if (Array.isArray(left)) {
       // Worktrees of other projects: pruning those projects takes them out, with their own checks.
       keep(rel, `a workspace with worktrees of other projects in it (${left.join(', ')}) — run agent-office prune in those projects`);
@@ -188,7 +197,7 @@ export async function prune(argv: string[]): Promise<number> {
     if (left === 'empty') {
       await drop(rel, 'an empty workspace', async () => {
         try {
-          await rm(path.join(dir, rel), { recursive: true, force: true });
+          await rm(path.join(root, rel), { recursive: true, force: true });
           return undefined;
         } catch (err) {
           return gitError(err);
@@ -202,14 +211,14 @@ export async function prune(argv: string[]): Promise<number> {
     }
     await drop(rel, 'a folder git did not list as a worktree (forced)', async () => {
       try {
-        await rm(path.join(dir, rel), { recursive: true, force: true });
+        await rm(path.join(root, rel), { recursive: true, force: true });
         return undefined;
       } catch (err) {
         return gitError(err);
       }
     });
   }
-  if (!worktrees.length && !branches.length && !strays.length && !elsewhere.size) console.log(`  nothing under ${WORKTREES_DIR}/ and no office/* branches — all clean`);
+  if (!worktrees.length && !branches.length && !strays.length && !elsewhere.size) console.log(`  nothing under ${path.relative(root, home) || home}/ and no office/* branches — all clean`);
   console.log(`\n  ${removed} ${dryRun ? 'to remove' : 'removed'}, ${kept} kept.\n`);
   return 0;
 }

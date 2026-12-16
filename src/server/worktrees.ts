@@ -45,8 +45,18 @@ export class Worktrees {
   /** The last fetch's error, so the office's log says it once rather than on every hire. */
   private fetchError?: string;
 
-  constructor(private dir: string) {
+  /**
+   * Where the worktrees go: the project's .agent-office/worktrees, or the `worktrees` folder of the
+   * floor's data when that's kept outside the project (see floordata.ts), so the project gets none.
+   */
+  readonly home: string;
+
+  constructor(
+    private dir: string,
+    dataDir?: string,
+  ) {
     this.root = real(dir);
+    this.home = worktreesHome(dir, dataDir);
   }
 
   /**
@@ -55,14 +65,14 @@ export class Worktrees {
    * project has were left out. Returns what went wrong as a string.
    *
    * For a worker across repositories, `sub` puts it in the folder of that name in the workspace
-   * `slug`, which is in `root` (the worker's own floor, when that isn't this project). The path it
-   * returns is relative to `root`.
+   * `slug`, which is in `home`, the worktrees folder of `root` (the worker's own floor, when that
+   * isn't this project). The path it returns is relative to `root`.
    */
-  create(slug: string, sub?: string, root = this.dir): (Required<Omit<WorktreeRef, 'made'>> & { from?: string; note?: string }) | string {
+  create(slug: string, sub?: string, root = this.dir, home = root === this.dir ? this.home : worktreesHome(root)): (Required<Omit<WorktreeRef, 'made'>> & { from?: string; note?: string }) | string {
     try {
       const from = this.currentBranch();
       const { base, note } = this.startPoint(from);
-      const rel = path.join(WORKTREES_DIR, slug, sub ?? '');
+      const rel = path.relative(root, path.join(home, slug, sub ?? ''));
       const branch = `${BRANCH_PREFIX}${slug}`;
       this.gitSync(['worktree', 'add', '-b', branch, path.resolve(root, rel), base]);
       return { path: rel, branch, base, from, note };
@@ -309,7 +319,7 @@ export class Worktrees {
    * workspace, by a worker across repositories that this project's office doesn't list.
    */
   async list(): Promise<{ worktrees: ListedWorktree[]; branches: string[]; strays: string[]; elsewhere: Map<string, string> }> {
-    const home = path.join(this.root, WORKTREES_DIR);
+    const home = real(this.home);
     const worktrees: ListedWorktree[] = [];
     const elsewhere = new Map<string, string>();
     let cur: ListedWorktree | undefined;
@@ -337,9 +347,9 @@ export class Worktrees {
     return { worktrees, branches, strays, elsewhere };
   }
 
-  /** True for a folder inside .agent-office/worktrees, the only place this class deletes on its own. */
+  /** True for a folder inside the worktrees folder (`home`), the only place this class deletes on its own. */
   owns(abs: string): boolean {
-    return within(path.join(this.root, WORKTREES_DIR), real(abs));
+    return within(real(this.home), real(abs));
   }
 
   private gitSync(args: string[], cwd = this.dir): string {
@@ -350,6 +360,16 @@ export class Worktrees {
     const { stdout } = await execFileP('git', args, { cwd, encoding: 'utf8', timeout: 60_000, maxBuffer: 16 * 1024 * 1024 });
     return stdout.trim();
   }
+}
+
+/**
+ * Where a project's worktrees go: its .agent-office/worktrees, unless its floor keeps its data
+ * (`dataDir`) outside the project, in the office's folder (see floordata.ts): then in a `worktrees`
+ * folder there, so the project itself gets none.
+ */
+export function worktreesHome(dir: string, dataDir?: string): string {
+  const rel = dataDir ? path.relative(path.resolve(dir), path.resolve(dataDir)) : '';
+  return dataDir && (rel.startsWith('..') || path.isAbsolute(rel)) ? path.join(path.resolve(dataDir), 'worktrees') : path.join(dir, WORKTREES_DIR);
 }
 
 /**

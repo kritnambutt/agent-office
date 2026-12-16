@@ -2,10 +2,12 @@ import { execFileSync, spawn } from 'node:child_process';
 import { accessSync, constants, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { FLOOR_PALETTES, MAX_FLOORS, normalizeRepo, sameRepo } from '../shared/floors.js';
+import { FLOOR_PALETTES, MAX_FLOORS, isLocalPath, normalizeRepo, sameRepo } from '../shared/floors.js';
 import type { CloneProgress, ProjectsDirState, RepoChoice } from '../shared/protocol.js';
 import { CloneRun, dropLog, whyCloneFailed, type CloneEnd, type CloneRunOptions } from './clone.js';
+import { localCheckout, makeFloorData, newFloorData } from './floordata.js';
 import { gh } from './github.js';
+import { listRepos } from './repolist.js';
 
 /** A floor as floors.json keeps it. */
 export interface FloorDef {
@@ -14,6 +16,8 @@ export interface FloorDef {
   /** owner/name on GitHub. */
   repo?: string;
   dir: string;
+  /** Where the office keeps this floor's data, when not in its checkout's .agent-office (see floordata.ts). */
+  data?: string;
   palette: number;
   addedBy: string;
   addedAt: number;
@@ -63,7 +67,6 @@ export interface BuildingOptions {
 
 /** How long the list of repositories `gh` can see is reused before it's asked again. */
 const REPOS_TTL_MS = 5 * 60_000;
-const MAX_REPOS = 1000;
 
 /**
  * The floors of the building, saved in <office>/.agent-office/floors.json: which projects there are,
@@ -244,7 +247,7 @@ export class Building {
     }
     if (this.localOff && path.resolve(this.localOff.dir) === abs) return undefined;
     // Named after its folder, as the office always called it.
-    const def = this.newDef(path.basename(abs), this.local.repo, abs, by);
+    const def = this.newDef(path.basename(abs), this.local.repo, abs, by, false);
     this.defs.unshift(def);
     this.localId = def.id;
     this.save();
@@ -281,6 +284,7 @@ export class Building {
    * can stop the clone, as admins can.
    */
   async add(input: string, by: string, started: (def: FloorDef) => void, account?: string): Promise<FloorDef | string> {
+    if (isLocalPath(input)) return this.addLocal(input, by, started);
     const wanted = normalizeRepo(input);
     if (!wanted) return 'Pick a repository, or type it as owner/name';
     if (this.defs.some((d) => sameRepo(d.repo, wanted))) return `${wanted} already has a floor`;
@@ -289,7 +293,7 @@ export class Building {
     // The office's own checkout, taken off before: it moves back in where it is, not into a second clone.
     const home = this.local;
     if (this.localOff && home && sameRepo(home.repo, wanted) && existsSync(home.dir)) {
-      const def = this.newDef(path.basename(home.dir), home.repo, home.dir, by);
+      const def = this.newDef(path.basename(home.dir), home.repo, home.dir, by, false);
       started(def);
       this.defs.push(def);
       this.localId = def.id;
@@ -324,6 +328,26 @@ export class Building {
       this.cloning.delete(key);
       this.saveClones();
     }
+    this.defs.push(def);
+    this.save();
+    return def;
+  }
+
+  /** Makes the checkout already in the folder someone typed (~/code/app) a floor, as it is: nothing is cloned. */
+  private addLocal(typed: string, by: string, started: (def: FloorDef) => void): FloorDef | string {
+    let dir: string;
+    try {
+      dir = localCheckout(typed);
+    } catch (err) {
+      return (err as Error).message;
+    }
+    const twin = this.defs.find((d) => within(dir, path.resolve(d.dir)) || within(path.resolve(d.dir), dir));
+    if (twin) return path.resolve(twin.dir) === dir ? `${tildify(dir)} is already a floor (${twin.name})` : `${tildify(dir)} overlaps ${twin.name}'s checkout`;
+    const repo = originRepo(dir);
+    if (repo && this.defs.some((d) => sameRepo(d.repo, repo))) return `${repo} already has a floor`;
+    if (this.defs.length + this.cloning.size >= MAX_FLOORS) return `The building is full (${MAX_FLOORS} floors)`;
+    const def = this.newDef(path.basename(dir), repo, dir, by);
+    started(def);
     this.defs.push(def);
     this.save();
     return def;
@@ -381,7 +405,8 @@ export class Building {
     return repos;
   }
 
-  private newDef(name: string, repo: string | undefined, dir: string, by: string): FloorDef {
+  /** A new floor's definition; `central` keeps its data in the office's folder (see floordata.ts) rather than its checkout. */
+  private newDef(name: string, repo: string | undefined, dir: string, by: string, central = true): FloorDef {
     const taken = new Set([...this.defs, ...this.pending()].map((d) => d.id));
     const base = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'floor';
     let id = base;
@@ -390,7 +415,8 @@ export class Building {
     const used = new Set([...this.defs, ...this.pending()].map((d) => d.palette));
     const free = FLOOR_PALETTES.findIndex((_, i) => !used.has(i));
     const palette = free >= 0 ? free : (this.defs.length + this.cloning.size) % FLOOR_PALETTES.length;
-    return { id, name, repo, dir, palette, addedBy: by, addedAt: Date.now() };
+    const data = central ? newFloorData(this.dataDir, id, dir) : undefined;
+    return { id, name, repo, dir, ...(data ? { data } : {}), palette, addedBy: by, addedAt: Date.now() };
   }
 
   private load() {
@@ -406,6 +432,7 @@ export class Building {
           name: typeof s.name === 'string' && s.name ? s.name.slice(0, 100) : path.basename(s.dir),
           repo: normalizeRepo(s.repo),
           dir: s.dir,
+          ...(typeof s.data === 'string' && path.isAbsolute(s.data) ? { data: s.data } : {}),
           palette: Number.isInteger(s.palette) && (s.palette as number) >= 0 ? (s.palette as number) : 0,
           addedBy: typeof s.addedBy === 'string' ? s.addedBy : '?',
           addedAt: typeof s.addedAt === 'number' ? s.addedAt : Date.now(),
@@ -549,39 +576,4 @@ function cloneHere(repo: string, dest: string): Promise<string | undefined> {
     child.once('error', (err: NodeJS.ErrnoException) => resolve(err.code === 'ENOENT' ? "The GitHub CLI (gh) isn't installed on this machine" : `Couldn't run gh: ${err.message}`));
     child.once('exit', (code, signal) => resolve(code === 0 ? undefined : `Couldn't clone ${repo}: gh ${signal ? `stopped (${signal})` : `failed (exit ${code})`}`));
   });
-}
-
-async function listRepos(cwd: string): Promise<RepoChoice[]> {
-  const out = await gh(
-    [
-      'api',
-      '--paginate',
-      'user/repos?per_page=100&sort=pushed&affiliation=owner,collaborator,organization_member',
-      '--jq',
-      '.[] | {name: .full_name, description: (.description // ""), private: .private, pushedAt: .pushed_at}',
-    ],
-    cwd,
-    90_000,
-  );
-  const repos: RepoChoice[] = [];
-  const seen = new Set<string>();
-  for (const line of out.split('\n')) {
-    if (!line.trim()) continue;
-    try {
-      const r = JSON.parse(line) as { name?: unknown; description?: unknown; private?: unknown; pushedAt?: unknown };
-      const name = normalizeRepo(r.name);
-      if (!name || seen.has(name.toLowerCase())) continue;
-      seen.add(name.toLowerCase());
-      repos.push({
-        name,
-        description: typeof r.description === 'string' && r.description ? r.description.slice(0, 200) : undefined,
-        private: r.private === true,
-        pushedAt: typeof r.pushedAt === 'string' ? r.pushedAt : undefined,
-      });
-    } catch {
-      // not a line of ours
-    }
-    if (repos.length >= MAX_REPOS) break;
-  }
-  return repos.sort((a, b) => (b.pushedAt ?? '').localeCompare(a.pushedAt ?? ''));
 }
