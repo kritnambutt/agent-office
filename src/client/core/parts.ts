@@ -40,6 +40,7 @@ import type { installRooftop } from '../features/rooftop';
 import type { installSeating } from '../features/seating';
 import type { installSmoke } from '../features/smoke';
 import type { installTelescope } from '../features/telescope';
+import type { installTour } from '../features/tour';
 import type { installTv } from '../features/tv';
 import type { installVoice } from '../features/voice';
 import type { installWaiting } from '../features/waiting';
@@ -126,4 +127,5 @@ export interface Parts {
   emotes: Made<typeof installEmotes>;
   talk: Made<typeof installVoice>;
   hud: Made<typeof installHud>;
+  tour: Made<typeof installTour>;
 }

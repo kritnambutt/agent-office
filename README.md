@@ -108,6 +108,8 @@ Every option is in [docs/configuration.md](docs/configuration.md). Choosing prov
 
 ## Controls
 
+The first time you come in, a **🧭 guided tour** walks you round the office in two minutes, in English or Thai: what everything is and which keys do what, with the camera taking you to each thing it's about. Take it again any time from the ☰ menu (**🧭 Guided tour**).
+
 | Key | Action |
 | --- | --- |
 | W A S D | Walk (hold Shift to run) |

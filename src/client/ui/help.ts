@@ -43,5 +43,6 @@ export const HELP_ROWS: readonly (readonly [string, string])[] = [
   ['Tab', 'The ☰ menu, top right: every window, and what shows on screen. Pin what you use most to the top bar'],
   ['Esc', 'Close any window and get back to looking around'],
   ['Ctrl + [', 'Send Esc to a terminal instead, to close a menu like Claude’s /skills or interrupt Claude. ⎋ Esc in the terminal’s header does the same'],
+  ['🧭', 'Guided tour (in the ☰ menu): a two-minute walk round the office, step by step, in English or Thai. It opens by itself the first time you come in'],
   ['⚙️', 'Settings (in the ☰ menu): switch between first and third person'],
 ];
