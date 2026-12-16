@@ -18,6 +18,7 @@ Every agent you run sits at a desk as a little person. You can see it typing whi
 - **A person at every desk.** Each worker, board agent and subagent is a low-poly person, built in code and different for each one: its own face, hair, build and clothes, with one thing it wears (a tie, a jumper, a lanyard) in the worker's colour. The same worker is always the same person. It walks in and out, and at its desk it acts out what the worker is doing: typing while it edits, chin in hand while it reads, sat back with its arms folded while its tests run, its head in its hands when they keep failing, an arm up and waving when it needs you, and slumped asleep when its session has ended.
 - **Subagents and swarms behind the chair.** When a worker spawns subagents, they stand behind its chair for as long as they run. Each one is smaller than the worker and shows its type (`Explore`, `Plan`, `code-reviewer`…) and whether it's working or done over its head. A finished one stays for 20 seconds so you see it go. Up to nine stand at a desk, and the workers list shows all of them (up to 24).
 - **A live feed for each worker.** Under each worker in the workers list (and on its card in the 2D view at `/lite`) you see its latest tool calls 🔧, the hooks that ran in its session 🪝, and subagents coming and going 🤖. A failed tool call or hook shows in red.
+- **The whole building at a glance.** Press **I** for the building overview: the floor you're on seen from high above, as it really is (the same room, furniture and people as walking round it, with the walls cut low so you look into every corner). Drag or WASD to move over it, the wheel to come down close to a desk, right-drag or **Q**/**E** to turn round it. **🏢 All floors** shows every floor at once as a model, with each worker and the subagents it spawns standing where they sit, so you see what each floor is on without walking into it; going to a floor from there lands you over it from above. Click a floor or an agent and the panel on the right says what it's doing: its task, where it is in its work step by step, the tools it called and how many times, the tokens it read and wrote, what it cost (and who has spent the most), and its engine and model. A subagent pops in when it's spawned and fades out once it's done and you've looked at the work, like temporary staff. See [docs/features.md](docs/features.md).
 - **Who needs you.** A worker waiting on you lights a red beacon over its desk, puts a banner on screen and sounds an alarm. One that's finished jumps and dings. Press **N** to go to the next one waiting.
 - **Cubicles.** The desk pods have fabric partitions, dividers, drawer pedestals and a copier. They're modelled in Blender by a script (`blender/scripts/build_cubicle.py`), not by hand.
 - **Everything from the base office.** There's a floor per GitHub repo, a live terminal on every laptop that anyone can open and type into, issue and PR boards, worktrees, queues, voice, chat, screen sharing, a whiteboard and the 2D `/lite` view for phones. See [docs/features.md](docs/features.md).
@@ -103,7 +104,7 @@ make start ARGS="--no-open"             # print the sign-in link instead of open
 
 Every option is in [docs/configuration.md](docs/configuration.md). Choosing providers, models and effort per worker is in [docs/agents.md](docs/agents.md).
 
-> **Antigravity notes.** `agy` has no hook for a permission prompt, so while it waits on one the worker shows as *working* until you answer in its terminal. Its usage and cost stay in its terminal; the office doesn't meter them. **R** resumes a worker's conversation with `--conversation <id>`.
+> **Antigravity notes.** `agy` has no hook for a permission prompt, so while it waits on one the worker shows as *working* until you answer in its terminal. Its usage and cost stay in its terminal; the office doesn't meter them. The building overview still counts its tool calls and shows its subagents; only its tokens and cost are blank. **R** resumes a worker's conversation with `--conversation <id>`.
 
 ## Controls
 
@@ -113,6 +114,7 @@ Every option is in [docs/configuration.md](docs/configuration.md). Choosing prov
 | E | Interact: hire a worker, open its terminal, read a board, sit down, ride the elevator |
 | P | Give a task to a new worker, or to the one at this desk |
 | C | See a worker's changes: diff, commit, open a PR |
+| I | Building overview: your floor from above (zoom and turn round it), every floor at once, and what each agent is doing |
 | N | Go to the next worker waiting on you |
 | X | Send a worker home |
 | Ctrl + Space | Dictate into a terminal or prompt box |
