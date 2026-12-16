@@ -80,7 +80,7 @@ Run `make` on its own to list every command:
 | --- | --- |
 | `make setup` | First-time setup, as above |
 | `make install` | Install dependencies from `pnpm-lock.yaml` (also builds) |
-| `make start` | Start the office. Pass options with `ARGS`: `make start ARGS="--port 4700"` |
+| `make start` | Start the office. It builds it again first when the code changed since the last build (after a `git pull`, say), and installs the dependencies again when `pnpm-lock.yaml` changed. Pass options with `ARGS`: `make start ARGS="--port 4700"` |
 | `make dev` | Vite with hot reload on :5173 and the server on :4600 (password: `dev`) |
 | `make build` / `make typecheck` / `make test` | Build, type-check, run the tests |
 | `make check` | Type-check, test and build: everything a change has to pass |
