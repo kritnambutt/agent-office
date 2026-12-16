@@ -1,0 +1,962 @@
+{
+ "scenario": "queue",
+ "steps": [
+  {
+   "step": "ada comes in on alpha",
+   "sent": [],
+   "http": [
+    {
+     "who": "ada",
+     "method": "POST",
+     "path": "/api/login",
+     "body": {
+      "password": "<id1>"
+     },
+     "status": 200,
+     "type": "application/json",
+     "cookie": "ao_session_<port>=<cookie>; HttpOnly; Max-Age=1209600; Path=/; SameSite=Lax",
+     "reply": {
+      "ok": true
+     }
+    }
+   ],
+   "got": {
+    "ada": [
+     {
+      "ball": {},
+      "cabinet": {
+       "frame": null,
+       "player": null,
+       "scores": []
+      },
+      "cars": [
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": -14.4,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": -8,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 1.6,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 11.2,
+        "z": -10.3
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": -14.4,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": -4.8,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 4.8,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 14.4,
+        "z": 10.5
+       },
+       {
+        "rotY": 1.5707963267948966,
+        "speed": 0,
+        "steer": 0,
+        "x": 9,
+        "z": 18.2
+       }
+      ],
+      "chat": [],
+      "decor": [],
+      "dog": {},
+      "floor": "alpha",
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "ice": [
+       {
+        "urls": [
+         "stun:stun.l.google.com:19302",
+         "stun:stun1.l.google.com:19302"
+        ]
+       }
+      ],
+      "invites": false,
+      "issues": {},
+      "jail": {
+       "bones": 0,
+       "prisoners": []
+      },
+      "jukebox": {
+       "elapsed": 0,
+       "on": false,
+       "startedAt": 0,
+       "track": "rainy-window"
+      },
+      "leaveOnMerge": {
+       "on": false
+      },
+      "limits": {
+       "at": 0,
+       "windows": []
+      },
+      "machine": {
+       "cpu": 0,
+       "cores": 0,
+       "memUsed": 0,
+       "memTotal": 0,
+       "history": [],
+       "workers": 0
+      },
+      "map": {
+       "custom": [],
+       "pick": "office"
+      },
+      "me": {
+       "admin": true
+      },
+      "meeting": {
+       "current": null,
+       "past": []
+      },
+      "notify": {},
+      "peers": [
+       {
+        "color": "#3366cc",
+        "floor": "alpha",
+        "id": "<id2>",
+        "look": {
+         "hair": 1,
+         "skin": 1,
+         "style": 1
+        },
+        "moving": false,
+        "muted": true,
+        "name": "ada",
+        "rotY": 0,
+        "sharing": false,
+        "voice": false,
+        "x": 2,
+        "y": 0,
+        "z": 2
+       }
+      ],
+      "plan": {
+       "labels": {},
+       "wing": 0
+      },
+      "project": {
+       "agentCmd": "<home>/bin/claude",
+       "agentProviders": [
+        "claude",
+        "opencode",
+        "codex",
+        "antigravity",
+        "grok",
+        "muse",
+        "dsh",
+        "pi",
+        "cursor",
+        "gemini"
+       ],
+       "branch": "main",
+       "defaultProvider": "claude",
+       "dir": "<home>/projects/alpha",
+       "name": "alpha"
+      },
+      "projectsDir": {
+       "custom": false,
+       "dir": "~/office"
+      },
+      "prompts": {
+       "custom": {}
+      },
+      "pulls": {},
+      "queue": {
+       "maxWorkers": 3,
+       "tasks": []
+      },
+      "services": {
+       "items": [],
+       "port": 4600
+      },
+      "sky": {
+       "intensity": 0,
+       "lat": 40,
+       "lon": 0,
+       "utcOffset": 0,
+       "weather": "clear"
+      },
+      "t": "welcome",
+      "theme": {
+       "active": "*",
+       "pick": "auto"
+      },
+      "upgrade": {
+       "available": false,
+       "current": {
+        "sha": "*",
+        "subject": "*",
+        "date": "*"
+       },
+       "phase": "*"
+      },
+      "usage": {
+       "day": "*",
+       "pauseHiring": false,
+       "today": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "calls": 0,
+        "cost": 0,
+        "input": 0,
+        "output": 0
+       },
+       "total": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "calls": 0,
+        "cost": 0,
+        "input": 0,
+        "output": 0
+       }
+      },
+      "version": "*",
+      "whiteboard": {
+       "elements": [],
+       "people": []
+      },
+      "workers": [],
+      "you": "<id2>"
+     },
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada pauses the queue",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "maxWorkers": 0,
+      "t": "queue.limit"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "state": {
+       "maxWorkers": 0,
+       "tasks": []
+      },
+      "t": "queue"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada queues two tasks",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "prompt": "First task\nwith more to it",
+      "provider": "claude",
+      "t": "queue.add"
+     }
+    },
+    {
+     "who": "ada",
+     "msg": {
+      "prompt": "Second task",
+      "provider": "claude",
+      "t": "queue.add",
+      "title": "The second one"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "📋 ada queued a task"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "📋 ada queued a task"
+     },
+     {
+      "state": {
+       "maxWorkers": 0,
+       "tasks": [
+        {
+         "addedAt": 1111111111111,
+         "addedBy": "ada",
+         "id": "<id3>",
+         "prompt": "First task\nwith more to it",
+         "provider": "claude",
+         "status": "queued",
+         "title": "First task"
+        },
+        {
+         "addedAt": 1111111111111,
+         "addedBy": "ada",
+         "id": "<id4>",
+         "prompt": "Second task",
+         "provider": "claude",
+         "status": "queued",
+         "title": "The second one"
+        }
+       ]
+      },
+      "t": "queue"
+     },
+     {
+      "state": {
+       "maxWorkers": 0,
+       "tasks": [
+        {
+         "addedAt": 1111111111111,
+         "addedBy": "ada",
+         "id": "<id3>",
+         "prompt": "First task\nwith more to it",
+         "provider": "claude",
+         "status": "queued",
+         "title": "First task"
+        }
+       ]
+      },
+      "t": "queue"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada moves the second one up",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "delta": -1,
+      "t": "queue.move",
+      "taskId": "<id4>"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "state": {
+       "maxWorkers": 0,
+       "tasks": [
+        {
+         "addedAt": 1111111111111,
+         "addedBy": "ada",
+         "id": "<id4>",
+         "prompt": "Second task",
+         "provider": "claude",
+         "status": "queued",
+         "title": "The second one"
+        },
+        {
+         "addedAt": 1111111111111,
+         "addedBy": "ada",
+         "id": "<id3>",
+         "prompt": "First task\nwith more to it",
+         "provider": "claude",
+         "status": "queued",
+         "title": "First task"
+        }
+       ]
+      },
+      "t": "queue"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada takes the first one off",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "t": "queue.remove",
+      "taskId": "<id3>"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "state": {
+       "maxWorkers": 0,
+       "tasks": [
+        {
+         "addedAt": 1111111111111,
+         "addedBy": "ada",
+         "id": "<id4>",
+         "prompt": "Second task",
+         "provider": "claude",
+         "status": "queued",
+         "title": "The second one"
+        }
+       ]
+      },
+      "t": "queue"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada asks for an empty task",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "prompt": "  ",
+      "t": "queue.add"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "warn",
+      "t": "toast",
+      "text": "Empty task"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada lets one worker at a time take tasks, and one sits down for it",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "maxWorkers": 1,
+      "t": "queue.limit"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 1
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "📋 Pixel sat down at Desk 1 to work on “The second one”"
+     },
+     {
+      "state": {
+       "maxWorkers": 1,
+       "tasks": [
+        {
+         "addedAt": 1111111111111,
+         "addedBy": "ada",
+         "branch": "office/pixel-<wt>",
+         "id": "<id4>",
+         "prompt": "Second task",
+         "provider": "claude",
+         "startedAt": 1111111111111,
+         "status": "running",
+         "title": "The second one",
+         "workerId": "<id5>",
+         "workerName": "Pixel"
+        }
+       ]
+      },
+      "t": "queue"
+     },
+     {
+      "state": {
+       "maxWorkers": 1,
+       "tasks": [
+        {
+         "addedAt": 1111111111111,
+         "addedBy": "ada",
+         "id": "<id4>",
+         "prompt": "Second task",
+         "provider": "claude",
+         "status": "queued",
+         "title": "The second one"
+        }
+       ]
+      },
+      "t": "queue"
+     },
+     {
+      "t": "worker.update",
+      "worker": {
+       "acked": true,
+       "activity": "Second task You're in your own git worktree, on a fresh branch made for this ta…",
+       "color": "*",
+       "cols": 100,
+       "createdAt": 1111111111111,
+       "createdBy": "ada (queue)",
+       "deskId": "desk-1",
+       "id": "<id5>",
+       "kind": "agent",
+       "name": "Pixel",
+       "prompt": "Second task\n\nYou're in your own git worktree, on a fresh branch made for this task. Commit there, push it, and open the pull request from it.",
+       "provider": "claude",
+       "rows": 30,
+       "status": "starting",
+       "task": {
+        "name": "Second task You're in",
+        "summary": "Second task You're in your own git worktree, on a fresh branch made for this task. Commit there, push it, and…"
+       },
+       "viewerIds": [],
+       "viewers": [],
+       "worktree": {
+        "base": "<id6>",
+        "branch": "office/pixel-<wt>",
+        "from": "main",
+        "path": ".agent-office/worktrees/pixel-<wt>"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada opens its terminal",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "t": "worker.attach",
+      "workerId": "<id5>"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "cols": 100,
+      "data": "fake agent ready\n>",
+      "rows": 30,
+      "t": "term.snapshot",
+      "workerId": "<id5>"
+     },
+     {
+      "t": "worker.update",
+      "worker": {
+       "acked": true,
+       "activity": "Second task You're in your own git worktree, on a fresh branch made for this ta…",
+       "color": "*",
+       "cols": 100,
+       "createdAt": 1111111111111,
+       "createdBy": "ada (queue)",
+       "deskId": "desk-1",
+       "id": "<id5>",
+       "kind": "agent",
+       "name": "Pixel",
+       "prompt": "Second task\n\nYou're in your own git worktree, on a fresh branch made for this task. Commit there, push it, and open the pull request from it.",
+       "provider": "claude",
+       "rows": 30,
+       "status": "starting",
+       "task": {
+        "name": "Greeter",
+        "summary": "Saying hello"
+       },
+       "viewerIds": [
+        "<id2>"
+       ],
+       "viewers": [
+        "ada"
+       ],
+       "worktree": {
+        "base": "<id6>",
+        "branch": "office/pixel-<wt>",
+        "from": "main",
+        "path": ".agent-office/worktrees/pixel-<wt>"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "its session starts",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "data": "hook SessionStart {\"session_id\":\"s1\",\"source\":\"startup\"}\r",
+      "t": "term.input",
+      "workerId": "<id5>"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "data": "hook SessionStart {\"session_id\":\"s1\",\"source\":\"startup\"}\r\n",
+      "t": "term.data",
+      "workerId": "<id5>"
+     },
+     {
+      "t": "worker.update",
+      "worker": {
+       "acked": true,
+       "activity": "Second task You're in your own git worktree, on a fresh branch made for this ta…",
+       "color": "*",
+       "cols": 100,
+       "createdAt": 1111111111111,
+       "createdBy": "ada (queue)",
+       "deskId": "desk-1",
+       "id": "<id5>",
+       "kind": "agent",
+       "lastInput": {
+        "at": 1111111111111,
+        "by": "ada"
+       },
+       "name": "Pixel",
+       "prompt": "Second task\n\nYou're in your own git worktree, on a fresh branch made for this task. Commit there, push it, and open the pull request from it.",
+       "provider": "claude",
+       "rows": 30,
+       "sessionId": "s1",
+       "status": "idle",
+       "task": {
+        "name": "Greeter",
+        "summary": "Saying hello"
+       },
+       "viewerIds": [
+        "<id2>"
+       ],
+       "viewers": [
+        "ada"
+       ],
+       "worktree": {
+        "base": "<id6>",
+        "branch": "office/pixel-<wt>",
+        "from": "main",
+        "path": ".agent-office/worktrees/pixel-<wt>"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "its turn ends, and so does the task",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "data": "hook Stop {\"session_id\":\"s1\"}\r",
+      "t": "term.input",
+      "workerId": "<id5>"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "data": "hook Stop {\"session_id\":\"s1\"}\r\n",
+      "t": "term.data",
+      "workerId": "<id5>"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "📋 Pixel finished “The second one”"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "📋 The queue is empty: every task is done 🎉"
+     },
+     {
+      "state": {
+       "maxWorkers": 1,
+       "tasks": [
+        {
+         "addedAt": 1111111111111,
+         "addedBy": "ada",
+         "branch": "office/pixel-<wt>",
+         "finishedAt": 1111111111111,
+         "id": "<id4>",
+         "outcome": "done",
+         "prompt": "Second task",
+         "provider": "claude",
+         "startedAt": 1111111111111,
+         "status": "done",
+         "title": "The second one",
+         "workerId": "<id5>",
+         "workerName": "Pixel"
+        }
+       ]
+      },
+      "t": "queue"
+     },
+     {
+      "t": "gong",
+      "why": "queue"
+     },
+     {
+      "t": "worker.update",
+      "worker": {
+       "acked": true,
+       "activity": "Second task You're in your own git worktree, on a fresh branch made for this ta…",
+       "color": "*",
+       "cols": 100,
+       "createdAt": 1111111111111,
+       "createdBy": "ada (queue)",
+       "deskId": "desk-1",
+       "id": "<id5>",
+       "kind": "agent",
+       "lastInput": {
+        "at": 1111111111111,
+        "by": "ada"
+       },
+       "name": "Pixel",
+       "prompt": "Second task\n\nYou're in your own git worktree, on a fresh branch made for this task. Commit there, push it, and open the pull request from it.",
+       "provider": "claude",
+       "rows": 30,
+       "sessionId": "s1",
+       "status": "done",
+       "task": {
+        "name": "Greeter",
+        "summary": "Saying hello"
+       },
+       "viewerIds": [
+        "<id2>"
+       ],
+       "viewers": [
+        "ada"
+       ],
+       "waitingSince": 1111111111111,
+       "worktree": {
+        "base": "<id6>",
+        "branch": "office/pixel-<wt>",
+        "from": "main",
+        "path": ".agent-office/worktrees/pixel-<wt>"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada clears the finished tasks",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "t": "queue.clear"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "state": {
+       "maxWorkers": 1,
+       "tasks": []
+      },
+      "t": "queue"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada sends the worker home",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "t": "worker.kill",
+      "workerId": "<id5>"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "Deleted Pixel's worktree and branch office/pixel-<wt>"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "ada sent Pixel home"
+     },
+     {
+      "t": "worker.remove",
+      "workerId": "<id5>"
+     }
+    ]
+   }
+  }
+ ]
+}

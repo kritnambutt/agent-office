@@ -25,6 +25,8 @@ func TestHookServerAnswersAsNodeDoes(t *testing.T) {
 		// The floor's workers, for a worker that says who it is.
 		{"GET", "/office/workers?worker=w-1", "", 401, `{"error":"Send your own AGENT_OFFICE_WORKER_ID as ?worker= and AGENT_OFFICE_HOOK_TOKEN as the bearer token"}`},
 		{"POST", "/office/workers/home?worker=w-1", "{}", 401, `{"error":"Send your own AGENT_OFFICE_WORKER_ID as ?worker= and AGENT_OFFICE_HOOK_TOKEN as the bearer token"}`},
+		// The task queue, for the board agents.
+		{"GET", "/office/queue?worker=w-1", "", 401, `{"error":"Send your own AGENT_OFFICE_WORKER_ID as ?worker= and AGENT_OFFICE_HOOK_TOKEN as the bearer token"}`},
 		// The code tools (Go's office only).
 		{"POST", "/office/code?worker=w-1", `{"tool":"outline","file":"a.go"}`, 401, `{"error":"Send your own AGENT_OFFICE_WORKER_ID as ?worker= and AGENT_OFFICE_HOOK_TOKEN as the bearer token"}`},
 	} {

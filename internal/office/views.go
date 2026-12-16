@@ -21,6 +21,7 @@ func (o *Office) floorView(f *Floor) floorView {
 	if f != nil {
 		v.Floor, v.Project = &f.id, &f.project
 		v.Workers = f.workers.List()
+		v.Queue = f.queue.State()
 	}
 	return v
 }

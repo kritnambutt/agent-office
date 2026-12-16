@@ -65,5 +65,8 @@ func NextFreeSeat(taken func(string) bool, wing int) (Seat, bool) {
 	return Seat{}, false
 }
 
+// SeatCount is how many seats a floor has for its workers, built out or not (SEATS).
+func SeatCount() int { return len(seatOrder) }
+
 // StationAgentName is the name of the agent standing by a board ("PR agent").
 func StationAgentName(station string) string { return stationAgents[station].Name }

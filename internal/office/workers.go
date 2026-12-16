@@ -44,6 +44,8 @@ func (o *Office) openWorkers(f *Floor) {
 		DefaultProvider: string(f.project.DefaultProvider), Events: floorEvents{o, f}, DshProfile: o.cfg.DshProfile,
 		HookURL: o.hookURL, Ledger: o.ledger, Guard: o.guardFor(f),
 	})
+	// The queue watches the workers from the first update on, as they wake at their desks.
+	o.openQueue(f)
 	f.workers.Start()
 }
 
@@ -59,6 +61,7 @@ func (e floorEvents) Update(info protocol.WorkerInfo) {
 	defer e.o.mu.Unlock()
 	e.o.toFloor(e.f, protocol.WorkerUpdateMsg{T: "worker.update", Worker: info}, false)
 	e.o.floorsChanged()
+	e.f.queue.OnWorker(info)
 }
 
 func (e floorEvents) Remove(id string, _ protocol.WorkerInfo) {
@@ -66,6 +69,7 @@ func (e floorEvents) Remove(id string, _ protocol.WorkerInfo) {
 	defer e.o.mu.Unlock()
 	e.o.toFloor(e.f, protocol.WorkerRemoveMsg{T: "worker.remove", WorkerId: id}, false)
 	e.o.floorsChanged()
+	e.f.queue.OnWorkerGone(id)
 }
 
 // Data is a terminal's output for the people who have it open. Anyone on a slow link skips it and

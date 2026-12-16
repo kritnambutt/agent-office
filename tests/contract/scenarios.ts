@@ -207,6 +207,49 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
+    // The 📋 task queue seats a worker per task, in a worktree of its own, and the task finishes with its turn.
+    name: 'queue',
+    go: true,
+    async run(s) {
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      type T = { id: string; title: string; status: string; workerId?: string };
+      // What a step's messages say: what the queue holds is kept from one step to the next.
+      let tasks: T[] = [];
+      const seen = () => {
+        const q = s.last('ada', 'queue')?.state as { tasks: T[] } | undefined;
+        if (q) tasks = q.tasks;
+        return tasks;
+      };
+      const task = (title: string) => seen().find((t) => t.title === title);
+      await s.step('ada pauses the queue', () => s.send('ada', { t: 'queue.limit', maxWorkers: 0 }), { until: () => !!s.last('ada', 'queue') });
+      await s.step('ada queues two tasks', () => {
+        s.send('ada', { t: 'queue.add', prompt: 'First task\nwith more to it', provider: 'claude' });
+        s.send('ada', { t: 'queue.add', prompt: 'Second task', title: 'The second one', provider: 'claude' });
+      }, { until: () => seen().length === 2 });
+      const first = task('First task')!.id;
+      const second = task('The second one')!.id;
+      await s.step('ada moves the second one up', () => s.send('ada', { t: 'queue.move', taskId: second, delta: -1 }), { until: () => !!s.last('ada', 'queue') && seen()[0]?.id === second });
+      await s.step('ada takes the first one off', () => s.send('ada', { t: 'queue.remove', taskId: first }), { until: () => !!s.last('ada', 'queue') && seen().length === 1 });
+      await s.step('ada asks for an empty task', () => s.send('ada', { t: 'queue.add', prompt: '  ' }), { until: () => !!s.last('ada', 'toast', (m) => m.text === 'Empty task') });
+      // Screens come when the office's timers say: the worker's updates and the queue say what happened.
+      // A finished task has the office look for its pull request on GitHub, which isn't there in a run.
+      const drop = (m: Record<string, unknown>) => m.t === 'screen' || String(m.t).startsWith('gh.');
+      const ready = () => !!s.last('ada', 'screen', (m) => JSON.stringify(m.lines).includes('fake agent ready'));
+      await s.step('ada lets one worker at a time take tasks, and one sits down for it', () => s.send('ada', { t: 'queue.limit', maxWorkers: 1 }), {
+        until: () => task('The second one')?.status === 'running' && ready() && !!s.last('ada', 'worker.update', (m) => (m.worker as { task?: unknown }).task !== undefined),
+        drop,
+      });
+      const id = task('The second one')!.workerId!;
+      await s.step('ada opens its terminal', () => s.send('ada', { t: 'worker.attach', workerId: id }), { until: () => !!s.last('ada', 'term.snapshot'), drop });
+      const hook = (event: string, payload: unknown) => () => s.send('ada', { t: 'term.input', workerId: id, data: `hook ${event} ${JSON.stringify(payload)}\r` });
+      const status = (want: string) => () => (s.last('ada', 'worker.update', (m) => (m.worker as { id: string }).id === id)?.worker as { status?: string } | undefined)?.status === want;
+      await s.step('its session starts', hook('SessionStart', { session_id: 's1', source: 'startup' }), { until: status('idle'), drop });
+      await s.step('its turn ends, and so does the task', hook('Stop', { session_id: 's1' }), { until: () => task('The second one')?.status === 'done' && !!s.last('ada', 'gong'), drop });
+      await s.step('ada clears the finished tasks', () => s.send('ada', { t: 'queue.clear' }), { until: () => !!s.last('ada', 'queue') && seen().length === 0, drop });
+      await s.step('ada sends the worker home', () => s.send('ada', { t: 'worker.kill', workerId: id }), { until: () => !!s.last('ada', 'worker.remove') && !!s.last('ada', 'toast', (m) => /^(Deleted|Kept) /.test(String(m.text))), drop });
+    },
+  },
+  {
     // DeepSeek Harness has no terminal: the office talks ACP to it and draws what it says itself.
     name: 'dsh',
     go: true,

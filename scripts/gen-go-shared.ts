@@ -185,6 +185,10 @@ var (
 // NamerPrompt is the sign writer's instructions as the office ships them ('office.namer' in
 // src/shared/prompts.ts).
 const NamerPrompt = ${q(fillPrompt(PROMPTS['office.namer'].text, {}))}
+
+// QueueWorktreePrompt is what's added after every task the queue starts in its own git worktree
+// ('queue.worktree' in src/shared/prompts.ts).
+const QueueWorktreePrompt = ${q(fillPrompt(PROMPTS['queue.worktree'].text, {}))}
 `;
 }
 

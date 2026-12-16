@@ -27,6 +27,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/providers"
 	"github.com/kritnambutt/agent-office/internal/pty"
+	"github.com/kritnambutt/agent-office/internal/serial"
 	"github.com/kritnambutt/agent-office/internal/shared"
 	"github.com/kritnambutt/agent-office/internal/usage"
 	"github.com/kritnambutt/agent-office/internal/worktrees"
@@ -148,7 +149,7 @@ type Manager struct {
 	// Saved for the last time: a late answer from the namer mustn't write over the next office's file.
 	shut   bool
 	stop   chan struct{}
-	events *queue
+	events *serial.Queue
 	// What each provider set up on this floor (providers.Adapter.Prepare).
 	setups map[string]any
 	// Where the office's commands are (office-workers), for the workers' PATH; "" for none.
@@ -173,7 +174,7 @@ func New(o Options) *Manager {
 		o.DefaultProvider = "claude"
 	}
 	m := &Manager{o: o, workers: map[string]*worker{}, statePath: filepath.Join(o.DataDir, "workers.json"), stop: make(chan struct{})}
-	m.events = newQueue()
+	m.events = serial.New()
 	m.journal = events.Open(filepath.Join(o.DataDir, "events"))
 	m.home, _ = os.UserHomeDir()
 	m.trees = worktrees.New(o.Dir, o.DataDir)
@@ -291,7 +292,7 @@ func (m *Manager) Shutdown(keep bool) {
 	} else {
 		m.host.Stop()
 	}
-	m.events.close()
+	m.events.Close()
 }
 
 // List is every worker, in the order they were hired.
@@ -1241,7 +1242,7 @@ func (m *Manager) emit(f func(Events)) {
 	if ev == nil {
 		return
 	}
-	m.events.push(func() { f(ev) })
+	m.events.Push(func() { f(ev) })
 }
 
 // flushLoop sends every screen that changed, and follows progress reports and titles.

@@ -1,10 +1,12 @@
-package workers
+// Package serial runs functions one after another, in order, on a goroutine of its own.
+package serial
 
 import "sync"
 
-// queue runs events one after another, in the order they were pushed, on a goroutine of its own:
-// the manager pushes them under its lock, and the office takes its own lock to handle them.
-type queue struct {
+// Queue runs functions one after another, in the order they were pushed, on a goroutine of its own:
+// a part of the office pushes its events under its own lock, and the office takes its lock to
+// handle them.
+type Queue struct {
 	mu     sync.Mutex
 	items  []func()
 	wake   chan struct{}
@@ -12,13 +14,15 @@ type queue struct {
 	done   chan struct{}
 }
 
-func newQueue() *queue {
-	q := &queue{wake: make(chan struct{}, 1), done: make(chan struct{})}
+// New starts a queue.
+func New() *Queue {
+	q := &Queue{wake: make(chan struct{}, 1), done: make(chan struct{})}
 	go q.run()
 	return q
 }
 
-func (q *queue) push(f func()) {
+// Push queues f; once the queue is closed, it is dropped.
+func (q *Queue) Push(f func()) {
 	q.mu.Lock()
 	if q.closed {
 		q.mu.Unlock()
@@ -32,8 +36,8 @@ func (q *queue) push(f func()) {
 	}
 }
 
-// close runs what's queued already, then stops.
-func (q *queue) close() {
+// Close runs what's queued already, then stops.
+func (q *Queue) Close() {
 	q.mu.Lock()
 	if q.closed {
 		q.mu.Unlock()
@@ -48,7 +52,7 @@ func (q *queue) close() {
 	<-q.done
 }
 
-func (q *queue) run() {
+func (q *Queue) run() {
 	defer close(q.done)
 	for {
 		q.mu.Lock()
