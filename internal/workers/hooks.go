@@ -173,6 +173,15 @@ func (m *Manager) FreeSeat() (Seat, bool) {
 // DefaultProvider is the provider a worker hired without one runs.
 func (m *Manager) DefaultProvider() string { return m.o.DefaultProvider }
 
+// OfficeDefault is what an agent starts on when whoever starts it doesn't pick: the one set in
+// ⚙️ Settings, or the office's --agent.
+func (m *Manager) OfficeDefault() protocol.AgentChoice {
+	if picked := m.o.Prompts.Agent(); picked != nil && (picked.Provider != "custom" || m.o.DefaultProvider == "custom") {
+		return *picked
+	}
+	return protocol.AgentChoice{Provider: protocol.AgentProvider(m.o.DefaultProvider)}
+}
+
 // guard checks a tool call a worker's hook names against the guard's rules, and runs a plain
 // command a filter is for through squeeze; it logs what was decided, and is the answer for its CLI
 // (ok false: nothing was). m.mu is held.

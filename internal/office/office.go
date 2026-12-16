@@ -21,6 +21,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/code"
 	"github.com/kritnambutt/agent-office/internal/config"
 	"github.com/kritnambutt/agent-office/internal/httpapi"
+	"github.com/kritnambutt/agent-office/internal/prompts"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/shared"
 	"github.com/kritnambutt/agent-office/internal/usage"
@@ -44,6 +45,8 @@ type Office struct {
 	building *Building
 	floors   []*Floor
 	chat     *chatLog
+	// prompts are the office's prompts and default worker, as ⚙️ Settings has them (settings.go).
+	prompts *prompts.Store
 	// current is the commit the office was built from, for the upgrade state.
 	current *protocol.VersionInfo
 
@@ -85,6 +88,7 @@ func New(h *httpapi.Office) *Office {
 		defer o.mu.Unlock()
 		o.toastAll(text, level)
 	})
+	o.openPrompts()
 	// The hook server already answers the workers still running from the last office as the floors open.
 	o.hookURL = o.startHooks()
 	// Started in a project: it's a floor too (the one it has always been).

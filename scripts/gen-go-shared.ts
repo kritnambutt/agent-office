@@ -20,7 +20,7 @@ import { parked } from '../src/shared/garage.js';
 import { JUKEBOX_TUNES } from '../src/shared/jukebox.js';
 import { DESK_BY_ID, STATION_AGENT } from '../src/shared/layout.js';
 import { FLAG_BOLD, FLAG_DIM, FLAG_INVERSE, RGB_FLAG } from '../src/shared/protocol/workers.js';
-import { PROMPTS, fillPrompt } from '../src/shared/prompts.js';
+import { PROMPTS, PROMPT_MAX, fillPrompt } from '../src/shared/prompts.js';
 import { COLORS, NAMES } from '../src/server/workers/worker.js';
 import { PROVIDERS } from '../src/server/providers/index.js';
 import { OPENCODE_PLUGIN_SOURCE } from '../src/server/opencode.js';
@@ -189,6 +189,32 @@ const NamerPrompt = ${q(fillPrompt(PROMPTS['office.namer'].text, {}))}
 // QueueWorktreePrompt is what's added after every task the queue starts in its own git worktree
 // ('queue.worktree' in src/shared/prompts.ts).
 const QueueWorktreePrompt = ${q(fillPrompt(PROMPTS['queue.worktree'].text, {}))}
+
+// PromptDef is one of the prompts the office writes for workers by itself, as it ships it: its
+// text, and whether it may be left empty (src/shared/prompts.ts). ⚙️ Settings rewrites them.
+type PromptDef struct {
+	Label    string
+	Text     string
+	Optional bool
+}
+
+// Prompts are the office's prompts by id, and PromptMax the longest one may be rewritten to.
+var Prompts = map[string]PromptDef{}
+
+func init() {
+	for _, p := range []struct {
+		id       string
+		label    string
+		text     string
+		optional bool
+	}{
+${Object.entries(PROMPTS).map(([id, p]) => `\t\t{${q(id)}, ${q(p.label)}, ${q(p.text)}, ${!!p.optional}},`).join('\n')}
+	} {
+		Prompts[p.id] = PromptDef{Label: p.label, Text: p.text, Optional: p.optional}
+	}
+}
+
+const PromptMax = ${PROMPT_MAX}
 `;
 }
 

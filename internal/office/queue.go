@@ -32,6 +32,7 @@ func (o *Office) openQueue(f *Floor) {
 	f.queue = queue.Open(queue.Options{
 		DataDir: f.def.dataDir(), Workers: f.workers, Worktree: f.project.Branch != nil && *f.project.Branch != "",
 		Events: queueEvents{o, f}, HiringPaused: o.ledger.HiringPaused,
+		WorktreeNote: func() string { return o.prompts.Prompt("queue.worktree", nil) },
 	})
 }
 

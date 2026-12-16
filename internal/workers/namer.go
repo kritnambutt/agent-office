@@ -14,7 +14,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/shared"
 )
 
 // Names what each worker is on: a few words and a one-line summary for the card above its head,
@@ -48,6 +47,8 @@ type namer struct {
 	claude string // "" when there is none: only the prompt is ever the label
 	env    []string
 	done   func(id string, task protocol.WorkerTask, ctx taskContext)
+	// prompt is the sign writer's instructions as the office has them now.
+	prompt func() string
 
 	mu          sync.Mutex
 	pending     map[string]taskContext
@@ -58,8 +59,8 @@ type namer struct {
 	pausedUntil time.Time
 }
 
-func newNamer(claude string, env []string, done func(string, protocol.WorkerTask, taskContext)) *namer {
-	return &namer{claude: claude, env: env, done: done, pending: map[string]taskContext{}, timers: map[string]*time.Timer{}, running: map[string]bool{}}
+func newNamer(claude string, env []string, prompt func() string, done func(string, protocol.WorkerTask, taskContext)) *namer {
+	return &namer{claude: claude, env: env, prompt: prompt, done: done, pending: map[string]taskContext{}, timers: map[string]*time.Timer{}, running: map[string]bool{}}
 }
 
 func (n *namer) enabled() bool { return n.claude != "" && !time.Now().Before(n.pausedUntil) }
@@ -173,7 +174,7 @@ func (n *namer) run(input string) ([]byte, error) {
 		"--model", "haiku",
 		"--output-format", "json",
 		"--json-schema", namerSchema,
-		"--system-prompt", shared.NamerPrompt,
+		"--system-prompt", n.prompt(),
 		"--tools", "",
 		// Not the user's or the project's settings: no hooks, no MCP servers, no plugins, no transcript.
 		"--setting-sources", "",

@@ -24,6 +24,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/dsh"
 	"github.com/kritnambutt/agent-office/internal/events"
 	"github.com/kritnambutt/agent-office/internal/guard"
+	"github.com/kritnambutt/agent-office/internal/prompts"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/providers"
 	"github.com/kritnambutt/agent-office/internal/pty"
@@ -67,7 +68,9 @@ type Options struct {
 	AgentArgs []string
 	// The provider --agent is (configuredProvider).
 	DefaultProvider string
-	Events          Events
+	// Prompts are the office's prompts and default worker as ⚙️ Settings has them; nil for the defaults.
+	Prompts *prompts.Store
+	Events  Events
 	// How many rows the floor's back office is built out.
 	Wing func() int
 	// Runs the terminals: nil for a new one on DataDir.
@@ -205,7 +208,7 @@ func New(o Options) *Manager {
 	if o.DefaultProvider != "claude" {
 		claude = resolve("claude")
 	}
-	m.namer = newNamer(claude, childEnv(), m.named)
+	m.namer = newNamer(claude, childEnv(), func() string { return m.o.Prompts.Prompt("office.namer", nil) }, m.named)
 	m.restore()
 	go m.flushLoop()
 	go m.watchLoop()
@@ -365,17 +368,22 @@ func (m *Manager) Spawn(h Hire) (protocol.WorkerInfo, string) {
 	if kind != "shell" {
 		kind = "agent"
 	}
+	model, effort := h.Model, h.Effort
 	if kind == "agent" && provider == "" {
-		provider = m.o.DefaultProvider
+		d := m.OfficeDefault()
+		provider, model, effort = string(d.Provider), d.Model, ""
+		if d.Effort != nil {
+			effort = *d.Effort
+		}
 	}
 	selected := provider
 	if kind != "agent" {
 		selected = ""
 	}
-	if err := providers.ValidateModel(kind, selected, h.Model); err != "" {
+	if err := providers.ValidateModel(kind, selected, model); err != "" {
 		return protocol.WorkerInfo{}, err
 	}
-	if err := providers.ValidateEffort(kind, selected, string(h.Effort)); err != "" {
+	if err := providers.ValidateEffort(kind, selected, string(effort)); err != "" {
 		return protocol.WorkerInfo{}, err
 	}
 	seat, ok := seats[deskID]
@@ -451,13 +459,13 @@ func (m *Manager) Spawn(h Hire) (protocol.WorkerInfo, string) {
 	} else {
 		p := protocol.AgentProvider(provider)
 		info.Provider = &p
-		if h.Model != nil && providers.TakesModel(provider) {
-			model := *h.Model
-			info.Model = &model
+		if model != nil && providers.TakesModel(provider) {
+			m := *model
+			info.Model = &m
 		}
-		if h.Effort != "" && providers.TakesEffort(provider) {
-			effort := h.Effort
-			info.Effort = &effort
+		if effort != "" && providers.TakesEffort(provider) {
+			e := effort
+			info.Effort = &e
 		}
 		if t := strings.TrimSpace(prompt); t != "" {
 			info.Prompt = &t

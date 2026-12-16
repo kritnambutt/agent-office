@@ -232,7 +232,7 @@ func (o *Office) serveOfficeWorkers(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet && action == "" {
 		var a workersAnswer
 		a.Floor.ID, a.Floor.Name, a.Floor.Repo, a.Floor.Branch = f.id, f.def.Name, f.def.Repo, f.project.Branch
-		a.You, a.Providers, a.DefaultProvider = me.Id, f.project.AgentProviders, f.workers.DefaultProvider()
+		a.You, a.Providers, a.DefaultProvider = me.Id, f.project.AgentProviders, string(f.workers.OfficeDefault().Provider)
 		if a.Providers == nil {
 			a.Providers = []protocol.AgentProvider{}
 		}
@@ -375,7 +375,7 @@ func (o *Office) serveOfficeWorkers(w http.ResponseWriter, r *http.Request) {
 		// A model or effort is the office's default worker's unless it says whose.
 		provider := ask.provider
 		if provider == "" && (ask.model != nil || ask.effort != "") {
-			provider = f.workers.DefaultProvider()
+			provider = string(f.workers.OfficeDefault().Provider)
 		}
 		info, e := f.workers.Spawn(workers.Hire{DeskID: desk, By: who, Prompt: ask.prompt, Kind: "agent", Provider: provider, Model: ask.model, Effort: ask.effort, Worktree: worktree})
 		if e != "" {

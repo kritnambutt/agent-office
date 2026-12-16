@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kritnambutt/agent-office/internal/prompts"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/shared"
 )
@@ -30,7 +31,7 @@ type officeLater struct {
 	Sky          protocol.SkyState          `json:"sky"`
 	Theme        protocol.ThemeState        `json:"theme"`
 	Map          protocol.MapState          `json:"map"`
-	Prompts      protocol.PromptsState      `json:"prompts"`
+	Prompts      prompts.State              `json:"prompts"`
 	LeaveOnMerge protocol.LeaveOnMergeState `json:"leaveOnMerge"`
 }
 
@@ -47,7 +48,7 @@ func (o *Office) officeLater() officeLater {
 		Sky:          o.sky(now, utcOffset),
 		Theme:        protocol.ThemeState{Pick: "auto", Active: calendarTheme(now, utcOffset)},
 		Map:          protocol.MapState{Pick: "office", Custom: []protocol.CustomMap{}},
-		Prompts:      protocol.PromptsState{},
+		Prompts:      o.prompts.State(),
 		LeaveOnMerge: protocol.LeaveOnMergeState{},
 	}
 }

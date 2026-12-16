@@ -23,6 +23,9 @@ type fakeWorkers struct {
 }
 
 func (f *fakeWorkers) DefaultProvider() string { return "claude" }
+func (f *fakeWorkers) OfficeDefault() protocol.AgentChoice {
+	return protocol.AgentChoice{Provider: "claude"}
+}
 func (f *fakeWorkers) List() []protocol.WorkerInfo {
 	f.mu.Lock()
 	defer f.mu.Unlock()

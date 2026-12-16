@@ -250,6 +250,25 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
+    // ⚙️ Settings: the office's prompts and the worker everyone starts on.
+    name: 'prompts',
+    go: true,
+    async run(s) {
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      const told = () => !!s.last('ada', 'prompts');
+      await s.step('ada rewrites the worktree note', () => s.send('ada', { t: 'prompts.set', id: 'queue.worktree', text: '  Commit, push, open the PR.\r\n' }), { until: told });
+      await s.step('ada empties a prompt that can’t be empty', () => s.send('ada', { t: 'prompts.set', id: 'office.namer', text: ' ' }), { until: () => !!s.last('ada', 'toast') });
+      await s.step('ada puts the default back', () => s.send('ada', { t: 'prompts.set', id: 'queue.worktree', text: null }), { until: told });
+      await s.step('ada picks a worker nobody has', () => s.send('ada', { t: 'prompts.agent', choice: { provider: 'nope' } }), { until: () => !!s.last('ada', 'toast') });
+      await s.step('ada picks Codex on high', () => s.send('ada', { t: 'prompts.agent', choice: { provider: 'codex', model: '', effort: 'high' } }), { until: told });
+      await s.step('ada queues a task on the default worker', () => {
+        s.send('ada', { t: 'queue.limit', maxWorkers: 0 });
+        s.send('ada', { t: 'queue.add', prompt: 'A task' });
+      }, { until: () => (s.last('ada', 'queue')?.state as { tasks: unknown[] } | undefined)?.tasks.length === 1 });
+      await s.step('ada takes the pick off', () => s.send('ada', { t: 'prompts.agent', choice: null }), { until: told });
+    },
+  },
+  {
     // A /solo project: its worker is hired with the brief, and the run ends with its handoff.
     name: 'project',
     go: true,

@@ -43,6 +43,8 @@ var finished = []protocol.WorkerStatus{"done", "exited", "offline"}
 // Workers is what the queue needs of the floor's workers (workers.Manager).
 type Workers interface {
 	DefaultProvider() string
+	// OfficeDefault is the worker, model and effort a task starts on when it picks none.
+	OfficeDefault() protocol.AgentChoice
 	List() []protocol.WorkerInfo
 	FreeSeat() (workers.Seat, bool)
 	Spawn(h workers.Hire) (protocol.WorkerInfo, string)
@@ -68,6 +70,9 @@ type Options struct {
 	Events   Events
 	// HiringPaused says why no workers may be hired right now (today's budget is spent), if so.
 	HiringPaused func() string
+	// WorktreeNote is what's added after a task that runs in its own worktree ('queue.worktree'):
+	// "" for nothing. Nil for the default.
+	WorktreeNote func() string
 }
 
 // Queue is a floor's task queue.
@@ -125,7 +130,11 @@ func (q *Queue) state() protocol.QueueState {
 // adding it. It returns what's wrong, if anything.
 func (q *Queue) Add(prompt, by, title string, issue int, provider string, model *string, effort protocol.AgentEffort, owner string) string {
 	if provider == "" {
-		provider = q.o.Workers.DefaultProvider()
+		d := q.o.Workers.OfficeDefault()
+		provider, model, effort = string(d.Provider), d.Model, ""
+		if d.Effort != nil {
+			effort = *d.Effort
+		}
 	}
 	if !slices.Contains(shared.AgentProviders, provider) || (provider == "custom" && q.o.Workers.DefaultProvider() != "custom") {
 		return "Unknown agent provider"
@@ -503,7 +512,13 @@ func (q *Queue) seat() {
 		}
 		prompt := t.Prompt
 		if q.o.Worktree {
-			prompt += "\n\n" + shared.QueueWorktreePrompt
+			note := shared.QueueWorktreePrompt
+			if q.o.WorktreeNote != nil {
+				note = q.o.WorktreeNote()
+			}
+			if note != "" {
+				prompt += "\n\n" + note
+			}
 		}
 		provider := q.o.Workers.DefaultProvider()
 		if t.Provider != nil {
