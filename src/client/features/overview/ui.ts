@@ -34,12 +34,14 @@ const HINTS = {
 export function openOverview(net: Net, deps: OverviewDeps, fly: FlyCam) {
   if (open) return;
   const stage = h('div.ov-stage');
+  /** The part of the screen the header and the panel leave clear, which the floor is fitted into. */
+  const frame = h('div.ov-frame');
   const panel = h('aside.ov-panel');
   const hint = h('span.ov-hint');
   const legend = h('div.ov-legend', {}, ...(['working', 'asking', 'review', 'idle'] as Mood[]).map((m) => h('span', {}, h('i', { style: `background:${MOODS[m].color}` }), MOODS[m].label)), hint);
   const all = h('button.btn.ov-all', { type: 'button', title: 'Every floor at once, as a model' }, '🏢 All floors');
   const here = h('button.btn.ov-all', { type: 'button', title: 'The floor you’re on, as it really is, from above' }, '🔍 This floor up close');
-  const el = h('div.modal.ov', { role: 'dialog', 'aria-label': 'Building overview' }, h('header', {}, h('h2', {}, '🏢 Building overview'), here, all), h('div.ov-body', {}, h('div.ov-main', {}, stage, legend), panel));
+  const el = h('div.modal.ov', { role: 'dialog', 'aria-label': 'Building overview' }, h('header', {}, h('h2', {}, '🏢 Building overview'), here, all), h('div.ov-body', {}, h('div.ov-main', {}, stage, frame, legend), panel));
 
   let picked: Picked | null = null;
   /** The mouse is down in the panel: it isn't redrawn under a click. */
@@ -56,7 +58,7 @@ export function openOverview(net: Net, deps: OverviewDeps, fly: FlyCam) {
     if (up === 'fly' && fly.canFly()) {
       scene?.dispose();
       scene = null;
-      fly.open(stage, (worker) => pick(worker ? { floor: mine(), worker } : { floor: mine() }));
+      fly.open(stage, (worker) => pick(worker ? { floor: mine(), worker } : { floor: mine() }), frame);
     } else {
       fly.close();
       scene ??= new OverviewScene(stage, { pick });

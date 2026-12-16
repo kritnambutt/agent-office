@@ -55,6 +55,8 @@ export class FlyCam {
   private selected: string | null = null;
   private wasBeforeRender: THREE.Scene['onBeforeRender'] | null = null;
   private on: { pick(worker: string | null): void } = { pick: () => {} };
+  /** The part of the screen the floor is fitted into. */
+  private frame: HTMLElement | null = null;
   active = false;
 
   constructor(private readonly ctx: Ctx) {
@@ -77,11 +79,16 @@ export class FlyCam {
     return !!store.floor && !this.ctx.upTop() && !this.ctx.trip();
   }
 
-  /** Takes off from where you're standing, over `stage` (the part of the screen the floor is seen through); a click on a worker goes to `pick`. */
-  open(stage: HTMLElement, pick: (worker: string | null) => void) {
+  /**
+   * Takes off from where you're standing, over `stage` (where it's steered from, and the labels drawn);
+   * the floor is fitted into `frame`, the part of the screen nothing's drawn over. A click on a worker
+   * goes to `pick`.
+   */
+  open(stage: HTMLElement, pick: (worker: string | null) => void, frame: HTMLElement = stage) {
     if (this.active) return;
     const { ctx } = this;
     this.on = { pick };
+    this.frame = frame;
     this.active = true;
     const p = ctx.player;
     this.view = { x: p.pos.x, z: p.pos.z, d: NEAR, yaw: p.camYaw };
@@ -144,6 +151,7 @@ export class FlyCam {
     this.held.clear();
     this.drag = null;
     this.on = { pick: () => {} };
+    this.frame = null;
     for (const s of this.spots.values()) s.tag.remove();
     this.spots.clear();
     this.tags.remove();
@@ -205,7 +213,7 @@ export class FlyCam {
     const north = wing ? wingMinZ(wing) : b.minZ;
     const w = b.maxX - b.minX + 3;
     const deep = b.maxZ - north + 3;
-    const { width, height } = this.stageSize();
+    const { width, height } = this.rect(this.frame);
     const half = Math.tan(THREE.MathUtils.degToRad(FLY_FOV / 2));
     // Turned round by HOME_YAW, the floor's corners spread wider across the screen and deeper into it,
     // and its depth is foreshortened from PITCH_FAR (the walls' tops stand up into the view). The lens
@@ -217,8 +225,9 @@ export class FlyCam {
     return { x: (b.minX + b.maxX) / 2, z: (north + b.maxZ) / 2, d: d * 1.08, yaw: HOME_YAW };
   }
 
-  private stageSize() {
-    const r = this.tags.parentElement?.getBoundingClientRect();
+  /** Where `el` is on the screen (the whole window, when it isn't there). */
+  private rect(el: Element | null | undefined) {
+    const r = el?.getBoundingClientRect();
     return { width: Math.max(1, r?.width ?? window.innerWidth), height: Math.max(1, r?.height ?? window.innerHeight), left: r?.left ?? 0, top: r?.top ?? 0 };
   }
 
@@ -279,11 +288,11 @@ export class FlyCam {
     const pitch = this.pitch(v.d);
     cam.position.set(v.x + Math.sin(v.yaw) * Math.cos(pitch) * v.d, 1 + Math.sin(pitch) * v.d, v.z + Math.cos(v.yaw) * Math.cos(pitch) * v.d);
     cam.lookAt(v.x, 1, v.z);
-    // What it looks at sits in the middle of the stage, which the panel leaves off-center on the screen.
-    const s = this.stageSize();
+    // What it looks at sits in the middle of the frame, which the panel leaves off-center on the screen.
+    const f = this.rect(this.frame);
     const perPx = (2 * v.d * Math.tan(THREE.MathUtils.degToRad(FLY_FOV / 2))) / window.innerHeight;
-    cam.translateX((window.innerWidth / 2 - (s.left + s.width / 2)) * perPx);
-    cam.translateY(-(window.innerHeight / 2 - (s.top + s.height / 2)) * perPx);
+    cam.translateX((window.innerWidth / 2 - (f.left + f.width / 2)) * perPx);
+    cam.translateY(-(window.innerHeight / 2 - (f.top + f.height / 2)) * perPx);
     cam.updateMatrixWorld();
 
     if (this.ring.visible) {
@@ -291,6 +300,7 @@ export class FlyCam {
       this.ring.scale.set(pulse, 1, pulse);
     }
     this.tags.classList.toggle('close', v.d < LABELS_FROM);
+    const s = this.rect(this.tags.parentElement);
     for (const sp of this.spots.values()) {
       const p = this.project(this.v.set(sp.x, 2.35, sp.z));
       sp.tag.style.transform = `translate(${(p.x - s.left).toFixed(1)}px, ${(p.y - s.top).toFixed(1)}px) translate(-50%, -100%)`;
