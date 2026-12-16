@@ -6,9 +6,11 @@ package office
 
 import (
 	"context"
+	"path/filepath"
 	"slices"
 	"time"
 
+	"github.com/kritnambutt/agent-office/internal/guard"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/pty"
 	"github.com/kritnambutt/agent-office/internal/workers"
@@ -36,7 +38,7 @@ func (o *Office) openWorkers(f *Floor) {
 	f.workers = workers.New(workers.Options{
 		Dir: f.dir, DataDir: f.def.dataDir(), AgentCmd: o.cfg.AgentCmd, AgentArgs: o.cfg.AgentArgs,
 		DefaultProvider: string(f.project.DefaultProvider), Events: floorEvents{o, f}, DshProfile: o.cfg.DshProfile,
-		HookURL: o.hookURL, Ledger: o.ledger,
+		HookURL: o.hookURL, Ledger: o.ledger, Guard: o.guardFor(f),
 	})
 	f.workers.Start()
 }
@@ -322,4 +324,14 @@ func (o *Office) resyncLoop(ctx context.Context) {
 		o.resync()
 		o.mu.Unlock()
 	}
+}
+
+// guardFor is the rules a floor's workers' tool calls are checked against: the floor's own
+// (guard.json in its data folder) first, then the office's.
+func (o *Office) guardFor(f *Floor) *guard.Rules {
+	files := []string{filepath.Join(f.def.dataDir(), guard.FileName)}
+	if office := filepath.Join(o.cfg.DataDir, guard.FileName); office != files[0] {
+		files = append(files, office)
+	}
+	return guard.Open(files...)
 }

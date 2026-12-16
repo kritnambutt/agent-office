@@ -55,9 +55,15 @@ func writeClaudeSettings(f Floor) string {
 		curl := fmt.Sprintf(`curl -sS -m 3 --retry %d --retry-delay 1 --retry-connrefused -X POST -H "Authorization: Bearer $AGENT_OFFICE_HOOK_TOKEN" -H "Content-Type: application/json" `, hookTries-1) +
 			`--data-binary @- "$AGENT_OFFICE_HOOK_URL/hooks/claude?worker=$AGENT_OFFICE_WORKER_ID&event=` + event + `"`
 		// Minimal VPS images sometimes lack curl; the office's own binary is always there.
+		// What the office answers a PreToolUse is Claude Code's answer (the guard's decision, or {}),
+		// so that one's printed; the Node office writes every event's the same, answer discarded.
+		out := ` >/dev/null 2>&1`
+		if event == "PreToolUse" {
+			out = ` 2>/dev/null`
+		}
 		command := `if [ -z "$AGENT_OFFICE_WORKER_ID" ] || [ -z "$AGENT_OFFICE_HOOK_URL" ]; then exit 0; fi; ` +
-			`if command -v curl >/dev/null 2>&1; then ` + curl + ` >/dev/null 2>&1; ` +
-			`else ` + shellJoin(f.Exe, "hook", "claude", event) + ` >/dev/null 2>&1; fi; true`
+			`if command -v curl >/dev/null 2>&1; then ` + curl + out + `; ` +
+			`else ` + shellJoin(f.Exe, "hook", "claude", event) + out + `; fi; true`
 		hooks.set(event, []any{obj("hooks", []any{obj("type", "command", "command", command)})})
 	}
 	// Looking at the office's workers doesn't need anyone's say-so; hiring and sending home still asks.

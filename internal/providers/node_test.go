@@ -103,8 +103,8 @@ func TestPreparedFilesMatchNode(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if norm(string(got)) != want {
-			t.Errorf("%s:\n got %s\nwant %s", file, norm(string(got)), want)
+		if text := nodeClaudeHooks(norm(string(got))); text != want {
+			t.Errorf("%s:\n got %s\nwant %s", file, text, want)
 		}
 	}
 }
@@ -236,6 +236,26 @@ func TestFolderHooksMatchNode(t *testing.T) {
 	}
 }
 
+func postedBody(p *struct {
+	URL, Auth string
+	Body      any
+}) (map[string]any, bool) {
+	if p == nil {
+		return nil, false
+	}
+	b, ok := p.Body.(map[string]any)
+	return b, ok
+}
+
+// nodeClaudeHooks is Claude Code's hooks as the Node office writes them: the Go office prints its
+// answer to a PreToolUse (the guard's decision) where Node's discards it.
+func nodeClaudeHooks(text string) string {
+	return strings.NewReplacer(
+		`event=PreToolUse\" 2>/dev/null;`, `event=PreToolUse\" >/dev/null 2>&1;`,
+		`'PreToolUse' 2>/dev/null;`, `'PreToolUse' >/dev/null 2>&1;`,
+	).Replace(text)
+}
+
 // withoutPostInvocation is agy's hooks.json without the office's PostInvocation entry, which only
 // the Go office asks for (providers.AntigravityEvents): the rest is the Node office's text.
 func withoutPostInvocation(text string) string {
@@ -287,6 +307,10 @@ func TestHookHelpersMatchNode(t *testing.T) {
 		}
 		var out strings.Builder
 		RunHook(append([]string{c.Provider}, c.Argv...), strings.NewReader(c.Stdin), &out, func(k string) string { return env[k] })
+		// The Go office's codex helper passes on a call's arguments, for the guard; Node's doesn't.
+		if body, isObj := postedBody(posted); isObj && c.Provider == "codex" {
+			delete(body, "tool_input")
+		}
 		what := c.Provider + " " + strings.Join(c.Argv, " ") + " " + c.Stdin[:min(len(c.Stdin), 60)]
 		if out.String() != c.Stdout {
 			t.Errorf("%s (%d): answered %q, want %q", what, c.Status, out.String(), c.Stdout)

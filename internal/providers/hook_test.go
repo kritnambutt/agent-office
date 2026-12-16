@@ -97,3 +97,53 @@ func mustJSON(t *testing.T, v any) []byte {
 	}
 	return b
 }
+
+// The office's answer to a PreToolUse is printed for the agent when it's a decision (the guard's);
+// {} or a failed call leaves the agent's own answer as it was.
+func TestHooksRelayTheGuardsDecision(t *testing.T) {
+	answer, status := "", 200
+	var posted string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		data, _ := io.ReadAll(r.Body)
+		posted = string(data)
+		w.WriteHeader(status)
+		_, _ = w.Write([]byte(answer))
+	}))
+	defer srv.Close()
+	env := map[string]string{"AGENT_OFFICE_HOOK_URL": srv.URL, "AGENT_OFFICE_HOOK_TOKEN": "tok", "AGENT_OFFICE_WORKER_ID": "w-1"}
+	run := func(provider, event, stdin string) string {
+		var out strings.Builder
+		RunHook([]string{provider, event}, strings.NewReader(stdin), &out, func(k string) string { return env[k] })
+		return out.String()
+	}
+	deny := `{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny"}}`
+	codexCall := `{"session_id":"s1","tool_name":"shell","tool_use_id":"u1","tool_input":{"command":"rm -rf /"}}`
+	agyCall := `{"conversationId":"c1","toolCall":{"id":"k","name":"run_command","args":{"CommandLine":"rm -rf /"}}}`
+	for _, c := range []struct {
+		provider, event, stdin, answer string
+		status                         int
+		want                           string
+	}{
+		{"codex", "PreToolUse", codexCall, deny, 200, deny},
+		{"codex", "PreToolUse", codexCall, "{}", 200, "{}"},
+		{"codex", "PreToolUse", codexCall, deny, 401, ""},
+		{"codex", "PostToolUse", codexCall, deny, 200, "{}"},
+		{"antigravity", "PreToolUse", agyCall, `{"decision":"deny"}`, 200, `{"decision":"deny"}`},
+		{"antigravity", "PreToolUse", agyCall, "{}", 200, ""},
+		{"antigravity", "PreToolUse", agyCall, "not json", 200, ""},
+		{"claude", "PreToolUse", `{"session_id":"s1","tool_name":"Bash","tool_input":{"command":"rm -rf /"}}`, deny, 200, deny},
+		{"claude", "PreToolUse", `{"session_id":"s1"}`, "{}", 200, ""},
+		{"claude", "Stop", `{"session_id":"s1"}`, deny, 200, ""},
+	} {
+		answer, status = c.answer, c.status
+		if got := run(c.provider, c.event, c.stdin); got != c.want {
+			t.Errorf("%s %s answered %q: printed %q, want %q", c.provider, c.event, c.answer, got, c.want)
+		}
+	}
+	// Codex's call goes with its arguments, for the guard's rules.
+	answer, status = "{}", 200
+	run("codex", "PreToolUse", codexCall)
+	if !strings.Contains(posted, `"tool_input":{"command":"rm -rf /"}`) {
+		t.Fatalf("posted %s", posted)
+	}
+}

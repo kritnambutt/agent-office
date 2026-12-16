@@ -23,6 +23,7 @@ import (
 
 	"github.com/kritnambutt/agent-office/internal/dsh"
 	"github.com/kritnambutt/agent-office/internal/events"
+	"github.com/kritnambutt/agent-office/internal/guard"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/providers"
 	"github.com/kritnambutt/agent-office/internal/pty"
@@ -77,6 +78,8 @@ type Options struct {
 	DshProfile string
 	// Ledger books what the workers spend, and can pause hiring: nil for none.
 	Ledger Ledger
+	// Guard is the rules a tool call is checked against before it runs: nil for none.
+	Guard *guard.Rules
 }
 
 type viewer struct{ id, name string }

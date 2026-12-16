@@ -92,29 +92,64 @@ func (h *hookRun) input(max int64) map[string]any {
 
 // post sends body to the office's /hooks/<provider> route and says whether it was taken.
 func (h *hookRun) post(worker string, body any) bool {
+	ok, _ := h.postAnswer(worker, body)
+	return ok
+}
+
+// decision is the office's answer to a PreToolUse, when the guard decided the call: a JSON object
+// other than {}, which the hook prints for its agent ("" for none).
+func decision(res *http.Response) string {
+	if res.StatusCode < 200 || res.StatusCode >= 300 {
+		return ""
+	}
+	data, err := io.ReadAll(io.LimitReader(res.Body, 1<<20))
+	if err != nil {
+		return ""
+	}
+	var v map[string]any
+	if json.Unmarshal(data, &v) != nil || len(v) == 0 {
+		return ""
+	}
+	return string(bytes.TrimSpace(data))
+}
+
+// decision prints the office's decision on a tool call, if it made one.
+func (h *hookRun) decision(res *http.Response) {
+	if d := decision(res); d != "" {
+		_, _ = io.WriteString(h.out, d)
+		h.answered = true
+	}
+}
+
+// postAnswer is post, with the guard's decision when the office made one (see decision).
+func (h *hookRun) postAnswer(worker string, body any) (bool, string) {
 	base, token := h.env("AGENT_OFFICE_HOOK_URL"), h.env("AGENT_OFFICE_HOOK_TOKEN")
 	if base == "" || token == "" || worker == "" {
-		return false
+		return false, ""
 	}
 	u, err := hookURL(base, "/hooks/"+h.provider, worker, h.event)
 	if err != nil {
-		return false
+		return false, ""
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, u, strings.NewReader(jsonText(body, "")))
 	if err != nil {
-		return false
+		return false, ""
 	}
 	req.Header.Set("authorization", "Bearer "+token)
 	req.Header.Set("content-type", "application/json")
 	res, err := http.DefaultClient.Do(req)
 	if err != nil {
-		return false
+		return false, ""
+	}
+	defer res.Body.Close()
+	answer := ""
+	if h.event == "PreToolUse" {
+		answer = decision(res)
 	}
 	_, _ = io.Copy(io.Discard, res.Body)
-	res.Body.Close()
-	return res.StatusCode >= 200 && res.StatusCode < 300
+	return res.StatusCode >= 200 && res.StatusCode < 300, answer
 }
 
 // hookURL is `new URL(path, base)` with ?worker=&event=, as the Node helpers make it.
@@ -212,6 +247,9 @@ func (h *hookRun) claude() {
 		req.Header.Set("content-type", "application/json")
 		res, err := http.DefaultClient.Do(req)
 		if err == nil {
+			if h.event == "PreToolUse" {
+				h.decision(res)
+			}
 			_, _ = io.Copy(io.Discard, res.Body)
 			res.Body.Close()
 			cancel()
@@ -263,7 +301,21 @@ func (h *hookRun) codex() {
 	}
 	setIf(body, "turn_id", allowed(input["turn_id"], hookMaxID))
 	setIf(body, "transcript_path", allowed(input["transcript_path"], 4096))
-	ok = h.post(h.env("AGENT_OFFICE_WORKER_ID"), body)
+	// The call's arguments, for the guard's rules (the Go office's own; the Node office's helper
+	// leaves them out). A call too big to pass on is checked by its tool's name alone.
+	if h.event == "PreToolUse" {
+		if args, isObj := input["tool_input"].(map[string]any); isObj {
+			if b, err := json.Marshal(args); err == nil && len(b) <= 64<<10 {
+				body.set("tool_input", args)
+			}
+		}
+	}
+	var answer string
+	ok, answer = h.postAnswer(h.env("AGENT_OFFICE_WORKER_ID"), body)
+	if answer != "" {
+		_, _ = io.WriteString(h.out, answer)
+		h.answered = true
+	}
 }
 
 // antigravity forwards the conversation ids, the prompt, and the tool call's name and arguments
@@ -318,7 +370,10 @@ func (h *hookRun) antigravity() {
 		tool.set("args", args)
 		body.set("toolCall", tool)
 	}
-	h.post(worker, body)
+	// A PreToolUse prints nothing unless the guard decided the call: then its decision.
+	if _, answer := h.postAnswer(worker, body); answer != "" && h.event == "PreToolUse" {
+		_, _ = io.WriteString(h.out, answer)
+	}
 }
 
 // jsObject is v when JavaScript's typeof says "object" (arrays too) and it isn't null.

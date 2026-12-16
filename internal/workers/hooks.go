@@ -4,9 +4,11 @@ import (
 	"crypto/subtle"
 	"encoding/json"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/kritnambutt/agent-office/internal/events"
+	"github.com/kritnambutt/agent-office/internal/guard"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/usage"
 )
@@ -15,26 +17,34 @@ import (
 // running agent whose provider reports there, with its hook token. It says whether it was taken
 // (src/server/workers/manager.ts handleProviderHook).
 func (m *Manager) HandleHook(route, workerID, token, event string, payload any) bool {
+	taken, _ := m.Hook(route, workerID, token, event, payload)
+	return taken
+}
+
+// Hook is HandleHook with the answer for the hook's CLI: "{}" unless the guard decided a tool
+// call (guard.Answer).
+func (m *Manager) Hook(route, workerID, token, event string, payload any) (bool, string) {
+	answer := "{}"
 	r, ok := hookRoutes[route]
 	if !ok {
-		return false
+		return false, answer
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	w := m.workers[workerID]
 	if w == nil || w.proc == nil || w.info.Kind != "agent" {
-		return false
+		return false, answer
 	}
 	own := adapter(&w.info)
 	if own == nil {
-		return false
+		return false, answer
 	}
 	reports := own.ID
 	if own.HooksAs != "" {
 		reports = own.HooksAs
 	}
 	if reports != route || subtle.ConstantTimeCompare([]byte(token), []byte(w.hookToken)) != 1 {
-		return false
+		return false, answer
 	}
 	var before *protocol.Usage
 	if w.info.Usage != nil {
@@ -52,8 +62,13 @@ func (m *Manager) HandleHook(route, workerID, token, event string, payload any) 
 			continue
 		}
 		m.record(w, e)
+		if e.Kind == events.ToolStart && strings.EqualFold(e.Raw, "PreToolUse") {
+			if a, ok := m.guard(w, route, e, payload); ok {
+				answer = a
+			}
+		}
 	}
-	return taken
+	return taken, answer
 }
 
 // hookState is its provider's own state on w, made the first time it's asked for.
@@ -155,3 +170,35 @@ func (m *Manager) FreeSeat() (Seat, bool) {
 
 // DefaultProvider is the provider a worker hired without one runs.
 func (m *Manager) DefaultProvider() string { return m.o.DefaultProvider }
+
+// guard checks a tool call a worker's hook names against the guard's rules, logs what they
+// decided, and is the answer for its CLI (ok false: no rule holds). m.mu is held.
+func (m *Manager) guard(w *worker, route string, e events.Event, payload any) (string, bool) {
+	if m.o.Guard == nil {
+		return "", false
+	}
+	p, _ := payload.(map[string]any)
+	args, _ := p["tool_input"].(map[string]any)
+	cutAt := 0
+	if route == "antigravity" {
+		// agy's helper passes on 2000 units of each argument.
+		call, _ := p["toolCall"].(map[string]any)
+		args, _ = call["args"].(map[string]any)
+		cutAt = 2000
+	}
+	if args == nil {
+		args = map[string]any{}
+	}
+	d := m.o.Guard.Decide(guard.Call{Provider: route, Tool: e.Tool, Args: args, CutAt: cutAt})
+	if d == nil {
+		return "", false
+	}
+	answer, applied := guard.Answer(route, d)
+	ev := events.Event{Kind: events.Guard, Session: e.Session, Agent: e.Agent, Tool: e.Tool, Call: e.Call, Status: d.Action, Rule: d.Rule, OK: &applied}
+	ev.SetText(d.Reason)
+	if d.Args != nil {
+		ev.SetArgs(d.Args)
+	}
+	m.record(w, ev)
+	return answer, true
+}

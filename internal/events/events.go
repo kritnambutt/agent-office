@@ -27,6 +27,7 @@ const (
 	Exit   Kind = "exit"   // its program ended: text (the exit code)
 	Home   Kind = "home"   // it was sent home
 	Usage  Kind = "usage"  // what it spent since the last one: usage (a difference, to be summed)
+	Guard  Kind = "guard"  // the guard's rules decided a tool call: tool, call, status (allow, ask or deny), text (why), rule, args (as changed), ok (whether its CLI could take it)
 
 	// From its CLI's hooks.
 	SessionStart  Kind = "session.start" // text: why (startup, resume, clear, compact)
@@ -74,6 +75,7 @@ type Event struct {
 	Text    string          `json:"text,omitempty"`
 	TextCut int             `json:"textCut,omitempty"`
 	Status  string          `json:"status,omitempty"`
+	Rule    string          `json:"rule,omitempty"`
 	By      string          `json:"by,omitempty"`
 	Usage   *protocol.Usage `json:"usage,omitempty"`
 }

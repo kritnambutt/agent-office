@@ -102,8 +102,9 @@ func (o *Office) serveHook(w http.ResponseWriter, r *http.Request) {
 		hookReply(w, http.StatusUnauthorized, `{}`)
 		return
 	}
-	if f.workers.HandleHook(route, id, token, q.Get("event"), payload) {
-		hookReply(w, http.StatusOK, `{}`)
+	// The answer is what the agent's hook prints: a decision of the guard's on a tool call, or {}.
+	if taken, answer := f.workers.Hook(route, id, token, q.Get("event"), payload); taken {
+		hookReply(w, http.StatusOK, answer)
 	} else {
 		hookReply(w, http.StatusUnauthorized, `{}`)
 	}

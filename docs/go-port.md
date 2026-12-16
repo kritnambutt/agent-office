@@ -31,6 +31,7 @@ matches it.
 | The hook server (below): each provider's route `/hooks/<provider>`, the token check, and what every provider's hooks do to a worker's card, its subagents and its feed | Ported (`internal/office/hooks.go`, `internal/workers`) |
 | Usage (below): reading what each worker spends off its transcript (Claude Code, a custom `--agent`) or rollout (Codex), the prices per model, and the office's ledger (`usage.json`: all time and per day, 90 days kept, the daily `--budget` and `--budget-pause`) | Ported (`internal/usage`, `internal/workers/usage.go`) |
 | The event log (below): what every worker does, a JSON line per event in `events/<worker>.jsonl`, each CLI's hooks in one vocabulary | New in the Go office (`internal/events`); the Node office has none |
+| The guard (below): rules in `guard.json` checked before a worker's tool call runs, answered in each CLI's own terms | New in the Go office (`internal/guard`) |
 | Worktrees and pull requests, the board agents, meetings, the queue | Not yet: with the swarm and GitHub. Hiring with a worktree says so |
 | The floor's workers for the agents (below): `agent-office office-workers` on every worker's PATH, the same as an MCP server for Claude Code, Codex and OpenCode, and `/office/workers` on the hook server (list, hire, send home, tell) | Ported (`internal/officeworkers`, `internal/office/officeworkers.go`). Saying which pull request is a worker's (`/pr`) and sending home everyone whose work merged wait for GitHub; a hire gets no worktree until worktrees come |
 | Everything else: the board agents' routes on the hook server (`/office/queue`, `/office/project`), files, docs, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
@@ -320,6 +321,42 @@ the contract tests hold the two offices to the same messages; it is read from th
 is cut out (step 16). `internal/events/testdata/convert.json` is what every hook in the workers'
 recorded runs (`internal/workers/testdata/hooks.json`, each CLI's) becomes.
 
+### The guard
+
+`internal/guard` checks a worker's tool calls before they run, against rules in `guard.json`: the
+floor's (in its data folder) first, then the office's (in the office's data folder). The first rule
+that matches decides; with no rules nothing changes. A rule names the tool (a regular expression
+for its whole name), what the call's text must contain (`match`, on `field` or else the first of
+its command, path, URL or query), the CLIs it holds for (`providers`), and `allow` (run it without
+asking), `ask` (ask the person first) or `deny`, with a `reason`. An `allow` or `ask` rule can also
+change the call: `replace` rewrites what `match` matched, `set` puts arguments in place.
+
+```json
+{"rules": [
+  {"tool": "Bash|run_command|shell", "match": "\\brm -rf /(\\s|$)", "action": "deny", "reason": "Not on this machine"},
+  {"tool": "Bash", "match": "^npm ", "replace": "pnpm ", "action": "allow"},
+  {"providers": ["codex"], "tool": "apply_patch", "action": "ask"}
+]}
+```
+
+A file is read again when it changes; one that isn't JSON or has a rule the guard can't use
+decides nothing (rather than half its rules). The decision goes back as the office's answer to the
+CLI's PreToolUse hook, in that CLI's terms (`guard.Answer`), as far as it can take one:
+
+| CLI | allow | ask | deny | changed arguments |
+|---|---|---|---|---|
+| Claude Code (and a custom `--agent`) | `permissionDecision: "allow"` | `"ask"` | `"deny"` | `updatedInput` |
+| Codex | only with changed arguments | not supported | `"deny"` | `updatedInput`, with `allow` |
+| Antigravity CLI (`agy`) | `decision: "auto_approve"` | `"force_ask"` | `"deny"` | `overwrite` |
+| Cursor, Grok, Muse, OpenCode, Pi | not yet | | | |
+
+For that, Claude Code's PreToolUse hook prints the office's answer (the Node office's discards it,
+and answers `{}`), Codex's helper passes the call's arguments on (up to 64 KB) and prints a
+decision, and agy's prints one (else nothing, as before). agy's helper passes on 2000 characters of
+each argument, so a longer one is decided on but never rewritten. Every decision goes in the
+worker's event log as `guard`, with the rule (`<file>#<n>`), and `ok: false` when its CLI couldn't
+take it.
+
 ### The floor's workers, for the agents
 
 `agent-office office-workers` is `bin/office-workers.js` (`internal/officeworkers`): `list`, `hire`,
@@ -458,6 +495,9 @@ These need CLIs and accounts the cloud machine doesn't have:
 - **Whether Antigravity's `PreToolUse` hook can rewrite a command.** This decides whether the token
   filter (PR 17) works for `agy` through its hook or only through the PATH shim. It can be checked
   now: the Go office writes the `agy` hooks since PR 7.
+- **That each real CLI takes the guard's answer.** The answers follow each CLI's hooks docs, not a
+  run: with a `guard.json` that denies `rm -rf /` and rewrites `npm` to `pnpm`, ask a Claude Code, a
+  Codex and an `agy` worker to run both.
 - **That a real `agy` worker's usage shows on its card.** The transcript format was read off real
   agy transcripts (`~/.gemini/antigravity-cli/brain`), but not yet that its hooks name
   `transcriptPath` as expected and that `PostInvocation` reaches the office: hire an `agy` worker on
@@ -476,4 +516,4 @@ which turns the providers' hooks into what the office shows, and the floor's wor
 (`office-workers` and its MCP server on `/office/workers`). The board agents' `/office/queue` and
 `/office/project` come with the queue and swarms (step 11). Step 9 started with usage: what each
 worker spends, read off its transcript, and the office's ledger and budget, then the event log
-(`internal/events`). Replay, the guard before tool calls and the token panel come next in it.
+(`internal/events`) and the guard (`internal/guard`). Replay and the token panel come next in it.
