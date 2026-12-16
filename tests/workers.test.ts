@@ -96,6 +96,7 @@ const path = require('node:path');
 const log = process.env.FAKE_AGENT_LOG;
 const kind = path.basename(process.argv[1]);
 const args = process.argv.slice(2);
+if (kind === 'opencode' && args[0] === '--version') { console.log('1.9.0'); process.exit(0); }
 const record = (extra = {}) => fs.appendFileSync(log, JSON.stringify({
   kind,
   args,

@@ -28,7 +28,8 @@ export function shellRun(line: string): string[] {
   return WIN && !process.env.SHELL ? ['/d', '/s', '/c', line] : ['-l', '-i', '-c', line];
 }
 
-export function resolveCommand(cmd: string): string | null {
+/** Check executable files only. Scanning providers should never start login shells. */
+export function onPath(cmd: string): string | null {
   // Windows runs files by extension: `claude` is really claude.exe / claude.cmd. An npm shim with
   // no extension is a sh script the console can't run, so only take it when asked for by name.
   const exts = WIN && !path.extname(cmd) ? (process.env.PATHEXT || '.COM;.EXE;.BAT;.CMD').split(';').filter(Boolean) : [''];
@@ -52,6 +53,12 @@ export function resolveCommand(cmd: string): string | null {
     const found = usable(path.join(dir, cmd));
     if (found) return found;
   }
+  return null;
+}
+
+export function resolveCommand(cmd: string): string | null {
+  const executable = onPath(cmd);
+  if (executable || cmd.includes('/') || (WIN && cmd.includes('\\'))) return executable;
   if (WIN && !process.env.SHELL) return null;
   try {
     const found = execFileSync(defaultShell(), ['-l', '-i', '-c', `command -v ${shq(cmd)}`], { encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'ignore'] })
@@ -80,14 +87,14 @@ export function shq(s: string) {
 }
 
 /**
- * Writes the office-queue and office-workers commands into the data dir's bin/, each running its
+ * Writes the office commands into the data dir's bin/, each running its
  * script in bin/ with the office's own node, and returns that directory. Rewritten on every start,
  * so after an upgrade they run the new install's scripts.
  */
 export function writeOfficeCommands(dataDir: string): string | undefined {
   const dir = path.join(dataDir, 'bin');
   let wrote = false;
-  for (const [name, what] of [['office-queue', "Agent Office's task queue, for the board agents"], ['office-workers', "Agent Office's workers, for every worker"]]) {
+  for (const [name, what] of [['office-queue', "Agent Office's task queue, for the board agents"], ['office-workers', "Agent Office's workers, for every worker"], ['office-project', "Hand a project task to the next worker"]]) {
     const script = binScript(`${name}.js`);
     if (!script) continue;
     mkdirSync(dir, { recursive: true, mode: 0o700 });

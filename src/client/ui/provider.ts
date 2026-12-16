@@ -152,6 +152,12 @@ function loadCatalogue(provider: AgentProvider): Promise<void> | undefined {
   return c.request;
 }
 
+/** Share the hire dialog's cached catalogue with specialized model pickers. */
+export async function catalogueModels(provider: AgentProvider): Promise<ModelOption[]> {
+  await loadCatalogue(provider);
+  return catalogues.get(provider)?.list ?? [];
+}
+
 /**
  * The provider, model and effort fields: a provider selector that never offers a provider outside
  * the server's metadata, with its model and reasoning effort underneath. Which of those a provider

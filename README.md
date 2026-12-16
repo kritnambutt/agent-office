@@ -2,7 +2,7 @@
 
 **A live low-poly 3D office that shows what your coding agents are really doing.**
 
-Every agent you run sits at a desk as a little person. You can see it typing while it works, its subagents gathered behind its chair, and the tool calls and hooks from its session scrolling past in the workers list. It works with **Claude Code**, **Codex** and **Antigravity** (Google's `agy`, the CLI that replaced Gemini CLI), and with the other CLIs the base office already supported.
+Every agent you run sits at a desk as a little person. You can see it typing while it works, its subagents gathered behind its chair, and the tool calls and hooks from its session scrolling past in the workers list. It works with **Claude Code**, **Codex** and **Antigravity** (`agy`), and with the other CLIs the base office already supported.
 
 ![Workers seated at their desks in the 3D office, with the workers list showing who needs you](docs/images/office-seated.jpg)
 
@@ -15,6 +15,7 @@ Every agent you run sits at a desk as a little person. You can see it typing whi
 
 ## What you see
 
+- **Start a project with one prompt.** Press **J** on a project floor and type or dictate a goal. Pick **Solo**, **Team** or **Swarm**. The office finds installed agents, suggests roles and hires at free desks as each stage starts. Pick a different model per role, including GitHub Copilot through OpenCode. [Project command](docs/features.md#project-command) explains the handoffs.
 - **A person at every desk.** Each worker, board agent and subagent is a low-poly person, built in code and different for each one: its own face, hair, build and clothes, with one thing it wears (a tie, a jumper, a lanyard) in the worker's colour. The same worker is always the same person. It walks in and out, and at its desk it acts out what the worker is doing: typing while it edits, chin in hand while it reads, sat back with its arms folded while its tests run, its head in its hands when they keep failing, an arm up and waving when it needs you, and slumped asleep when its session has ended.
 - **Subagents and swarms behind the chair.** When a worker spawns subagents, they stand behind its chair for as long as they run. Each one is smaller than the worker and shows its type (`Explore`, `Plan`, `code-reviewer`…) and whether it's working or done over its head. A finished one stays for 20 seconds so you see it go. Up to nine stand at a desk, and the workers list shows all of them (up to 24).
 - **A live feed for each worker.** Under each worker in the workers list (and on its card in the 2D view at `/lite`) you see its latest tool calls 🔧, the hooks that ran in its session 🪝, and subagents coming and going 🤖. A failed tool call or hook shows in red.
@@ -32,6 +33,7 @@ Every agent you run sits at a desk as a little person. You can see it typing whi
 | Claude Code | `claude` | ✅ from `SubagentStart` / `SubagentStop` and the `agent_id` its hooks carry | ✅ | ✅ read from the session transcript (hooks that print, fail or block) |
 | Codex | `codex` | ✅ from `SubagentStart` / `SubagentStop` and the `agent_id` its hooks carry | ✅ tool names only | not shown |
 | Antigravity | `agy` | ✅ from a subagent's own conversation, which names the worker's conversation as its root | ✅ | not shown |
+| Gemini CLI | `gemini` | not shown | terminal only | not shown |
 | OpenCode, Grok, Muse, DeepSeek Harness, Pi, Cursor | various | not shown | ✅ | not shown |
 
 None of this is stored. When the office restarts, every feed starts empty. More detail is in [docs/agents.md](docs/agents.md#inside-a-worker).
@@ -56,7 +58,7 @@ The architecture and security notes are in [docs/how-it-works.md](docs/how-it-wo
 - **Node.js 20+** (22 recommended, pinned in [`.nvmrc`](.nvmrc))
 - **pnpm**, at the version `packageManager` in `package.json` names. You don't need it installed first: `make setup` gets it for you.
 - **make** (built into macOS with the Xcode command line tools, and into most Linux distributions)
-- At least one agent CLI, signed in as the user that runs the office: `claude`, `codex`, `agy`, or any of `opencode`, `grok`, `muse`, `dsh`, `pi` (0.87.1+) or `cursor-agent`
+- At least one agent CLI, signed in as the user that runs the office: `claude`, `codex`, `agy`, `gemini`, or any of `opencode` (including GitHub Copilot), `grok`, `muse`, `dsh`, `pi` (0.87.1+) or `cursor-agent`
 - **git**, plus the **GitHub CLI** (`gh auth login`) for cloning repos and the issue and PR boards
 
 ## Run it
@@ -116,6 +118,7 @@ The first time you come in, a **🧭 guided tour** walks you round the office in
 | E | Interact: hire a worker, open its terminal, read a board, sit down, ride the elevator |
 | P | Give a task to a new worker, or to the one at this desk |
 | C | See a worker's changes: diff, commit, open a PR |
+| J | Project command · start a team from one goal, read handoffs or open a team member's terminal |
 | I | Building overview: your floor from above (zoom and turn round it), every floor at once, and what each agent is doing |
 | N | Go to the next worker waiting on you |
 | X | Send a worker home |

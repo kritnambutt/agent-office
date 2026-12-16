@@ -7,6 +7,7 @@ import { codex } from './codex.js';
 import { cursor } from './cursor.js';
 import { custom } from './custom.js';
 import { dsh } from './dsh.js';
+import { gemini } from './gemini.js';
 import { grok } from './grok.js';
 import { muse } from './muse.js';
 import { opencode } from './opencode.js';
@@ -25,6 +26,7 @@ export const PROVIDERS: Record<AgentProvider, SomeAdapter> = {
   dsh,
   pi,
   cursor,
+  gemini,
   custom,
 };
 

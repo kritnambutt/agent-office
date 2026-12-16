@@ -478,6 +478,7 @@ test('the hook server answers only workers, with their own token', async () => {
   assert.equal((await hook('/hooks/codex?worker=nobody', { method: 'POST', body: 'not json' })).status, 400);
   assert.equal((await hook('/hooks/claude?worker=nobody')).status, 404);
   assert.equal((await hook('/elsewhere')).status, 404);
+  assert.equal((await hook('/office/project?worker=nobody', { method: 'POST', body: 'plan' })).status, 401);
   for (const p of ['/office/queue?worker=nobody', '/office/workers?worker=nobody']) {
     const res = await hook(p, { headers: { authorization: 'Bearer nope' } });
     assert.equal(res.status, 401);

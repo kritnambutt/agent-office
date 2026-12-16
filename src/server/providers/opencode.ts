@@ -1,6 +1,7 @@
 // OpenCode: a plugin the office writes (see ../opencode.ts), loaded through OPENCODE_CONFIG_CONTENT,
 // reports statuses and usage snapshots on /hooks/opencode.
 import { toolAction } from '../../shared/actions.js';
+import { openCodeArgs } from './opencode-cli.js';
 import { openCodeMcp } from '../office-workers.js';
 import { mergeOpenCodeConfigContent, openCodePluginSpecifier, writeOpenCodePlugin, type OpenCodeStatusEvent } from '../opencode.js';
 import { reportedUsage } from '../reported-usage.js';
@@ -112,9 +113,10 @@ export const opencode: ProviderAdapter<StatusState, OpenCodeSetup> = {
   id: 'opencode',
   createState: () => ({}),
   prepare: ({ dataDir, mcpScript }) => ({ plugin: writeOpenCodePlugin(dataDir), mcpScript }),
-  launch({ h, args, prompt, resumeSessionId, setup }) {
+  launch({ h, args, prompt, resumeSessionId, setup, executable }) {
     const { info } = h;
     if (resumeSessionId || info.model) args = withoutOpenCodeModel(args);
+    if (executable) args = openCodeArgs(executable, args);
     if (!resumeSessionId && info.model) args.push('--model', info.model);
     if (resumeSessionId) args.push('--session', resumeSessionId);
     if (prompt) args.push('--prompt', prompt);

@@ -34,6 +34,7 @@ import type { installHud } from '../features/hud';
 import type { installJukebox } from '../features/jukebox';
 import type { installMeeting } from '../features/meeting';
 import type { installNeedsYou } from '../features/needsyou';
+import type { installProject } from '../features/project';
 import type { installOverview } from '../features/overview';
 import type { installPeers } from '../features/peers';
 import type { installRooftop } from '../features/rooftop';
@@ -116,6 +117,7 @@ export interface Parts {
   waiting: Made<typeof installWaiting>;
   needsYou: Made<typeof installNeedsYou>;
   overview: Made<typeof installOverview>;
+  project: Made<typeof installProject>;
   meeting: Made<typeof installMeeting>;
   bookshelf: Made<typeof installBookshelf>;
   bar: Made<typeof installBar>;
