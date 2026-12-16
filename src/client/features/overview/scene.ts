@@ -206,7 +206,7 @@ export class OverviewScene {
     // The point of the ground that's in the middle of all that.
     const across = (r0 + r1) / 2;
     const into = -(u0 + u1) / 2 / Math.sin(ELEVATION);
-    return { x: across * Math.cos(AZIMUTH) + into * Math.sin(AZIMUTH), z: -across * Math.sin(AZIMUTH) + into * Math.cos(AZIMUTH), h: Math.max(u1 - u0, (r1 - r0) / aspect) * 1.12 };
+    return { x: across * Math.cos(AZIMUTH) + into * Math.sin(AZIMUTH), z: -across * Math.sin(AZIMUTH) + into * Math.cos(AZIMUTH), h: Math.max(u1 - u0, (r1 - r0) / aspect) * 1.2 };
   }
 
   private allInView() {
