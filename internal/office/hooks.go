@@ -67,6 +67,10 @@ func (o *Office) serveHook(w http.ResponseWriter, r *http.Request) {
 		o.serveOfficeWorkers(w, r)
 		return
 	}
+	if r.URL.Path == "/office/code" {
+		o.serveCode(w, r)
+		return
+	}
 	route, _ := strings.CutPrefix(r.URL.Path, "/hooks/")
 	if route == r.URL.Path {
 		route = ""

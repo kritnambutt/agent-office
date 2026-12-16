@@ -18,6 +18,7 @@ import (
 
 	"github.com/coder/websocket"
 	"github.com/kritnambutt/agent-office/internal/auth"
+	"github.com/kritnambutt/agent-office/internal/code"
 	"github.com/kritnambutt/agent-office/internal/config"
 	"github.com/kritnambutt/agent-office/internal/httpapi"
 	"github.com/kritnambutt/agent-office/internal/protocol"
@@ -46,6 +47,9 @@ type Office struct {
 	// current is the commit the office was built from, for the upgrade state.
 	current *protocol.VersionInfo
 
+	// code is the language servers behind the office's code tools (code.go), for every floor.
+	code *code.Pool
+
 	// hooks is the loopback server the workers' hooks report to, at hookURL.
 	hooks   *http.Server
 	hookURL string
@@ -62,7 +66,7 @@ type Office struct {
 func New(h *httpapi.Office) *Office {
 	cfg := h.Cfg
 	ctx, stop := context.WithCancel(context.Background())
-	o := &Office{http: h, cfg: cfg, building: newBuilding(cfg.DataDir, cfg.ProjectsDir), chat: newChatLog(cfg.DataDir), current: appVersion(), stop: stop, done: ctx}
+	o := &Office{http: h, cfg: cfg, building: newBuilding(cfg.DataDir, cfg.ProjectsDir), chat: newChatLog(cfg.DataDir), current: appVersion(), stop: stop, done: ctx, code: code.NewPool()}
 	if cfg.Projects != "" {
 		if err := o.building.setProjectsDir(cfg.Projects, "the command line"); err != "" {
 			log.Printf("agent-office: --projects: %s", err)
@@ -116,6 +120,7 @@ func (o *Office) journals() []httpapi.Journal {
 // their terminal host for the next office (a restart); else they stop with it.
 func (o *Office) Close(keep bool) {
 	o.stop()
+	defer o.code.Close()
 	o.mu.Lock()
 	if o.floorsTimer != nil {
 		o.floorsTimer.Stop()

@@ -23,6 +23,7 @@ import (
 	"golang.org/x/term"
 
 	"github.com/kritnambutt/agent-office/internal/browser"
+	"github.com/kritnambutt/agent-office/internal/code"
 	"github.com/kritnambutt/agent-office/internal/config"
 	"github.com/kritnambutt/agent-office/internal/httpapi"
 	liveoffice "github.com/kritnambutt/agent-office/internal/office"
@@ -60,6 +61,9 @@ func main() {
 		case "squeeze":
 			// A command with its output cut down for an agent (internal/squeeze): workers' hooks use it.
 			os.Exit(squeeze.Main(args[1:], squeeze.IO{}))
+		case "office-code":
+			// The office's code tools, as an MCP server or from a worker's shell (internal/code).
+			os.Exit(code.Main(args[1:], os.Stdin, os.Stdout, os.Stderr, os.Getenv))
 		case "office-workers":
 			// The office's workers, from a worker's terminal or as an MCP server (internal/officeworkers).
 			os.Exit(officeworkers.Main(args[1:], officeworkers.IO{}))

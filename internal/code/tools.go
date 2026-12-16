@@ -420,7 +420,11 @@ func (t Tools) refs(ctx context.Context, r Request) (string, error) {
 		return a.Range.Start.Line - b.Range.Start.Line
 	})
 	var b strings.Builder
-	fmt.Fprintf(&b, "%d references to %s (%s)", len(locs), strings.Join(x.path, "/"), t.line(x))
+	plural := "s"
+	if len(locs) == 1 {
+		plural = ""
+	}
+	fmt.Fprintf(&b, "%d reference%s to %s (%s)", len(locs), plural, strings.Join(x.path, "/"), t.line(x))
 	texts := map[string][]string{}
 	for _, l := range locs {
 		f := uriPath(l.URI)
@@ -525,7 +529,7 @@ func (t Tools) rename(ctx context.Context, r Request) (string, error) {
 	for i, f := range files {
 		names[i] = t.rel(f)
 	}
-	return fmt.Sprintf("Renamed %s to %s: %d edits in %d files (%s).", strings.Join(x.path, "/"), r.NewName, n, len(files), strings.Join(names, ", ")), nil
+	return fmt.Sprintf("Renamed %s to %s: %d edits in %s (%s).", strings.Join(x.path, "/"), r.NewName, n, count(len(files), "file"), strings.Join(names, ", ")), nil
 }
 
 func (t Tools) replace(ctx context.Context, r Request) (string, error) {
@@ -555,6 +559,13 @@ func (t Tools) replace(ctx context.Context, r Request) (string, error) {
 		s.changed([]string{x.file})
 	}
 	return fmt.Sprintf("Replaced %s in %s (lines %d-%d, now %d lines).", strings.Join(x.path, "/"), t.rel(x.file), start+1, end+1, strings.Count(text, "\n")), nil
+}
+
+func count(n int, what string) string {
+	if n == 1 {
+		return "1 " + what
+	}
+	return fmt.Sprintf("%d %ss", n, what)
 }
 
 // lines is text's lines from..to (from 0), whole.

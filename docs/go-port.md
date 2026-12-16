@@ -34,6 +34,7 @@ matches it.
 | The guard (below): rules in `guard.json` checked before a worker's tool call runs, answered in each CLI's own terms | New in the Go office (`internal/guard`) |
 | Replay (below): `/api/replay` (the workers with a log, a page of one, and one followed live) and the page at `/replay` that scrubs back through a worker's log; its 💰 tab, what the workers spent per worker and model (`/api/spend`); its 🐝 tab, Antigravity's own swarms on this machine, read-only (`/api/agy-swarms`, `internal/agyswarm`) | New in the Go office (`internal/httpapi/routes_replay.go`, `src/client/replay.ts`). The Node office serves the page, which says it needs the Go one |
 | Squeeze (below): a worker's plain command that a filter covers runs through `squeeze`, which cuts its output down before the agent reads it and keeps the whole of it for `squeeze --full` | New in the Go office (`internal/squeeze`), with RTK's filters (Apache-2.0) |
+| The code tools (below): `outline`, `symbol`, `refs`, `diagnostics`, `rename` and `replace_symbol` through a language server, as the `office-code` MCP server for Claude Code, Codex and OpenCode and an `office-code` command on every worker's PATH, answered on `/office/code` | New in the Go office (`internal/code`, `internal/office/code.go`) |
 | Worktrees and pull requests, the board agents, meetings, the queue | Not yet: with the swarm and GitHub. Hiring with a worktree says so |
 | The floor's workers for the agents (below): `agent-office office-workers` on every worker's PATH, the same as an MCP server for Claude Code, Codex and OpenCode, and `/office/workers` on the hook server (list, hire, send home, tell) | Ported (`internal/officeworkers`, `internal/office/officeworkers.go`). Saying which pull request is a worker's (`/pr`) and sending home everyone whose work merged wait for GitHub; a hire gets no worktree until worktrees come |
 | Everything else: the board agents' routes on the hook server (`/office/queue`, `/office/project`), files, docs, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
@@ -619,6 +620,37 @@ Codex, agy and the rest aren't rewritten yet. A Claude Code permission rule writ
 command itself (`Bash(make:*)`) doesn't match `squeeze make`, so such a command is asked about; set
 `AGENT_OFFICE_SQUEEZE=off` on the office to turn the rewriting off.
 
+### The code tools
+
+`internal/code` lets an agent read and change code by symbol instead of reading whole files: the
+idea is Serena's, the code the office's own (Serena's tools are GPL; only its MIT language server
+layer was read for how each server is started). Six tools, each answer at most 20,000 characters
+unless `max_chars` says more (past it, the agent is told to narrow the question):
+
+| Tool | What it answers |
+|---|---|
+| `outline` | a file's symbols and their lines, without their code (`depth` 0 for the top level only; methods by default) |
+| `symbol` | where a symbol is, found by name path (`Server/Start`, `Cart/total`, a leading `/` for the top of a file) anywhere in the project or in one `file`, and its code with `body` |
+| `refs` | where a symbol is used, as `file:line:` and the line |
+| `diagnostics` | a file's errors and warnings |
+| `rename` | renames a symbol and every use of it, across the project |
+| `replace_symbol` | puts new text in place of a symbol's lines (as `symbol` with `body` shows them) |
+
+The language servers are the ones installed: gopls (on PATH or in Go's bin folder), TypeScript 7's
+own `tsc --lsp --stdio` when the project's (or PATH's) TypeScript is 7 or later, else
+`typescript-language-server` (pointed at the TypeScript beside it when the project has none), and
+basedpyright or pyright for Python. A tool says which to install when there's none. The office
+keeps one server per working folder and language (`code.Pool`), starts it when a tool first needs
+it, and stops it after 10 idle minutes; before each question it tells the server about files
+changed on disk (agents change them with their own tools), and before a project-wide one it waits
+for the server to finish loading.
+
+A worker reaches them through the hook server, as itself: `POST /office/code?worker=<id>` with its
+token, run on its own working folder (its worktree, when it has one). Claude Code, Codex and
+OpenCode get the `office-code` MCP server (`agent-office office-code mcp`) beside `agent-office`;
+any worker, Antigravity's too, has `office-code outline <file>`, `symbol <name path> [file]
+[--body]`, `refs <name path> [file]` and `diagnostics <file>` on its PATH.
+
 ## What comes next
 
 PR 2 started the Go module at the repo root with the command line, the config and signing in, and
@@ -633,5 +665,6 @@ which turns the providers' hooks into what the office shows, and the floor's wor
 `/office/project` come with the queue and swarms (step 11). Step 9 started with usage: what each
 worker spends, read off its transcript, and the office's ledger and budget, then the event log
 (`internal/events`), the guard (`internal/guard`), replay (`/replay`) and the spend
-panel, and a read-only view of Antigravity's own swarms. That ended step 9. Step 10 started with
-squeeze (cutting a command's output down for the agent); the office's code tools come next.
+panel, and a read-only view of Antigravity's own swarms. That ended step 9. Step 10 brought squeeze
+(cutting a command's output down for the agent) and the office's code tools; the next is step 11,
+the queue and swarms.

@@ -18,12 +18,19 @@ var mcpEnv = []string{"AGENT_OFFICE_HOOK_URL", "AGENT_OFFICE_WORKER_ID", "AGENT_
 
 func mcpArgs() []string { return []string{"office-workers", "mcp"} }
 
+// CodeMCPName is the second server, the office's code tools (`<Exe> office-code mcp`, internal/code):
+// Go's office only.
+const CodeMCPName = "office-code"
+
+func codeMCPArgs() []string { return []string{"office-code", "mcp"} }
+
 // writeClaudeMCPConfig writes Claude Code's --mcp-config file for the server and returns its path.
 // The same for every worker: each one's identity is in its environment, which Claude Code hands its
 // MCP servers.
 func writeClaudeMCPConfig(f Floor) string {
 	file := filepath.Join(f.DataDir, "agent-office-mcp.json")
-	config := obj("mcpServers", obj(MCPName, obj("type", "stdio", "command", f.Exe, "args", mcpArgs())))
+	config := obj("mcpServers", obj(MCPName, obj("type", "stdio", "command", f.Exe, "args", mcpArgs()),
+		CodeMCPName, obj("type", "stdio", "command", f.Exe, "args", codeMCPArgs())))
 	if writePrivate(file, jsonText(config, "  ")) != nil {
 		return ""
 	}
@@ -33,13 +40,23 @@ func writeClaudeMCPConfig(f Floor) string {
 // codexMCPArgs are Codex's -c overrides for the server, with the office's variables passed on to it.
 // TOML basic strings and arrays read JSON's.
 func codexMCPArgs(exe string) []string {
-	key := "mcp_servers." + MCPName
-	return []string{"-c", key + ".command=" + jsonText(exe, ""), "-c", key + ".args=" + jsonText(mcpArgs(), ""), "-c", key + ".env_vars=" + jsonText(mcpEnv, "")}
+	var out []string
+	for _, server := range []struct {
+		name string
+		args []string
+	}{{MCPName, mcpArgs()}, {CodeMCPName, codeMCPArgs()}} {
+		key := "mcp_servers." + server.name
+		out = append(out, "-c", key+".command="+jsonText(exe, ""), "-c", key+".args="+jsonText(server.args, ""), "-c", key+".env_vars="+jsonText(mcpEnv, ""))
+	}
+	return out
 }
 
 // openCodeMCP is OpenCode's `mcp` config entry for the server; OpenCode hands it its environment.
 func openCodeMCP(exe string) map[string]any {
-	return map[string]any{MCPName: obj("type", "local", "command", append([]string{exe}, mcpArgs()...), "enabled", true)}
+	return map[string]any{
+		MCPName:     obj("type", "local", "command", append([]string{exe}, mcpArgs()...), "enabled", true),
+		CodeMCPName: obj("type", "local", "command", append([]string{exe}, codeMCPArgs()...), "enabled", true),
+	}
 }
 
 // WriteOfficeCommands writes the office's commands into dataDir/bin, each running the office's own
@@ -52,6 +69,7 @@ func WriteOfficeCommands(dataDir, exe string) string {
 	}
 	scripts := map[string]string{
 		"office-workers": "# Agent Office's workers, for every worker (agent-office office-workers).\nexec " + shellJoin(exe, "office-workers"),
+		"office-code":    "# The office's code tools: a file's outline, a symbol, its uses (agent-office office-code).\nexec " + shellJoin(exe, "office-code"),
 		// The office's hooks run some commands through it to cut their output down (internal/squeeze).
 		"squeeze": "# A command with its output cut down to what an agent needs (agent-office squeeze).\nexec " + shellJoin(exe, "squeeze", "--store", filepath.Join(dataDir, "squeeze")),
 	}
