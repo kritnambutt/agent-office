@@ -1,0 +1,227 @@
+// agent-office is the office as one Go binary. It is being ported from the Node server a part at a
+// time (docs/go-port.md); until the port is done, `make start` runs the Node office and
+// `make start-go` this one, which so far signs people in and serves the client.
+package main
+
+import (
+	"context"
+	"crypto/tls"
+	"errors"
+	"fmt"
+	"log"
+	"net"
+	"net/http"
+	"os"
+	"os/exec"
+	"os/signal"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"syscall"
+	"time"
+
+	"golang.org/x/term"
+
+	"github.com/kritnambutt/agent-office/internal/browser"
+	"github.com/kritnambutt/agent-office/internal/config"
+	"github.com/kritnambutt/agent-office/internal/httpapi"
+	"github.com/kritnambutt/agent-office/internal/version"
+	"github.com/kritnambutt/agent-office/internal/web"
+)
+
+// notYet are the Node office's commands the Go one doesn't have yet.
+var notYet = map[string]string{
+	"prune":    "PR 7",
+	"accounts": "PR 9",
+	"setup":    "PR 4",
+	"tunnel":   "PR 12",
+}
+
+func main() {
+	log.SetFlags(0)
+	args := os.Args[1:]
+	if len(args) > 0 {
+		switch args[0] {
+		case "version", "--version":
+			fmt.Println("agent-office", version.Version)
+			return
+		}
+		if pr, ok := notYet[args[0]]; ok {
+			fmt.Fprintf(os.Stderr, "agent-office: `%s` isn't in the Go office yet (it comes in %s); run it with the Node office: node bin/agent-office.js %s\n", args[0], pr, strings.Join(args, " "))
+			os.Exit(2)
+		}
+	}
+	os.Exit(run(args))
+}
+
+func run(args []string) int {
+	cwd, _ := os.Getwd()
+	cfg, err := config.Load(args, config.OSEnv, cwd)
+	var exit *config.Exit
+	if errors.As(err, &exit) {
+		if exit.Code == 0 {
+			fmt.Print(exit.Out)
+		} else {
+			fmt.Fprint(os.Stderr, exit.Out)
+		}
+		return exit.Code
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "agent-office:", err)
+		return 1
+	}
+	if err := cfg.EnsureSelfSigned(); err != nil {
+		fmt.Fprintln(os.Stderr, "agent-office: --self-signed:", err)
+		return 1
+	}
+
+	public := web.Public()
+	if public == nil {
+		public, _ = httpapi.FindPublic(cwd)
+	}
+	if public == nil {
+		fmt.Fprintln(os.Stderr, "agent-office: client bundle not found (dist/public). Run `pnpm run build`, or build with `make build-go`.")
+		return 1
+	}
+	office := httpapi.New(cfg, public)
+	srv := &http.Server{Handler: office.Handler(), ReadHeaderTimeout: 30 * time.Second}
+	addr := net.JoinHostPort(cfg.Host, fmt.Sprint(cfg.Port))
+	ln, err := net.Listen("tcp", addr)
+	if err != nil {
+		if errors.Is(err, syscall.EADDRINUSE) {
+			fmt.Fprintf(os.Stderr, "agent-office: port %d is already in use (try --port)\n", cfg.Port)
+		} else {
+			fmt.Fprintln(os.Stderr, "agent-office:", err)
+		}
+		return 1
+	}
+	if cfg.TLS != nil {
+		pair, err := tls.X509KeyPair([]byte(cfg.TLS.Cert), []byte(cfg.TLS.Key))
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "agent-office: TLS:", err)
+			return 1
+		}
+		ln = tls.NewListener(ln, &tls.Config{Certificates: []tls.Certificate{pair}, MinVersion: tls.VersionTLS12})
+	}
+	go func() {
+		if err := srv.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Printf("agent-office: %v", err)
+		}
+	}()
+	banner(cfg, office)
+
+	sig := make(chan os.Signal, 2)
+	signal.Notify(sig, os.Interrupt, syscall.SIGTERM)
+	<-sig
+	fmt.Println("\n  closing the office…")
+	go func() {
+		<-sig
+		os.Exit(1)
+	}()
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	srv.Shutdown(ctx)
+	return 0
+}
+
+// interactive: started by someone at a terminal (and not in CI).
+func interactive() bool {
+	return term.IsTerminal(int(os.Stdout.Fd())) && term.IsTerminal(int(os.Stdin.Fd())) && os.Getenv("CI") == ""
+}
+
+func banner(cfg *config.Config, office *httpapi.Office) {
+	scheme := "http"
+	if cfg.TLS != nil {
+		scheme = "https"
+	}
+	everywhere := cfg.Host == "0.0.0.0" || cfg.Host == "::"
+	loopback := cfg.Host == "localhost" || cfg.Host == "::1" || strings.HasPrefix(cfg.Host, "127.")
+	hostname := cfg.Host
+	if everywhere || loopback {
+		hostname = "localhost"
+	}
+	here := fmt.Sprintf("%s://%s:%d", scheme, hostname, cfg.Port)
+	urls := []string{here}
+	if everywhere {
+		if addrs, err := net.InterfaceAddrs(); err == nil {
+			for _, a := range addrs {
+				if ip, ok := a.(*net.IPNet); ok && ip.IP.To4() != nil && !ip.IP.IsLoopback() {
+					urls = append(urls, fmt.Sprintf("%s://%s:%d", scheme, ip.IP, cfg.Port))
+				}
+			}
+		}
+	}
+	password := cfg.Password
+	switch {
+	case !office.Accounts.SharedPassword():
+		password = "off — everyone signs in with their own account (agent-office accounts)"
+	case !cfg.PasswordGenerated:
+		password = "(from --password / AGENT_OFFICE_PASSWORD)"
+	case cfg.ClaimToken != "" && !cfg.Claimed:
+		password = "shown exactly once to whoever opens the claim link (/claim?t=…)"
+	case cfg.Claimed || cfg.Password == "":
+		password = "(already claimed — never shown again; reset with --reset-password)"
+	}
+	signIn, opened := "", false
+	if interactive() && office.Accounts.SharedPassword() && cfg.ClaimToken == "" {
+		signIn = here + office.SignInLink()
+		if cfg.Open {
+			opened = browser.Open(signIn)
+		}
+	}
+	agent := resolveCommand(cfg.AgentCmd)
+	if agent == "" {
+		agent = cfg.AgentCmd + " (via login shell)"
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "\n  🏢  agent-office %s is open (Go preview)\n\n", version.Version)
+	b.WriteString("  This Go office signs people in and serves the client so far: the floors, workers and\n")
+	b.WriteString("  everything else still run on the Node office (make start). See docs/go-port.md.\n\n")
+	fmt.Fprintf(&b, "  %s", strings.Join(urls, "\n  "))
+	if loopback {
+		b.WriteString("\n  (only this computer can open it: --host 0.0.0.0 lets your network in)")
+	}
+	b.WriteString("\n")
+	if signIn != "" {
+		note := ""
+		if opened {
+			note = "opened in your browser; "
+		}
+		fmt.Fprintf(&b, "\n  sign in: %s\n           %sthe link works once\n", signIn, note)
+	}
+	fmt.Fprintf(&b, "\n  password: %s\n", password)
+	fmt.Fprintf(&b, "  default agent: %s\n", strings.Join(append([]string{agent}, cfg.AgentArgs...), " "))
+	if web.Public() == nil {
+		b.WriteString("  client: dist/public from disk (make build-go builds it in)\n")
+	}
+	if cfg.TLS == nil && !loopback {
+		b.WriteString("\n  tip: voice & screen share need https off localhost — use a reverse proxy or --self-signed\n")
+	}
+	fmt.Println(b.String())
+}
+
+// resolveCommand finds an agent CLI: on PATH, or failing that as a login shell finds it.
+func resolveCommand(cmd string) string {
+	if p, err := exec.LookPath(cmd); err == nil {
+		abs, _ := filepath.Abs(p)
+		return abs
+	}
+	if strings.ContainsAny(cmd, `/\`) || runtime.GOOS == "windows" {
+		return ""
+	}
+	shell := os.Getenv("SHELL")
+	if shell == "" {
+		shell = "/bin/sh"
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	out, err := exec.CommandContext(ctx, shell, "-l", "-i", "-c", "command -v '"+strings.ReplaceAll(cmd, "'", `'\''`)+"'").Output()
+	if err != nil {
+		return ""
+	}
+	lines := strings.Split(strings.TrimSpace(string(out)), "\n")
+	if found := lines[len(lines)-1]; strings.HasPrefix(found, "/") {
+		return found
+	}
+	return ""
+}

@@ -1,0 +1,60 @@
+// Package httpapi is the office's web server: its HTTP routes, the client bundle and signing in,
+// as src/server/http/ does it.
+package httpapi
+
+import (
+	"io/fs"
+	"net/http"
+	"path/filepath"
+
+	"github.com/kritnambutt/agent-office/internal/accounts"
+	"github.com/kritnambutt/agent-office/internal/auth"
+	"github.com/kritnambutt/agent-office/internal/config"
+)
+
+// Office is what the routes share. It grows a part at a time as the server is ported.
+type Office struct {
+	Cfg      *config.Config
+	Accounts *accounts.Accounts
+	Auth     *auth.Auth
+	// Public is the client bundle.
+	Public fs.FS
+	// OfficeName is what the office is called where it has no project of its own to go by.
+	OfficeName string
+}
+
+// New is an office for cfg, serving the client bundle public.
+func New(cfg *config.Config, public fs.FS) *Office {
+	acc := accounts.New(cfg.DataDir)
+	name := "the office"
+	if cfg.Project != "" {
+		name = filepath.Base(cfg.Project)
+	}
+	return &Office{Cfg: cfg, Accounts: acc, Auth: auth.New(cfg.Verifier, cfg.Salt, cfg.Secret, acc), Public: public, OfficeName: name}
+}
+
+// Handler answers every HTTP request the office takes.
+func (o *Office) Handler() http.Handler { return o.handler(Routes) }
+
+// SignInLink is a link (path and fragment) that signs one browser in, once.
+func (o *Office) SignInLink() string { return "/login#key=" + o.Auth.LinkKey() }
+
+// Me is who a browser is signed in as, for the client.
+type Me struct {
+	Account *MeAccount `json:"account,omitempty"`
+	Admin   bool       `json:"admin"`
+}
+
+// MeAccount is the account part of Me.
+type MeAccount struct {
+	Name string `json:"name"`
+	Role string `json:"role"`
+}
+
+// MeOf is who an account (or, with "", the shared password) is to the client.
+func (o *Office) MeOf(accountID string) Me {
+	if a := o.Accounts.Get(accountID); a != nil {
+		return Me{Account: &MeAccount{Name: a.Name, Role: a.Role}, Admin: a.Role == accounts.RoleAdmin}
+	}
+	return Me{Admin: accountID == ""}
+}

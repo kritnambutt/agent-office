@@ -1,0 +1,25 @@
+{
+  "password": "correct horse ✓ ม้า",
+  "config": {
+    "secret": "036a2f460c75d6dc7fdb7fa6dc954e25bf7d4e97b0f5049ed68eec644e96d521",
+    "salt": "8bbc0d6ad3c942b8c7d324f95732cfb0"
+  },
+  "accounts": {
+    "accounts": [
+      {
+        "id": "29d46acbc9b9013a",
+        "name": "Grace",
+        "role": "admin",
+        "hash": "e22a9c4a2d680c0e9ae3c55874f4da6224d70d6c0e1ad1590231b969afff89d2",
+        "salt": "646073cd3dbb5244df702e5689939401",
+        "createdAt": 1797432057308,
+        "createdBy": "Ada"
+      }
+    ],
+    "invites": []
+  },
+  "accountPassword": "grace-password",
+  "sharedCookie": "eyJleHAiOjQxMDI0NDQ4MDAwMDAsIm4iOiJkZjE0NTcwNGNjYTQ1OWI3In0.cwzkBIqi9F64tbJ_6HC4q-MI0h88RhlfYyi9aA_jHyU",
+  "accountCookie": "eyJleHAiOjQxMDI0NDQ4MDAwMDAsIm4iOiIzMDFjMzI4NDg3ZGY0NmVjIiwidSI6IjI5ZDQ2YWNiYzliOTAxM2EifQ.nmDXGrKZ-KASk8qfEkQwGMU4pVeXh0kr1A3KDaIoWwM",
+  "accountId": "29d46acbc9b9013a"
+}

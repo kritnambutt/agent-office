@@ -1,13 +1,45 @@
-# Moving the server to Go: what the spike decided
+# Moving the server to Go
 
 The office's server is going to move from Node.js (TypeScript) to Go: one `agent-office` binary that
 does everything the Node server does today, hooks and MCP servers included, and serves the same
-browser client, which stays TypeScript. This page records what the first step (PR 1, a spike) tried
-and decided before any of the server is ported. The code behind every number here is in
+browser client, which stays TypeScript. This page says how far the port has got and how to try it,
+then records what the first step (PR 1, a spike) tried and decided before any of the server was
+ported. The code behind every number here is in
 [`spike/go-port/`](../spike/go-port/README.md), so each one can be run again.
 
 Nothing here changes how the office runs today. The Node server stays the office until the Go one
 matches it.
+
+## Where the port is
+
+| Part | State |
+| --- | --- |
+| Command line: every flag and variable of [configuration.md](configuration.md), `--help`, `--reset-password`, `version` | Ported (`internal/config`) |
+| The data folder: `config.json` (password verifier, salt, secret, claim) and `accounts.json`, read and written the same way | Ported, so the Node and Go offices can run on the same folder |
+| Signing in: office password, accounts, invites, claim link, one-time sign-in links, rate limit, session cookies | Ported (`internal/auth`, `internal/accounts`, `internal/httpapi`). A cookie from either office works in the other |
+| Serving the client: pages, hashed assets, built into the binary with `go:embed` | Ported (`internal/web`) |
+| `--self-signed` TLS | Ported (same certificate files) |
+| Everything else: floors, workers, terminals, WebSocket, hooks, MCP servers, files, docs, models, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
+
+### Trying it
+
+With Go 1.26 installed:
+
+```sh
+make start-go ARGS="--port 4700"   # builds the client, then the binary into dist/go/agent-office, and starts it
+make check-go                      # gofmt, go vet and the Go tests
+```
+
+It opens the sign-in page and signs you in, and the office page loads, but it has no floors or
+workers yet, since the WebSocket isn't ported. Run it on a port of its own so it doesn't clash with
+the Node office. Go code lives in `cmd/agent-office` and `internal/`; `go test ./...` would also walk
+`node_modules`, so the Makefile names `./cmd/... ./internal/...`.
+
+Values the two servers must agree on (the help text, worker limit, weathers, agent providers) are
+generated from `src/shared` and `src/server/config.ts` into `internal/shared/shared_gen.go` by
+`node --import tsx scripts/gen-go-shared.ts`; `tests/go-shared.test.ts` fails when it's out of date.
+`internal/auth/testdata/node.json` holds a password hash and cookies made by the Node office
+(`scripts/go-auth-vectors.ts`), which the Go tests check it accepts.
 
 ## Decisions
 
@@ -155,7 +187,7 @@ These need CLIs and accounts the cloud machine doesn't have:
 
 ## What comes next
 
-PR 2 starts the Go module at the repo root (`cmd/agent-office`, `internal/...`) with `agent-office
-version` and the config. PR 3 moves `typegen` into the build and adds the contract tests, and PR 6
+PR 2 started the Go module at the repo root with the command line, the config and signing in (above).
+PR 3 moves `typegen` into the build and adds the contract tests, and PR 6
 brings in the emulator copy, its patches and these recordings as the PTY host's tests. The spike
 folder goes away once those have taken everything from it.
