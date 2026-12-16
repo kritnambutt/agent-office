@@ -21,6 +21,9 @@ type Floor struct {
 	Exe string
 	// DshProfile is the DSH profile a DeepSeek Harness worker boots (--dsh-profile).
 	DshProfile string
+	// MCP hands the agents that take one the office's MCP server, `<Exe> office-workers mcp`
+	// (mcp.go): only an office with a hook server for it to call has one.
+	MCP bool
 }
 
 // Launch is one run of a worker, for its adapter to turn into a command line.

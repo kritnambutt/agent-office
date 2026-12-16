@@ -19,7 +19,11 @@ import (
 // OpenCode: a plugin the office writes, loaded through OPENCODE_CONFIG_CONTENT, reports its
 // statuses and usage.
 
-type openCodeSetup struct{ Plugin string }
+type openCodeSetup struct {
+	Plugin string
+	// MCP is the office's MCP server, as its `mcp` config has it (mcp.go); nil for none.
+	MCP map[string]any
+}
 
 func withoutOpenCodeModel(args []string) []string {
 	var clean []string
@@ -137,7 +141,11 @@ var opencode = register(&Adapter{
 	Prepare: func(f Floor) any {
 		file := filepath.Join(f.DataDir, "agent-office-opencode.mjs")
 		_ = writePrivate(file, shared.OpenCodePlugin)
-		return openCodeSetup{Plugin: file}
+		s := openCodeSetup{Plugin: file}
+		if f.MCP {
+			s.MCP = openCodeMCP(f.Exe)
+		}
+		return s
 	},
 	Launch: func(l Launch) (Plan, error) {
 		s, _ := l.Setup.(openCodeSetup)
@@ -167,7 +175,7 @@ var opencode = register(&Adapter{
 			// Its effort, which OpenCode's terminal has no flag for: the plugin puts its first message on it.
 			env["AGENT_OFFICE_EFFORT"] = e
 			env["AGENT_OFFICE_MODEL"] = m
-			content, err := MergeOpenCodeConfig(env["OPENCODE_CONFIG_CONTENT"], fileURL(s.Plugin), nil)
+			content, err := MergeOpenCodeConfig(env["OPENCODE_CONFIG_CONTENT"], fileURL(s.Plugin), s.MCP)
 			if err != nil {
 				return err
 			}

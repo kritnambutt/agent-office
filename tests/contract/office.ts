@@ -69,7 +69,8 @@ function makeHome(): { home: string; office: string; agent: string } {
   writeFileSync(path.join(office, '.agent-office', 'floors.json'), JSON.stringify(floors, null, 2));
   // The agent a hired worker runs, as `claude` so it's the Claude provider: says it's ready, then
   // waits for input like an agent would. A line typed as `hook <event> <payload>` it posts to its
-  // provider's hook route, as its hooks would (the hooks scenario). Asked to name a task (-p, see
+  // provider's hook route, as its hooks would (the hooks scenario), and one typed as `ow <args>` it runs
+  // as `office-workers <args>`, the command the office puts on every worker's PATH (office-workers). Asked to name a task (-p, see
   // src/server/tasks.ts), it answers at once with a fixed name. Every other agent CLI gets the same
   // stand-in, ahead of any real one on PATH, so nothing a run does can reach a real agent.
   const bin = path.join(home, 'bin');
@@ -86,6 +87,9 @@ while IFS= read -r line; do
     "hook "*)
       rest=\${line#hook }
       curl -s -o /dev/null -X POST -H "Authorization: Bearer $AGENT_OFFICE_HOOK_TOKEN" --data-binary "\${rest#* }" "$AGENT_OFFICE_HOOK_URL/hooks/claude?worker=$AGENT_OFFICE_WORKER_ID&event=\${rest%% *}"
+      ;;
+    "ow "*)
+      eval "office-workers \${line#ow }" >/dev/null 2>&1
       ;;
   esac
 done

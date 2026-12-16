@@ -69,7 +69,11 @@ func writeClaudeSettings(f Floor) string {
 var claude = register(&Adapter{
 	ID: "claude",
 	Prepare: func(f Floor) any {
-		return claudeSetup{Settings: writeClaudeSettings(f)}
+		s := claudeSetup{Settings: writeClaudeSettings(f)}
+		if f.MCP {
+			s.MCP = writeClaudeMCPConfig(f)
+		}
+		return s
 	},
 	Launch: func(l Launch) (Plan, error) {
 		s, _ := l.Setup.(claudeSetup)

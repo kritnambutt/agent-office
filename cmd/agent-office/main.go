@@ -26,6 +26,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/config"
 	"github.com/kritnambutt/agent-office/internal/httpapi"
 	liveoffice "github.com/kritnambutt/agent-office/internal/office"
+	"github.com/kritnambutt/agent-office/internal/officeworkers"
 	"github.com/kritnambutt/agent-office/internal/providers"
 	"github.com/kritnambutt/agent-office/internal/pty"
 	"github.com/kritnambutt/agent-office/internal/version"
@@ -55,6 +56,9 @@ func main() {
 			// What an agent's hooks run to report to the office (internal/providers): not for people.
 			providers.RunHook(args[1:], os.Stdin, os.Stdout, os.Getenv)
 			return
+		case "office-workers":
+			// The office's workers, from a worker's terminal or as an MCP server (internal/officeworkers).
+			os.Exit(officeworkers.Main(args[1:], officeworkers.IO{}))
 		}
 		if pr, ok := notYet[args[0]]; ok {
 			fmt.Fprintf(os.Stderr, "agent-office: `%s` isn't in the Go office yet (it comes in %s); run it with the Node office: node bin/agent-office.js %s\n", args[0], pr, strings.Join(args, " "))

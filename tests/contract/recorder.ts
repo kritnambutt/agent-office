@@ -97,9 +97,11 @@ export class Session {
    * Runs one step: what `fn` does, then everything that comes of it until things go quiet. `mask`
    * names keys whose values the office draws at random in this step (where someone stepping out of
    * the elevator stands), which are masked wherever they are in it. With `until`, the step also
-   * waits for that to hold, for what takes a while to come (a worker's task being named).
+   * waits for that to hold, for what takes a while to come (a worker's task being named). `drop`
+   * leaves out of the record what comes when it comes (an unwatched terminal's screens, whose
+   * keyframes land when they land), though `until` still sees it.
    */
-  async step(name: string, fn: () => Promise<void> | void, opts: { mask?: string[]; settle?: number; until?: () => boolean } = {}): Promise<void> {
+  async step(name: string, fn: () => Promise<void> | void, opts: { mask?: string[]; settle?: number; until?: () => boolean; drop?: (m: Msg) => boolean } = {}): Promise<void> {
     const settle = opts.settle ?? QUIET_MS;
     this.norm.extra = new Set(opts.mask);
     for (const p of this.people.values()) p.got = [];
@@ -112,8 +114,8 @@ export class Session {
     if (!done()) throw new Error(`step "${name}" didn't settle in ${MAX_STEP_MS / 1000}s`);
     const step = this.current;
     for (const [who, p] of this.people) {
-      if (!p.got.length) continue;
-      const msgs = collapse(p.got).map((m) => this.norm.message(m));
+      if (!p.got.some((m) => !opts.drop?.(m))) continue;
+      const msgs = collapse(p.got.filter((m) => !opts.drop?.(m))).map((m) => this.norm.message(m));
       step.got[who] = msgs.sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1));
     }
     this.steps.push(step);

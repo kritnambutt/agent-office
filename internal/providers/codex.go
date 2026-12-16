@@ -8,7 +8,11 @@ import (
 // CodexEvents are Codex's lifecycle hooks the office listens to.
 var CodexEvents = []string{"SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "PermissionRequest", "Stop", "Interrupt", "SubagentStart", "SubagentStop"}
 
-type codexSetup struct{ Exe string }
+type codexSetup struct {
+	Exe string
+	// MCP: it gets the office's MCP server (mcp.go).
+	MCP bool
+}
 
 // codexHookArgs are the config overrides for all its lifecycle hooks. The command is a TOML basic
 // string (JSON's escapes are TOML's), so paths with spaces stay whole; the command is shell-quoted.
@@ -47,12 +51,15 @@ func codexModelArgs(args []string, model, effort string) []string {
 
 var codex = register(&Adapter{
 	ID:      "codex",
-	Prepare: func(f Floor) any { return codexSetup{Exe: f.Exe} },
+	Prepare: func(f Floor) any { return codexSetup{Exe: f.Exe, MCP: f.MCP} },
 	Launch: func(l Launch) (Plan, error) {
 		s, _ := l.Setup.(codexSetup)
 		// Resumed too: Codex resumes on whatever its config says now, not the model the session ran on.
 		args := codexModelArgs(l.Args, model(l.Info), effort(l.Info))
 		args = append(args, codexHookArgs(s.Exe)...)
+		if s.MCP {
+			args = append(args, codexMCPArgs(s.Exe)...)
+		}
 		args = append(args, "--no-alt-screen")
 		if l.Resume != "" {
 			args = append(args, "resume", l.Resume)

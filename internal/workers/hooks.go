@@ -127,3 +127,25 @@ func (h workerHandle) NotePr(any, string) {}
 
 // ScheduleScan: its usage is read from its transcript once that's ported (step 9).
 func (h workerHandle) ScheduleScan() {}
+
+// Authenticate is the worker a call to the office's routes comes from: a running one, with its
+// own hook token (src/server/workers/manager.ts authenticate).
+func (m *Manager) Authenticate(id, token string) (protocol.WorkerInfo, bool) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	w := m.workers[id]
+	if w == nil || !isRunning(w) || token == "" || subtle.ConstantTimeCompare([]byte(token), []byte(w.hookToken)) != 1 {
+		return protocol.WorkerInfo{}, false
+	}
+	return copyInfo(w.info), true
+}
+
+// FreeSeat is the next free desk or bean bag on the floor as it's built out (nextFreeSeat).
+func (m *Manager) FreeSeat() (Seat, bool) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return NextFreeSeat(m.deskOccupied, m.o.Wing())
+}
+
+// DefaultProvider is the provider a worker hired without one runs.
+func (m *Manager) DefaultProvider() string { return m.o.DefaultProvider }

@@ -136,6 +136,8 @@ type Manager struct {
 	events *queue
 	// What each provider set up on this floor (providers.Adapter.Prepare).
 	setups map[string]any
+	// Where the office's commands are (office-workers), for the workers' PATH; "" for none.
+	officeBin string
 }
 
 // New opens a floor's workers, with those saved in workers.json back at their desks, offline until
@@ -157,8 +159,12 @@ func New(o Options) *Manager {
 	m.setups = map[string]any{}
 	for _, a := range providers.All() {
 		if a.Prepare != nil {
-			m.setups[a.ID] = a.Prepare(providers.Floor{DataDir: o.DataDir, Exe: o.Exe, DshProfile: o.DshProfile})
+			// The office's MCP server and commands call its hook server: none, no MCP server.
+			m.setups[a.ID] = a.Prepare(providers.Floor{DataDir: o.DataDir, Exe: o.Exe, DshProfile: o.DshProfile, MCP: o.HookURL != ""})
 		}
+	}
+	if o.HookURL != "" {
+		m.officeBin = providers.WriteOfficeCommands(o.DataDir, o.Exe)
 	}
 	m.host = o.Host
 	if m.host == nil {
@@ -779,6 +785,10 @@ func (m *Manager) launch(w *worker, prompt, resumeSession string) {
 	env["AGENT_OFFICE_WORKER_ID"], env["AGENT_OFFICE_HOOK_URL"], env["AGENT_OFFICE_HOOK_TOKEN"] = info.Id, m.o.HookURL, w.hookToken
 	for k, v := range plan.Env {
 		env[k] = v
+	}
+	// Whichever agent it runs, a worker reaches the office's workers with office-workers.
+	if m.officeBin != "" {
+		env["PATH"] = strings.Join(slices.DeleteFunc([]string{m.officeBin, env["PATH"]}, func(s string) bool { return s == "" }), string(os.PathListSeparator))
 	}
 	if a != nil && a.Transport == "acp" {
 		// No terminal, and no command line for prompts or resuming: the office holds an ACP

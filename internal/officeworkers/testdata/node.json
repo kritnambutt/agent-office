@@ -1,0 +1,1405 @@
+{
+ "parse": [
+  {
+   "argv": [],
+   "result": {
+    "ok": {
+     "cmd": "help"
+    }
+   }
+  },
+  {
+   "argv": [
+    "help"
+   ],
+   "result": {
+    "ok": {
+     "cmd": "help"
+    }
+   }
+  },
+  {
+   "argv": [
+    "list",
+    "--help"
+   ],
+   "result": {
+    "ok": {
+     "cmd": "help"
+    }
+   }
+  },
+  {
+   "argv": [
+    "mcp"
+   ],
+   "result": {
+    "ok": {
+     "cmd": "mcp"
+    }
+   }
+  },
+  {
+   "argv": [
+    "mcp",
+    "x"
+   ],
+   "result": {
+    "error": "mcp takes no arguments (got x)",
+    "usage": true
+   }
+  },
+  {
+   "argv": [
+    "list"
+   ],
+   "result": {
+    "ok": {
+     "cmd": "list",
+     "json": false
+    }
+   }
+  },
+  {
+   "argv": [
+    "ls",
+    "--json"
+   ],
+   "result": {
+    "ok": {
+     "cmd": "list",
+     "json": true
+    }
+   }
+  },
+  {
+   "argv": [
+    "list",
+    "x"
+   ],
+   "result": {
+    "error": "list takes no arguments (got x)",
+    "usage": true
+   }
+  },
+  {
+   "argv": [
+    "list",
+    "-x"
+   ],
+   "result": {
+    "error": "Unknown option: -x",
+    "usage": true
+   }
+  },
+  {
+   "argv": [
+    "home"
+   ],
+   "result": {
+    "error": "Say who goes home: their names or ids, or --merged for everyone whose pull request merged",
+    "usage": true
+   }
+  },
+  {
+   "argv": [
+    "home",
+    "Mochi",
+    "w-2"
+   ],
+   "result": {
+    "ok": {
+     "cmd": "home",
+     "workers": [
+      "Mochi",
+      "w-2"
+     ],
+     "merged": false,
+     "json": false
+    }
+   }
+  },
+  {
+   "argv": [
+    "send-home",
+    "--merged",
+    "--cleanup=keep"
+   ],
+   "result": {
+    "ok": {
+     "cmd": "home",
+     "workers": [],
+     "merged": true,
+     "cleanup": "keep",
+     "json": false
+    }
+   }
+  },
+  {
+   "argv": [
+    "home",
+    "Mochi",
+    "--merged"
+   ],
+   "result": {
+    "error": "Give names or --merged, not both",
+    "usage": true
+   }
+  },
+  {
+   "argv": [
+    "home",
+    "Mochi",
+    "--cleanup",
+    "nope"
+   ],
+   "result": {
+    "error": "--cleanup is one of auto, keep, worktree, all",
+    "usage": true
+   }
+  },
+  {
+   "argv": [
+    "home",
+    "Mochi",
+    "--cleanup"
+   ],
+   "result": {
+    "error": "--cleanup needs a value",
+    "usage": true
+   }
+  },
+  {
+   "argv": [
+    "home",
+    "--merged=yes"
+   ],
+   "result": {
+    "error": "--merged takes no value",
+    "usage": true
+   }
+  },
+  {
+   "argv": [
+    "home",
+    "Mochi",
+    "--json"
+   ],
+   "result": {
+    "ok": {
+     "cmd": "home",
+     "workers": [
+      "Mochi"
+     ],
+     "merged": false,
+     "json": true
+    }
+   }
+  },
+  {
+   "argv": [
+    "tell",
+    "Mochi"
+   ],
+   "result": {
+    "ok": {
+     "cmd": "tell",
+     "worker": "Mochi"
+    }
+   }
+  },
+  {
+   "argv": [
+    "tell",
+    "Mochi",
+    "--prompt",
+    "go on"
+   ],
+   "result": {
+    "ok": {
+     "cmd": "tell",
+     "worker": "Mochi",
+     "prompt": "go on"
+    }
+   }
+  },
+  {
+   "argv": [
+    "tell"
+   ],
+   "result": {
+    "error": "tell takes one worker, its name or id, with the prompt on stdin or --prompt \"…\"",
+    "usage": true
+   }
+  },
+  {
+   "argv": [
+    "tell",
+    "a",
+    "b"
+   ],
+   "result": {
+    "error": "tell takes one worker, its name or id, with the prompt on stdin or --prompt \"…\"",
+    "usage": true
+   }
+  },
+  {
+   "argv": [
+    "pr",
+    "12"
+   ],
+   "result": {
+    "ok": {
+     "cmd": "pr",
+     "pr": "12",
+     "json": false
+    }
+   }
+  },
+  {
+   "argv": [
+    "link-pr",
+    "https://github.com/a/b/pull/3",
+    "--worker",
+    " Mochi "
+   ],
+   "result": {
+    "ok": {
+     "cmd": "pr",
+     "pr": "https://github.com/a/b/pull/3",
+     "worker": "Mochi",
+     "json": false
+    }
+   }
+  },
+  {
+   "argv": [
+    "pr",
+    "--none"
+   ],
+   "result": {
+    "ok": {
+     "cmd": "pr",
+     "unlink": true,
+     "json": false
+    }
+   }
+  },
+  {
+   "argv": [
+    "pr",
+    "--none",
+    "4"
+   ],
+   "result": {
+    "error": "pr takes one pull request, its number or URL, or --none to take it off (with --worker <name|id> when the worker isn't you)",
+    "usage": true
+   }
+  },
+  {
+   "argv": [
+    "pr"
+   ],
+   "result": {
+    "error": "pr takes one pull request, its number or URL, or --none to take it off (with --worker <name|id> when the worker isn't you)",
+    "usage": true
+   }
+  },
+  {
+   "argv": [
+    "pr",
+    "12",
+    "--json"
+   ],
+   "result": {
+    "ok": {
+     "cmd": "pr",
+     "pr": "12",
+     "json": true
+    }
+   }
+  },
+  {
+   "argv": [
+    "hire"
+   ],
+   "result": {
+    "ok": {
+     "cmd": "hire",
+     "json": false
+    }
+   }
+  },
+  {
+   "argv": [
+    "hire",
+    "--prompt=Fix it",
+    "--provider",
+    " codex ",
+    "--model",
+    "gpt-5.5",
+    "--effort",
+    "high",
+    "--desk",
+    "desk-3",
+    "--issue",
+    "#12",
+    "--no-worktree",
+    "--json"
+   ],
+   "result": {
+    "ok": {
+     "cmd": "hire",
+     "json": true,
+     "prompt": "Fix it",
+     "provider": "codex",
+     "model": "gpt-5.5",
+     "desk": "desk-3",
+     "worktree": false,
+     "effort": "high",
+     "issue": 12
+    }
+   }
+  },
+  {
+   "argv": [
+    "hire",
+    "--effort",
+    "huge"
+   ],
+   "result": {
+    "error": "--effort is one of low, medium, high, xhigh, max",
+    "usage": true
+   }
+  },
+  {
+   "argv": [
+    "hire",
+    "--issue",
+    "x"
+   ],
+   "result": {
+    "error": "--issue takes an issue number, e.g. --issue 12 (got x)",
+    "usage": true
+   }
+  },
+  {
+   "argv": [
+    "hire",
+    "--issue",
+    "0"
+   ],
+   "result": {
+    "error": "--issue takes an issue number, e.g. --issue 12 (got 0)",
+    "usage": true
+   }
+  },
+  {
+   "argv": [
+    "hire",
+    "words"
+   ],
+   "result": {
+    "error": "Unexpected argument: words (give the task on stdin or with --prompt)",
+    "usage": true
+   }
+  },
+  {
+   "argv": [
+    "hire",
+    "--no-worktree=1"
+   ],
+   "result": {
+    "error": "--no-worktree takes no value",
+    "usage": true
+   }
+  },
+  {
+   "argv": [
+    "nope"
+   ],
+   "result": {
+    "error": "Unknown command: nope",
+    "usage": true
+   }
+  }
+ ],
+ "env": [
+  {
+   "env": {
+    "AGENT_OFFICE_HOOK_URL": "http://127.0.0.1:4100/",
+    "AGENT_OFFICE_WORKER_ID": "w-me",
+    "AGENT_OFFICE_HOOK_TOKEN": "tok"
+   },
+   "result": {
+    "ok": {
+     "url": "http://127.0.0.1:4100",
+     "worker": "w-me",
+     "token": "tok"
+    }
+   }
+  },
+  {
+   "env": {},
+   "result": {
+    "error": "AGENT_OFFICE_HOOK_URL, AGENT_OFFICE_WORKER_ID, AGENT_OFFICE_HOOK_TOKEN aren't set. office-workers only works inside Agent Office, from a worker's terminal.",
+    "usage": false
+   }
+  },
+  {
+   "env": {
+    "AGENT_OFFICE_HOOK_URL": "http://x//",
+    "AGENT_OFFICE_WORKER_ID": "w",
+    "AGENT_OFFICE_HOOK_TOKEN": ""
+   },
+   "result": {
+    "error": "AGENT_OFFICE_HOOK_TOKEN isn't set. office-workers only works inside Agent Office, from a worker's terminal.",
+    "usage": false
+   }
+  }
+ ],
+ "requests": [
+  {
+   "what": "list",
+   "body": null,
+   "request": {
+    "method": "GET",
+    "url": "http://127.0.0.1:4100/office/workers?worker=w-me",
+    "headers": {
+     "authorization": "Bearer tok"
+    },
+    "timeout": 15000
+   }
+  },
+  {
+   "what": "hire",
+   "body": {
+    "a": 1
+   },
+   "request": {
+    "method": "POST",
+    "url": "http://127.0.0.1:4100/office/workers?worker=w-me",
+    "headers": {
+     "authorization": "Bearer tok",
+     "content-type": "application/json"
+    },
+    "body": "{\"a\":1}",
+    "timeout": 90000
+   }
+  },
+  {
+   "what": "home",
+   "body": {
+    "a": 1
+   },
+   "request": {
+    "method": "POST",
+    "url": "http://127.0.0.1:4100/office/workers/home?worker=w-me",
+    "headers": {
+     "authorization": "Bearer tok",
+     "content-type": "application/json"
+    },
+    "body": "{\"a\":1}",
+    "timeout": 300000
+   }
+  },
+  {
+   "what": "tell",
+   "body": {
+    "a": 1
+   },
+   "request": {
+    "method": "POST",
+    "url": "http://127.0.0.1:4100/office/workers/tell?worker=w-me",
+    "headers": {
+     "authorization": "Bearer tok",
+     "content-type": "application/json"
+    },
+    "body": "{\"a\":1}",
+    "timeout": 15000
+   }
+  },
+  {
+   "what": "pr",
+   "body": {
+    "a": 1
+   },
+   "request": {
+    "method": "POST",
+    "url": "http://127.0.0.1:4100/office/workers/pr?worker=w-me",
+    "headers": {
+     "authorization": "Bearer tok",
+     "content-type": "application/json"
+    },
+    "body": "{\"a\":1}",
+    "timeout": 45000
+   }
+  }
+ ],
+ "refusals": [
+  {
+   "status": 401,
+   "body": {},
+   "text": "The office didn't accept this worker's token (401). Is this a worker's terminal that's still running?"
+  },
+  {
+   "status": 401,
+   "body": {
+    "error": "no"
+   },
+   "text": "The office didn't accept this worker's token (401): no. Is this a worker's terminal that's still running?"
+  },
+  {
+   "status": 404,
+   "body": {},
+   "text": "The office doesn't know office-workers (404): it's running an older Agent Office than this command. Restart or upgrade it."
+  },
+  {
+   "status": 404,
+   "body": {
+    "error": "No such worker"
+   },
+   "text": "No such worker"
+  },
+  {
+   "status": 405,
+   "body": {},
+   "text": "The office doesn't know this one yet (405): it's running an older Agent Office than this command. Restart or upgrade it."
+  },
+  {
+   "status": 400,
+   "body": {
+    "error": "Bad"
+   },
+   "text": "Bad"
+  },
+  {
+   "status": 500,
+   "body": {},
+   "text": "The office said no (500)."
+  },
+  {
+   "status": 400,
+   "body": {
+    "error": 3
+   },
+   "text": "The office said no (400)."
+  }
+ ],
+ "rows": [
+  {
+   "row": {
+    "id": "w-1",
+    "name": "Mochi",
+    "kind": "agent",
+    "provider": "claude",
+    "desk": "Desk 1",
+    "status": "working",
+    "hiredBy": "ada",
+    "hiredAt": "2023-11-14T22:13:20.000Z",
+    "merged": false
+   },
+   "text": "w-1  Mochi (claude) · working · Desk 1"
+  },
+  {
+   "row": {
+    "id": "w-1",
+    "name": "Mochi",
+    "kind": "agent",
+    "provider": "claude",
+    "desk": "Desk 1",
+    "status": "working",
+    "hiredBy": "ada",
+    "hiredAt": "2023-11-14T22:13:20.000Z",
+    "merged": false,
+    "you": true,
+    "board": "PR agent",
+    "meeting": true,
+    "task": "Fix: the login",
+    "worktree": {
+     "path": ".agent-office/worktrees/x",
+     "branch": "office/x"
+    },
+    "pr": {
+     "number": 12,
+     "state": "open",
+     "title": "Fix login"
+    },
+    "viewers": [
+     "ada",
+     "bo"
+    ]
+   },
+   "text": "w-1  Mochi (you, PR agent, meeting, claude) · working · Desk 1 · branch office/x · PR #12 open “Fix login” · watched by ada, bo · Fix: the login"
+  },
+  {
+   "row": {
+    "id": "w-1",
+    "name": "Mochi",
+    "kind": "shell",
+    "desk": "Desk 1",
+    "status": "working",
+    "hiredBy": "ada",
+    "hiredAt": "2023-11-14T22:13:20.000Z",
+    "merged": true,
+    "worktree": {
+     "path": "p",
+     "branch": "b",
+     "deleted": true
+    },
+    "repos": [
+     {
+      "name": "beta",
+      "branch": "b"
+     }
+    ],
+    "pr": {
+     "number": 3,
+     "state": "merged"
+    },
+    "staying": "still working"
+   },
+   "text": "w-1  Mochi (shell) · working · Desk 1 · branch b, worktree deleted: rebuild it at its desk · also in beta · PR #3 merged · landed, staying: still working"
+  },
+  {
+   "row": {
+    "id": "w-1",
+    "name": "Mochi",
+    "kind": "agent",
+    "provider": "claude",
+    "desk": "Desk 1",
+    "status": "working",
+    "hiredBy": "ada",
+    "hiredAt": "2023-11-14T22:13:20.000Z",
+    "merged": true,
+    "pr": {
+     "number": 3,
+     "state": "merged"
+    }
+   },
+   "text": "w-1  Mochi (claude) · working · Desk 1 · PR #3 merged · landed: free to go home"
+  },
+  {
+   "row": {
+    "id": "w-1",
+    "name": "Mochi",
+    "kind": "agent",
+    "provider": "claude",
+    "desk": "Desk 1",
+    "status": "done",
+    "hiredBy": "ada",
+    "hiredAt": "2023-11-14T22:13:20.000Z",
+    "merged": false,
+    "viewers": [
+     "ada"
+    ]
+   },
+   "text": "w-1  Mochi (claude) · done · Desk 1 · watched by ada"
+  }
+ ],
+ "views": [
+  {
+   "view": {},
+   "text": "0 workers on this floor · no desk free · go home once merged is off"
+  },
+  {
+   "view": {
+    "floor": {
+     "id": "alpha",
+     "name": "alpha"
+    },
+    "freeDesk": "desk-2",
+    "workers": []
+   },
+   "text": "0 workers on alpha · go home once merged is off"
+  },
+  {
+   "view": {
+    "floor": {
+     "id": "alpha",
+     "name": "alpha",
+     "repo": "a/b"
+    },
+    "freeDesk": null,
+    "hiringPaused": "Over budget",
+    "leaveOnMerge": true,
+    "workers": [
+     {
+      "id": "w-1",
+      "name": "Mochi",
+      "kind": "agent",
+      "provider": "claude",
+      "desk": "Desk 1",
+      "status": "working",
+      "hiredBy": "ada",
+      "hiredAt": "2023-11-14T22:13:20.000Z",
+      "merged": false
+     },
+     {
+      "id": "w-1",
+      "name": "Mochi",
+      "kind": "agent",
+      "provider": "claude",
+      "desk": "Desk 1",
+      "status": "working",
+      "hiredBy": "ada",
+      "hiredAt": "2023-11-14T22:13:20.000Z",
+      "merged": false,
+      "you": true,
+      "board": "PR agent",
+      "meeting": true,
+      "task": "Fix: the login",
+      "worktree": {
+       "path": ".agent-office/worktrees/x",
+       "branch": "office/x"
+      },
+      "pr": {
+       "number": 12,
+       "state": "open",
+       "title": "Fix login"
+      },
+      "viewers": [
+       "ada",
+       "bo"
+      ]
+     },
+     {
+      "id": "w-1",
+      "name": "Mochi",
+      "kind": "shell",
+      "desk": "Desk 1",
+      "status": "working",
+      "hiredBy": "ada",
+      "hiredAt": "2023-11-14T22:13:20.000Z",
+      "merged": true,
+      "worktree": {
+       "path": "p",
+       "branch": "b",
+       "deleted": true
+      },
+      "repos": [
+       {
+        "name": "beta",
+        "branch": "b"
+       }
+      ],
+      "pr": {
+       "number": 3,
+       "state": "merged"
+      },
+      "staying": "still working"
+     },
+     {
+      "id": "w-1",
+      "name": "Mochi",
+      "kind": "agent",
+      "provider": "claude",
+      "desk": "Desk 1",
+      "status": "working",
+      "hiredBy": "ada",
+      "hiredAt": "2023-11-14T22:13:20.000Z",
+      "merged": true,
+      "pr": {
+       "number": 3,
+       "state": "merged"
+      }
+     },
+     {
+      "id": "w-1",
+      "name": "Mochi",
+      "kind": "agent",
+      "provider": "claude",
+      "desk": "Desk 1",
+      "status": "done",
+      "hiredBy": "ada",
+      "hiredAt": "2023-11-14T22:13:20.000Z",
+      "merged": false,
+      "viewers": [
+       "ada"
+      ]
+     }
+    ]
+   },
+   "text": "5 workers on alpha (a/b) · no desk free · hiring paused: Over budget · go home once merged is on\nw-1  Mochi (claude) · working · Desk 1\nw-1  Mochi (you, PR agent, meeting, claude) · working · Desk 1 · branch office/x · PR #12 open “Fix login” · watched by ada, bo · Fix: the login\nw-1  Mochi (shell) · working · Desk 1 · branch b, worktree deleted: rebuild it at its desk · also in beta · PR #3 merged · landed, staying: still working\nw-1  Mochi (claude) · working · Desk 1 · PR #3 merged · landed: free to go home\nw-1  Mochi (claude) · done · Desk 1 · watched by ada"
+  },
+  {
+   "view": {
+    "floor": {
+     "id": "alpha",
+     "name": "alpha"
+    },
+    "freeDesk": "desk-1",
+    "workers": [
+     {
+      "id": "w-1",
+      "name": "Mochi",
+      "kind": "agent",
+      "provider": "claude",
+      "desk": "Desk 1",
+      "status": "working",
+      "hiredBy": "ada",
+      "hiredAt": "2023-11-14T22:13:20.000Z",
+      "merged": false
+     }
+    ]
+   },
+   "text": "1 worker on alpha · go home once merged is off\nw-1  Mochi (claude) · working · Desk 1"
+  }
+ ],
+ "homes": [
+  {
+   "answer": {},
+   "merged": false,
+   "text": "Nobody went home."
+  },
+  {
+   "answer": {
+    "results": []
+   },
+   "merged": true,
+   "text": "Nobody's pull request has merged: nobody to send home."
+  },
+  {
+   "answer": {
+    "results": [
+     {
+      "worker": "Mochi",
+      "skipped": "still working"
+     },
+     {
+      "worker": "Bo",
+      "error": "No worker"
+     },
+     {
+      "worker": "Cy",
+      "went": true
+     },
+     {
+      "worker": "Di",
+      "went": true,
+      "note": "kept its branch",
+      "error": "git said no"
+     }
+    ]
+   },
+   "merged": false,
+   "text": "– Mochi stayed: still working\n✗ Bo: No worker\n✓ Cy went home\n✓ Di went home — kept its branch — git said no"
+  }
+ ],
+ "linked": [
+  {
+   "answer": {
+    "worker": {
+     "name": "Mochi"
+    }
+   },
+   "text": "Mochi has no pull request now."
+  },
+  {
+   "answer": {
+    "worker": {
+     "name": "Mochi",
+     "pr": {
+      "number": 4,
+      "state": "open",
+      "title": "T"
+     }
+    }
+   },
+   "text": "Mochi: PR #4 open “T”"
+  },
+  {
+   "answer": {
+    "worker": {
+     "name": "Mochi",
+     "pr": {
+      "number": 4,
+      "state": "merged"
+     },
+     "merged": true
+    }
+   },
+   "text": "Mochi: PR #4 merged · landed: free to go home"
+  },
+  {
+   "answer": {
+    "worker": {
+     "name": "Mochi",
+     "pr": {
+      "number": 4,
+      "state": "merged"
+     },
+     "merged": true,
+     "staying": "a board agent"
+    }
+   },
+   "text": "Mochi: PR #4 merged · landed, staying: a board agent"
+  },
+  {
+   "answer": {},
+   "text": "undefined has no pull request now."
+  }
+ ],
+ "tools": "[{\"name\":\"list_workers\",\"title\":\"List workers\",\"description\":\"Lists the coding agents (the office's workers) at the desks on this Agent Office floor, and shells: each one's id, name, status, desk, task, git worktree branch and pull request (pr; a worker that opened one the office does not show here needs link_pr). merged: true means a pull request of its merged and none is open: its work landed and it can go home. staying says why the office would not send it home by itself yet (still working, someone has its terminal open, a board agent...). worktree.deleted: true means its folder was deleted outside the office, so it cannot start until a person rebuilds it at its desk. you: true is you.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}},{\"name\":\"hire_worker\",\"title\":\"Hire a worker\",\"description\":\"Hires a new coding agent (a worker) at a free desk in Agent Office to do a task. It starts right away, in its own git worktree on a fresh branch unless worktree is false, and knows nothing but the prompt: make it complete (what to change and where, how to check it, and to open a pull request).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"prompt\":{\"type\":\"string\",\"description\":\"The task, complete on its own.\"},\"provider\":{\"type\":\"string\",\"description\":\"Which agent runs it (claude, codex, opencode...; list_workers' providers). Default: the office's.\"},\"model\":{\"type\":\"string\",\"description\":\"A model for it, instead of the provider's default.\"},\"effort\":{\"type\":\"string\",\"enum\":[\"low\",\"medium\",\"high\",\"xhigh\",\"max\"],\"description\":\"Reasoning effort, for agents that take one.\"},\"worktree\":{\"type\":\"boolean\",\"description\":\"Its own git worktree and branch (default true in a git checkout).\"},\"desk\":{\"type\":\"string\",\"description\":\"A desk or bean bag id (desk-3). Default: the next free one.\"},\"issue\":{\"type\":\"integer\",\"minimum\":1,\"description\":\"The GitHub issue it works on, assigned when it starts.\"}},\"required\":[\"prompt\"],\"additionalProperties\":false},\"annotations\":{\"destructiveHint\":false,\"openWorldHint\":false}},{\"name\":\"send_home\",\"title\":\"Send workers home\",\"description\":\"Sends agents (the office's workers) home: each one stops and leaves its desk. With cleanup auto (the default) its git worktree and branch are deleted too, unless they hold work that isn't on GitHub (uncommitted changes, or commits no remote has; what a merged pull request delivered counts as on GitHub): then they are kept and the result says why. Name the workers, or pass merged: true for everyone whose pull request merged, is at rest and has nobody watching (the office's go-home-once-merged rule); the result lists who stayed and why. cleanup keep keeps the worktree and branch, worktree deletes just the worktree, and all deletes both even when that loses work: use all only when the user asked for it. A worktree kept this way stays after its worker has gone (git worktree remove and git branch -D delete it, if the user wants that work thrown away). You cannot send yourself home. A worker is named by its name (e.g. \\\"Mochi\\\") or its id, as list_workers shows them.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"workers\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"The workers to send home, by name or id.\"},\"merged\":{\"type\":\"boolean\",\"description\":\"Everyone whose pull request merged, instead of naming them.\"},\"cleanup\":{\"type\":\"string\",\"enum\":[\"auto\",\"keep\",\"worktree\",\"all\"],\"description\":\"What becomes of their worktrees and branches (default auto).\"}},\"additionalProperties\":false},\"annotations\":{\"destructiveHint\":true,\"idempotentHint\":false,\"openWorldHint\":false}},{\"name\":\"tell_worker\",\"title\":\"Tell a worker\",\"description\":\"Types a message into another agent's (worker's) terminal as its next prompt; one that stopped starts again with it. A worker is named by its name (e.g. \\\"Mochi\\\") or its id, as list_workers shows them.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"worker\":{\"type\":\"string\",\"description\":\"The worker, by name or id.\"},\"prompt\":{\"type\":\"string\",\"description\":\"What to tell it.\"}},\"required\":[\"worker\",\"prompt\"],\"additionalProperties\":false},\"annotations\":{\"destructiveHint\":false,\"openWorldHint\":false}},{\"name\":\"link_pr\",\"title\":\"Say which pull request is a worker's\",\"description\":\"Says which pull request is a worker's, so its desk and list_workers show where its work stands (open, or merged: free to go home) instead of only ready or done. The office knows a pull request by itself when it was opened from the desk, from the branch the office gave the worker, by a queue task, or by a Claude Code worker running gh pr create. Use this for the others: a worker in the main checkout that pushed a branch of its own, or an agent whose pull request list_workers does not show. Match a worker to its pull request by what it was asked to do (its task, the issue it names) and gh pr list, and leave out one you can't match. The pull request must be open, or merged recently, in this floor's repository. With go home once merged on (leaveOnMerge), a worker whose linked pull request merged is sent home. unlink: true takes a wrong one off again. worker defaults to you. A worker is named by its name (e.g. \\\"Mochi\\\") or its id, as list_workers shows them.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"pr\":{\"type\":\"integer\",\"minimum\":1,\"description\":\"The pull request's number.\"},\"worker\":{\"type\":\"string\",\"description\":\"Whose it is, by name or id. Default: you.\"},\"unlink\":{\"type\":\"boolean\",\"description\":\"Take the pull request off the worker, instead of giving pr.\"}},\"additionalProperties\":false},\"annotations\":{\"destructiveHint\":false,\"idempotentHint\":true,\"openWorldHint\":false}}]",
+ "mcp": [
+  {
+   "office": "happy",
+   "answers": {
+    "/office/workers": {
+     "status": 200,
+     "body": "{\"floor\":{\"id\":\"alpha\",\"name\":\"alpha\",\"branch\":\"main\"},\"you\":\"w-me\",\"leaveOnMerge\":false,\"providers\":[\"claude\",\"codex\"],\"defaultProvider\":\"claude\",\"freeDesk\":\"desk-2\",\"workers\":[{\"id\":\"w-1\",\"name\":\"Mochi\",\"kind\":\"agent\",\"provider\":\"claude\",\"desk\":\"Desk 1\",\"status\":\"working\",\"hiredBy\":\"ada\",\"hiredAt\":\"2023-11-14T22:13:20.000Z\",\"merged\":false,\"task\":\"Ünïcode “quotes” <b> &  \"}]}"
+    },
+    "/office/workers/home": {
+     "status": 200,
+     "body": "{\"results\":[{\"worker\":\"Mochi\",\"id\":\"w-1\",\"went\":true}]}"
+    },
+    "/office/workers/tell": {
+     "status": 200,
+     "body": "{\"ok\":true,\"worker\":{\"id\":\"w-1\",\"name\":\"Mochi\",\"kind\":\"agent\",\"provider\":\"claude\",\"desk\":\"Desk 1\",\"status\":\"working\",\"hiredBy\":\"ada\",\"hiredAt\":\"2023-11-14T22:13:20.000Z\",\"merged\":false}}"
+    },
+    "/office/workers/pr": {
+     "status": 200,
+     "body": "{\"ok\":true,\"worker\":{\"id\":\"w-1\",\"name\":\"Mochi\",\"kind\":\"agent\",\"provider\":\"claude\",\"desk\":\"Desk 1\",\"status\":\"working\",\"hiredBy\":\"ada\",\"hiredAt\":\"2023-11-14T22:13:20.000Z\",\"merged\":false,\"pr\":{\"number\":4,\"state\":\"open\"}}}"
+    }
+   },
+   "replies": [
+    {
+     "msg": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "initialize",
+      "params": {
+       "protocolVersion": "2025-06-18"
+      }
+     },
+     "reply": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{\"tools\":{\"listChanged\":false}},\"serverInfo\":{\"name\":\"agent-office\",\"title\":\"Agent Office\",\"version\":\"1.0.0\"},\"instructions\":\"You work in Agent Office, where coding agents (the office's workers) sit at desks, each usually in its own git worktree and branch. These tools are the way to see and manage the other agents: whenever you are asked about the agents or workers (who is working on what, whose pull request merged, hiring one, sending them home), use them, rather than looking for the agents with git, ps or HTTP calls. list_workers says where each one's pull request stands (merged: true means it merged), hire_worker puts a new agent to work, send_home sends agents home and deletes their worktrees and branches, tell_worker gives one a prompt, and link_pr says which pull request is a worker's when list_workers does not show it. Everyone in the office sees who did what. The office-workers command on your PATH does the same from a shell.\"}}",
+     "asked": []
+    },
+    {
+     "msg": {
+      "jsonrpc": "2.0",
+      "id": "a",
+      "method": "initialize",
+      "params": {
+       "protocolVersion": "1999-01-01"
+      }
+     },
+     "reply": "{\"jsonrpc\":\"2.0\",\"id\":\"a\",\"result\":{\"protocolVersion\":\"2025-11-25\",\"capabilities\":{\"tools\":{\"listChanged\":false}},\"serverInfo\":{\"name\":\"agent-office\",\"title\":\"Agent Office\",\"version\":\"1.0.0\"},\"instructions\":\"You work in Agent Office, where coding agents (the office's workers) sit at desks, each usually in its own git worktree and branch. These tools are the way to see and manage the other agents: whenever you are asked about the agents or workers (who is working on what, whose pull request merged, hiring one, sending them home), use them, rather than looking for the agents with git, ps or HTTP calls. list_workers says where each one's pull request stands (merged: true means it merged), hire_worker puts a new agent to work, send_home sends agents home and deletes their worktrees and branches, tell_worker gives one a prompt, and link_pr says which pull request is a worker's when list_workers does not show it. Everyone in the office sees who did what. The office-workers command on your PATH does the same from a shell.\"}}",
+     "asked": []
+    },
+    {
+     "msg": {
+      "jsonrpc": "2.0",
+      "method": "notifications/initialized"
+     },
+     "reply": null,
+     "asked": []
+    },
+    {
+     "msg": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "ping"
+     },
+     "reply": "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{}}",
+     "asked": []
+    },
+    {
+     "msg": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "method": "tools/list"
+     },
+     "reply": "{\"jsonrpc\":\"2.0\",\"id\":3,\"result\":{\"tools\":[{\"name\":\"list_workers\",\"title\":\"List workers\",\"description\":\"Lists the coding agents (the office's workers) at the desks on this Agent Office floor, and shells: each one's id, name, status, desk, task, git worktree branch and pull request (pr; a worker that opened one the office does not show here needs link_pr). merged: true means a pull request of its merged and none is open: its work landed and it can go home. staying says why the office would not send it home by itself yet (still working, someone has its terminal open, a board agent...). worktree.deleted: true means its folder was deleted outside the office, so it cannot start until a person rebuilds it at its desk. you: true is you.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}},{\"name\":\"hire_worker\",\"title\":\"Hire a worker\",\"description\":\"Hires a new coding agent (a worker) at a free desk in Agent Office to do a task. It starts right away, in its own git worktree on a fresh branch unless worktree is false, and knows nothing but the prompt: make it complete (what to change and where, how to check it, and to open a pull request).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"prompt\":{\"type\":\"string\",\"description\":\"The task, complete on its own.\"},\"provider\":{\"type\":\"string\",\"description\":\"Which agent runs it (claude, codex, opencode...; list_workers' providers). Default: the office's.\"},\"model\":{\"type\":\"string\",\"description\":\"A model for it, instead of the provider's default.\"},\"effort\":{\"type\":\"string\",\"enum\":[\"low\",\"medium\",\"high\",\"xhigh\",\"max\"],\"description\":\"Reasoning effort, for agents that take one.\"},\"worktree\":{\"type\":\"boolean\",\"description\":\"Its own git worktree and branch (default true in a git checkout).\"},\"desk\":{\"type\":\"string\",\"description\":\"A desk or bean bag id (desk-3). Default: the next free one.\"},\"issue\":{\"type\":\"integer\",\"minimum\":1,\"description\":\"The GitHub issue it works on, assigned when it starts.\"}},\"required\":[\"prompt\"],\"additionalProperties\":false},\"annotations\":{\"destructiveHint\":false,\"openWorldHint\":false}},{\"name\":\"send_home\",\"title\":\"Send workers home\",\"description\":\"Sends agents (the office's workers) home: each one stops and leaves its desk. With cleanup auto (the default) its git worktree and branch are deleted too, unless they hold work that isn't on GitHub (uncommitted changes, or commits no remote has; what a merged pull request delivered counts as on GitHub): then they are kept and the result says why. Name the workers, or pass merged: true for everyone whose pull request merged, is at rest and has nobody watching (the office's go-home-once-merged rule); the result lists who stayed and why. cleanup keep keeps the worktree and branch, worktree deletes just the worktree, and all deletes both even when that loses work: use all only when the user asked for it. A worktree kept this way stays after its worker has gone (git worktree remove and git branch -D delete it, if the user wants that work thrown away). You cannot send yourself home. A worker is named by its name (e.g. \\\"Mochi\\\") or its id, as list_workers shows them.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"workers\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"The workers to send home, by name or id.\"},\"merged\":{\"type\":\"boolean\",\"description\":\"Everyone whose pull request merged, instead of naming them.\"},\"cleanup\":{\"type\":\"string\",\"enum\":[\"auto\",\"keep\",\"worktree\",\"all\"],\"description\":\"What becomes of their worktrees and branches (default auto).\"}},\"additionalProperties\":false},\"annotations\":{\"destructiveHint\":true,\"idempotentHint\":false,\"openWorldHint\":false}},{\"name\":\"tell_worker\",\"title\":\"Tell a worker\",\"description\":\"Types a message into another agent's (worker's) terminal as its next prompt; one that stopped starts again with it. A worker is named by its name (e.g. \\\"Mochi\\\") or its id, as list_workers shows them.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"worker\":{\"type\":\"string\",\"description\":\"The worker, by name or id.\"},\"prompt\":{\"type\":\"string\",\"description\":\"What to tell it.\"}},\"required\":[\"worker\",\"prompt\"],\"additionalProperties\":false},\"annotations\":{\"destructiveHint\":false,\"openWorldHint\":false}},{\"name\":\"link_pr\",\"title\":\"Say which pull request is a worker's\",\"description\":\"Says which pull request is a worker's, so its desk and list_workers show where its work stands (open, or merged: free to go home) instead of only ready or done. The office knows a pull request by itself when it was opened from the desk, from the branch the office gave the worker, by a queue task, or by a Claude Code worker running gh pr create. Use this for the others: a worker in the main checkout that pushed a branch of its own, or an agent whose pull request list_workers does not show. Match a worker to its pull request by what it was asked to do (its task, the issue it names) and gh pr list, and leave out one you can't match. The pull request must be open, or merged recently, in this floor's repository. With go home once merged on (leaveOnMerge), a worker whose linked pull request merged is sent home. unlink: true takes a wrong one off again. worker defaults to you. A worker is named by its name (e.g. \\\"Mochi\\\") or its id, as list_workers shows them.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"pr\":{\"type\":\"integer\",\"minimum\":1,\"description\":\"The pull request's number.\"},\"worker\":{\"type\":\"string\",\"description\":\"Whose it is, by name or id. Default: you.\"},\"unlink\":{\"type\":\"boolean\",\"description\":\"Take the pull request off the worker, instead of giving pr.\"}},\"additionalProperties\":false},\"annotations\":{\"destructiveHint\":false,\"idempotentHint\":true,\"openWorldHint\":false}}]}}",
+     "asked": []
+    },
+    {
+     "msg": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "method": "tools/call",
+      "params": {
+       "name": "list_workers",
+       "arguments": {}
+      }
+     },
+     "reply": "{\"jsonrpc\":\"2.0\",\"id\":4,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\n \\\"floor\\\": {\\n  \\\"id\\\": \\\"alpha\\\",\\n  \\\"name\\\": \\\"alpha\\\",\\n  \\\"branch\\\": \\\"main\\\"\\n },\\n \\\"you\\\": \\\"w-me\\\",\\n \\\"leaveOnMerge\\\": false,\\n \\\"providers\\\": [\\n  \\\"claude\\\",\\n  \\\"codex\\\"\\n ],\\n \\\"defaultProvider\\\": \\\"claude\\\",\\n \\\"freeDesk\\\": \\\"desk-2\\\",\\n \\\"workers\\\": [\\n  {\\n   \\\"id\\\": \\\"w-1\\\",\\n   \\\"name\\\": \\\"Mochi\\\",\\n   \\\"kind\\\": \\\"agent\\\",\\n   \\\"provider\\\": \\\"claude\\\",\\n   \\\"desk\\\": \\\"Desk 1\\\",\\n   \\\"status\\\": \\\"working\\\",\\n   \\\"hiredBy\\\": \\\"ada\\\",\\n   \\\"hiredAt\\\": \\\"2023-11-14T22:13:20.000Z\\\",\\n   \\\"merged\\\": false,\\n   \\\"task\\\": \\\"Ünïcode “quotes” <b> &  \\\"\\n  }\\n ]\\n}\"}]}}",
+     "asked": [
+      {
+       "method": "GET",
+       "url": "http://127.0.0.1:4100/office/workers?worker=w-me",
+       "headers": {
+        "authorization": "Bearer tok"
+       },
+       "body": null
+      }
+     ]
+    },
+    {
+     "msg": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "method": "tools/call",
+      "params": {
+       "name": "send_home",
+       "arguments": {
+        "workers": [
+         "Mochi"
+        ]
+       }
+      }
+     },
+     "reply": "{\"jsonrpc\":\"2.0\",\"id\":5,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"✓ Mochi went home\"}]}}",
+     "asked": [
+      {
+       "method": "POST",
+       "url": "http://127.0.0.1:4100/office/workers/home?worker=w-me",
+       "headers": {
+        "authorization": "Bearer tok",
+        "content-type": "application/json"
+       },
+       "body": "{\"workers\":[\"Mochi\"]}"
+      }
+     ]
+    },
+    {
+     "msg": {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "method": "tools/call",
+      "params": {
+       "name": "tell_worker",
+       "arguments": {
+        "worker": "Mochi",
+        "prompt": "hi"
+       }
+      }
+     },
+     "reply": "{\"jsonrpc\":\"2.0\",\"id\":6,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Told Mochi.\"}]}}",
+     "asked": [
+      {
+       "method": "POST",
+       "url": "http://127.0.0.1:4100/office/workers/tell?worker=w-me",
+       "headers": {
+        "authorization": "Bearer tok",
+        "content-type": "application/json"
+       },
+       "body": "{\"worker\":\"Mochi\",\"prompt\":\"hi\"}"
+      }
+     ]
+    },
+    {
+     "msg": {
+      "jsonrpc": "2.0",
+      "id": 7,
+      "method": "tools/call",
+      "params": {
+       "name": "link_pr",
+       "arguments": {
+        "pr": 4
+       }
+      }
+     },
+     "reply": "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Mochi: PR #4 open\"}]}}",
+     "asked": [
+      {
+       "method": "POST",
+       "url": "http://127.0.0.1:4100/office/workers/pr?worker=w-me",
+       "headers": {
+        "authorization": "Bearer tok",
+        "content-type": "application/json"
+       },
+       "body": "{\"pr\":4}"
+      }
+     ]
+    },
+    {
+     "msg": {
+      "jsonrpc": "2.0",
+      "id": 8,
+      "method": "tools/call",
+      "params": {
+       "name": "nope"
+      }
+     },
+     "reply": "{\"jsonrpc\":\"2.0\",\"id\":8,\"error\":{\"code\":-32602,\"message\":\"Unknown tool: nope\"}}",
+     "asked": []
+    },
+    {
+     "msg": {
+      "jsonrpc": "2.0",
+      "id": 9,
+      "method": "resources/list"
+     },
+     "reply": "{\"jsonrpc\":\"2.0\",\"id\":9,\"error\":{\"code\":-32601,\"message\":\"Method not found: resources/list\"}}",
+     "asked": []
+    },
+    {
+     "msg": {
+      "jsonrpc": "1.0",
+      "id": 10,
+      "method": "ping"
+     },
+     "reply": "{\"jsonrpc\":\"2.0\",\"id\":10,\"error\":{\"code\":-32600,\"message\":\"Invalid request\"}}",
+     "asked": []
+    },
+    {
+     "msg": {
+      "id": 11
+     },
+     "reply": null,
+     "asked": []
+    },
+    {
+     "msg": {
+      "jsonrpc": "2.0",
+      "id": 12,
+      "result": {}
+     },
+     "reply": null,
+     "asked": []
+    },
+    {
+     "msg": "junk",
+     "reply": "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32600,\"message\":\"Invalid request\"}}",
+     "asked": []
+    },
+    {
+     "msg": null,
+     "reply": "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32600,\"message\":\"Invalid request\"}}",
+     "asked": []
+    },
+    {
+     "msg": {
+      "jsonrpc": "2.0",
+      "id": null,
+      "method": "ping"
+     },
+     "reply": "{\"jsonrpc\":\"2.0\",\"id\":null,\"result\":{}}",
+     "asked": []
+    }
+   ]
+  },
+  {
+   "office": "refusing",
+   "answers": {
+    "/office/workers": {
+     "status": 401,
+     "body": "{\"error\":\"Send your own\"}"
+    },
+    "/office/workers/home": {
+     "status": 200,
+     "body": "{\"results\":[{\"worker\":\"X\",\"error\":\"No worker here is called X\"}]}"
+    },
+    "/office/workers/tell": {
+     "status": 400,
+     "body": "not json at all"
+    },
+    "/office/workers/pr": {
+     "status": 405,
+     "body": ""
+    }
+   },
+   "replies": [
+    {
+     "msg": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+       "name": "list_workers"
+      }
+     },
+     "reply": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"The office didn't accept this worker's token (401): Send your own. Is this a worker's terminal that's still running?\"}],\"isError\":true}}",
+     "asked": [
+      {
+       "method": "GET",
+       "url": "http://127.0.0.1:4100/office/workers?worker=w-me",
+       "headers": {
+        "authorization": "Bearer tok"
+       },
+       "body": null
+      }
+     ]
+    },
+    {
+     "msg": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "tools/call",
+      "params": {
+       "name": "send_home",
+       "arguments": {
+        "workers": [
+         "X"
+        ]
+       }
+      }
+     },
+     "reply": "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"✗ X: No worker here is called X\"}],\"isError\":true}}",
+     "asked": [
+      {
+       "method": "POST",
+       "url": "http://127.0.0.1:4100/office/workers/home?worker=w-me",
+       "headers": {
+        "authorization": "Bearer tok",
+        "content-type": "application/json"
+       },
+       "body": "{\"workers\":[\"X\"]}"
+      }
+     ]
+    },
+    {
+     "msg": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "method": "tools/call",
+      "params": {
+       "name": "tell_worker",
+       "arguments": {
+        "worker": "X",
+        "prompt": "hi"
+       }
+      }
+     },
+     "reply": "{\"jsonrpc\":\"2.0\",\"id\":3,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"not json at all\"}],\"isError\":true}}",
+     "asked": [
+      {
+       "method": "POST",
+       "url": "http://127.0.0.1:4100/office/workers/tell?worker=w-me",
+       "headers": {
+        "authorization": "Bearer tok",
+        "content-type": "application/json"
+       },
+       "body": "{\"worker\":\"X\",\"prompt\":\"hi\"}"
+      }
+     ]
+    },
+    {
+     "msg": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "method": "tools/call",
+      "params": {
+       "name": "link_pr",
+       "arguments": {
+        "pr": 4
+       }
+      }
+     },
+     "reply": "{\"jsonrpc\":\"2.0\",\"id\":4,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"The office doesn't know this one yet (405): it's running an older Agent Office than this command. Restart or upgrade it.\"}],\"isError\":true}}",
+     "asked": [
+      {
+       "method": "POST",
+       "url": "http://127.0.0.1:4100/office/workers/pr?worker=w-me",
+       "headers": {
+        "authorization": "Bearer tok",
+        "content-type": "application/json"
+       },
+       "body": "{\"pr\":4}"
+      }
+     ]
+    },
+    {
+     "msg": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "method": "tools/call",
+      "params": {
+       "name": "hire_worker",
+       "arguments": {
+        "prompt": "x"
+       }
+      }
+     },
+     "reply": "{\"jsonrpc\":\"2.0\",\"id\":5,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"The office didn't accept this worker's token (401): Send your own. Is this a worker's terminal that's still running?\"}],\"isError\":true}}",
+     "asked": [
+      {
+       "method": "POST",
+       "url": "http://127.0.0.1:4100/office/workers?worker=w-me",
+       "headers": {
+        "authorization": "Bearer tok",
+        "content-type": "application/json"
+       },
+       "body": "{\"prompt\":\"x\"}"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "office": "hire",
+   "answers": {
+    "/office/workers": {
+     "status": 200,
+     "body": "{\"ok\":true,\"worker\":{\"id\":\"w-1\",\"name\":\"Mochi\",\"kind\":\"agent\",\"provider\":\"claude\",\"desk\":\"Desk 1\",\"status\":\"working\",\"hiredBy\":\"ada\",\"hiredAt\":\"2023-11-14T22:13:20.000Z\",\"merged\":false,\"worktree\":{\"path\":\"p\",\"branch\":\"office/mochi\"}}}"
+    }
+   },
+   "replies": [
+    {
+     "msg": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+       "name": "hire_worker",
+       "arguments": {
+        "prompt": "Do it",
+        "provider": "codex"
+       }
+      }
+     },
+     "reply": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Hired Mochi at Desk 1 on branch office/mochi (id w-1).\\n{\\n \\\"id\\\": \\\"w-1\\\",\\n \\\"name\\\": \\\"Mochi\\\",\\n \\\"kind\\\": \\\"agent\\\",\\n \\\"provider\\\": \\\"claude\\\",\\n \\\"desk\\\": \\\"Desk 1\\\",\\n \\\"status\\\": \\\"working\\\",\\n \\\"hiredBy\\\": \\\"ada\\\",\\n \\\"hiredAt\\\": \\\"2023-11-14T22:13:20.000Z\\\",\\n \\\"merged\\\": false,\\n \\\"worktree\\\": {\\n  \\\"path\\\": \\\"p\\\",\\n  \\\"branch\\\": \\\"office/mochi\\\"\\n }\\n}\"}]}}",
+     "asked": [
+      {
+       "method": "POST",
+       "url": "http://127.0.0.1:4100/office/workers?worker=w-me",
+       "headers": {
+        "authorization": "Bearer tok",
+        "content-type": "application/json"
+       },
+       "body": "{\"prompt\":\"Do it\",\"provider\":\"codex\"}"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "office": "hire",
+   "answers": {
+    "/office/workers": {
+     "status": 200,
+     "body": "{\"ok\":true,\"worker\":{\"id\":\"w-1\",\"name\":\"Mochi\",\"kind\":\"agent\",\"provider\":\"claude\",\"desk\":\"Desk 1\",\"status\":\"working\",\"hiredBy\":\"ada\",\"hiredAt\":\"2023-11-14T22:13:20.000Z\",\"merged\":false}}"
+    }
+   },
+   "replies": [
+    {
+     "msg": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+       "name": "hire_worker",
+       "arguments": {
+        "prompt": "Do it",
+        "provider": "codex"
+       }
+      }
+     },
+     "reply": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Hired Mochi at Desk 1 (id w-1).\\n{\\n \\\"id\\\": \\\"w-1\\\",\\n \\\"name\\\": \\\"Mochi\\\",\\n \\\"kind\\\": \\\"agent\\\",\\n \\\"provider\\\": \\\"claude\\\",\\n \\\"desk\\\": \\\"Desk 1\\\",\\n \\\"status\\\": \\\"working\\\",\\n \\\"hiredBy\\\": \\\"ada\\\",\\n \\\"hiredAt\\\": \\\"2023-11-14T22:13:20.000Z\\\",\\n \\\"merged\\\": false\\n}\"}]}}",
+     "asked": [
+      {
+       "method": "POST",
+       "url": "http://127.0.0.1:4100/office/workers?worker=w-me",
+       "headers": {
+        "authorization": "Bearer tok",
+        "content-type": "application/json"
+       },
+       "body": "{\"prompt\":\"Do it\",\"provider\":\"codex\"}"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

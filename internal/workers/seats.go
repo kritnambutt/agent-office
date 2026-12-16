@@ -26,7 +26,10 @@ type stationAgent struct {
 }
 
 var (
-	seats         = map[string]Seat{}
+	seats = map[string]Seat{}
+	// seatOrder is where a worker is hired next: the desks, the back office's, then the bean bags
+	// (SEATS in src/shared/layout.ts).
+	seatOrder     []Seat
 	stationAgents = map[string]stationAgent{}
 )
 
@@ -37,6 +40,9 @@ func init() {
 	}
 	for _, s := range list {
 		seats[s.ID] = s
+		if s.Station == "" && !s.Room {
+			seatOrder = append(seatOrder, s)
+		}
 	}
 	if err := json.Unmarshal([]byte(shared.StationAgents), &stationAgents); err != nil {
 		panic(fmt.Sprint("shared.StationAgents: ", err))
@@ -48,3 +54,16 @@ func SeatByID(id string) (Seat, bool) {
 	s, ok := seats[id]
 	return s, ok
 }
+
+// NextFreeSeat is the first seat nobody's taken on a floor built out wing rows (nextFreeSeat).
+func NextFreeSeat(taken func(string) bool, wing int) (Seat, bool) {
+	for _, s := range seatOrder {
+		if !taken(s.ID) && s.built(wing) {
+			return s, true
+		}
+	}
+	return Seat{}, false
+}
+
+// StationAgentName is the name of the agent standing by a board ("PR agent").
+func StationAgentName(station string) string { return stationAgents[station].Name }

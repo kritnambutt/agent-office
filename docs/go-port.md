@@ -30,7 +30,8 @@ matches it.
 | Providers (below): each CLI's own command line, settings and hooks files, model and effort checks, the model lists (`/api/agents/<provider>/models`), a worker that says it can't be used, and the hook helpers (`agent-office hook`) | Ported (`internal/providers`), and `dsh` over ACP (`internal/dsh`) |
 | The hook server (below): each provider's route `/hooks/<provider>`, the token check, and what every provider's hooks do to a worker's card, its subagents and its feed | Ported (`internal/office/hooks.go`, `internal/workers`). Reading usage off transcripts waits for the event log |
 | Worktrees and pull requests, the board agents, meetings, the queue, usage | Not yet: with the event log and GitHub. Hiring with a worktree says so |
-| Everything else: the office's own routes on the hook server (`/office/workers`, `/office/queue`, `/office/project`), MCP servers, files, docs, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
+| The floor's workers for the agents (below): `agent-office office-workers` on every worker's PATH, the same as an MCP server for Claude Code, Codex and OpenCode, and `/office/workers` on the hook server (list, hire, send home, tell) | Ported (`internal/officeworkers`, `internal/office/officeworkers.go`). Saying which pull request is a worker's (`/pr`) and sending home everyone whose work merged wait for GitHub; a hire gets no worktree until worktrees come |
+| Everything else: the board agents' routes on the hook server (`/office/queue`, `/office/project`), files, docs, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
 
 ### Trying it
 
@@ -60,7 +61,7 @@ generated from `src/shared` and `src/server/config.ts` into `internal/shared/sha
 | Terminal emulator for the PTY host's screen copies | [`github.com/charmbracelet/x/vt`](https://github.com/charmbracelet/x/tree/main/vt) (MIT), our own copy with small patches (`internal/pty/vt`), and our own snapshot writer | With the patches it holds exactly the screen xterm.js holds on every trace tried (below) |
 | PTY | [`github.com/aymanbagabas/go-pty`](https://github.com/aymanbagabas/go-pty) (MIT) | `creack/pty` underneath on macOS and Linux, ConPTY on Windows. `creack/pty` alone has no Windows, and the office installs on Windows (`install.ps1`) |
 | WebSocket | [`github.com/coder/websocket`](https://github.com/coder/websocket) (ISC) | Small, context-based, maintained |
-| MCP servers (`office-workers`, queue, project, and later `office-code`) | [`github.com/modelcontextprotocol/go-sdk`](https://github.com/modelcontextprotocol/go-sdk) (MIT, moving to Apache-2.0) | The official SDK. Tools take a Go struct and the input schema is made from it |
+| MCP servers (`office-workers`, queue, project, and later `office-code`) | Our own JSON-RPC on stdio for `office-workers`, as `bin/office-workers.js` has it; [`github.com/modelcontextprotocol/go-sdk`](https://github.com/modelcontextprotocol/go-sdk) (MIT, moving to Apache-2.0) still the pick for new ones | `office-workers` answers byte for byte as the Node one does (its tools, its instructions, its errors), which a test checks; it's small enough not to need the SDK |
 | Go version | 1.26 | `coder/websocket` and the current `x/vt` need it |
 | Protocol types | Generated from `src/shared` (TypeScript stays the source of truth) | Every one of the 189 message types round-trips through the generated Go |
 | Fallback if the emulator had failed | Replay the raw bytes to xterm.js | Not needed: the emulator passed |
@@ -252,6 +253,29 @@ provider's own state after each event. Two things the hooks hand on wait for the
 transcript Claude Code names is kept with the worker, but reading its usage comes with the event
 log, and a pull request a worker opens itself is noted once pull requests are ported.
 
+### The floor's workers, for the agents
+
+`agent-office office-workers` is `bin/office-workers.js` (`internal/officeworkers`): `list`, `hire`,
+`home`, `tell` and `pr` from a worker's shell, and `office-workers mcp`, the same as an MCP server on
+stdio with the tools `list_workers`, `hire_worker`, `send_home`, `tell_worker` and `link_pr`. Its
+usage, tools and instructions are the Node command's own (`internal/officeworkers/node.json`, built
+in), and `scripts/go-office-workers-vectors.ts` records what the Node command makes of 35 command
+lines, the requests it sends, how it words the office's answers and what its MCP server answers to
+24 messages against a stand-in office (`testdata/node.json`); the Go tests have to match all of it.
+
+The office writes `<data>/bin/office-workers` (a two-line script that runs the binary) and puts that
+folder first on every worker's PATH. Claude Code gets the MCP server with `--mcp-config`
+(`agent-office-mcp.json`, and may list the workers without asking), Codex with
+`-c mcp_servers.agent-office.*`, and OpenCode in its `mcp` config. Its calls go to `/office/workers`
+on the hook server (`internal/office/officeworkers.go`), with the worker's own id and token: the
+rows, hiring (the next free seat, the office's provider for a model or effort), sending home by
+name or id (not yourself) and telling a worker something (a stopped one starts again with it).
+`scripts/go-office-routes-vectors.ts` records how the Node office reads those requests, finds a
+worker by name and shows one (`internal/office/testdata/officeworkers.json`). Until pull requests
+and worktrees are ported, a row shows the pull request a worker was given as open, nobody's work
+has landed (so `home --merged` sends nobody), `/pr` says it can't yet, and a hire that asks for a
+worktree is turned down (one that leaves it to the office gets none).
+
 The model lists come from each CLI (`opencode models --verbose`, `grok models`, `codex debug models`,
 `cursor-agent models`), kept a minute and served stale while a new one loads, and the last good list
 is kept if the CLI fails.
@@ -321,6 +345,7 @@ for every real one, so nothing reaches the network or a real agent. The recordin
 | `workers` | hiring a worker (the fake agent), opening its terminal, typing into it, closing it, sending it home | Passes |
 | `providers` | a model and an effort a provider doesn't take, hiring Codex and Gemini with a model, a provider's model list that fails and one that has none, sending them home | Passes |
 | `hooks` | hiring a Claude Code worker (starting until its session says it's up), its hooks posting to the hook server as its session starts, takes a prompt, reads a file, asks for permission and gets it, and its turn ends | Passes |
+| `office-workers` | a worker hiring another with `office-workers hire`, telling it something with `tell` (by name) and sending it home with `home`. Screens are left out of the record, as they come when the office's timers say | Passes |
 | `dsh` | hiring a DeepSeek Harness worker (the fake ACP agent) with a prompt, its approval card, allowing once with Enter, typing a prompt into it, rejecting with Escape, sending it home | Passes |
 
 What changes from run to run is normalized away before comparing: ids become `<id1>`, `<id2>`... in
@@ -376,5 +401,7 @@ skills, the desktop app) before the 3D office's own features, which come last. E
 contract scenarios that cover it on the Go office as it lands. PR 5 brought in the emulator copy,
 its patches and the recordings as the PTY host's tests, and the spike folder went. PR 6 brought the
 workers and PR 7 their providers, then `dsh` over ACP followed. Step 8 brought the hook server,
-which turns the providers' hooks into what the office shows; the office's own routes on it
-(`/office/workers` with the office-workers MCP server, `/office/queue`, `/office/project`) follow.
+which turns the providers' hooks into what the office shows, and the floor's workers for the agents
+(`office-workers` and its MCP server on `/office/workers`). The board agents' `/office/queue` and
+`/office/project` come with the queue and swarms (step 11); step 9, the event log, replay and
+tokens, is next.

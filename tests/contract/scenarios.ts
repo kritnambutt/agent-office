@@ -162,6 +162,33 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
+    // A worker manages the floor's other workers with office-workers, which the office puts on its PATH.
+    name: 'office-workers',
+    go: true,
+    async run(s) {
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      type W = { id: string; name: string; deskId?: string; status?: string; activity?: string };
+      const at2 = (desk: string) => () => s.all('ada', 'worker.update').map((m) => m.worker as W).findLast((w) => w.deskId === desk);
+      const ready = () => !!s.last('ada', 'screen', (m) => JSON.stringify(m.lines).includes('fake agent ready'));
+      await s.step('ada hires a worker at desk 1', () => s.send('ada', { t: 'worker.spawn', deskId: 'desk-1', provider: 'claude' }), { until: () => ready() && at2('desk-1')()?.status === 'starting' });
+      const id = at2('desk-1')()!.id;
+      await s.step('ada opens its terminal', () => s.send('ada', { t: 'worker.attach', workerId: id }), { until: () => !!s.last('ada', 'term.snapshot') });
+      const ow = (args: string) => () => s.send('ada', { t: 'term.input', workerId: id, data: `ow ${args}\r` });
+      const toasted = (text: string) => () => !!s.last('ada', 'toast', (m) => String(m.text).includes(text));
+      // Screens come when the office's timers say (a keyframe now and then): its terminal's output
+      // (term.data) says what the worker typed, and the other's worker.update what it was told.
+      const drop = (m: Record<string, unknown>) => m.t === 'screen';
+      await s.step('it hires another at desk 2', ow("hire --no-worktree --desk desk-2 --prompt 'Say hi'"), { until: () => toasted('with a task')() && !!at2('desk-2')(), drop });
+      // By name: an id would differ from run to run.
+      const { id: other, name } = at2('desk-2')()!;
+      // Typed in as a paste, then Enter a moment later: the step waits for that Enter on its screen.
+      const entered = () => !!s.last('ada', 'screen', (m) => m.workerId === other && (m.cursor as number[])?.[1] === 2);
+      await s.step('it tells that one something', ow(`tell ${name} --prompt 'go on'`), { until: () => at2('desk-2')()?.activity === 'go on' && entered(), drop });
+      await s.step('it sends that one home', ow(`home ${name}`), { until: () => !!s.last('ada', 'worker.remove', (m) => m.workerId === other), drop });
+      await s.step('ada sends it home', () => s.send('ada', { t: 'worker.kill', workerId: id }), { until: () => !!s.last('ada', 'worker.remove', (m) => m.workerId === id) });
+    },
+  },
+  {
     // DeepSeek Harness has no terminal: the office talks ACP to it and draws what it says itself.
     name: 'dsh',
     go: true,

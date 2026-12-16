@@ -22,6 +22,9 @@ func TestHookServerAnswersAsNodeDoes(t *testing.T) {
 		{"POST", "/hooks/codex?worker=w-1", "not json", 400, `{"ok":false}`},
 		{"POST", "/hooks/claude?worker=w-1&event=Stop", "not json", 401, `{}`},
 		{"POST", "/hooks/codex?worker=w-1&event=Stop", `{"session_id":"s"}`, 401, `{}`},
+		// The floor's workers, for a worker that says who it is.
+		{"GET", "/office/workers?worker=w-1", "", 401, `{"error":"Send your own AGENT_OFFICE_WORKER_ID as ?worker= and AGENT_OFFICE_HOOK_TOKEN as the bearer token"}`},
+		{"POST", "/office/workers/home?worker=w-1", "{}", 401, `{"error":"Send your own AGENT_OFFICE_WORKER_ID as ?worker= and AGENT_OFFICE_HOOK_TOKEN as the bearer token"}`},
 	} {
 		rec := httptest.NewRecorder()
 		req := httptest.NewRequest(c.method, c.path, strings.NewReader(c.body))
