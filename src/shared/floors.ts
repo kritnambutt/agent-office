@@ -55,6 +55,14 @@ export function normalizeRepo(value: unknown): string | undefined {
   return `${owner}/${repo}`;
 }
 
+/**
+ * Whether what someone typed is a folder on the office's machine (~/code/app, /srv/app, C:\code\app)
+ * rather than a repository: adding it makes that checkout a floor as it is, with nothing cloned.
+ */
+export function isLocalPath(value: unknown): value is string {
+  return typeof value === 'string' && /^(?:~(?:[\\/]|$)|\/|[a-zA-Z]:[\\/]|\\\\)/.test(value.trim());
+}
+
 export function sameRepo(a: string | undefined, b: string | undefined): boolean {
   return !!a && !!b && a.toLowerCase() === b.toLowerCase();
 }

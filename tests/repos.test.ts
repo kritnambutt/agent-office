@@ -361,3 +361,33 @@ test('a worker across repositories goes home once its pull requests have merged 
   // web's own PR open: it stays.
   assert.deepEqual(landedWorkers([w], [pull(3, 'OPEN', 'office/pip-1')], [], floors([pull(9, 'MERGED', 'office/pip-1')])), []);
 });
+
+test("a floor that keeps its data in the office's folder hires into worktrees there, and its projects get nothing of the office's", async (t) => {
+  const f = fixture(t);
+  // As a floor added from a folder on the machine keeps it (see floordata.ts).
+  const data = path.join(f.root, 'office', '.agent-office', 'floors', 'web');
+  mkdirSync(data, { recursive: true });
+  const workers = new WorkerManager(f.a, data, f.agent, [], { url: 'http://127.0.0.1:1', token: '' }, events, new Ledger(data, { pauseHiring: false }, () => {}, () => {}));
+  t.after(() => workers.shutdown());
+  const own = workers.spawn('desk-1', 'Cody', undefined, true, 'agent');
+  const across = workers.spawn('desk-2', 'Pip', undefined, true, 'agent', undefined, undefined, undefined, undefined, undefined, [source('floor-api', f.b)]);
+  assert.equal(typeof own, 'object', String(own));
+  assert.equal(typeof across, 'object', String(across));
+  if (typeof own === 'string' || typeof across === 'string') return;
+  const slug = (w: WorkerInfo) => w.worktree!.branch.replace(/^office\//, '');
+  assert.equal(path.join(f.a, own.worktree!.path), path.join(data, 'worktrees', slug(own)));
+  assert.equal(path.join(f.a, across.worktree!.path), path.join(data, 'worktrees', slug(across), 'web'));
+  assert.equal(path.join(f.a, across.repos![0].path), path.join(data, 'worktrees', slug(across), 'api'));
+  const starts = await waitFor(() => f.starts(), (s) => s.length === 2);
+  assert.deepEqual(starts.map((s) => realpathSync(s.cwd)).sort(), [path.join(data, 'worktrees', slug(own)), path.join(data, 'worktrees', slug(across))].sort());
+  assert.ok(!existsSync(path.join(f.a, '.agent-office', 'worktrees')), 'no worktrees in the project');
+  assert.ok(!existsSync(path.join(f.b, '.agent-office', 'worktrees')), 'none in the other project either');
+
+  // Sent home with nothing done: their worktrees and branches go, from the office's folder.
+  assert.equal((await workers.kill(own.id)).error, undefined);
+  assert.equal((await workers.kill(across.id)).error, undefined);
+  assert.ok(!existsSync(path.join(data, 'worktrees', slug(own))));
+  assert.ok(!existsSync(path.join(data, 'worktrees', slug(across))));
+  assert.equal(git(f.a, 'branch', '--list', 'office/*'), '');
+  assert.equal(git(f.b, 'branch', '--list', 'office/*'), '');
+});

@@ -1,6 +1,7 @@
 // The building's floors: riding the elevator between them and up to the roof, and adding and taking
 // off floors.
 import type { FloorClientMsg } from '../../../shared/protocol.js';
+import { isLocalPath } from '../../../shared/floors.js';
 import { ROOF } from '../../../shared/rooftop.js';
 import { arrivalSpot, str } from '../../office/input.js';
 import type { HandlerMap, ViewPieces } from './types.js';
@@ -26,7 +27,9 @@ export const floorHandlers = {
   },
   'floor.add'(ctx, c, msg) {
     const who = c.peer.name;
-    const repo = str(msg.repo, 200);
+    const repo = str(msg.repo, 1024);
+    // A folder on the office's machine, used as it is: admins pick those, as they pick the workspace folder.
+    if (isLocalPath(repo) && !ctx.meOf(c.accountId).admin) return ctx.sendTo(c, { t: 'floor.added', repo, error: 'Only admins can add a folder on this machine as a floor' });
     void ctx.building
       .add(
         repo,
@@ -41,8 +44,8 @@ export const floorHandlers = {
         ctx.floorsChanged();
         if (typeof r === 'string') return ctx.sendTo(c, { t: 'floor.added', repo, error: r });
         const floor = ctx.openFloor(r);
-        if (!floor) return ctx.sendTo(c, { t: 'floor.added', repo, error: `Cloned ${r.repo}, but couldn't open its floor — see the office's log` });
-        console.log(`  ${who} added a floor for ${r.repo} (${r.dir})`);
+        if (!floor) return ctx.sendTo(c, { t: 'floor.added', repo, error: `Added ${r.repo ?? r.name}, but couldn't open its floor — see the office's log` });
+        console.log(`  ${who} added a floor for ${r.repo ?? r.name} (${r.dir})`);
         ctx.toastAll(`🛗 New floor: ${r.name}, added by ${who}`);
         ctx.sendTo(c, { t: 'floor.added', repo, floor: floor.id });
       });

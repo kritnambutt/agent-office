@@ -8,7 +8,7 @@ import { MEETING_NOTES_DIR, MEETING_PATTERNS, isMeetingPattern, meetingRecord, o
 import { isAgentEffort, isAgentProvider, tokensOf, type AgentChoice, type AgentEffort, type AgentProvider, type Meeting, type MeetingRecord, type MeetingRequest, type MeetingState, type MeetingTurn, type WorkerInfo, type WorkerStatus } from '../shared/protocol.js';
 import { validateWorkerEffort, validateWorkerModel } from './agents.js';
 import { providerMeta, takesEffort, takesModel } from '../shared/providers.js';
-import { gitError, type WorktreeRef, type WorktreeState } from './worktrees.js';
+import { gitError, worktreesHome, type WorktreeRef, type WorktreeState } from './worktrees.js';
 import { PROMPTS, fillPrompt, type PromptId, type PromptVars } from '../shared/prompts.js';
 
 const execFileP = promisify(execFile);
@@ -194,7 +194,7 @@ export class MeetingRoom {
       startedAt: Date.now(),
       worktree,
       // Without git, the notes go with the floor's other state.
-      notes: worktree ? MEETING_NOTES_DIR : `.agent-office/meetings/${id}`,
+      notes: worktree ? MEETING_NOTES_DIR : path.relative(this.dir, path.join(this.dataDir, 'meetings', id)),
     };
     mkdirSync(path.join(this.cwd(m), m.notes), { recursive: true });
     const first = this.plan(m, 1, 1) ?? [];
@@ -461,7 +461,7 @@ export class MeetingRoom {
     // Kept with the floor's state already (keepNotes): the notes, and a review panel's review, which
     // is on the pull request now, go, so they don't count as work left behind.
     const cwd = this.cwd(m);
-    const own = path.resolve(this.dir, '.agent-office', 'worktrees') + path.sep;
+    const own = path.resolve(worktreesHome(this.dir, this.dataDir)) + path.sep;
     for (const leftover of [m.notes, m.pattern === 'review' ? m.output : undefined]) {
       const abs = leftover && path.resolve(cwd, leftover);
       if (abs && abs.startsWith(own)) rmSync(abs, { recursive: true, force: true });

@@ -7,7 +7,7 @@ import path from 'node:path';
 import type { WorkerInfo, WorkerRepo } from '../../shared/protocol.js';
 import { normalizeRepo } from '../../shared/floors.js';
 import { officePrompt } from '../prompts.js';
-import { WORKSPACE_FILES, WORKTREES_DIR, Worktrees, describeWork, workspaceOf, type WorktreeCleanup, type WorktreeRef, type WorktreeState } from '../worktrees.js';
+import { WORKSPACE_FILES, Worktrees, describeWork, workspaceOf, type WorktreeCleanup, type WorktreeRef, type WorktreeState } from '../worktrees.js';
 import { midTurn } from './lifecycle.js';
 import type { RepoSource, Worker, WorkerContext, Worktree } from './types.js';
 
@@ -69,7 +69,7 @@ export class WorkerTrees {
   constructor(private ctx: WorkerContext) {}
 
   /**
-   * The workspace of a worker across repositories: `.agent-office/worktrees/<slug>`, with a worktree of
+   * The workspace of a worker across repositories: `<worktrees>/<slug>` (see Worktrees.home), with a worktree of
    * this floor's project and of each of `repos` in it, all on office/<slug>, and a brief for the agent
    * (the 'worker.repos' prompt, as CLAUDE.md and AGENTS.md). All or nothing: when one repository
    * can't have its worktree, the ones already made are taken out again.
@@ -93,7 +93,7 @@ export class WorkerTrees {
       // Fresh branches with nothing on them: nothing is lost taking them out again.
       void (async () => {
         for (const m of made.reverse()) await m.trees.remove(m.ref, 'all');
-        clearWorkspace(path.join(this.ctx.dir, WORKTREES_DIR, slug));
+        clearWorkspace(path.join(this.ctx.trees.home, slug));
       })();
       return why;
     };
@@ -105,7 +105,7 @@ export class WorkerTrees {
     const others: WorkerRepo[] = [];
     for (const [i, r] of repos.entries()) {
       const trees = new Worktrees(r.dir);
-      const wt = trees.create(slug, names[i + 1], this.ctx.dir);
+      const wt = trees.create(slug, names[i + 1], this.ctx.dir, this.ctx.trees.home);
       if (typeof wt === 'string') return fail(`${r.name}: ${wt}`);
       if (wt.note) notes.push(`${names[i + 1]} ${wt.note}`);
       made.push({ trees, ref: { ...wt, path: path.relative(r.dir, path.join(this.ctx.dir, wt.path)) } });

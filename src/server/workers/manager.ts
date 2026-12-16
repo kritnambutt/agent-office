@@ -90,7 +90,7 @@ export class WorkerManager {
     dshProfile: string = DSH_PROFILE_DEFAULT,
   ) {
     this.defaultProvider = configuredProvider(agentCmd);
-    this.trees = new Worktrees(dir);
+    this.trees = new Worktrees(dir, dataDir);
     this.statePath = path.join(dataDir, 'workers.json');
     // bin/office-workers.js is also the office's MCP server, for the agents that take one.
     const floor: ProviderFloor = { dataDir, mcpScript: binScript('office-workers.js'), dshProfile };

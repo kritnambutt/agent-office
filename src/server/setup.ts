@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import tty from 'node:tty';
-import { normalizeRepo, sameRepo } from '../shared/floors.js';
+import { isLocalPath, normalizeRepo, sameRepo } from '../shared/floors.js';
 import type { RepoChoice } from '../shared/protocol.js';
 import { Building, tildify } from './building.js';
 import { officeHome, type Config } from './config.js';
@@ -25,11 +25,12 @@ const CODE_FOLDERS = ['Workspace', 'workspace', 'Developer', 'code', 'Code', 'pr
 const SETUP_HELP = `agent-office setup — pick where projects are cloned and which ones are floors
 
 Usage:
-  agent-office setup [--projects <dir>] [--project <owner/repo>]... [--home <dir>]
+  agent-office setup [--projects <dir>] [--project <owner/repo>]... [--local <dir>]... [--home <dir>]
 
 In a terminal it walks you through it: the workspace folder new projects are cloned
-into, signing the GitHub CLI in, and picking repositories to clone as floors. Given
---projects or --project it does just that and asks nothing, for scripts.
+into, checkouts already on this machine to use as they are, signing the GitHub CLI
+in, and picking repositories to clone as floors. Given --projects, --project or
+--local it does just that and asks nothing, for scripts.
 
 A new office runs this by itself the first time it starts in a terminal. Run it
 while the office is stopped; while it runs, use its elevator and ⚙️ Settings.
@@ -39,6 +40,8 @@ Options:
       --projects <dir>    Clone new projects into <dir>/<owner>/<repo> from now on
       --project <repo>    Clone this repository (owner/name or a GitHub URL) as a floor.
                           Repeat it for more than one
+      --local <dir>       Make the git checkout already in <dir> a floor, as it is:
+                          nothing is cloned or moved. Repeat it for more than one
   -h, --help              Show this help
 `;
 
@@ -93,6 +96,7 @@ export async function setupCommand(argv: string[]): Promise<number> {
     } else if (a === '--home') home = path.resolve(value());
     else if (a === '--projects') projects = value();
     else if (a === '--project') repos.push(value());
+    else if (a === '--local') repos.push(path.resolve(value()));
     else {
       console.error(`agent-office setup: unknown option ${a}\n`);
       process.stderr.write(SETUP_HELP);
@@ -118,7 +122,7 @@ export async function setupCommand(argv: string[]): Promise<number> {
 
   if (projects || repos.length || !interactive()) {
     if (!projects && !repos.length) {
-      console.error('agent-office setup: nothing to do without a terminal to ask in. Pass --projects <dir> and/or --project <owner/repo>.');
+      console.error('agent-office setup: nothing to do without a terminal to ask in. Pass --projects <dir>, --project <owner/repo> and/or --local <dir>.');
       return 2;
     }
     let code = 0;
@@ -147,6 +151,7 @@ export async function setupCommand(argv: string[]): Promise<number> {
 /** The questions: the workspace folder (when `askFolder`), GitHub, then repositories to add. */
 async function walkthrough(building: Building, dataDir: string, askFolder: boolean) {
   if (askFolder) await pickFolder(building);
+  await pickLocal(building);
   const login = await githubLogin(dataDir);
   if (!login) {
     console.log('\n  Add projects from the elevator in the office once gh is ready (or run `agent-office setup` again).');
@@ -166,6 +171,17 @@ async function pickFolder(building: Building) {
     console.log(`     ✗ ${err}`);
   }
   console.log(`     ✓ ${building.projectsDirState().dir}/<owner>/<repo> (admins can change it in ⚙️ Settings)`);
+}
+
+/** Checkouts already on this machine (~/code/app), made floors as they are: nothing cloned or moved. */
+async function pickLocal(building: Building) {
+  console.log(`\n  📂 Projects already on this machine can be floors as they are, wherever they are:\n     nothing is cloned or moved, and the office keeps its own files out of them.`);
+  for (;;) {
+    const answer = await ask(`     A project's folder (like ~/code/my-app), one at a time. Enter goes on: `);
+    if (!answer) return;
+    if (!isLocalPath(answer)) console.log('     ✗ Type the whole path, starting with ~/ or /');
+    else await addFloor(building, answer, whoAmI());
+  }
 }
 
 /** Where to suggest cloning projects: a code folder that's already in the home folder, else `fallback`. */
@@ -249,7 +265,7 @@ async function pickProjects(building: Building, login: string) {
         console.log(`     ✗ There's no ${answer} in the list`);
         continue;
       }
-    } else pick = normalizeRepo(answer);
+    } else pick = isLocalPath(answer) ? answer : normalizeRepo(answer);
     if (!pick) {
       const q = answer.toLowerCase();
       const matches = repos.filter((r) => r.name.toLowerCase().includes(q) || (r.description ?? '').toLowerCase().includes(q));
@@ -266,16 +282,16 @@ async function pickProjects(building: Building, login: string) {
   }
 }
 
-/** Clones `repo` as a new floor, saying how it went. */
+/** Clones `repo` as a new floor (or uses the checkout in it, for a folder), saying how it went. */
 async function addFloor(building: Building, repo: string, by: string): Promise<boolean> {
   const r = await building.add(repo, by, (def) => {
-    console.log(`     ⏳ Cloning ${def.repo ?? repo} into ${tildify(def.dir)}…`);
+    if (!isLocalPath(repo)) console.log(`     ⏳ Cloning ${def.repo ?? repo} into ${tildify(def.dir)}…`);
   });
   if (typeof r === 'string') {
     console.log(`     ✗ ${r}`);
     return false;
   }
-  console.log(`     ✓ ${r.repo ?? r.name} is floor ${building.list().indexOf(r) + 1}`);
+  console.log(`     ✓ ${r.repo ?? r.name} is floor ${building.list().indexOf(r) + 1}${isLocalPath(repo) ? `, in ${tildify(r.dir)}` : ''}`);
   return true;
 }
 

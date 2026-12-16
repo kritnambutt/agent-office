@@ -23,6 +23,7 @@ import { Jukebox } from './jukebox.js';
 import { Whiteboard } from './whiteboard.js';
 import { MeetingRoom } from './meetings.js';
 import { Worktrees, type WorktreeCleanup } from './worktrees.js';
+import { floorDataDir, makeFloorData } from './floordata.js';
 import { landedWork, landedWorkers, type Landed } from './leave-on-merge.js';
 import type { Ledger } from './usage.js';
 import type { Capacity } from './machine.js';
@@ -149,9 +150,13 @@ export class Floor {
   ) {
     this.id = def.id;
     this.dir = def.dir;
-    const dataDir = path.join(def.dir, '.agent-office');
-    mkdirSync(dataDir, { recursive: true, mode: 0o700 });
-    excludeFromGit(def.dir);
+    const dataDir = floorDataDir(def);
+    // Kept in the office's folder, the project has nothing of the office's in it to keep out of git.
+    if (def.data) makeFloorData(dataDir, def.dir, def.repo);
+    else {
+      mkdirSync(dataDir, { recursive: true, mode: 0o700 });
+      excludeFromGit(def.dir);
+    }
     this.project = projectInfo(def.dir, def.name, ctx.agentCmd, ctx.agentArgs);
     this.docs = new Docs(def.dir);
     // Before the workers and the dog: the back office's desks are only there once it's built.
@@ -262,7 +267,7 @@ export class Floor {
         write: (id, data, by) => this.workers.write(id, data, by),
         kill: (id) => this.workers.kill(id),
       },
-      this.project.branch ? new Worktrees(def.dir) : undefined,
+      this.project.branch ? new Worktrees(def.dir, dataDir) : undefined,
       {
         update: (state) => ctx.emit(this, { t: 'meeting', state }),
         toast: (text, level) => ctx.toast(this, text, level),
