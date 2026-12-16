@@ -15,7 +15,7 @@ Every agent you run sits at a desk as a little person. You can see it typing whi
 
 ## What you see
 
-- **A person at every desk.** Each worker, board agent and subagent is a low-poly person from [Polyfork](https://polyfork.dev). It sits at its desk with its hands on the keys while it works, stands by its board, and walks in and out. The same worker always gets the same person, chosen from its name.
+- **A person at every desk.** Each worker, board agent and subagent is a low-poly person, built in code and different for each one: its own face, hair, build and clothes, with one thing it wears (a tie, a jumper, a lanyard) in the worker's colour. The same worker is always the same person. It walks in and out, and at its desk it acts out what the worker is doing: typing while it edits, chin in hand while it reads, sat back with its arms folded while its tests run, its head in its hands when they keep failing, an arm up and waving when it needs you, and slumped asleep when its session has ended.
 - **Subagents and swarms behind the chair.** When a worker spawns subagents, they stand behind its chair for as long as they run. Each one is smaller than the worker and shows its type (`Explore`, `Plan`, `code-reviewer`…) and whether it's working or done over its head. A finished one stays for 20 seconds so you see it go. Up to nine stand at a desk, and the workers list shows all of them (up to 24).
 - **A live feed for each worker.** Under each worker in the workers list (and on its card in the 2D view at `/lite`) you see its latest tool calls 🔧, the hooks that ran in its session 🪝, and subagents coming and going 🤖. A failed tool call or hook shows in red.
 - **Who needs you.** A worker waiting on you lights a red beacon over its desk, puts a banner on screen and sounds an alarm. One that's finished jumps and dings. Press **N** to go to the next one waiting.
@@ -148,12 +148,12 @@ Where this fork's pieces live:
 | Subagents and feed (client) | `src/client/features/inside/`, `src/client/ui/inside.ts`, `src/client/ui/workers-panel.ts` |
 | Antigravity provider | `src/server/providers/antigravity.ts`, `src/server/antigravity.ts`, `tests/antigravity.test.ts` |
 | Claude Code / Codex subagent hooks | `src/server/providers/claude.ts`, `src/server/providers/codex.ts`, `src/server/codex.ts` |
-| Low-poly people | `src/client/world/character/figure.ts`, `src/client/features/figures/`, `src/client/models/people/` |
+| Low-poly people | `src/client/world/character/figure*.ts`, `src/client/features/figures/`, `tests/figures.test.ts` |
 | Cubicles | `blender/scripts/build_cubicle.py` → `src/client/models/cubicle.glb`, `src/client/world/office/cubicles.ts` |
 
 - New features plug in through the registries as modules of their own. See [docs/code-layout.md](docs/code-layout.md) and keep `tests/size.test.ts` green.
 - Models made in Blender are built by scripts and never edited by hand. See [blender/README.md](blender/README.md).
-- To add a person, download it from Polyfork into `src/client/models/people/`, credit it in `CREDITS.md` there, and add it to `MODELS` (`world/models.ts`) and `PEOPLE` (`world/character/figure.ts`).
+- The people are built in code, in `src/client/world/character/figure-*.ts`: `figure-look.ts` (who each one is), `figure-body.ts` and `figure-head.ts` (their shapes), `figure-pose.ts` (how they move). Look at them in the people lab (`pnpm exec vite`, then `http://localhost:5173/lab/people.html`; its params are at the top of `src/client/lab/people.ts`).
 - Rules for coding agents working on this repo are in [`AGENTS.md`](AGENTS.md). `CLAUDE.md` just imports it.
 
 ## More docs
@@ -168,5 +168,4 @@ Where this fork's pieces live:
 ## Credits and license
 
 - **Base:** [AgentSystemLabs/agent-office](https://github.com/AgentSystemLabs/agent-office), MIT, © 2026 AgentSystemLabs. This repository started as an import of it, and most of the office is their work.
-- **People models:** [Polyfork](https://polyfork.dev), CC BY 4.0. Each model is credited in [`src/client/models/people/CREDITS.md`](src/client/models/people/CREDITS.md). Their animation clips are CC0, from Quaternius's Universal Animation Library, retargeted by Polyfork.
 - **License:** [MIT](LICENSE). The upstream copyright notice is kept.
