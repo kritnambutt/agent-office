@@ -50,6 +50,21 @@ const BLANK = ['*/dog', 'dog/*', '*/issues', '*/pulls', 'issues/*', 'pulls/*'];
 /** Parts that come out as "*" whatever they are: the holiday the calendar says it is, or none (null). */
 const ANY = ['*/theme/active', 'theme/state/active'];
 
+/**
+ * What a terminal snapshot shows, line by line: the Node office serializes xterm.js's screen and the
+ * Go one its own copy of it (internal/pty), which put the same screen in different escape sequences.
+ * Their exact bytes are checked against xterm.js in tests/go-pty.test.ts; here only the text counts.
+ */
+export function screenText(data: string): string {
+  const text = data
+    .replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g, '') // OSC (titles, links)
+    .replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, '') // CSI (colours, modes, the cursor)
+    .replace(/\x1b[()][0-9A-Za-z]|\x1b[=>78DEHMc]/g, ''); // charsets and the rest
+  const lines = text.split(/\r?\n/).map((l) => l.replace(/\r/g, '').trimEnd());
+  while (lines.length && !lines[lines.length - 1]) lines.pop();
+  return lines.join('\n');
+}
+
 /** An object with its keys in order: which order a server writes them in doesn't count. */
 const sorted = (entries: [string, unknown][]) => Object.fromEntries(entries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 
@@ -111,6 +126,7 @@ export class Normalizer {
   /** A message, either way: paths in MASK start with its t. */
   message(m: Record<string, unknown>): Record<string, unknown> {
     const t = typeof m.t === 'string' ? m.t : '?';
+    if (t === 'term.snapshot' && typeof m.data === 'string') m = { ...m, data: screenText(m.data) };
     return sorted(Object.entries(m).map(([k, v]) => [k, this.value(v, [t, k])]));
   }
 }

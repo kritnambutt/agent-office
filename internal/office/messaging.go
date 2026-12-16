@@ -53,6 +53,10 @@ func (o *Office) warn(c *Client, err string) {
 	}
 }
 
+func (o *Office) toastFloor(f *Floor, text, level string) {
+	o.toFloor(f, toast{"toast", text, level}, false)
+}
+
 func (o *Office) toastAll(text, level string) { o.broadcast(toast{"toast", text, level}, "", false) }
 
 // peers is everyone in the office, in the order they came in.

@@ -25,8 +25,10 @@ matches it.
 | People: walking about, emotes, name and look, what they have open, voice, WebRTC signalling, chat (kept in `chat.jsonl`) | Ported. Sitting, carrying issue cards and the rooftop's drinks and games wait for the 3D office's part |
 | The building: `floors.json`, the checkout the office was started in as a floor, the elevator's list, going between floors and up to the roof, the workspace folder | Ported. Adding, cloning and taking floors off come with GitHub |
 | What the welcome says about parts not ported yet (workers, queue, boards, usage, limits, the settings, the dog, the cars…) | Each as a new office has it (`internal/office/later.go`), until its part is ported |
-| Workers' terminals: the host process that keeps them running across restarts (`agent-office ptyhost`), the office's side of it, and the copy of each screen a browser is shown | Ported (`internal/pty`), not yet used: workers come next. The Go and Node offices and hosts speak the same messages, so a terminal started under one office carries on under the other |
-| Everything else: workers, hooks, MCP servers, files, docs, models, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
+| Workers' terminals: the host process that keeps them running across restarts (`agent-office ptyhost`), the office's side of it, and the copy of each screen a browser is shown | Ported (`internal/pty`). The Go and Node offices and hosts speak the same messages, so a terminal started under one office carries on under the other |
+| Workers (below): hiring an agent or a shell at a desk, its terminal and screen, typing and prompting, sending it home, naming its task, and keeping every worker across a restart (`workers.json`) | Ported (`internal/workers`) |
+| What the providers add to a worker (each CLI's own flags, hooks, settings, usage), worktrees and pull requests, the board agents, meetings, the queue | Not yet: with providers, hooks, the event log and GitHub. Hiring with a worktree says so |
+| Everything else: hooks, MCP servers, files, docs, models, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
 
 ### Trying it
 
@@ -38,7 +40,7 @@ make check-go                      # gofmt, go vet and the Go tests
 ```
 
 It opens the sign-in page and signs you in, and the office page loads with the building's floors,
-everyone in it and chat, but no workers yet. Run it on a port of its own so it doesn't clash with
+everyone in it and chat, and you can hire workers at the desks and work in their terminals. Run it on a port of its own so it doesn't clash with
 the Node office (and not on the same data folder while that one's running: both would keep chat). Go code lives in `cmd/agent-office` and `internal/`; `go test ./...` would also walk
 `node_modules`, so the Makefile names `./cmd/... ./internal/...`.
 
@@ -130,8 +132,7 @@ its regression test.
   underlines).
 - OSC 9;4 (Claude's busy/idle report) and the mouse encoding (`screen.ts`) are followed with handlers,
   as today.
-- Neither snapshot puts back the scroll region (`DECSTBM`). Worth adding in PR 6, since it costs a
-  line.
+- The serialize addon doesn't put back the scroll region (`DECSTBM`). The Go snapshot does (PR 6).
 
 **As the office runs it (PR 5).** The checks above are now tests. `scripts/gen-go-pty.ts` feeds
 every recording, plus made-up cases for resizing, titles, wide and combining text and a full reset,
@@ -156,6 +157,34 @@ redraw their own screen on a resize, so this only touches the scrollback.
 
 **Speed.** Feeding the stress recording 50 times: Go 18 MB/s, xterm.js 27 MB/s, snapshot included.
 Agent CLIs write kilobytes a second, so either is far more than needed.
+
+## Workers
+
+`internal/workers` is a floor's workers (`src/server/workers/manager.ts`), and `internal/office/workers.go`
+their messages: `worker.spawn`, `.resume`, `.kill`, `.attach`, `.detach`, `.prompt` and `term.input`,
+`.typing` and `.resize`. Each floor has its own terminal host, as in the Node office. What it does:
+
+- Hires at a desk (not one of the back office's until it's built, nor a board agent's kiosk or the
+  meeting table), names the worker and gives it a colour, and starts the provider's CLI, or a login
+  shell for a shell worker. Claude gets `--model`, `--effort`, `--resume` and the prompt after `--`;
+  the other providers get the prompt, until their adapters are ported. A CLI not on the office's
+  PATH starts through a login shell, as in the Node office.
+- Mirrors each screen to the floor (`screen` frames, changed rows every 250 ms and the whole screen
+  every 8 s), sends a terminal's output to whoever has it open, and a snapshot to anyone who fell
+  behind once they catch up.
+- Follows Claude's OSC 9;4 busy reports and terminal title, and marks a Claude worker that stays
+  quiet 12 s after starting as needing input (a trust or login prompt).
+- Names its task with `claude -p` and Haiku (`src/server/tasks.ts`), with the prompt as the label
+  until then.
+- Saves `workers.json` in the Node office's format. On a restart (SIGTERM) the terminals keep
+  running in the host and the next office takes them back; on Ctrl+C they stop. A worker cut off
+  mid-turn is resumed with the same "continue" prompt. Keys this office doesn't use yet (the usage
+  tracker, a provider's saved session, the owner) are written back as they were read, so switching
+  between the two offices loses nothing.
+
+Its contract scenario (`workers`) plays on both offices. A terminal snapshot is compared by the text
+it shows: the two offices write the same screen in different escape sequences, and the Go one's are
+checked against xterm.js in `tests/go-pty.test.ts`.
 
 ## The libraries
 

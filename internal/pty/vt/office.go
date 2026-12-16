@@ -81,3 +81,9 @@ func (s *Scrollback) popNewest() uv.Line {
 	s.lines = s.lines[:len(s.lines)-1]
 	return last
 }
+
+// VerticalMargins are the active screen's scroll region, rows top to bottom (exclusive).
+func (e *Emulator) VerticalMargins() (top, bottom int) {
+	r := e.scr.ScrollRegion()
+	return r.Min.Y, r.Max.Y
+}

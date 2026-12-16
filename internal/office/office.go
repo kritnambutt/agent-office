@@ -12,6 +12,7 @@ import (
 	"log"
 	"net/http"
 	"net/url"
+	"slices"
 	"sync"
 	"time"
 
@@ -68,19 +69,26 @@ func New(h *httpapi.Office) *Office {
 		o.openFloor(def)
 	}
 	go o.heartbeat(ctx)
+	go o.resyncLoop(ctx)
 	return o
 }
 
-// Close says goodbye to everyone and stops the office's clocks.
-func (o *Office) Close() {
+// Close says goodbye to everyone and stops the office's clocks. keep leaves the workers running in
+// their terminal host for the next office (a restart); else they stop with it.
+func (o *Office) Close(keep bool) {
 	o.stop()
 	o.mu.Lock()
-	defer o.mu.Unlock()
 	if o.floorsTimer != nil {
 		o.floorsTimer.Stop()
 	}
 	for _, c := range o.clients {
 		c.close(websocket.StatusGoingAway, "")
+	}
+	floors := slices.Clone(o.floors)
+	o.mu.Unlock()
+	// Outside the lock: the workers' last events still take it on their way out.
+	for _, f := range floors {
+		f.workers.Shutdown(keep)
 	}
 }
 
@@ -189,6 +197,7 @@ func (o *Office) connect(conn *websocket.Conn, q url.Values, session *auth.Sessi
 		Ice: o.ice(), Chat: o.chat.recent(50), Version: version.Version, Me: me,
 		officeLater: o.officeLater(), floorView: view,
 	})
+	o.screensOf(c, floor)
 	o.broadcast(protocol.PeerJoinMsg{T: "peer.join", Peer: c.peer}, id, false)
 	if accountID != "" {
 		o.accountsChanged() // now online
@@ -225,6 +234,7 @@ func (o *Office) disconnect(c *Client) {
 			break
 		}
 	}
+	o.leftFloor(c, o.floorOf(c))
 	o.broadcast(protocol.PeerLeaveMsg{T: "peer.leave", Id: c.id}, "", false)
 	if c.accountID != "" {
 		o.accountsChanged()

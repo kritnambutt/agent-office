@@ -2,7 +2,7 @@ package office
 
 // What the Go office sends for the parts of the office it hasn't ported yet: each as a new office,
 // or a new floor, has it. Each comes out of here as its part is ported, in the order of the port's
-// plan (docs/go-port.md): workers and the queue with the workers, usage and limits with the event
+// plan (docs/go-port.md): the queue with the swarm, usage and limits with the event
 // log, the settings in one place, GitHub, invites, the tunnel and upgrades with the accounts and
 // GitHub part, and the 3D office's own things (the dog, the cars, the jukebox…) last.
 

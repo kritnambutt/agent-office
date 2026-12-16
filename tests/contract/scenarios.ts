@@ -93,6 +93,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     name: 'workers',
+    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       type W = { id: string; task?: { name: string } };

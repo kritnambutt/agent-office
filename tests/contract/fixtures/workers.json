@@ -475,7 +475,7 @@
     "ada": [
      {
       "cols": 100,
-      "data": "fake agent ready\r\n> ",
+      "data": "fake agent ready\n>",
       "rows": 30,
       "t": "term.snapshot",
       "workerId": "<id3>"

@@ -20,6 +20,7 @@ func (o *Office) floorView(f *Floor) floorView {
 	v := floorView{floorLater: o.floorLater(f)}
 	if f != nil {
 		v.Floor, v.Project = &f.id, &f.project
+		v.Workers = f.workers.List()
 	}
 	return v
 }

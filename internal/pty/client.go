@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"sync"
+	"testing"
 	"time"
 )
 
@@ -181,7 +182,9 @@ func NewClient(dataDir string, onLost func()) *Client {
 		sum := sha256.Sum256([]byte(dataDir))
 		c.socketPath = filepath.Join(os.TempDir(), "agent-office-"+hex.EncodeToString(sum[:])[:16]+".sock")
 	}
-	if exe, err := os.Executable(); err == nil {
+	// A test binary isn't the office: run as a host it would run its tests again. A test that wants
+	// a host sets Exe itself.
+	if exe, err := os.Executable(); err == nil && !testing.Testing() {
 		c.Exe = []string{exe, "ptyhost"}
 	}
 	return c

@@ -11,7 +11,7 @@ import (
 // Snapshot is what a fresh xterm.js replays to show the same scrollback, screen, cursor and
 // modes, the way src/server/screen.ts makes one with xterm.js's serialize addon: scrollback and
 // the main screen as lines, then the alternate screen if one is up, then the cursor and modes.
-// OSC 8 links are kept.
+// OSC 8 links and the scroll region are kept, which the serialize addon drops.
 func (s *Screen) Snapshot() string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -38,6 +38,10 @@ func (s *Screen) Snapshot() string {
 	if alt != nil {
 		b.WriteString("\x1b[?1049h\x1b[H")
 		writeRows(&b, alt)
+	}
+	// The scroll region, before the cursor: setting one homes it.
+	if top, bottom := s.e.VerticalMargins(); top > 0 || bottom < s.rows {
+		fmt.Fprintf(&b, "\x1b[%d;%dr", top+1, bottom)
 	}
 	fmt.Fprintf(&b, "\x1b[%d;%dH", p.Y+1, p.X+1)
 	s.writeModes(&b)

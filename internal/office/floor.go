@@ -15,6 +15,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/config"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/shared"
+	"github.com/kritnambutt/agent-office/internal/workers"
 )
 
 // Floor is one floor of the building.
@@ -22,6 +23,7 @@ type Floor struct {
 	def     FloorDef
 	id, dir string
 	project protocol.ProjectInfo
+	workers *workers.Manager
 }
 
 // openFloor opens a floor of the building, or says in the log why it can't.
@@ -45,6 +47,7 @@ func (o *Office) openFloor(def FloorDef) *Floor {
 		config.ExcludeFromGit(def.Dir, ".agent-office/")
 	}
 	f := &Floor{def: def, id: def.ID, dir: def.Dir, project: projectInfo(def.Dir, def.Name, o.cfg.AgentCmd, o.cfg.AgentArgs)}
+	o.openWorkers(f)
 	o.floors = append(o.floors, f)
 	return f
 }
@@ -70,6 +73,18 @@ func (f *Floor) info(people int, local bool) protocol.FloorInfo {
 		Id: f.id, Name: f.def.Name, Dir: f.dir, Branch: f.project.Branch,
 		Palette: float64(f.def.Palette), AddedBy: f.def.AddedBy, AddedAt: f.def.AddedAt,
 		People: float64(people),
+	}
+	for _, w := range f.workers.List() {
+		if seat, _ := workers.SeatByID(w.DeskId); seat.Station != "" {
+			continue // the board agents at their kiosks aren't counted
+		}
+		i.Workers++
+		if w.Status == "working" {
+			i.Busy++
+		}
+		if w.Kind == "agent" && (w.Status == "needs_input" || w.Status == "done" && !w.Acked) {
+			i.Waiting++
+		}
 	}
 	if f.def.Repo != "" {
 		i.Repo = &f.def.Repo
