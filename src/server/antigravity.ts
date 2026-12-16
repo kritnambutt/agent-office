@@ -83,7 +83,8 @@ export function normalizeAntigravityHook(event: string, payload: unknown): Antig
  * call, and agy's own permission prompts are to stay as they'd be without the office.
  */
 function handler(event: AntigravityHookEventName) {
-  const quiet = event === 'PreToolUse' ? ':' : "echo '{}'";
+  // Read stdin first even when doing nothing: exiting before agy has written it breaks its pipe.
+  const quiet = event === 'PreToolUse' ? 'cat > /dev/null' : "cat > /dev/null; echo '{}'";
   return { type: 'command', command: `if [ -n "$AGENT_OFFICE_AGY_HOOK" ]; then "$AGENT_OFFICE_NODE" "$AGENT_OFFICE_AGY_HOOK" ${event}; else ${quiet}; fi`, timeout: 5 };
 }
 

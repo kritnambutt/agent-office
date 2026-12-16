@@ -1,0 +1,39 @@
+name: CI
+
+# Typecheck, test and build every push to main and every pull request. Nothing is published:
+# this fork runs from a checkout, not from a release.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # pnpm, at the version package.json's packageManager names.
+      - run: corepack enable pnpm
+        env:
+          COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+
+      - name: Install and build
+        run: pnpm install --frozen-lockfile # its prepare script builds the client and the server
+
+      - run: pnpm run typecheck
+
+      - run: pnpm test
