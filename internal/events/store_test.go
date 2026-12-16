@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -203,5 +204,38 @@ func TestWaitingForTheNextEventAndListingLogs(t *testing.T) {
 	first, _ := s.Read("w-1", 0, 0, 0, 1)
 	if first.Events[0].Name != "Ada" || !first.More {
 		t.Fatalf("hire %+v", first)
+	}
+}
+
+// A log that grows past MaxBytes lets go of its oldest events, its hire kept, and carries on.
+func TestALongLogIsTrimmed(t *testing.T) {
+	was, kept := MaxBytes, KeepBytes
+	MaxBytes, KeepBytes = 4000, 2000
+	t.Cleanup(func() { MaxBytes, KeepBytes = was, kept })
+	dir := filepath.Join(t.TempDir(), "events")
+	s := Open(dir)
+	s.Append(Event{Worker: "w-1", Kind: Hire, Name: "Ada"})
+	for range 100 {
+		e := Event{Worker: "w-1", Kind: ToolStart, Tool: "Bash"}
+		e.SetText(strings.Repeat("x", 50))
+		s.Append(e)
+	}
+	info, _ := os.Stat(filepath.Join(dir, "w-1.jsonl"))
+	if info.Size() > MaxBytes {
+		t.Fatalf("log is %d bytes", info.Size())
+	}
+	all, _ := s.Read("w-1", 0, 0, 0, 0)
+	if all.Skipped != 0 || all.Events[0].Kind != Hire || all.Events[0].Name != "Ada" || all.Events[1].Seq < 50 || all.Events[len(all.Events)-1].Seq != 101 {
+		t.Fatalf("after trimming: %d events, first %+v, second seq %d", len(all.Events), all.Events[0], all.Events[1].Seq)
+	}
+	// Numbering carries on, here and in the next office.
+	if e, _ := s.Append(Event{Worker: "w-1", Kind: TurnEnd}); e.Seq != 102 {
+		t.Fatalf("next seq %d", e.Seq)
+	}
+	if e, _ := Open(dir).Append(Event{Worker: "w-1", Kind: TurnEnd}); e.Seq != 103 {
+		t.Fatalf("reopened seq %d", e.Seq)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "w-1.jsonl.trim")); !os.IsNotExist(err) {
+		t.Fatal("left its temp file")
 	}
 }

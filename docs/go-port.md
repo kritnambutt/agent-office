@@ -315,7 +315,9 @@ JWTs, private keys, bearer headers, a password in a URL, `SOMETHING_TOKEN=...`).
 keystrokes are never logged. A line that isn't an event (cut short by a crash, not JSON, too
 long) is passed over and counted when the log is read, and the next event never lands on the
 end of one. Each line is one write, so writers never mix. A log nothing was written to for 90
-days is deleted, when the office starts and once a day.
+days is deleted, when the office starts and once a day. A log that grows past 16 MB lets go of its
+oldest events down to 8 MB, its hire kept and its numbering carried on, so a worker kept on for
+months still has a log that's quick to read; what it spent before then stays in the ledger.
 
 The feed of 14 lines on a worker's card is still made the way the Node office makes it, since
 the contract tests hold the two offices to the same messages; it is read from the log once Node

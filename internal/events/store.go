@@ -20,6 +20,13 @@ import (
 // KeepDays is how long a worker's log is kept after its last event.
 const KeepDays = 90
 
+// MaxBytes is the most a worker's log grows to: past it, its oldest events are let go (its hire
+// is kept), down to KeepBytes, so a worker that works for months keeps a log that's quick to read.
+var (
+	MaxBytes  int64 = 16 << 20
+	KeepBytes int64 = 8 << 20
+)
+
 // maxLine is the longest line the reader takes as an event; ours are a few KB at most.
 const maxLine = 64 * 1024
 
@@ -136,15 +143,52 @@ func (s *Store) Append(e Event) (Event, bool) {
 	}
 	// One write a line, so lines from two writers never mix.
 	_, err = f.Write(append(line, '\n'))
+	var size int64
+	if info, serr := f.Stat(); serr == nil {
+		size = info.Size()
+	}
 	_ = f.Close()
 	if err != nil {
 		return e, false
+	}
+	if size > MaxBytes {
+		trim(s.file(e.Worker), KeepBytes)
 	}
 	l.next++
 	l.torn = false
 	close(l.wake)
 	l.wake = make(chan struct{})
 	return e, true
+}
+
+// trim lets go of the oldest events of file but its first (the hire), keeping the last keep bytes
+// of whole lines. The file is written anew beside it and put in its place, so a reader that has it
+// open still reads the old one whole.
+func trim(file string, keep int64) {
+	b, err := os.ReadFile(file)
+	if err != nil || int64(len(b)) <= keep {
+		return
+	}
+	first := bytes.IndexByte(b, '\n') + 1
+	from := int64(len(b)) - keep
+	if from < int64(first) {
+		return
+	}
+	// From the start of a line.
+	nl := bytes.IndexByte(b[from:], '\n')
+	if nl < 0 {
+		return
+	}
+	from += int64(nl) + 1
+	tmp := file + ".trim"
+	out := append(append([]byte{}, b[:first]...), b[from:]...)
+	if os.WriteFile(tmp, out, 0o600) != nil {
+		_ = os.Remove(tmp)
+		return
+	}
+	if os.Rename(tmp, file) != nil {
+		_ = os.Remove(tmp)
+	}
 }
 
 // Wait waits until worker's log has an event after seq after, or ctx is done, and says which.
