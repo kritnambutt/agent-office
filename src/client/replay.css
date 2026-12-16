@@ -30,8 +30,6 @@ body.replay { min-height: 100dvh; background: var(--paper); }
 .rp-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .rp-controls .btn { height: 38px; }
 .rp-speed, .rp-live { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; }
-.rp-gif { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.rp-marks { font-size: 12px; font-weight: 700; color: var(--muted); }
 .rp-where { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--muted); }
 
 .rp-cols { display: grid; grid-template-columns: minmax(260px, 380px) 1fr; gap: 14px; align-items: start; }

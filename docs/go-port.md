@@ -32,7 +32,7 @@ matches it.
 | Usage (below): reading what each worker spends off its transcript (Claude Code, a custom `--agent`) or rollout (Codex), the prices per model, and the office's ledger (`usage.json`: all time and per day, 90 days kept, the daily `--budget` and `--budget-pause`) | Ported (`internal/usage`, `internal/workers/usage.go`) |
 | The event log (below): what every worker does, a JSON line per event in `events/<worker>.jsonl`, each CLI's hooks in one vocabulary | New in the Go office (`internal/events`); the Node office has none |
 | The guard (below): rules in `guard.json` checked before a worker's tool call runs, answered in each CLI's own terms | New in the Go office (`internal/guard`) |
-| Replay (below): `/api/replay` (the workers with a log, a page of one, and one followed live) and the page at `/replay` that scrubs back through a worker's log and saves a stretch of it as a GIF; its 💰 tab, what the workers spent per worker and model (`/api/spend`); its 🐝 tab, Antigravity's own swarms on this machine, read-only (`/api/agy-swarms`, `internal/agyswarm`) | New in the Go office (`internal/httpapi/routes_replay.go`, `src/client/replay.ts`). The Node office serves the page, which says it needs the Go one |
+| Replay (below): `/api/replay` (the workers with a log, a page of one, and one followed live) and the page at `/replay` that scrubs back through a worker's log; its 💰 tab, what the workers spent per worker and model (`/api/spend`); its 🐝 tab, Antigravity's own swarms on this machine, read-only (`/api/agy-swarms`, `internal/agyswarm`) | New in the Go office (`internal/httpapi/routes_replay.go`, `src/client/replay.ts`). The Node office serves the page, which says it needs the Go one |
 | Worktrees and pull requests, the board agents, meetings, the queue | Not yet: with the swarm and GitHub. Hiring with a worktree says so |
 | The floor's workers for the agents (below): `agent-office office-workers` on every worker's PATH, the same as an MCP server for Claude Code, Codex and OpenCode, and `/office/workers` on the hook server (list, hire, send home, tell) | Ported (`internal/officeworkers`, `internal/office/officeworkers.go`). Saying which pull request is a worker's (`/pr`) and sending home everyone whose work merged wait for GitHub; a hire gets no worktree until worktrees come |
 | Everything else: the board agents' routes on the hook server (`/office/queue`, `/office/project`), files, docs, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
@@ -347,15 +347,8 @@ going back and forth in a long log stays quick.
 | `GET /api/replay/<floor>/<worker>/stream?after=<seq>` | server-sent events: each event after `after` (or the browser's `Last-Event-ID` when it reconnects), then each new one as it's written (`id` is its `seq`), with a ping every 20 s; it ends when the office closes |
 
 A worker's hire now carries its `name`, so a replay can call it by name once it has gone home.
-A stretch of the log saves as a GIF (**🎞 GIF**): mark where it starts and ends with **[ From
-here** and **To here ]** (the `[` and `]` keys), or leave them off for the whole log. It gets at most
-200 frames, spread evenly over a longer stretch with both ends kept, each showing the worker as the
-page does (what it's doing, its prompt, tools, last problem, the events up to there, the strip and
-its totals) for the time to the next one at the page's speed (0.12 to 2 s). The page draws each
-frame on a canvas in a fixed palette of 128 colors (`replay/frame.ts`) and writes the GIF itself
-(`replay/gif.ts`, no library), each frame only the rectangle that changed since the last; nothing
-goes to the office. A log of 28 events comes to about 600 KB. The tests read the GIF back with a
-decoder written from the format.
+Saving a stretch as a GIF (plan step 9f) was built and then taken out (2026-12-16): neither
+Antigravity nor Capy has one, and it does nothing for commanding agents.
 
 Playing a worker's moves back in the 3D office itself comes with the office's part of the port
 (step 17).
@@ -601,6 +594,6 @@ which turns the providers' hooks into what the office shows, and the floor's wor
 (`office-workers` and its MCP server on `/office/workers`). The board agents' `/office/queue` and
 `/office/project` come with the queue and swarms (step 11). Step 9 started with usage: what each
 worker spends, read off its transcript, and the office's ledger and budget, then the event log
-(`internal/events`), the guard (`internal/guard`), replay (`/replay`, with its GIFs) and the spend
+(`internal/events`), the guard (`internal/guard`), replay (`/replay`) and the spend
 panel, and a read-only view of Antigravity's own swarms. That ends step 9; the next is step 10,
 squeezing tool output and the office's code tools.
