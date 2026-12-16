@@ -87,8 +87,8 @@ export function openTourCard(on: CardHandlers): Card {
       langs.replaceChildren(...LANGS.map((l) => h('button.tour-lang', { type: 'button', lang: l, 'aria-pressed': String(l === lang), onclick: () => on.lang(l) }, LANG_NAMES[l])));
       body.replaceChildren(
         ...(words.body ?? []).map((p) => h('p', {}, ...rich(p))),
-        words.keys ? h('div.tour-keys', {}, ...words.keys.flatMap(([k, what]) => [h('span.tour-key', {}, k), h('span', {}, ...rich(what))])) : null,
-        words.foot ? h('p.tour-foot', {}, ...rich(words.foot)) : null,
+        ...(words.keys ? [h('div.tour-keys', {}, ...words.keys.flatMap(([k, what]) => [h('span.tour-key', {}, k), h('span', {}, ...rich(what))]))] : []),
+        ...(words.foot ? [h('p.tour-foot', {}, ...rich(words.foot))] : []),
       );
       body.scrollTop = 0;
       const next = h('button.btn.primary', { type: 'button', onclick: () => (last ? modal.close() : on.next()) }, last ? copy.ui.done : `${copy.ui.next} →`);
