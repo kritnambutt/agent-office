@@ -9,10 +9,12 @@
 .dictate-field { position: relative; flex: 1 1 100%; min-width: 0; }
 .dictate-field.line { flex: 1 1 0; }
 .dictate-field textarea { display: block; }
-.modal .dictate-field textarea { padding-right: 50px; }
-.modal .dictate-field.line input[type=text] { padding-right: 46px; }
-.dictate-field .btn.dictate-mic { position: absolute; top: 8px; right: 8px; padding: 2px 6px; font-size: 15px; border-width: 2px; border-radius: 9px; box-shadow: 0 2px 0 var(--ink); }
-.dictate-field.line .btn.dictate-mic { top: 5px; right: 6px; }
+.modal .dictate-field textarea, .modal .dictate-field.line input[type=text] { padding-right: 142px; }
+.dictate-controls { position: absolute; top: 8px; right: 8px; display: flex; align-items: center; gap: 5px; }
+.dictate-field.line .dictate-controls { top: 5px; right: 6px; }
+.dictate-field .btn.dictate-mic, .dictate-language { border: 2px solid var(--ink); border-radius: 9px; box-shadow: 0 2px 0 var(--ink); }
+.dictate-field .btn.dictate-mic { padding: 2px 6px; font-size: 15px; }
+.dictate-language { width: 90px; padding: 3px; background: var(--paper-2); color: var(--ink); font: inherit; font-size: 12px; }
 
 /* What it hears, over the bottom of the box (above a one-line box) or of the terminal. */
 .dictate-live { position: absolute; left: 10px; bottom: 10px; z-index: 11; max-width: calc(100% - 20px); padding: 4px 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper-2); color: var(--ink); font-size: 13px; font-weight: 800; pointer-events: none; }
