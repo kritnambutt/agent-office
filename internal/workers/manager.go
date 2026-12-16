@@ -16,6 +16,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -68,6 +69,8 @@ type Options struct {
 	Host *pty.Client
 	// Exe is the office's own binary, which agents' hooks run: the running one when "".
 	Exe string
+	// HookURL is where the office's hook server listens, for its agents' hooks to report to.
+	HookURL string
 	// DshProfile is the DSH profile a DeepSeek Harness worker boots ("acp" when "").
 	DshProfile string
 }
@@ -100,6 +103,18 @@ type worker struct {
 	pendingPrompt string
 	// Where this run's output starts on its screen: only that can say it's stuck on a login.
 	fresh pty.Mark
+	// When it last stopped needing input (ms): a permission prompt right after is the late one
+	// for what was just answered.
+	leftNeedsInputAt float64
+	// Test runs and builds that have failed in a row (actions.FailsToDespair).
+	failStreak int
+	// Its latest tool calls, for naming its task, and how many since it was last named, when.
+	tools           []string
+	toolsSinceNamed int
+	namedAt         time.Time
+	// Its provider's own state, for its hooks (newHookState), and what goes on inside its session.
+	hookState any
+	inside    inside
 }
 
 // Manager is a floor's workers.
@@ -602,6 +617,11 @@ func (m *Manager) Prompt(id, text, by string) string {
 	if w == nil {
 		return "No such worker"
 	}
+	return m.prompt(w, text, by)
+}
+
+// prompt is Prompt for a worker in hand; m.mu is held.
+func (m *Manager) prompt(w *worker, text, by string) string {
 	if !isRunning(w) {
 		return "Worker is not running"
 	}
@@ -725,6 +745,7 @@ func (m *Manager) launch(w *worker, prompt, resumeSession string) {
 			executable = command
 		}
 		if a != nil {
+			m.freshRun(w)
 			var err error
 			plan, err = a.Launch(providers.Launch{Info: info, Executable: executable, Args: base, Prompt: prompt, Resume: resumeSession, Station: seats[info.DeskId].Station, Cwd: cwd, Setup: m.setups[a.ID]})
 			if err != nil {
@@ -755,7 +776,7 @@ func (m *Manager) launch(w *worker, prompt, resumeSession string) {
 		}
 	}
 	env["TERM"], env["COLORTERM"] = "xterm-256color", "truecolor"
-	env["AGENT_OFFICE_WORKER_ID"], env["AGENT_OFFICE_HOOK_TOKEN"] = info.Id, w.hookToken
+	env["AGENT_OFFICE_WORKER_ID"], env["AGENT_OFFICE_HOOK_URL"], env["AGENT_OFFICE_HOOK_TOKEN"] = info.Id, m.o.HookURL, w.hookToken
 	for k, v := range plan.Env {
 		env[k] = v
 	}
@@ -995,6 +1016,9 @@ func (m *Manager) setStatus(w *worker, status protocol.WorkerStatus) {
 	if w.info.Status == status {
 		return
 	}
+	if w.info.Status == "needs_input" {
+		w.leftNeedsInputAt = float64(time.Now().UnixMilli())
+	}
 	clockWork(&w.info, status)
 	w.info.Status = status
 	if status != "working" && status != "needs_input" {
@@ -1039,12 +1063,58 @@ func (m *Manager) notePrompt(w *worker, prompt string) {
 	if had && units(clean) < 16 {
 		return
 	}
+	m.name(w)
+}
+
+const (
+	// taskTools is how many of its latest tool calls the namer sees.
+	taskTools = 10
+	// While a worker works, its task is named again after this many tool calls, at most this often.
+	taskRefreshTools = 8
+	taskRefresh      = 90 * time.Second
+)
+
+// noteTool: a tool call it made, for naming its task.
+func (m *Manager) noteTool(w *worker, tool string) {
+	if a := adapter(&w.info); a == nil || !a.NamesTasks {
+		return
+	}
+	w.tools = append(w.tools, tool)
+	if len(w.tools) > taskTools {
+		w.tools = slices.Clone(w.tools[len(w.tools)-taskTools:])
+	}
+	w.toolsSinceNamed++
+	if w.info.Task != nil && w.toolsSinceNamed >= taskRefreshTools && time.Since(w.namedAt) > taskRefresh {
+		m.name(w)
+	}
+}
+
+// clearTask: a new conversation (/clear, another session), so a new task.
+func (m *Manager) clearTask(w *worker) {
+	w.taskEpoch++
+	w.prompts, w.tools, w.toolsSinceNamed = nil, nil, 0
+	m.namer.forget(w.info.Id)
+	if w.info.Task == nil {
+		return
+	}
+	w.info.Task = nil
+	m.update(w)
+	m.persist()
+}
+
+// name has its task named from its latest prompts and tool calls.
+func (m *Manager) name(w *worker) {
+	if a := adapter(&w.info); a == nil || !a.NamesTasks {
+		return
+	}
+	w.toolsSinceNamed = 0
+	w.namedAt = time.Now()
 	var previous *protocol.WorkerTask
 	if w.info.Task != nil && len(w.prompts) > 1 {
 		t := *w.info.Task
 		previous = &t
 	}
-	m.namer.request(w.info.Id, taskContext{prompts: append([]string{}, w.prompts...), previous: previous, epoch: w.taskEpoch})
+	m.namer.request(w.info.Id, taskContext{prompts: slices.Clone(w.prompts), tools: slices.Clone(w.tools), previous: previous, epoch: w.taskEpoch})
 }
 
 var slashOnly = regexp.MustCompile(`^/\S+$`)

@@ -1,0 +1,34 @@
+package office
+
+import (
+	"net/http/httptest"
+	"strings"
+	"testing"
+)
+
+// The hook server answers as the Node office's does: only a provider's route takes a POST, a body
+// that isn't JSON is turned away where the provider's hooks always send JSON, and a worker the
+// office doesn't have gets 401.
+func TestHookServerAnswersAsNodeDoes(t *testing.T) {
+	o := &Office{}
+	for _, c := range []struct {
+		method, path, body string
+		status             int
+		reply              string
+	}{
+		{"GET", "/hooks/claude?worker=w-1", "", 404, `{"ok":false}`},
+		{"POST", "/hooks/nowhere?worker=w-1", "{}", 404, `{"ok":false}`},
+		{"POST", "/office/elsewhere", "{}", 404, `{"ok":false}`},
+		{"POST", "/hooks/codex?worker=w-1", "not json", 400, `{"ok":false}`},
+		{"POST", "/hooks/claude?worker=w-1&event=Stop", "not json", 401, `{}`},
+		{"POST", "/hooks/codex?worker=w-1&event=Stop", `{"session_id":"s"}`, 401, `{}`},
+	} {
+		rec := httptest.NewRecorder()
+		req := httptest.NewRequest(c.method, c.path, strings.NewReader(c.body))
+		req.Header.Set("Authorization", "Bearer tok")
+		o.serveHook(rec, req)
+		if rec.Code != c.status || rec.Body.String() != c.reply || rec.Header().Get("content-type") != "application/json" {
+			t.Errorf("%s %s: %d %s", c.method, c.path, rec.Code, rec.Body)
+		}
+	}
+}

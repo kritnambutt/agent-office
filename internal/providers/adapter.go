@@ -86,6 +86,9 @@ type Adapter struct {
 	NamesTasks bool
 	// SignIn is the sign-in a worker hired by an account needs on that account.
 	SignIn string
+	// HooksAs is the provider whose hook route its workers report on, when not their own (a custom
+	// --agent speaks Claude Code's).
+	HooksAs string
 	// PersistUsage: the usage it reports is saved with its worker, since nothing else keeps it.
 	PersistUsage bool
 }

@@ -45,6 +45,10 @@ type Office struct {
 	// current is the commit the office was built from, for the upgrade state.
 	current *protocol.VersionInfo
 
+	// hooks is the loopback server the workers' hooks report to, at hookURL.
+	hooks   *http.Server
+	hookURL string
+
 	floorsSent  string
 	floorsTimer *time.Timer
 	stop        context.CancelFunc
@@ -61,6 +65,8 @@ func New(h *httpapi.Office) *Office {
 			log.Printf("agent-office: --projects: %s", err)
 		}
 	}
+	// The hook server already answers the workers still running from the last office as the floors open.
+	o.hookURL = o.startHooks()
 	// Started in a project: it's a floor too (the one it has always been).
 	if cfg.Project != "" {
 		o.building.ensureLocal(cfg.Project, "the office")
@@ -89,6 +95,9 @@ func (o *Office) Close(keep bool) {
 	// Outside the lock: the workers' last events still take it on their way out.
 	for _, f := range floors {
 		f.workers.Shutdown(keep)
+	}
+	if o.hooks != nil {
+		_ = o.hooks.Close()
 	}
 }
 

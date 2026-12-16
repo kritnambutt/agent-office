@@ -118,6 +118,8 @@ var custom = register(&Adapter{
 	Launch:     func(l Launch) (Plan, error) { return Plan{Args: l.Args}, nil },
 	Blocked:    ClaudeBlocked,
 	NamesTasks: true,
+	// It reports on Claude Code's hook route when it speaks Claude Code's hooks.
+	HooksAs: "claude",
 })
 
 // Gemini CLI: an interactive terminal with the first task, keeping its own permission prompts.

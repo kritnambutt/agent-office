@@ -28,8 +28,9 @@ matches it.
 | Workers' terminals: the host process that keeps them running across restarts (`agent-office ptyhost`), the office's side of it, and the copy of each screen a browser is shown | Ported (`internal/pty`). The Go and Node offices and hosts speak the same messages, so a terminal started under one office carries on under the other |
 | Workers (below): hiring an agent or a shell at a desk, its terminal and screen, typing and prompting, sending it home, naming its task, and keeping every worker across a restart (`workers.json`) | Ported (`internal/workers`) |
 | Providers (below): each CLI's own command line, settings and hooks files, model and effort checks, the model lists (`/api/agents/<provider>/models`), a worker that says it can't be used, and the hook helpers (`agent-office hook`) | Ported (`internal/providers`), and `dsh` over ACP (`internal/dsh`) |
-| Worktrees and pull requests, the board agents, meetings, the queue, usage | Not yet: with hooks, the event log and GitHub. Hiring with a worktree says so |
-| Everything else: the hook route the helpers post to, MCP servers, files, docs, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
+| The hook server (below): each provider's route `/hooks/<provider>`, the token check, and what every provider's hooks do to a worker's card, its subagents and its feed | Ported (`internal/office/hooks.go`, `internal/workers`). Reading usage off transcripts waits for the event log |
+| Worktrees and pull requests, the board agents, meetings, the queue, usage | Not yet: with the event log and GitHub. Hiring with a worktree says so |
+| Everything else: the office's own routes on the hook server (`/office/workers`, `/office/queue`, `/office/project`), MCP servers, files, docs, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
 
 ### Trying it
 
@@ -214,7 +215,7 @@ once, Escape rejects and a number picks a choice. The usage it reports is saved 
 On a restart its child can't outlive the office, so it comes back offline and resumes its session.
 
 `internal/actions` is `src/shared/actions.ts` (what a tool call or a command is acted out as), which
-the DSH renderer uses and the hooks will.
+the DSH renderer and the hooks use.
 
 `scripts/go-dsh-vectors.ts` writes `internal/dsh/testdata/node.json` (what the Node renderer draws
 for runs of updates, its approval cards, and whole sessions played against the fake ACP agent in
@@ -229,8 +230,27 @@ The Node office runs a `.cjs` helper for each provider's hooks. The Go binary is
 `agent-office hook <provider> <event>` reads the hook's JSON, trims it the same way and posts it to
 the office, so a Go office needs no Node. Antigravity's `hooks.json` is shared with the Node office
 and names `$AGENT_OFFICE_NODE "$AGENT_OFFICE_AGY_HOOK"`, so the Go office points those at `/bin/sh`
-and a two-line script that runs the binary. Until the office's hook route is ported (next, with the
-MCP servers) it doesn't set `AGENT_OFFICE_HOOK_URL`, and the helpers do nothing.
+and a two-line script that runs the binary. The helpers post to the hook server (below).
+
+### The hook server
+
+`internal/office/hooks.go` is `src/server/hooks/server.ts`: a server on 127.0.0.1 only, on the port
+the last office used when it's free (`hook-port` in the data folder), since workers' terminals
+outlive a restart with its address in their environment. Each worker gets it as
+`AGENT_OFFICE_HOOK_URL`, with its own `AGENT_OFFICE_HOOK_TOKEN`. An event is taken only from a
+running agent whose provider reports on that route (a custom `--agent` on Claude Code's), with its
+token; a body that isn't JSON is turned away (400) except on Claude Code's route.
+
+What each provider's hooks do to a worker is in `internal/workers`: `lifecycle.go` (the turn as
+SessionStart, prompts, tool calls, permission prompts and Stop tell it, and the statuses OpenCode's
+plugin and Pi's extension report), `inside.go` (subagents and the feed around the desk),
+`hooks_claude.go` and `hooks_providers.go` (each provider's payloads checked and cut down the way
+the Node office does). `scripts/go-hooks-vectors.ts` plays 12 runs of events through the Node
+office's hooks against a handle that logs every call and writes `internal/workers/testdata/hooks.json`;
+the Go tests play the same runs and have to match every call, the card, the handle and the
+provider's own state after each event. Two things the hooks hand on wait for their parts: the
+transcript Claude Code names is kept with the worker, but reading its usage comes with the event
+log, and a pull request a worker opens itself is noted once pull requests are ported.
 
 The model lists come from each CLI (`opencode models --verbose`, `grok models`, `codex debug models`,
 `cursor-agent models`), kept a minute and served stale while a new one loads, and the last good list
@@ -300,6 +320,7 @@ for every real one, so nothing reaches the network or a real agent. The recordin
 | `desk-signs` | hanging a sign over a desk and taking it down | With the 3D office's part |
 | `workers` | hiring a worker (the fake agent), opening its terminal, typing into it, closing it, sending it home | Passes |
 | `providers` | a model and an effort a provider doesn't take, hiring Codex and Gemini with a model, a provider's model list that fails and one that has none, sending them home | Passes |
+| `hooks` | hiring a Claude Code worker (starting until its session says it's up), its hooks posting to the hook server as its session starts, takes a prompt, reads a file, asks for permission and gets it, and its turn ends | Passes |
 | `dsh` | hiring a DeepSeek Harness worker (the fake ACP agent) with a prompt, its approval card, allowing once with Enter, typing a prompt into it, rejecting with Escape, sending it home | Passes |
 
 What changes from run to run is normalized away before comparing: ids become `<id1>`, `<id2>`... in
@@ -354,5 +375,6 @@ harness first: commanding agents (terminals, workers and their providers, the ev
 skills, the desktop app) before the 3D office's own features, which come last. Each part runs the
 contract scenarios that cover it on the Go office as it lands. PR 5 brought in the emulator copy,
 its patches and the recordings as the PTY host's tests, and the spike folder went. PR 6 brought the
-workers and PR 7 their providers, then `dsh` over ACP followed. Next come the hook route, the MCP
-servers and the project, which turn the providers' hooks into what the office shows.
+workers and PR 7 their providers, then `dsh` over ACP followed. Step 8 brought the hook server,
+which turns the providers' hooks into what the office shows; the office's own routes on it
+(`/office/workers` with the office-workers MCP server, `/office/queue`, `/office/project`) follow.

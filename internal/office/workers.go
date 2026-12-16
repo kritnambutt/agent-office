@@ -36,6 +36,7 @@ func (o *Office) openWorkers(f *Floor) {
 	f.workers = workers.New(workers.Options{
 		Dir: f.dir, DataDir: f.def.dataDir(), AgentCmd: o.cfg.AgentCmd, AgentArgs: o.cfg.AgentArgs,
 		DefaultProvider: string(f.project.DefaultProvider), Events: floorEvents{o, f}, DshProfile: o.cfg.DshProfile,
+		HookURL: o.hookURL,
 	})
 	f.workers.Start()
 }

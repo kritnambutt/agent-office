@@ -138,6 +138,30 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
+    // An agent's hooks report on the office's loopback hook server, and its card follows its turn.
+    name: 'hooks',
+    go: true,
+    async run(s) {
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      type W = { id: string; status?: string; activity?: string; action?: string };
+      const worker = () => s.last('ada', 'worker.update')?.worker as W | undefined;
+      const is = (status: string, activity?: string) => () => worker()?.status === status && (activity === undefined || worker()?.activity === activity);
+      const ready = () => !!s.last('ada', 'screen', (m) => JSON.stringify(m.lines).includes('fake agent ready'));
+      // Claude Code says itself when it's up (SessionStart): until then it's starting.
+      await s.step('ada hires a worker at desk 1', () => s.send('ada', { t: 'worker.spawn', deskId: 'desk-1', provider: 'claude' }), { until: () => ready() && worker()?.status === 'starting' });
+      const id = worker()!.id;
+      await s.step('ada opens its terminal', () => s.send('ada', { t: 'worker.attach', workerId: id }), { until: () => !!s.last('ada', 'term.snapshot') });
+      const hook = (event: string, payload: unknown) => () => s.send('ada', { t: 'term.input', workerId: id, data: `hook ${event} ${JSON.stringify(payload)}\r` });
+      await s.step('its session starts', hook('SessionStart', { session_id: 's1', source: 'startup' }), { until: is('idle') });
+      await s.step('it takes a prompt', hook('UserPromptSubmit', { session_id: 's1', prompt: 'Read it' }), { until: is('working', 'Read it') });
+      await s.step('it reads a file', hook('PreToolUse', { session_id: 's1', tool_name: 'Read', tool_input: { file_path: '/a.ts' } }), { until: is('working', 'Read: /a.ts') });
+      await s.step('it asks for permission', hook('PermissionRequest', { session_id: 's1', tool_name: 'Bash', tool_input: { command: 'make' } }), { until: is('needs_input') });
+      await s.step('it gets it', hook('PostToolUse', { session_id: 's1', tool_name: 'Bash', tool_input: { command: 'make' } }), { until: is('working') });
+      await s.step('its turn ends', hook('Stop', { session_id: 's1' }), { until: is('done') });
+      await s.step('ada sends it home', () => s.send('ada', { t: 'worker.kill', workerId: id }), { until: () => !!s.last('ada', 'worker.remove') });
+    },
+  },
+  {
     // DeepSeek Harness has no terminal: the office talks ACP to it and draws what it says itself.
     name: 'dsh',
     go: true,
