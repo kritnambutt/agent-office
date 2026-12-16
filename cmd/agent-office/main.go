@@ -25,6 +25,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/browser"
 	"github.com/kritnambutt/agent-office/internal/config"
 	"github.com/kritnambutt/agent-office/internal/httpapi"
+	liveoffice "github.com/kritnambutt/agent-office/internal/office"
 	"github.com/kritnambutt/agent-office/internal/version"
 	"github.com/kritnambutt/agent-office/internal/web"
 )
@@ -84,7 +85,17 @@ func run(args []string) int {
 		return 1
 	}
 	office := httpapi.New(cfg, public)
-	srv := &http.Server{Handler: office.Handler(), ReadHeaderTimeout: 30 * time.Second}
+	live := liveoffice.New(office)
+	pages := office.Handler()
+	// WebSocket upgrades go to the live office (which refuses any but its own /ws); the rest is HTTP.
+	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.EqualFold(r.Header.Get("Upgrade"), "websocket") {
+			live.ServeWS(w, r)
+			return
+		}
+		pages.ServeHTTP(w, r)
+	})
+	srv := &http.Server{Handler: handler, ReadHeaderTimeout: 30 * time.Second}
 	addr := net.JoinHostPort(cfg.Host, fmt.Sprint(cfg.Port))
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {
@@ -120,6 +131,7 @@ func run(args []string) int {
 	}()
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
+	live.Close()
 	srv.Shutdown(ctx)
 	return 0
 }

@@ -6,7 +6,7 @@
 //   ... run.ts presence floors                               only those scenarios
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { startOffice } from './office.js';
+import { onNode, startOffice } from './office.js';
 import { Session, type Recording } from './recorder.js';
 import { SCENARIOS, type Scenario } from './scenarios.js';
 
@@ -17,15 +17,19 @@ export const fixtureFile = (name: string) => path.join(FIXTURES, `${name}.json`)
 export async function record(sc: Scenario): Promise<Recording> {
   const office = await startOffice();
   const s = new Session(office);
+  let recording: Recording;
   try {
     await sc.run(s);
-    return s.recording(sc.name);
+    recording = s.recording(sc.name);
   } catch (err) {
     throw new Error(`${sc.name}: ${(err as Error).message}\n--- the office said:\n${office.output()}`);
   } finally {
     await s.close();
     await office.stop();
   }
+  // Whatever it sent, an office that crashed or raced (a Go build with -race) failed the scenario.
+  if (/^panic:|WARNING: DATA RACE/m.test(office.output())) throw new Error(`${sc.name}: the office crashed or raced:\n${office.output()}`);
+  return recording;
 }
 
 export const serialize = (r: Recording) => `${JSON.stringify(r, null, 1)}\n`;
@@ -73,7 +77,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const update = process.argv.includes('--update');
   const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
   let failed = false;
-  for (const sc of SCENARIOS.filter((x) => !only.length || only.includes(x.name))) {
+  // On the Go office, the scenarios it plays: the ones whose part of the office it has ported.
+  const go = !onNode();
+  const todo = SCENARIOS.filter((x) => (only.length ? only.includes(x.name) : !go || x.go));
+  if (go && !only.length) console.log(`not ported to Go yet: ${SCENARIOS.filter((x) => !x.go).map((x) => x.name).join(', ')}`);
+  for (const sc of todo) {
     const got = await record(sc);
     if (update) {
       mkdirSync(FIXTURES, { recursive: true });

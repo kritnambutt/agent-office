@@ -5,3 +5,6 @@ dist
 .DS_Store
 pw.txt
 __pycache__/
+
+# `go build ./cmd/agent-office` at the top of the checkout
+/agent-office

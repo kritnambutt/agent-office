@@ -9,11 +9,24 @@ import { HELP } from '../src/server/config.js';
 import { MAX_WORKER_LIMIT } from '../src/server/machine.js';
 import { WEATHERS } from '../src/shared/protocol.js';
 import { AGENT_PROVIDERS, PROVIDER_META } from '../src/shared/providers.js';
+import { HAIR_COLORS, HAIR_STYLES, SKIN_TONES } from '../src/shared/avatar.js';
+import { EMOTES, EMOTE_BURST, EMOTE_EVERY } from '../src/shared/emotes.js';
+import { ELEVATOR, ELEVATOR_CAR, streetBelow } from '../src/shared/layout.js';
+import { FLOOR_PALETTES, MAX_FLOORS } from '../src/shared/floors.js';
+import { ROOF } from '../src/shared/rooftop.js';
+import { DEALT, DEALT_COATS, DOG_NAMES } from '../src/shared/dog.js';
+import { LOUNGE } from '../src/server/dog.js';
+import { parked } from '../src/shared/garage.js';
+import { JUKEBOX_TUNES } from '../src/shared/jukebox.js';
 
 export const GO_SHARED = path.join(import.meta.dirname, '..', 'internal', 'shared', 'shared_gen.go');
 
 /** A Go string literal: JSON's escapes are all valid in Go's interpreted strings. */
 const q = (s: string) => JSON.stringify(s);
+/** A Go list of strings. */
+const strings = (xs: readonly string[]) => `[]string{${xs.map(q).join(', ')}}`;
+/** A Go float64 literal for a number as JavaScript prints it. */
+const num = (n: number) => String(n);
 
 export function goShared(): string {
   // gofmt lines the map's values up after its longest key.
@@ -39,6 +52,59 @@ var AgentProviders = []string{${AGENT_PROVIDERS.map(q).join(', ')}}
 var ProviderNames = map[string]string{
 ${AGENT_PROVIDERS.map((p) => `\t${`${q(p)}:`.padEnd(width + 1)} ${q(PROVIDER_META[p].name)},`).join('\n')}
 }
+
+// ProviderBins are the executables they run as, for the providers that have one of their own.
+var ProviderBins = map[string]string{
+${AGENT_PROVIDERS.filter((p) => PROVIDER_META[p].bin).map((p) => `\t${`${q(p)}:`.padEnd(width + 1)} ${q(PROVIDER_META[p].bin!)},`).join('\n')}
+}
+
+// How many skin tones, hair colours and hair styles there are to pick from (src/shared/avatar.ts).
+const (
+\tSkinTones  = ${SKIN_TONES.length}
+\tHairColors = ${HAIR_COLORS.length}
+\tHairStyles = ${HAIR_STYLES.length}
+)
+
+// Emotes are the emotes' ids, and how many can go in a row before one every EmoteEvery ms (src/shared/emotes.ts).
+var Emotes = ${strings(EMOTES.map((e) => e.id))}
+
+const (
+\tEmoteBurst = ${EMOTE_BURST}
+\tEmoteEvery = ${EMOTE_EVERY}
+)
+
+// Where the elevator's car is (src/shared/layout.ts): people come in there, spread out a little.
+const (
+\tElevatorX       = ${num(ELEVATOR.x)}
+\tElevatorCarMinZ = ${num(ELEVATOR_CAR.minZ)}
+\tElevatorCarMaxZ = ${num(ELEVATOR_CAR.maxZ)}
+)
+
+// LowestStreet is how far down the street is from the top floor there can be, the lowest
+// anyone going between floors can say they arrive (src/server/office/input.ts).
+const LowestStreet = ${num(streetBelow(MAX_FLOORS - 1))}
+
+// FloorPalettes is how many looks a floor can be painted in (src/shared/floors.ts).
+const FloorPalettes = ${FLOOR_PALETTES.length}
+
+// Roof is the rooftop bar's floor id (src/shared/rooftop.ts).
+const Roof = ${q(ROOF)}
+
+// What a floor's dog is dealt from its floor's id (dogDefaults in src/shared/dog.ts), and the spots
+// on the lounge rug it lies on (src/server/dog.ts).
+var (
+\tDogNames  = ${strings(DOG_NAMES)}
+\tDogBreeds = ${strings(DEALT)}
+\tDogLounge = [][2]float64{${LOUNGE.map(([x, z]) => `{${num(x)}, ${num(z)}}`).join(', ')}}
+)
+
+const DogCoats = ${DEALT_COATS}
+
+// ParkedCars is the garage as every floor's starts out (parked() in src/shared/garage.ts), as JSON.
+const ParkedCars = ${q(JSON.stringify(parked()))}
+
+// FirstTune is the jukebox's first tune (src/shared/jukebox.ts), which a floor's starts on.
+const FirstTune = ${q(JUKEBOX_TUNES[0].id)}
 `;
 }
 

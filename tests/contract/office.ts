@@ -27,6 +27,9 @@ export interface Office {
 }
 
 /** The office under test: CONTRACT_OFFICE=node (the default), go (dist/go/agent-office) or a path to a binary. */
+/** Whether the office under test is the Node one (else the Go one, built or at a path). */
+export const onNode = () => (process.env.CONTRACT_OFFICE || 'node') === 'node';
+
 export function target(): string {
   const t = process.env.CONTRACT_OFFICE || 'node';
   return t === 'go' ? path.join(root, 'dist', 'go', 'agent-office') : t;

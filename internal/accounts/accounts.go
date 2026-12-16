@@ -424,3 +424,48 @@ func (a *Accounts) save() {
 	}
 	a.stamp = stampOf(a.file)
 }
+
+// Seen notes that the account just came into the office.
+func (a *Accounts) Seen(id string) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.sync()
+	for i := range a.data.Accounts {
+		if a.data.Accounts[i].ID == id {
+			a.data.Accounts[i].LastSeenAt = now()
+			a.save()
+			return
+		}
+	}
+}
+
+// Info is an account as admins see it: everything but its password, and whether it's in the office now.
+type Info struct {
+	ID         string  `json:"id"`
+	Name       string  `json:"name"`
+	Role       string  `json:"role"`
+	CreatedAt  float64 `json:"createdAt"`
+	CreatedBy  string  `json:"createdBy"`
+	LastSeenAt float64 `json:"lastSeenAt,omitzero"`
+	Online     bool    `json:"online"`
+}
+
+// State is every account and open invite, for admins; online says who's in the office.
+type State struct {
+	Accounts       []Info   `json:"accounts"`
+	Invites        []Invite `json:"invites"`
+	SharedPassword bool     `json:"sharedPassword"`
+}
+
+// State is what admins see of the accounts, with the ones in online marked as in the office.
+func (a *Accounts) State(online map[string]bool) State {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.sync()
+	a.dropExpired()
+	s := State{Accounts: []Info{}, Invites: append([]Invite{}, a.data.Invites...), SharedPassword: a.data.SharedPassword == nil || *a.data.SharedPassword}
+	for _, acc := range a.data.Accounts {
+		s.Accounts = append(s.Accounts, Info{ID: acc.ID, Name: acc.Name, Role: acc.Role, CreatedAt: acc.CreatedAt, CreatedBy: acc.CreatedBy, LastSeenAt: acc.LastSeenAt, Online: online[acc.ID]})
+	}
+	return s
+}
