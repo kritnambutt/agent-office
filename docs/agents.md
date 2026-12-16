@@ -2,14 +2,15 @@
 
 Back to the [README](../README.md).
 
-Every new worker starts on the office's **Default worker**: a provider, model and effort an admin picks in ⚙️ Settings → **🤖 Workers** (the `--agent` with its own default model until someone does). The hire, ask, queue, issue and meeting windows show it on one line; click **✏️ Edit** there to pick **Claude Code**, **OpenCode**, **Codex**, **Antigravity**, **Grok**, **Muse**, **DeepSeek Harness**, **Pi** or **Cursor**, a model and an effort for just that worker or task, and **↺ Use the default** to go back. Board agents and tasks the Queue agent adds, which nobody picks for, start on the default too. Existing workers keep their provider when prompted or resumed, and queued tasks keep their choice when retried or restored after a restart.
+A worker hired from a desk starts on the office's **Default worker**: a provider, model and effort an admin picks in ⚙️ Settings → **🤖 Workers** (the `--agent` with its own default model until someone does). The hire, ask, queue, issue and meeting windows show it on one line; click **✏️ Edit** there to pick **Claude Code**, **OpenCode**, **Codex**, **Antigravity**, **Grok**, **Muse**, **DeepSeek Harness**, **Pi**, **Gemini CLI** or **Cursor**, a model and an effort for just that worker or task, and **↺ Use the default** to go back. Board agents and tasks the Queue agent adds, which nobody picks for, start on the default too. Existing workers keep their provider when prompted or resumed, and queued tasks keep their choice when retried or restored after a restart.
 
-Every harness takes both a **Model** and an **Effort**, each optional: leave one on **Default** and the harness uses its own settings.
+Leave **Model** or **Effort** on **Default** to use the CLI settings. Some providers have no separate effort selector.
 
 | Harness | Model | Effort |
 | --- | --- | --- |
 | Claude Code | Fable 5.1, Opus 5.5, Sonnet 5.5 or Haiku 4.5 (`--model`) | `--effort` |
 | OpenCode | a `provider/model`, typed or picked from the suggestions `opencode models` gives (`--model`) | the model's variant |
+| Gemini CLI | a model id, typed (`--model`) | none |
 | Codex | one of the models `codex debug models` lists (`--model`) | `-c model_reasoning_effort` |
 | Grok | one of the models `grok models` lists (`--model`) | `--effort` |
 | Muse | a model id, typed (`--model`) | `--reasoning-effort` |
@@ -19,6 +20,10 @@ Every harness takes both a **Model** and an **Effort**, each optional: leave one
 The efforts are low, medium, high, extra high and max. Where a harness's own catalog says which of them a model supports (Codex and OpenCode do), the ones it doesn't are greyed out once that model is picked. A harness whose models can't be listed (its CLI isn't installed, or isn't signed in) still takes a model id typed in. A **Custom** `--agent` is run as it is, so it has neither field: set its model and effort in `--agent-args`.
 
 What's picked shows next to the worker everywhere it's named (the Workers panel, its task card, its terminal's title, the queue), by the model's name rather than its family: **Opus 5.5**, not "Opus". For Claude Code that name comes from the session itself once the worker has spoken, so a worker left on Default says which model the default is, and one switched with `/model` in its terminal says the new one.
+
+**GitHub Copilot through OpenCode.** On the office machine, open OpenCode, use `/connect` to sign in to GitHub Copilot and check `/models` ([OpenCode setup](https://opencode.ai/docs/providers/#copilot)). In [Project command](features.md#project-command), expand any role and pick **GitHub Copilot via OpenCode**. The office sets the provider to OpenCode and passes the full model id, such as `github-copilot/gpt-5.3-codex`. Other hire windows accept that id in OpenCode’s **Model** field too. The choices come from the installed CLI. A separate Copilot executable is unnecessary.
+
+**Gemini CLI** runs `gemini --prompt-interactive` with an optional model. It uses the machine’s own login. Watch its terminal for approvals, activity and spend. This adapter has no session hooks, so a restarted process opens a fresh chat. For the Antigravity provider with activity hooks, use `agy`.
 
 For OpenCode, the **Model** field selects the initial model for a new worker or queue task. Suggestions come from `opencode models`; you can also enter a `provider/model` ID. Leave it empty to use your OpenCode settings (including configured CLI arguments). An explicit choice overrides configured model arguments for that launch and stays with a queued task when retried. **Effort** is what OpenCode calls the model's *variant*. Its TUI has no flag for one, and sends each message at the variant it remembers for the model from whichever session used it last, so the office's plugin puts the worker's first message on the effort picked for it; the TUI carries on from that message, and `Ctrl+T` in the terminal still changes it. An effort the model has no variant for changes nothing.
 
@@ -38,7 +43,7 @@ agent-office /path/to/project --agent opencode
 
 `--agent-args` applies only to the provider configured by `--agent`; choosing another provider uses its normal command and settings. OpenCode model flags therefore never reach Claude Code, and vice versa. Grok's `--model` / `--effort` and Muse's `--model` / `--reasoning-effort` for a worker likewise stay with that provider. An arbitrary `--agent` executable remains available as **Custom**, with whatever model and effort its `--agent-args` give it.
 
-OpenCode receives prompts through `--prompt` and resumes its saved session through `--session`. The office adds a local event plugin through `OPENCODE_CONFIG_CONTENT`, preserving existing inline JSON settings and plugin entries. Inline settings must be a JSON object; configuration files continue to use OpenCode's own loader. The office does not edit your OpenCode configuration files or bypass permission prompts. The bridge reports worker status to a loopback endpoint authenticated by a per-worker token. OpenCode, Codex, Grok, Muse, DeepSeek Harness, Pi and the Cursor CLI must be installed separately on servers set up with `deploy/provision.sh` (or the AWS script), which installs Claude Code only.
+With OpenCode v2 the office starts the interactive `mini` interface with a private `--standalone` server so each worker gets its own environment. OpenCode v1 uses the regular interface. OpenCode receives prompts through `--prompt` and resumes its saved session through `--session`. The office adds a local event plugin through `OPENCODE_CONFIG_CONTENT`, preserving existing inline JSON settings and plugin entries. Inline settings must be a JSON object; configuration files continue to use OpenCode's own loader. The office does not edit your OpenCode configuration files or bypass permission prompts. The bridge reports worker status to a loopback endpoint authenticated by a per-worker token. OpenCode, Codex, Grok, Muse, DeepSeek Harness, Pi and the Cursor CLI must be installed separately on servers set up with `deploy/provision.sh` (or the AWS script), which installs Claude Code only.
 
 Grok uses its interactive CLI with `--no-alt-screen`, a per-office `GROK_HOME` for session and hook files (your grok.com login is still read from `~/.grok/auth.json`; 🔐 Your sign-ins is Claude and GitHub), and resumes through `grok --resume <session-id>`. Set it as the default with `--agent grok`. The office writes command hooks into that isolated home so a worker can report status without editing `~/.grok/hooks`. `--trust` skips Grok's folder-trust prompt for the project the desk is already in; native permission prompts still appear in the terminal. The **Model** and **Effort** fields pick `--model` and `--effort` for that worker or queue task. Leave either on **Default** to use your Grok settings. Token spend stays in the worker terminal; the office does not meter grok.com billing.
 
@@ -99,4 +104,4 @@ Where each provider's comes from:
 | Codex | `SubagentStart` / `SubagentStop`, and the `agent_id` its hooks carry inside one | Its hooks (names only) | Not shown |
 | Antigravity | A subagent's own conversation, which names the worker's as its root | Its hooks | Not shown |
 
-The other providers show their own tool calls in the feed, and no subagents. None of this is saved: after a restart of the office the feed starts over.
+Gemini CLI shows activity only in its terminal. The other providers show their own tool calls in the feed, and no subagents. None of this is saved: after a restart of the office the feed starts over.

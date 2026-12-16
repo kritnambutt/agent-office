@@ -1,0 +1,207 @@
+import { SEATS, deskBuilt } from '../../../shared/layout';
+import { GOAL_LIMIT, PLAN_LIMIT, REPORT_LIMIT, projectCommand, roleStage } from '../../../shared/project';
+import type { ProjectInfo, ProjectMode, ProjectRun } from '../../../shared/protocol';
+import type { Ctx } from '../../core/context';
+import { store } from '../../state';
+import { dictateField } from '../../ui/dictate';
+import { h, openModal, STATUS_LABEL } from '../../ui/dom';
+import { choiceLabel, PROVIDER_LABEL } from '../../ui/provider';
+import { projectRoster } from './roster';
+import './ui.css';
+
+const modes = [
+  ['solo', 'Solo', 'One worker'],
+  ['team', 'Team', 'Plan → Build → Review'],
+  ['swarm', 'Swarm', 'Parallel builders'],
+] as const;
+
+export function openProject(ctx: Ctx, floor: string, project: ProjectInfo, terminal: (id: string) => void) {
+  const { net, messages } = ctx;
+  const body = h('div.body', {}, 'Checking installed agents…');
+  const foot = h('footer');
+  const status = h('div.grow', { role: 'status' });
+  const el = h('div.modal.project-command', { role: 'dialog', 'aria-label': 'Project command' },
+    h('header', {}, h('span.pc-icon', {}, '>_'), h('h2', {}, 'Project command'), h('span.pc-floor', {}, project.name)), body, foot);
+  const subscriptions: (() => void)[] = [];
+  const modal = openModal(el, { doing: 'project command', onClose: () => subscriptions.forEach((off) => off()) });
+  const goal = h('textarea', {
+    id: 'pc-goal', rows: 3, maxlength: GOAL_LIMIT, 'aria-label': 'Project goal',
+    placeholder: 'Describe the goal or try /swarm Build a booking app with a calendar and an API',
+  });
+  const prompt = dictateField(goal);
+  const submit = h('button.btn.pc-launch', { type: 'button', onclick: launch });
+  let mode: ProjectMode = 'team';
+  let roster: ReturnType<typeof projectRoster> | undefined;
+  let newCommand = false;
+  let pending = false;
+  let run: ProjectRun | undefined;
+  const buttons = modes.map(([key, name, note]) => h('button.pc-mode', { type: 'button', onclick: () => {
+    goal.value = projectCommand(goal.value, mode).goal;
+    select(key);
+  } }, h('strong', {}, name), h('small', {}, note)));
+
+  function select(next: ProjectMode) {
+    mode = next;
+    buttons.forEach((btn, i) => btn.setAttribute('aria-pressed', String(modes[i][0] === mode)));
+    roster?.show(mode);
+  }
+
+  function update() {
+    if (!roster) return;
+    const count = roster.roles().length;
+    const free = SEATS.filter((d) => deskBuilt(d, store.floorPlan.wing) && !store.workerAtDesk(d.id)).length;
+    const { limit, workers } = store.machine;
+    const room = Math.max(0, Math.min(free, limit === undefined ? Infinity : limit - workers));
+    const enough = count <= room;
+    submit.disabled = pending || !count || !enough || !projectCommand(goal.value, mode).goal;
+    submit.textContent = pending ? 'Starting…' : mode === 'solo' ? 'Start worker' : 'Start ' + mode + ' · ' + count;
+    status.classList.toggle('pc-error', !enough);
+    status.textContent = !enough ? 'Only ' + room + ' spaces free. Choose a smaller team or free up desks.' :
+      (project.branch ? 'Separate Git worktrees' : 'Shared folder · no Git isolation') + ' · Ctrl/⌘ + Enter';
+  }
+
+  function updateCapacity() {
+    if (run || !roster || pending) return;
+    const value = [store.machine.workers, store.machine.limit, store.workers.size, store.floorPlan.wing].join('/');
+    if (capacity !== value) update();
+    capacity = value;
+  }
+  let capacity = '';
+
+  function launch() {
+    if (pending || !roster || submit.disabled || !roster.valid()) return;
+    const request = { ...projectCommand(goal.value, mode), roles: roster.roles() };
+    pending = true;
+    update();
+    net.send({ t: 'project.start', floor, request });
+  }
+
+  goal.addEventListener('input', () => {
+    const command = projectCommand(goal.value, mode);
+    if (command.mode !== mode) select(command.mode);
+    else update();
+  });
+  goal.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) {
+      e.preventDefault();
+      launch();
+    }
+  });
+
+  function refresh() {
+    net.send({ t: 'project.inspect', floor });
+  }
+
+  function setup(installed: ProjectInfo['agentProviders']) {
+    run = undefined;
+    pending = false;
+    if (!installed.length) {
+      body.replaceChildren('No agent CLI found. Install and sign in to an agent on the office machine, then refresh.');
+      foot.replaceChildren(h('button.btn', { onclick: refresh }, 'Refresh'));
+      return;
+    }
+    roster = projectRoster(floor, project, installed, update);
+    const found = installed.map((p) => PROVIDER_LABEL[p]).join(' · ');
+    body.replaceChildren(
+      h('div.pc-line', {}, h('label', { for: 'pc-goal' }, 'What should we build?'), h('small', {}, 'Type or dictate a goal')),
+      prompt,
+      h('div.pc-modes', {}, ...buttons),
+      roster.element,
+      h('div.pc-installed', { title: 'Installed on the office machine. Sign-in may still be required.' },
+        h('b', {}, 'Installed  '), found, roster.copilotNote));
+    foot.replaceChildren(status, submit);
+    select(mode);
+    goal.focus();
+  }
+
+  // Update only the status labels while someone is reading a report or typing a manual handoff.
+  let statuses: (() => void)[] = [];
+  function progress(current: ProjectRun) {
+    if (pending) {
+      roster?.save();
+      goal.value = '';
+    }
+    pending = false;
+    newCommand = false;
+    run = current;
+    const active = current.status === 'running';
+    const { id, roles } = current;
+    statuses = [];
+    const list = h('div.pc-list');
+    for (const [i, r] of roles.entries()) {
+      const stage = roleStage(roles.length, i);
+      const worker = r.worker;
+      const state = h('span.pc-status');
+      const desk = h('button.pc-link', { type: 'button', onclick: () => {
+        if (!worker) return;
+        modal.close();
+        terminal(worker.id);
+      } }, worker?.name + ' ↗');
+      const row = h('div.pc-step', {}, h('div.pc-line', {}, h('span.pc-stage', { 'data-stage': stage }, stage),
+        h('span.pc-what', {}, h('strong', {}, r.role), h('small', {}, choiceLabel(r))), worker && desk, state));
+      statuses.push(() => {
+        const w = worker && store.workers.get(worker.id);
+        desk.disabled = !w;
+        state.textContent = r.report ? 'Handed off' : !active ? 'Stopped' : !worker ? 'Waiting' : w ? STATUS_LABEL[w.status] : 'Left';
+        state.classList.toggle('reported', !!r.report);
+      });
+      if (r.report) {
+        row.append(h('details', { open: i === roles.length - 1 }, h('summary', {}, stage === 'Plan' ? 'Read plan' : 'Read report'), h('pre', {}, r.report)));
+      } else if (active && worker) {
+        const input = h('textarea', { rows: 3, 'aria-label': 'Manual handoff', placeholder: 'Paste the plan or work report here.', maxlength: stage === 'Plan' ? PLAN_LIMIT : REPORT_LIMIT });
+        const pass = h('button.btn', { type: 'button', onclick: () => {
+          if (input.value.trim()) net.send({ t: 'project.report', floor, id, worker: worker.id, report: input.value.trim() });
+        } }, 'Submit handoff');
+        row.append(h('details', { 'data-worker': worker.id },
+          h('summary', {}, 'Hand off manually'), h('p', {}, 'Use this only if the worker finished without running office-project. This can start the next workers.'), input, pass));
+      }
+      list.append(row);
+    }
+    statuses.forEach((paint) => paint());
+    // Another builder may finish while a teammate is writing a handoff.
+    for (const old of body.querySelectorAll<HTMLDetailsElement>('details[data-worker]')) {
+      const replacement = [...list.querySelectorAll<HTMLDetailsElement>('details[data-worker]')].find((d) => d.dataset.worker === old.dataset.worker);
+      if (replacement && old.open) replacement.replaceWith(old);
+    }
+    body.replaceChildren(h('div.pc-line', {}, h('strong', {}, current.mode.toUpperCase() + ' · ' + current.by),
+      h('small', {}, roles.filter((r) => r.report).length + ' / ' + roles.length + ' reports')),
+      h('pre.pc-goal', {}, current.goal), list);
+    status.classList.toggle('pc-error', !!current.error);
+    status.textContent = current.error || (active ? 'Workers hand off with office-project. You can close this window.' :
+      current.status === 'done' ? 'All reports received.' : 'Handoffs stopped. Existing workers stay at their desks.');
+    const stop = h('button.btn', { type: 'button', title: 'Stop future hires. Workers already hired stay at their desks.',
+      onclick: () => net.send({ t: 'project.stop', floor, id }) }, 'Stop handoffs');
+    const another = h('button.btn.pc-launch', { type: 'button', onclick: () => {
+      newCommand = true;
+      run = undefined;
+      statuses = [];
+      refresh();
+    } }, 'New command');
+    foot.replaceChildren(status, active ? stop : another);
+    if (active && current.error) foot.append(h('button.btn', { onclick: () => net.send({ t: 'project.retry', floor, id }) }, 'Retry'));
+  }
+
+  subscriptions.push(
+    messages.on('project.info', (m) => {
+      if (m.floor !== floor) return;
+      if (m.run && (!newCommand || m.run.status === 'running')) progress(m.run);
+      else setup(m.installed);
+    }),
+    messages.on('project.run', (m) => { if (m.floor === floor) progress(m.run); }),
+    messages.on('project.error', (m) => {
+      if (m.floor !== floor) return;
+      pending = false;
+      if (!run) update();
+      status.textContent = m.error;
+      status.classList.add('pc-error');
+    }),
+    store.on('workers', () => {
+      statuses.forEach((paint) => paint());
+      if (!run && roster && !pending) updateCapacity();
+    }),
+    store.on('floorPlan', updateCapacity),
+    store.on('machine', updateCapacity),
+    store.on('floor', () => { if (store.floor !== floor) modal.close(); else refresh(); }),
+  );
+  refresh();
+}
