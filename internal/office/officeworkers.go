@@ -6,9 +6,8 @@ package office
 // one, POST /home sends some home, POST /tell types a prompt to one. The worker's own hook token says
 // who's asking, and the floor hears who did what, as from anyone.
 //
-// Pull requests, worktrees and the task queue come with their parts of the port: until then a row
-// has the pull request a worker was given (open), nobody's work has landed, a hire gets no worktree
-// and POST /pr says it can't yet.
+// Pull requests and the task queue come with their parts of the port: until then a row has the pull
+// request a worker was given (open), nobody's work has landed and POST /pr says it can't yet.
 
 import (
 	"encoding/json"
@@ -25,6 +24,7 @@ import (
 
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/workers"
+	"github.com/kritnambutt/agent-office/internal/worktrees"
 )
 
 // rowLine is how long a task or activity line gets.
@@ -185,6 +185,7 @@ type homeOutcome struct {
 	Worker  string `json:"worker"`
 	ID      string `json:"id,omitempty"`
 	Went    bool   `json:"went,omitempty"`
+	Note    string `json:"note,omitempty"`
 	Error   string `json:"error,omitempty"`
 	Skipped string `json:"skipped,omitempty"`
 }
@@ -292,8 +293,16 @@ func (o *Office) serveOfficeWorkers(w http.ResponseWriter, r *http.Request) {
 				continue
 			}
 			toast(who+" sent "+w.Name+" home", "info")
-			f.workers.Kill(w.Id)
-			results = append(results, homeOutcome{Worker: w.Name, ID: w.Id, Went: true})
+			gone, _ := f.workers.Kill(w.Id)
+			// One at a time: git takes a lock on the repository's refs to delete a branch.
+			note, err := f.workers.SendHome(gone, worktrees.Cleanup(ask.cleanup), "")
+			if note != "" {
+				toast(note, "info")
+			}
+			if err != "" {
+				toast(err, "warn")
+			}
+			results = append(results, homeOutcome{Worker: w.Name, ID: w.Id, Went: true, Note: note, Error: err})
 		}
 		reply(http.StatusOK, encode(struct {
 			Results []homeOutcome `json:"results"`
@@ -347,18 +356,28 @@ func (o *Office) serveOfficeWorkers(w http.ResponseWriter, r *http.Request) {
 			}
 			desk = seat.ID
 		}
-		// Worktrees come with their part of the port: a hire that asks for one is turned down, and
-		// one that leaves it to the office gets none.
-		if ask.worktree != nil && *ask.worktree {
-			reply(http.StatusBadRequest, errorBody("Worktrees aren't in this office yet: hire the worker with worktree: false"))
-			return
+		// A worktree of its own unless it says otherwise, on a floor whose project is a git checkout.
+		worktree := f.project.Branch != nil && *f.project.Branch != ""
+		if ask.worktree != nil {
+			worktree = *ask.worktree
+		}
+		// Its worktree starts from what's on GitHub now, like one hired from a desk.
+		if worktree {
+			f.workers.Trees().Fetch()
+			o.mu.Lock()
+			open := slices.Contains(o.floors, f)
+			o.mu.Unlock()
+			if !open {
+				reply(http.StatusGone, errorBody("This floor closed"))
+				return
+			}
 		}
 		// A model or effort is the office's default worker's unless it says whose.
 		provider := ask.provider
 		if provider == "" && (ask.model != nil || ask.effort != "") {
 			provider = f.workers.DefaultProvider()
 		}
-		info, e := f.workers.Spawn(workers.Hire{DeskID: desk, By: who, Prompt: ask.prompt, Kind: "agent", Provider: provider, Model: ask.model, Effort: ask.effort})
+		info, e := f.workers.Spawn(workers.Hire{DeskID: desk, By: who, Prompt: ask.prompt, Kind: "agent", Provider: provider, Model: ask.model, Effort: ask.effort, Worktree: worktree})
 		if e != "" {
 			reply(http.StatusBadRequest, errorBody(e))
 			return
@@ -377,8 +396,8 @@ func (o *Office) serveOfficeWorkers(w http.ResponseWriter, r *http.Request) {
 type homeRequest struct {
 	workers []string
 	merged  bool
-	// cleanup is what becomes of their worktrees and branches, "" for auto: with no worktrees in
-	// this office yet, nothing.
+	// cleanup is what becomes of their worktrees and branches, "" for auto: they go unless they
+	// hold work.
 	cleanup string
 }
 

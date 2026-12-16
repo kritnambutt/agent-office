@@ -2,18 +2,20 @@ package office
 
 // A floor's workers in the office: hiring them, their terminals, sending them home
 // (src/server/ws/handlers/workers.ts, and what src/server/floor.ts passes on from its WorkerManager).
-// Worktrees, pull requests, the board agents and issues handed to workers come with their parts.
+// Pull requests, the board agents and issues handed to workers come with their parts.
 
 import (
 	"context"
 	"path/filepath"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/kritnambutt/agent-office/internal/guard"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/pty"
 	"github.com/kritnambutt/agent-office/internal/workers"
+	"github.com/kritnambutt/agent-office/internal/worktrees"
 )
 
 // typingGap is the least time between two 'term.typing' notes from one person in one terminal.
@@ -21,15 +23,17 @@ const typingGap = 500 * time.Millisecond
 
 func init() {
 	handle(map[string]handler{
-		"worker.spawn":  workerSpawn,
-		"worker.resume": workerResume,
-		"worker.kill":   workerKill,
-		"worker.attach": workerAttach,
-		"worker.detach": workerDetach,
-		"worker.prompt": workerPrompt,
-		"term.input":    termInput,
-		"term.typing":   termTyping,
-		"term.resize":   termResize,
+		"worker.spawn":    workerSpawn,
+		"worker.resume":   workerResume,
+		"worker.kill":     workerKill,
+		"worker.worktree": workerWorktree,
+		"worker.rebuild":  workerRebuild,
+		"worker.attach":   workerAttach,
+		"worker.detach":   workerDetach,
+		"worker.prompt":   workerPrompt,
+		"term.input":      termInput,
+		"term.typing":     termTyping,
+		"term.resize":     termResize,
 	})
 }
 
@@ -172,12 +176,12 @@ func workerSpawn(o *Office, c *Client, msg Msg) {
 		}
 		provider = s
 	}
-	// Worktrees, and workspaces across floors' projects, come with their part of the port.
-	if msg["worktree"] == true || len(asList(msg["repos"])) > 0 {
-		o.warn(c, "Worktrees aren't in this office yet: hire the worker without one")
+	// Workspaces across floors' projects come with their part of the port.
+	if len(asList(msg["repos"])) > 0 {
+		o.warn(c, "Working across repositories isn't in this office yet: hire the worker without other projects")
 		return
 	}
-	h := workers.Hire{DeskID: str(msg["deskId"], 32), By: who, Prompt: str(msg["prompt"], 20000), Kind: kind, Provider: provider}
+	h := workers.Hire{DeskID: str(msg["deskId"], 32), By: who, Prompt: str(msg["prompt"], 20000), Kind: kind, Provider: provider, Worktree: msg["worktree"] == true}
 	// Checked against its provider's: a model that isn't one is turned down, not dropped.
 	if m, ok := msg["model"]; ok {
 		model := str(m, 257)
@@ -186,19 +190,46 @@ func workerSpawn(o *Office, c *Client, msg Msg) {
 	if e, ok := msg["effort"].(string); ok && slices.Contains(efforts, e) {
 		h.Effort = protocol.AgentEffort(e)
 	}
-	w, err := f.workers.Spawn(h)
-	if err != "" {
-		o.warn(c, err)
+	hire := func() {
+		w, err := f.workers.Spawn(h)
+		if err != "" {
+			o.warn(c, err)
+			return
+		}
+		text := who + " opened a shell at a desk"
+		if kind == "agent" {
+			text = who + " hired " + w.Name
+			if w.Prompt != nil {
+				text += " with a task"
+			}
+		}
+		o.toastFloor(f, text, "info")
+	}
+	if h.Worktree {
+		o.withFreshBase(c, f, hire)
+	} else {
+		hire()
+	}
+}
+
+// withFreshBase runs go once a worktree made on f would start from what's on GitHub now (see
+// Trees.Fetch): right away when that was just fetched, else after a fetch, if c and the floor are
+// still there. o.mu is held, and is again when go runs.
+func (o *Office) withFreshBase(c *Client, f *Floor, run func()) {
+	trees := f.workers.Trees()
+	if !trees.Stale() {
+		run()
 		return
 	}
-	text := who + " opened a shell at a desk"
-	if kind == "agent" {
-		text = who + " hired " + w.Name
-		if w.Prompt != nil {
-			text += " with a task"
+	go func() {
+		trees.Fetch()
+		o.mu.Lock()
+		defer o.mu.Unlock()
+		if c.out || !slices.Contains(o.clients, c) || !slices.Contains(o.floors, f) {
+			return
 		}
-	}
-	o.toastFloor(f, text, "info")
+		run()
+	}()
 }
 
 func workerResume(o *Office, c *Client, msg Msg) {
@@ -210,13 +241,113 @@ func workerResume(o *Office, c *Client, msg Msg) {
 	o.warn(c, f.workers.Resume(info.Id, ""))
 }
 
+var cleanupOf = map[any]worktrees.Cleanup{"keep": worktrees.Keep, "worktree": worktrees.Worktree, "all": worktrees.All}
+
 func workerKill(o *Office, c *Client, msg Msg) {
 	f, info, ok := o.workerOf(msg["workerId"])
 	if !ok {
 		return
 	}
-	f.workers.Kill(info.Id)
+	// The worker leaves right away; its worktree is dealt with after that, and the outcome follows.
+	gone, _ := f.workers.Kill(info.Id)
 	o.toastFloor(f, c.peer.Name+" sent "+info.Name+" home", "info")
+	o.afterHome(f, gone, cleanupOf[msg["cleanup"]])
+}
+
+// afterHome deals with the worktree of a worker just sent home, off the office's lock, and tells
+// the floor how that went; o.mu is held.
+func (o *Office) afterHome(f *Floor, info protocol.WorkerInfo, cleanup worktrees.Cleanup) {
+	if info.Worktree == nil {
+		return
+	}
+	go func() {
+		note, err := f.workers.SendHome(info, cleanup, "")
+		o.mu.Lock()
+		defer o.mu.Unlock()
+		if note != "" {
+			o.toastFloor(f, note, "info")
+		}
+		if err != "" {
+			o.toastFloor(f, err, "warn")
+		}
+	}()
+}
+
+// workerWorktree answers what a worker's worktree holds, so whoever sends it home knows what
+// deleting it would lose.
+func workerWorktree(o *Office, c *Client, msg Msg) {
+	f, info, ok := o.workerOf(msg["workerId"])
+	if !ok {
+		return
+	}
+	go func() {
+		state := f.workers.InspectWorktree(info.Id)
+		if state == nil {
+			return
+		}
+		o.mu.Lock()
+		defer o.mu.Unlock()
+		o.sendTo(c, protocol.ServerWorkerWorktreeMsg{T: "worker.worktree", WorkerId: info.Id, State: *state})
+	}()
+}
+
+// workerRebuild puts a lost worker's worktree back and starts it again; with all, every worker on
+// the floor whose worktree was deleted, this one first.
+func workerRebuild(o *Office, c *Client, msg Msg) {
+	who := c.peer.Name
+	f, info, ok := o.workerOf(msg["workerId"])
+	if !ok {
+		return
+	}
+	ids := []string{info.Id}
+	if msg["all"] == true {
+		for _, x := range f.workers.List() {
+			if x.Lost != nil && x.Id != info.Id {
+				ids = append(ids, x.Id)
+			}
+		}
+	}
+	go func() {
+		var names, notes []string
+		for _, id := range ids {
+			x, ok := f.workers.Get(id)
+			// Sent home meanwhile, or back already with one before it.
+			if !ok || (id != info.Id && x.Lost == nil) {
+				continue
+			}
+			rebuilt, note, err := f.workers.Rebuild(id)
+			o.mu.Lock()
+			switch {
+			case err != "":
+				o.warn(c, err)
+			case !rebuilt:
+				if note == "" {
+					note = x.Name + "'s worktree is already there"
+				}
+				o.sendTo(c, protocol.ToastMsg{T: "toast", Text: note, Level: "info"})
+			default:
+				names = append(names, x.Name)
+				if note != "" {
+					notes = append(notes, note)
+				}
+			}
+			o.mu.Unlock()
+		}
+		if len(names) == 0 {
+			return
+		}
+		whose := names[0] + "'s worktree"
+		if n := len(names); n > 1 {
+			whose = "the worktrees of " + strings.Join(names[:n-1], ", ") + " and " + names[n-1]
+		}
+		text := "🌿 " + who + " rebuilt " + whose
+		if len(notes) > 0 {
+			text += " — " + strings.Join(notes, "; ")
+		}
+		o.mu.Lock()
+		defer o.mu.Unlock()
+		o.toastFloor(f, text, "info")
+	}()
 }
 
 func workerAttach(o *Office, c *Client, msg Msg) {

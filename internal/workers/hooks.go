@@ -79,7 +79,7 @@ func (m *Manager) hookState(w *worker) any {
 		// What the last office knew of its rollout.
 		if s, ok := w.hookState.(*codexState); ok {
 			_ = json.Unmarshal(w.extra["codexTranscript"], &s.transcript)
-			s.home = usage.CodexHome(m.o.Dir, os.Getenv)
+			s.home = usage.CodexHome(m.cwd(&w.info), os.Getenv)
 		}
 	}
 	return w.hookState

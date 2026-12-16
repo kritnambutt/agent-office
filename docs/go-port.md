@@ -35,8 +35,9 @@ matches it.
 | Replay (below): `/api/replay` (the workers with a log, a page of one, and one followed live) and the page at `/replay` that scrubs back through a worker's log; its 💰 tab, what the workers spent per worker and model (`/api/spend`); its 🐝 tab, Antigravity's own swarms on this machine, read-only (`/api/agy-swarms`, `internal/agyswarm`) | New in the Go office (`internal/httpapi/routes_replay.go`, `src/client/replay.ts`). The Node office serves the page, which says it needs the Go one |
 | Squeeze (below): a worker's plain command that a filter covers runs through `squeeze`, which cuts its output down before the agent reads it and keeps the whole of it for `squeeze --full` | New in the Go office (`internal/squeeze`), with RTK's filters (Apache-2.0) |
 | The code tools (below): `outline`, `symbol`, `refs`, `diagnostics`, `rename` and `replace_symbol` through a language server, as the `office-code` MCP server for Claude Code, Codex and OpenCode and an `office-code` command on every worker's PATH, answered on `/office/code` | New in the Go office (`internal/code`, `internal/office/code.go`) |
-| Worktrees and pull requests, the board agents, meetings, the queue | Not yet: with the swarm and GitHub. Hiring with a worktree says so |
-| The floor's workers for the agents (below): `agent-office office-workers` on every worker's PATH, the same as an MCP server for Claude Code, Codex and OpenCode, and `/office/workers` on the hook server (list, hire, send home, tell) | Ported (`internal/officeworkers`, `internal/office/officeworkers.go`). Saying which pull request is a worker's (`/pr`) and sending home everyone whose work merged wait for GitHub; a hire gets no worktree until worktrees come |
+| Worktrees (below): a worker hired in a git worktree of its own on `office/<name>-<id>`, from origin's latest; what it holds (`worker.worktree`); one deleted from under a worker (lost) and put back (`worker.rebuild`); what becomes of it when the worker goes home (keep, worktree, all, or auto) | Ported (`internal/worktrees`, `internal/workers/worktree.go`). A worker across several floors' repositories isn't yet: hiring one says so, and one kept from the Node office keeps its worktrees |
+| Pull requests, the board agents, meetings, the queue | Not yet: with the swarm and GitHub |
+| The floor's workers for the agents (below): `agent-office office-workers` on every worker's PATH, the same as an MCP server for Claude Code, Codex and OpenCode, and `/office/workers` on the hook server (list, hire, send home, tell) | Ported (`internal/officeworkers`, `internal/office/officeworkers.go`). Saying which pull request is a worker's (`/pr`) and sending home everyone whose work merged wait for GitHub |
 | Everything else: the board agents' routes on the hook server (`/office/queue`, `/office/project`), files, docs, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
 
 ### Trying it
@@ -455,10 +456,31 @@ on the hook server (`internal/office/officeworkers.go`), with the worker's own i
 rows, hiring (the next free seat, the office's provider for a model or effort), sending home by
 name or id (not yourself) and telling a worker something (a stopped one starts again with it).
 `scripts/go-office-routes-vectors.ts` records how the Node office reads those requests, finds a
-worker by name and shows one (`internal/office/testdata/officeworkers.json`). Until pull requests
-and worktrees are ported, a row shows the pull request a worker was given as open, nobody's work
-has landed (so `home --merged` sends nobody), `/pr` says it can't yet, and a hire that asks for a
-worktree is turned down (one that leaves it to the office gets none).
+worker by name and shows one (`internal/office/testdata/officeworkers.json`). A hire gets a
+worktree of its own unless it says `worktree: false` (on a floor that's a git checkout), and
+sending home says what became of each worktree. Until pull requests are ported, a row shows the
+pull request a worker was given as open, nobody's work has landed (so `home --merged` sends
+nobody) and `/pr` says it can't yet.
+
+### Worktrees
+
+A worker hired with a worktree (the hire panel's checkbox, or `office-workers hire`, which asks
+for one by default) works in `.agent-office/worktrees/<name>-<id>` of its floor's project (or in
+`worktrees/` of the floor's data, when that's kept outside the project), on a new branch
+`office/<name>-<id>`. It starts from origin's copy of the branch the project is on, fetched first
+(a burst of hires shares one fetch, and offline it starts from what's here), so it has every pull
+request merged there; when the project has commits origin doesn't, it says what it left out. When
+the agent makes a branch of its own (`git checkout -b fix-x`), the office follows it, and keeps
+its own branch in `made`.
+
+The office looks at each worker's folder every 10 seconds. One deleted outside the office marks
+the worker lost (with where its branch still is: here, only on origin, or nowhere), and it won't
+start there; `worker.rebuild` puts it back on its branch (or origin's copy, or a new one from
+where it began) and starts the worker again. Sending a worker home takes its worktree and branch
+with it when they hold no work: uncommitted changes or commits no remote has keep them, unless
+the person says keep, worktree (the folder only) or all. Git does the work, as `internal/worktrees`
+asks it, and `internal/worktrees` runs the same cases as `tests/worktrees.test.ts`; the contract
+scenario `worktrees` checks hiring, inspecting and sending home against the Node office.
 
 The model lists come from each CLI (`opencode models --verbose`, `grok models`, `codex debug models`,
 `cursor-agent models`), kept a minute and served stale while a new one loads, and the last good list
@@ -666,5 +688,5 @@ which turns the providers' hooks into what the office shows, and the floor's wor
 worker spends, read off its transcript, and the office's ledger and budget, then the event log
 (`internal/events`), the guard (`internal/guard`), replay (`/replay`) and the spend
 panel, and a read-only view of Antigravity's own swarms. That ended step 9. Step 10 brought squeeze
-(cutting a command's output down for the agent) and the office's code tools; the next is step 11,
-the queue and swarms.
+(cutting a command's output down for the agent) and the office's code tools. Step 11 started with
+workers' worktrees; the queue and swarms come next.

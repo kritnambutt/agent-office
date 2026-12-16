@@ -29,6 +29,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/pty"
 	"github.com/kritnambutt/agent-office/internal/shared"
 	"github.com/kritnambutt/agent-office/internal/usage"
+	"github.com/kritnambutt/agent-office/internal/worktrees"
 )
 
 const (
@@ -127,6 +128,8 @@ type worker struct {
 	scanTimer *time.Timer
 	// agy is an Antigravity CLI worker's: what its conversations' transcripts add up to.
 	agy *usage.AgyTracker
+	// Its worktree is being put back (Rebuild).
+	rebuilding bool
 }
 
 // Manager is a floor's workers.
@@ -156,6 +159,8 @@ type Manager struct {
 	journal *events.Store
 	// home is the user's home folder, which agy keeps its transcripts under.
 	home string
+	// trees is the git plumbing for the workers' worktrees.
+	trees *worktrees.Trees
 }
 
 // New opens a floor's workers, with those saved in workers.json back at their desks, offline until
@@ -171,6 +176,7 @@ func New(o Options) *Manager {
 	m.events = newQueue()
 	m.journal = events.Open(filepath.Join(o.DataDir, "events"))
 	m.home, _ = os.UserHomeDir()
+	m.trees = worktrees.New(o.Dir, o.DataDir)
 	m.agentPath = resolve(o.AgentCmd)
 	if o.Exe == "" {
 		o.Exe, _ = os.Executable()
@@ -201,6 +207,7 @@ func New(o Options) *Manager {
 	m.namer = newNamer(claude, childEnv(), m.named)
 	m.restore()
 	go m.flushLoop()
+	go m.watchLoop()
 	return m
 }
 
@@ -236,9 +243,15 @@ func (m *Manager) Start() {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	for _, w := range m.list() {
-		if !isRunning(w) {
+		// Whoever's worktree was deleted while the office was down stays asleep, marked lost, rather
+		// than failing to start.
+		if !isRunning(w) && !m.checkLost(w, true) {
 			m.resume(w, "")
 		}
+	}
+	// It may have switched branches while the office was down, its terminal still going.
+	for _, w := range m.list() {
+		m.syncBranch(w)
 	}
 }
 
@@ -339,6 +352,8 @@ type Hire struct {
 	// Model is the one picked for it, if one was (nil): it's checked against its provider's.
 	Model  *string
 	Effort protocol.AgentEffort
+	// Worktree: it works in a git worktree of its own, on a branch made for it.
+	Worktree bool
 }
 
 // Spawn hires a worker at a desk. It returns the worker, or what's wrong.
@@ -406,6 +421,13 @@ func (m *Manager) Spawn(h Hire) (protocol.WorkerInfo, string) {
 	b := make([]byte, 6)
 	_, _ = rand.Read(b)
 	id := hex.EncodeToString(b)
+	var wt *protocol.WorkerInfoWorktree
+	if h.Worktree {
+		var err string
+		if wt, err = m.newWorktree(name, id); err != "" {
+			return protocol.WorkerInfo{}, err
+		}
+	}
 	info := protocol.WorkerInfo{
 		Id:        id,
 		Kind:      protocol.WorkerKind(kind),
@@ -416,6 +438,7 @@ func (m *Manager) Spawn(h Hire) (protocol.WorkerInfo, string) {
 		Acked:     true,
 		CreatedBy: by,
 		CreatedAt: float64(time.Now().UnixMilli()),
+		Worktree:  wt,
 		Cols:      100,
 		Rows:      30,
 		Viewers:   []string{},
@@ -478,6 +501,9 @@ func (m *Manager) Resume(id, prompt string) string {
 	if isRunning(w) {
 		return "Worker is already running"
 	}
+	if m.checkLost(w, true) {
+		return lostMessage(&w.info)
+	}
 	m.resume(w, prompt)
 	return ""
 }
@@ -503,13 +529,14 @@ func (m *Manager) resume(w *worker, prompt string) {
 	m.launch(w, prompt, session)
 }
 
-// Kill sends a worker home.
-func (m *Manager) Kill(id string) {
+// Kill sends a worker home, and says who it was (false when there's no such worker). What becomes
+// of its worktree is SendHome's.
+func (m *Manager) Kill(id string) (protocol.WorkerInfo, bool) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	w := m.workers[id]
 	if w == nil {
-		return
+		return protocol.WorkerInfo{}, false
 	}
 	m.record(w, events.Event{Kind: events.Home})
 	delete(m.workers, id)
@@ -531,6 +558,7 @@ func (m *Manager) Kill(id string) {
 	info := copyInfo(w.info)
 	m.emit(func(e Events) { e.Remove(id, info) })
 	m.persist()
+	return info, true
 }
 
 // Attach opens a worker's terminal for someone: the screen so far, to replay.
@@ -744,13 +772,20 @@ func adapter(info *protocol.WorkerInfo) *providers.Adapter {
 // exited: a run of a worker is over, so what its provider put in its folder for it can go.
 func (m *Manager) exited(w *worker) {
 	if a := adapter(&w.info); a != nil && a.Exited != nil {
-		a.Exited(m.o.Dir, w.info.Id)
+		a.Exited(m.cwd(&w.info), w.info.Id)
 	}
 }
 
 // launch starts a worker's terminal; m.mu is held.
 func (m *Manager) launch(w *worker, prompt, resumeSession string) {
 	info := &w.info
+	// Its folder was deleted meanwhile: it waits, marked lost, for someone to rebuild it or send it home.
+	if m.checkLost(w, false) {
+		clockWork(info, "exited")
+		info.Status = "exited"
+		m.update(w)
+		return
+	}
 	// The new terminal starts with what the last one showed (on a resume).
 	prelude := ""
 	if w.screen != nil {
@@ -769,7 +804,7 @@ func (m *Manager) launch(w *worker, prompt, resumeSession string) {
 	a := adapter(info)
 	provider := deref((*string)(info.Provider))
 	command := m.command(info)
-	cwd := m.o.Dir
+	cwd := m.cwd(info)
 	var file string
 	var args []string
 	plan := providers.Plan{}
@@ -963,6 +998,7 @@ func (m *Manager) follow(w *worker, proc pty.Proc, resumeSession string) {
 		m.write(w, msg)
 		m.update(w)
 		m.persist()
+		m.syncBranch(w)
 	})
 	// Still quiet a while after starting: blocked on a person (folder trust, login, first run).
 	time.AfterFunc(bootWait, func() {
@@ -1092,6 +1128,10 @@ func (m *Manager) setStatus(w *worker, status protocol.WorkerStatus) {
 	m.update(w)
 	if (w.proc != nil && w.proc.ID() != "") || w.acp != nil {
 		m.persist()
+	}
+	// At rest: it may have made a branch of its own this turn, and opened its PR from there.
+	if status == "done" || status == "idle" {
+		m.syncBranch(w)
 	}
 }
 

@@ -189,6 +189,24 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
+    // A worker in a git worktree of its own: what it holds, and it goes with the worker when that's nothing.
+    name: 'worktrees',
+    go: true,
+    async run(s) {
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      type W = { id: string; status?: string; worktree?: { branch: string } };
+      const newest = () => s.last('ada', 'worker.update')?.worker as W | undefined;
+      const ready = () => !!newest()?.worktree && !!s.last('ada', 'screen', (m) => JSON.stringify(m.lines).includes('fake agent ready'));
+      // Screens come when the office's timers say: the worker's updates say what happened.
+      const drop = (m: Record<string, unknown>) => m.t === 'screen';
+      await s.step('ada hires a worker at desk 1 in a worktree of its own', () => s.send('ada', { t: 'worker.spawn', deskId: 'desk-1', provider: 'claude', worktree: true }), { until: ready, drop });
+      const id = newest()!.id;
+      await s.step('ada asks what its worktree holds', () => s.send('ada', { t: 'worker.worktree', workerId: id }), { until: () => !!s.last('ada', 'worker.worktree'), drop });
+      const told = () => !!s.last('ada', 'toast', (m) => /^(Deleted|Kept) /.test(String(m.text)));
+      await s.step('ada sends it home, and its worktree and branch go too', () => s.send('ada', { t: 'worker.kill', workerId: id }), { until: () => !!s.last('ada', 'worker.remove') && told(), drop });
+    },
+  },
+  {
     // DeepSeek Harness has no terminal: the office talks ACP to it and draws what it says itself.
     name: 'dsh',
     go: true,

@@ -104,6 +104,8 @@ export class Normalizer {
     if (this.ids.has(s)) return this.ids.get(s)!;
     let out = s.split(this.home).join('<home>').split(`:${this.port}`).join(':<port>');
     out = out.replace(/ao_session_\d+=[^;]*/g, 'ao_session_<port>=<cookie>');
+    // A worker's worktree and branch are named after it and the start of its id: office/pixel-1a2b.
+    out = out.replace(/((?:office|worktrees)\/[a-z]+)-[0-9a-f]{4}(?![0-9a-z])/g, '$1-<wt>');
     if (ID.test(out)) return this.id(out);
     return out;
   }
