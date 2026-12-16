@@ -91,6 +91,7 @@ func New(h *httpapi.Office) *Office {
 		o.openFloor(def)
 	}
 	h.Journals = o.journals
+	h.Ledger = func() httpapi.LedgerView { return httpapi.LedgerView{State: o.ledger.State(), Days: o.ledger.Days()} }
 	go o.heartbeat(ctx)
 	go o.resyncLoop(ctx)
 	return o

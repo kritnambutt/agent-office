@@ -73,6 +73,9 @@ func (o *Office) handler(routes []Route) http.Handler {
 			to := "/login"
 			if p == "/lite" || p == "/replay" {
 				to = "/login?next=" + p
+				if r.URL.RawQuery != "" {
+					to = "/login?next=" + url.QueryEscape(p+"?"+r.URL.RawQuery)
+				}
 			}
 			w.Header().Set("Location", to)
 			w.WriteHeader(http.StatusFound)

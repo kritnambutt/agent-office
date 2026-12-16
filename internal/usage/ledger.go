@@ -82,6 +82,17 @@ func (l *Ledger) State() protocol.UsageState {
 	return l.state()
 }
 
+// Days is what was spent each day the ledger keeps (YYYY-MM-DD, on the office's machine).
+func (l *Ledger) Days() map[string]protocol.Usage {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	out := make(map[string]protocol.Usage, len(l.days))
+	for day, c := range l.days {
+		out[day] = c.usage()
+	}
+	return out
+}
+
 func (l *Ledger) state() protocol.UsageState {
 	day := localDay(l.now())
 	return protocol.UsageState{Total: l.total.usage(), Today: l.days[day].usage(), Day: day, Budget: l.budget, PauseHiring: l.pauseHiring}

@@ -101,6 +101,9 @@ func TestTheLedgerBooksSpendAndKeepsIt(t *testing.T) {
 	if next.HiringPaused() != "" {
 		t.Fatal("paused with no budget")
 	}
+	if days := next.Days(); len(days) != 1 || days[time.Now().Format("2006-01-02")].Calls != 4 {
+		t.Fatalf("days %+v", days)
+	}
 }
 
 // Only the last 90 days are kept; a corrupt file or a bad day starts fresh.

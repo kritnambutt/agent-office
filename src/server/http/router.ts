@@ -68,7 +68,8 @@ export function requestHandler(ctx: Ctx, routes: readonly Route[]) {
       if (!session) {
         if (p.startsWith('/api/')) return send(res, 401, { error: 'Not logged in' });
         // Back to the 2D view or the replay page after signing in, if that's where they were going.
-        res.writeHead(302, { location: p === '/lite' || p === '/replay' ? `/login?next=${p}` : '/login' }).end();
+        const next = url.search ? encodeURIComponent(p + url.search) : p;
+        res.writeHead(302, { location: p === '/lite' || p === '/replay' ? `/login?next=${next}` : '/login' }).end();
         return;
       }
       for (const route of signedIn) if (route.auth === 'session' && matches(route, req.method, p)) return await route.handle(ctx, { ...r, session });

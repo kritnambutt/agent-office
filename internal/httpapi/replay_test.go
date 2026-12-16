@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/kritnambutt/agent-office/internal/events"
+	"github.com/kritnambutt/agent-office/internal/protocol"
 )
 
 // A floor's logs are listed, read a page at a time, and followed as they're written.
@@ -136,3 +137,49 @@ func TestReplayReadsTheEventLog(t *testing.T) {
 }
 
 func itoa(n int64) string { b, _ := json.Marshal(n); return string(b) }
+
+// What each worker spent per model, over a stretch, beside the ledger's days.
+func TestSpendAddsUpTheLog(t *testing.T) {
+	o, srv := office(t)
+	store := events.Open(filepath.Join(t.TempDir(), "events"))
+	o.Journals = func() []Journal {
+		return []Journal{{Floor: "main", Name: "app", Store: store, Live: map[string]string{"w-2": "Grace"}}}
+	}
+	o.Ledger = func() LedgerView {
+		return LedgerView{State: protocol.UsageState{Day: "2026-12-16", Total: protocol.Usage{Cost: 9}}, Days: map[string]protocol.Usage{"2026-12-16": {Cost: 2}, "2026-12-14": {Cost: 7}}}
+	}
+	model := func(s string) *string { return &s }
+	store.Append(events.Event{Worker: "w-1", Kind: events.Hire, Name: "Ada", Provider: "claude", At: 1000})
+	store.Append(events.Event{Worker: "w-1", Kind: events.Usage, At: 2000, Usage: &protocol.Usage{Input: 100, Output: 10, Cost: 1, Calls: 1, Model: model("opus")}})
+	store.Append(events.Event{Worker: "w-1", Kind: events.Usage, At: 5000, Usage: &protocol.Usage{Input: 50, Cost: 0.25, Calls: 1, Model: model("haiku")}})
+	store.Append(events.Event{Worker: "w-2", Kind: events.Hire, Name: "G", Provider: "codex", At: 1000})
+	store.Append(events.Event{Worker: "w-2", Kind: events.Usage, At: 3000, Usage: &protocol.Usage{Input: 400, Cost: 2, Calls: 2, Model: model("gpt")}})
+	store.Append(events.Event{Worker: "w-3", Kind: events.Hire, Name: "Idle", At: 1000})
+
+	c := newClient(t, srv)
+	if res, _ := c.do("GET", "/api/spend", ""); res.StatusCode != 401 {
+		t.Fatalf("signed out: %d", res.StatusCode)
+	}
+	c.do("POST", "/api/login", `{"password":"hunter2"}`)
+	var all Spend
+	_, body := c.do("GET", "/api/spend", "")
+	if err := json.Unmarshal([]byte(body), &all); err != nil {
+		t.Fatal(body)
+	}
+	if len(all.Workers) != 2 || all.Workers[0].ID != "w-2" || all.Workers[0].Name != "Grace" || !all.Workers[0].Live ||
+		all.Workers[1].Name != "Ada" || all.Workers[1].Total.Cost != 1.25 || len(all.Workers[1].Models) != 2 || all.Workers[1].FloorName != "app" {
+		t.Fatalf("workers %s", body)
+	}
+	if all.Total.Cost != 3.25 || all.Total.Input != 550 || len(all.Models) != 3 || all.Models[0].Model != "gpt" {
+		t.Fatalf("totals %s", body)
+	}
+	if all.Ledger == nil || all.Ledger.Total.Cost != 9 || len(all.Ledger.Days) != 2 || all.Ledger.Days[0].Day != "2026-12-14" || all.Ledger.Days[1].Cost != 2 {
+		t.Fatalf("ledger %s", body)
+	}
+	var some Spend
+	_, body = c.do("GET", "/api/spend?since=1500&until=4000", "")
+	json.Unmarshal([]byte(body), &some)
+	if len(some.Workers) != 2 || some.Total.Cost != 3 || some.Since != 1500 || some.Until != 4000 {
+		t.Fatalf("between %s", body)
+	}
+}

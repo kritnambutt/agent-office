@@ -28,6 +28,8 @@ type Office struct {
 	Models map[string]*providers.Catalogue
 	// Journals are the open floors' event logs, for replaying; the live office sets it.
 	Journals func() []Journal
+	// Ledger is the office's ledger of spend, for the spend route; the live office sets it.
+	Ledger func() LedgerView
 
 	done context.Context
 	stop context.CancelFunc

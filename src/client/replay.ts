@@ -5,11 +5,13 @@
 // folded from the log by replay/timeline.ts. A stretch of it (or all of it) saves as a GIF of at most
 // 200 frames, drawn and encoded here in the browser (replay/frame.ts, replay/gif.ts). Playing the
 // worker's moves back in the 3D office comes with the office's own part of the port (step 17).
+// Its 💰 tab (?view=spend) is what the workers spent, per worker and model (replay/spend-view.ts).
 
 import { $, clip, h, timeAgo, toast } from './ui/dom';
 import { argsLine, describe, short, Timeline, type Doing, type Moment, type ReplayEvent } from './replay/timeline';
 import { changed, crop, encodeGif, frameDelay, pickFrames, Quantizer, type GifFrame } from './replay/gif';
 import { drawFrame, FRAME_HEIGHT, FRAME_WIDTH, PALETTE } from './replay/frame';
+import { showSpend } from './replay/spend-view';
 
 interface ReplayWorker {
   id: string;
@@ -397,4 +399,12 @@ addEventListener('keydown', (ev) => {
   f();
 });
 
-void loadFloors();
+// ?view=spend: what the workers spent, rather than one worker's replay.
+if (params.get('view') === 'spend') {
+  document.body.classList.add('view-spend');
+  $('tab-replay').classList.remove('on');
+  $('tab-spend').classList.add('on');
+  void showSpend($('spend'), (floor, worker) => {
+    location.href = `/replay?floor=${encodeURIComponent(floor)}&worker=${encodeURIComponent(worker)}`;
+  });
+} else void loadFloors();

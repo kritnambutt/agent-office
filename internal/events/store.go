@@ -34,6 +34,10 @@ type Store struct {
 	mu     sync.Mutex
 	logs   map[string]*log
 	pruned time.Time
+
+	// spend is each worker's usage events, read off its log as far as it has been (Spent).
+	spendMu sync.Mutex
+	spend   map[string]*spendLog
 }
 
 // log is one worker's file and the seq its next event gets.

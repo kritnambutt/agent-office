@@ -32,7 +32,7 @@ matches it.
 | Usage (below): reading what each worker spends off its transcript (Claude Code, a custom `--agent`) or rollout (Codex), the prices per model, and the office's ledger (`usage.json`: all time and per day, 90 days kept, the daily `--budget` and `--budget-pause`) | Ported (`internal/usage`, `internal/workers/usage.go`) |
 | The event log (below): what every worker does, a JSON line per event in `events/<worker>.jsonl`, each CLI's hooks in one vocabulary | New in the Go office (`internal/events`); the Node office has none |
 | The guard (below): rules in `guard.json` checked before a worker's tool call runs, answered in each CLI's own terms | New in the Go office (`internal/guard`) |
-| Replay (below): `/api/replay` (the workers with a log, a page of one, and one followed live) and the page at `/replay` that scrubs back through a worker's log and saves a stretch of it as a GIF | New in the Go office (`internal/httpapi/routes_replay.go`, `src/client/replay.ts`). The Node office serves the page, which says it needs the Go one |
+| Replay (below): `/api/replay` (the workers with a log, a page of one, and one followed live) and the page at `/replay` that scrubs back through a worker's log and saves a stretch of it as a GIF; its 💰 tab, what the workers spent per worker and model (`/api/spend`) | New in the Go office (`internal/httpapi/routes_replay.go`, `src/client/replay.ts`). The Node office serves the page, which says it needs the Go one |
 | Worktrees and pull requests, the board agents, meetings, the queue | Not yet: with the swarm and GitHub. Hiring with a worktree says so |
 | The floor's workers for the agents (below): `agent-office office-workers` on every worker's PATH, the same as an MCP server for Claude Code, Codex and OpenCode, and `/office/workers` on the hook server (list, hire, send home, tell) | Ported (`internal/officeworkers`, `internal/office/officeworkers.go`). Saying which pull request is a worker's (`/pr`) and sending home everyone whose work merged wait for GitHub; a hire gets no worktree until worktrees come |
 | Everything else: the board agents' routes on the hook server (`/office/queue`, `/office/project`), files, docs, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
@@ -358,6 +358,23 @@ decoder written from the format.
 Playing a worker's moves back in the 3D office itself comes with the office's part of the port
 (step 17).
 
+### Spend
+
+The replay page's **💰 Spend** tab (`/replay?view=spend`) adds up the `usage` events of every
+worker's log: today, the last 7 or 30 days, or all of it. It shows the total, then each worker with
+what it spent (input, output, read from the cache and the share of its prompt that was, tokens,
+cost) and the models it ran on, the most costly first, and the same per model; a worker's row opens
+its replay. Beside that, the office's ledger (`usage.json`): today against the `--budget`, all
+time, and a bar for each of the last 30 days with the budget drawn across. The two differ where
+they should: the ledger counts every day the office ran, the log only since it began being kept (and
+only the 200 workers per floor last at work). A cost with ≥ had some of its tokens on a model with no
+price, as Antigravity's have. `events.Store.Spent` reads a log once and then only what was written
+since. What squeezing tool output and the office's code tools save comes with them (step 10).
+
+| Route (signed in) | Answers |
+|---|---|
+| `GET /api/spend?since=<ms>&until=<ms>` | `{total, models: [tally], workers: [{floor, floorName, id, name, provider, live, total, models}], ledger: {total, today, day, budget, pauseHiring, days: [{day, …usage}]}}`, a tally being `{model, input, output, cacheRead, cacheWrite, cost, calls, costUnknown}` |
+
 ### The guard
 
 `internal/guard` checks a worker's tool calls before they run, against rules in `guard.json`: the
@@ -553,5 +570,5 @@ which turns the providers' hooks into what the office shows, and the floor's wor
 (`office-workers` and its MCP server on `/office/workers`). The board agents' `/office/queue` and
 `/office/project` come with the queue and swarms (step 11). Step 9 started with usage: what each
 worker spends, read off its transcript, and the office's ledger and budget, then the event log
-(`internal/events`), the guard (`internal/guard`) and replay (`/replay`, with its GIFs). The token
-panel comes next in it.
+(`internal/events`), the guard (`internal/guard`), replay (`/replay`, with its GIFs) and the spend
+panel. A read-only view of an Antigravity swarm's board comes last in it.

@@ -11,15 +11,20 @@
   <body class="replay">
     <!-- Replay (replay.ts): what one worker did, event by event, off the office's event log. -->
     <header class="rp-bar">
-      <strong class="rp-title">⏪ Replay</strong>
-      <label class="rp-pick"><span>Floor</span><select id="floor" aria-label="Floor"></select></label>
-      <label class="rp-pick rp-grow"><span>Worker</span><select id="worker" aria-label="Worker"></select></label>
+      <nav class="rp-tabs" aria-label="View">
+        <a id="tab-replay" class="btn on" href="/replay">⏪ Replay</a>
+        <a id="tab-spend" class="btn" href="/replay?view=spend">💰 Spend</a>
+      </nav>
+      <label class="rp-pick replay-only"><span>Floor</span><select id="floor" aria-label="Floor"></select></label>
+      <label class="rp-pick rp-grow replay-only"><span>Worker</span><select id="worker" aria-label="Worker"></select></label>
+      <span class="rp-grow spend-only"></span>
       <a class="btn" href="/lite" title="The 2D view">📋 2D</a>
       <a class="btn" href="/" title="The 3D office">🏢 3D</a>
     </header>
     <main class="rp-main">
-      <p id="note" class="rp-note hidden"></p>
-      <section id="player" class="rp-player hidden">
+      <section id="spend" class="sp spend-only"></section>
+      <p id="note" class="rp-note hidden replay-only"></p>
+      <section id="player" class="rp-player hidden replay-only">
         <p id="who" class="rp-who"></p>
         <div id="strip" class="rp-strip" aria-hidden="true"></div>
         <input id="scrub" class="rp-scrub" type="range" min="0" max="0" value="0" aria-label="Event" />
