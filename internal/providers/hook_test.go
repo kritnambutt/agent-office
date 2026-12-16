@@ -1,6 +1,7 @@
 package providers
 
 import (
+	"encoding/json"
 	"io"
 	"net"
 	"net/http"
@@ -64,4 +65,35 @@ func TestClaudeHookWaitsForARestartingOffice(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("never posted")
 	}
+}
+
+// agy's hooks.json asks for PostInvocation too, and every event it posts names the transcript and
+// the model (the Go office's own: the Node office leaves them out).
+func TestAgyHookPostsItsTranscriptAndEveryModelCall(t *testing.T) {
+	if !strings.Contains(string(mustJSON(t, AntigravityHookSpec())), `"PostInvocation":[{"type":"command"`) {
+		t.Fatal("hooks.json has no PostInvocation")
+	}
+	var got struct{ uri, body string }
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		data, _ := io.ReadAll(r.Body)
+		got.uri, got.body = r.URL.RequestURI(), string(data)
+		_, _ = w.Write([]byte("{}"))
+	}))
+	defer srv.Close()
+	env := map[string]string{"AGENT_OFFICE_HOOK_URL": srv.URL, "AGENT_OFFICE_HOOK_TOKEN": "tok", "AGENT_OFFICE_WORKER_ID": "w-1"}
+	var out strings.Builder
+	RunHook([]string{"antigravity", "PostInvocation"}, strings.NewReader(`{"conversationId":"c1","invocationNum":3,"stepIdx":7,"transcriptPath":"/h/.gemini/antigravity-cli/brain/c1/.system_generated/logs/transcript.jsonl","modelName":"gemini-4-neon-high","lastUserInput":"secret plans"}`), &out, func(k string) string { return env[k] })
+	if got.uri != "/hooks/antigravity?worker=w-1&event=PostInvocation" || out.String() != "{}" ||
+		got.body != `{"conversationId":"c1","hookEventName":"PostInvocation","transcriptPath":"/h/.gemini/antigravity-cli/brain/c1/.system_generated/logs/transcript.jsonl","modelName":"gemini-4-neon-high","invocationNum":3}` {
+		t.Fatalf("%+v %q", got, out.String())
+	}
+}
+
+func mustJSON(t *testing.T, v any) []byte {
+	t.Helper()
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
 }

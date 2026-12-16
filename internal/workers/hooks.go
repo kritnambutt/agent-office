@@ -42,6 +42,9 @@ func (m *Manager) HandleHook(route, workerID, token, event string, payload any) 
 		before = &u
 	}
 	taken := r.handle(m.handleOf(w), event, payload)
+	if route == "antigravity" {
+		m.followAgy(w, payload)
+	}
 	for _, e := range events.Convert(route, event, payload) {
 		if e.Kind == events.Usage {
 			// What it reports is its session's total: the log keeps what's new.

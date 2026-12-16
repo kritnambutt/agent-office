@@ -42,9 +42,11 @@ const (
 	TurnFail      Kind = "turn.fail" // the turn ended on an error: text
 	Interrupt     Kind = "interrupt" // the turn was cut short: text
 	Compact       Kind = "compact"
-	Status        Kind = "status" // a CLI that reports statuses (OpenCode, Pi, dsh): status, text
-	Error         Kind = "error"  // one that reports an error: status, text
-	Other         Kind = "other"  // a hook the log has no word for: raw names it
+	StepStart     Kind = "step.start" // a model call within a turn starts (agy's PreInvocation after the first)
+	StepEnd       Kind = "step.end"   // a model call is over (agy's PostInvocation)
+	Status        Kind = "status"     // a CLI that reports statuses (OpenCode, Pi, dsh): status, text
+	Error         Kind = "error"      // one that reports an error: status, text
+	Other         Kind = "other"      // a hook the log has no word for: raw names it
 )
 
 // Event is one line of a worker's log. Fields a kind doesn't use are left out.
@@ -57,6 +59,8 @@ type Event struct {
 	// Raw is the CLI's own name for the hook, when it came from one.
 	Raw     string `json:"raw,omitempty"`
 	Session string `json:"session,omitempty"`
+	// Model is the model its CLI says it runs on, when the hook says (agy's modelName).
+	Model string `json:"model,omitempty"`
 	// Agent is set on an event from inside one of its subagents: which one, and its type.
 	Agent     string `json:"agent,omitempty"`
 	AgentType string `json:"agentType,omitempty"`

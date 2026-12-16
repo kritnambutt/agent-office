@@ -85,6 +85,27 @@ func (m *Manager) scanUsage(w *worker) {
 		}
 		return
 	}
+	if t := w.agy; t != nil && deref(w.info.Provider) == "antigravity" {
+		before := w.info.Usage
+		changed := t.Scan()
+		m.keepAgy(w)
+		if !changed {
+			return
+		}
+		after := t.Usage()
+		w.info.Usage = &after
+		m.recordSpend(w, before, &after)
+		if m.o.Ledger != nil {
+			was := protocol.Usage{}
+			if before != nil {
+				was = *before
+			}
+			m.o.Ledger.Add(usage.Add(after, was, -1))
+		}
+		m.update(w)
+		m.persist()
+		return
+	}
 	if !a.TranscriptUsage {
 		return
 	}
@@ -116,4 +137,33 @@ func (m *Manager) scanUsage(w *worker) {
 	}
 	m.update(w)
 	m.persist()
+}
+
+// followAgy: an agy hook names the transcript of the conversation it came from (the worker's own,
+// or a subagent's); it's read a moment later for what the worker spent. m.mu is held.
+func (m *Manager) followAgy(w *worker, payload any) {
+	p, _ := payload.(map[string]any)
+	file, _ := p["transcriptPath"].(string)
+	if real := usage.AgyTranscript(file, m.home); real != "" {
+		if w.agy == nil {
+			w.agy = usage.RestoreAgy(w.extra["agyUsage"])
+		}
+		if _, known := w.agy.Files[real]; !known {
+			w.agy.Follow(real)
+			m.keepAgy(w)
+		}
+	}
+	if w.agy != nil && len(w.agy.Files) > 0 {
+		m.scheduleScan(w)
+	}
+}
+
+// keepAgy saves w's agy tracker with it.
+func (m *Manager) keepAgy(w *worker) {
+	if raw, err := json.Marshal(w.agy); err == nil {
+		if w.extra == nil {
+			w.extra = map[string]json.RawMessage{}
+		}
+		w.extra["agyUsage"] = raw
+	}
 }

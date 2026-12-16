@@ -44,6 +44,8 @@ func hookKind(name string) Kind {
 		return SessionEnd
 	case "userpromptsubmit", "beforesubmitprompt", "preinvocation":
 		return Prompt
+	case "postinvocation":
+		return StepEnd
 	case "pretooluse":
 		return ToolStart
 	case "posttooluse", "posttoolusefailure":
@@ -82,6 +84,11 @@ func hookEvent(e *Event, p map[string]any) {
 		e.Agent = a
 	}
 	e.AgentType = id(p, "agent_type", "agentType", "subagentType", "subagent_type")
+	e.Model = id(p, "modelName", "model")
+	// agy runs PreInvocation before every model call: only a turn's first is its prompt.
+	if n, ok := p["invocationNum"].(float64); ok && n != 0 && e.Kind == Prompt {
+		e.Kind = StepStart
+	}
 	call, _ := p["toolCall"].(map[string]any)
 	e.Tool = id(p, "tool_name", "toolName", "tool")
 	if e.Tool == "" {

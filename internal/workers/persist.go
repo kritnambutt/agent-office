@@ -11,6 +11,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/providers"
 	"github.com/kritnambutt/agent-office/internal/shared"
+	"github.com/kritnambutt/agent-office/internal/usage"
 )
 
 // workers.json is every worker as the office last saw it, in the Node office's format
@@ -238,6 +239,13 @@ func (m *Manager) restore() {
 		if a := adapter(&w.info); a != nil && a.TranscriptUsage {
 			if t := m.tracker(w); t.Transcript != "" {
 				u := t.Usage()
+				w.info.Usage = &u
+			}
+		}
+		if raw, ok := w.extra["agyUsage"]; ok && deref(w.info.Provider) == "antigravity" {
+			t := usage.RestoreAgy(raw)
+			w.agy = t
+			if u := t.Usage(); !usage.IsZero(u) {
 				w.info.Usage = &u
 			}
 		}

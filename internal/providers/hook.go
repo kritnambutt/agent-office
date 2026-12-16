@@ -287,6 +287,15 @@ func (h *hookRun) antigravity() {
 	shortIf(body, "conversationId", input["conversationId"], 160)
 	shortIf(body, "rootConversationId", input["rootConversationId"], 160)
 	body.set("hookEventName", h.event)
+	// Where its transcript is, for what it spends, and the model it runs on (only the Go office's
+	// hooks.json asks for PostInvocation).
+	shortIf(body, "transcriptPath", input["transcriptPath"], 4096)
+	shortIf(body, "modelName", input["modelName"], 160)
+	if h.event == "PostInvocation" {
+		if n, isNum := input["invocationNum"].(float64); isNum {
+			body.set("invocationNum", n)
+		}
+	}
 	if h.event == "PreInvocation" {
 		body.set("invocationNum", 0)
 		shortIf(body, "lastUserInput", input["lastUserInput"], 20000)

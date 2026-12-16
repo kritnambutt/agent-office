@@ -264,6 +264,16 @@ counts a message streamed in parts once, and takes Claude Code's own `cost-state
 has one. Where it read to is kept with the worker (`tracker` in `workers.json`), so the next office
 carries on from there. Codex's usage is the last `token_count` in its rollout, read only from under
 its own `sessions` folder. OpenCode, Pi and `dsh` report their own, which is saved with the worker.
+Antigravity CLI (`agy`) is the Go office's own: its hooks name each conversation's transcript
+(`<appData>/brain/<conversation>/.system_generated/logs/transcript.jsonl` under `~/.gemini`, a
+subagent's too), and every model call there is a `PLANNER_RESPONSE` line with its model and its
+input, cache-read and output tokens. The office reads only such files (their real path checked,
+never through a link), a step once even when a transcript is written afresh, and keeps where it
+read to with the worker (`agyUsage` in `workers.json`). agy says nothing of cost and the office
+has no prices for its models, so its usage is tokens with `costKnown: false`. For this the office's
+`.agents/hooks.json` entry asks for `PostInvocation` too (after every model call), and the hook
+helper passes on `transcriptPath` and `modelName`; the Node office's helper answers a
+`PostInvocation` with `{}` and posts nothing, so either office's workers still run with it.
 
 What is new each time is booked in the office's ledger (`usage.json`, the same file as Node's):
 all time and per day, the last 90 days kept, broadcast as `usage` a moment after it changes and at
@@ -287,6 +297,7 @@ rather than a CLI session, since a worker carries on across sessions (each event
 - every hook its CLI posts that the hook server takes, turned into the log's own words by
   `events.Convert`: `session.start`, `prompt`, `tool.start`, `tool.end` (with `ok`), `permission`,
   `notify`, `subagent.start` / `subagent.stop`, `turn.end`, `turn.fail`, `interrupt`, `compact`,
+  `step.start` / `step.end` (agy's model calls within a turn, with the `model` it names),
   and `status` / `error` from OpenCode's and Pi's plugins and `dsh`; a hook it has no word for is
   `other`, with the CLI's own name in `raw`. Each CLI's names for the same thing (`session_id`,
   `sessionId`, `conversationId`; `tool_name`, `toolName`, `toolCall.name`; Antigravity's and
@@ -447,6 +458,10 @@ These need CLIs and accounts the cloud machine doesn't have:
 - **Whether Antigravity's `PreToolUse` hook can rewrite a command.** This decides whether the token
   filter (PR 17) works for `agy` through its hook or only through the PATH shim. It can be checked
   now: the Go office writes the `agy` hooks since PR 7.
+- **That a real `agy` worker's usage shows on its card.** The transcript format was read off real
+  agy transcripts (`~/.gemini/antigravity-cli/brain`), but not yet that its hooks name
+  `transcriptPath` as expected and that `PostInvocation` reaches the office: hire an `agy` worker on
+  the Go office, give it a task, and watch its card's tokens.
 
 ## What comes next
 

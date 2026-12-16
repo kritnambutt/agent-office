@@ -18,8 +18,11 @@ import (
 // `<exe> hook antigravity <event>`.
 
 // AntigravityEvents are agy's hook events the office listens to. PreInvocation runs before every
-// model call: only a turn's first is a prompt.
-var AntigravityEvents = []string{"SessionStart", "PreInvocation", "PreToolUse", "PostToolUse", "Stop"}
+// model call: only a turn's first is a prompt. PostInvocation, after every model call, is the Go
+// office's own (the Node office leaves it out): it ends a step in the event log and has the
+// worker's transcript read for what the call spent. The Node office's helper answers it with {}
+// and posts nothing, so a worker of either office runs with this hooks.json.
+var AntigravityEvents = []string{"SessionStart", "PreInvocation", "PreToolUse", "PostToolUse", "Stop", "PostInvocation"}
 
 // The hook's name in hooks.json.
 const agyHookName = "agent-office"

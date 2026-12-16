@@ -211,7 +211,7 @@ func TestFolderHooksMatchNode(t *testing.T) {
 			if err != nil {
 				return nil
 			}
-			s := norm(string(data))
+			s := withoutPostInvocation(norm(string(data)))
 			return &s
 		}
 		a := Get(c.Provider)
@@ -234,6 +234,23 @@ func TestFolderHooksMatchNode(t *testing.T) {
 		a.Exited(cwd, "two")
 		check("after", snap(), c.After)
 	}
+}
+
+// withoutPostInvocation is agy's hooks.json without the office's PostInvocation entry, which only
+// the Go office asks for (providers.AntigravityEvents): the rest is the Node office's text.
+func withoutPostInvocation(text string) string {
+	at := strings.Index(text, `"PostInvocation": [`)
+	if at < 0 {
+		return text
+	}
+	lineStart := strings.LastIndex(text[:at], "\n") + 1
+	indent := text[lineStart:at]
+	end := strings.Index(text[at:], "\n"+indent+"]")
+	comma := strings.LastIndex(text[:lineStart], ",")
+	if end < 0 || comma < 0 {
+		return text
+	}
+	return text[:comma] + text[at+end+len("\n"+indent+"]"):]
 }
 
 func show(s *string) string {

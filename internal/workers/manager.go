@@ -122,6 +122,8 @@ type worker struct {
 	// Its usage tracker (usage.go), and a read of it still to come.
 	tracker   *usage.Tracker
 	scanTimer *time.Timer
+	// agy is an Antigravity CLI worker's: what its conversations' transcripts add up to.
+	agy *usage.AgyTracker
 }
 
 // Manager is a floor's workers.
@@ -147,6 +149,8 @@ type Manager struct {
 	officeBin string
 	// journal is the floor's event log (events/ in its data folder).
 	journal *events.Store
+	// home is the user's home folder, which agy keeps its transcripts under.
+	home string
 }
 
 // New opens a floor's workers, with those saved in workers.json back at their desks, offline until
@@ -161,6 +165,7 @@ func New(o Options) *Manager {
 	m := &Manager{o: o, workers: map[string]*worker{}, statePath: filepath.Join(o.DataDir, "workers.json"), stop: make(chan struct{})}
 	m.events = newQueue()
 	m.journal = events.Open(filepath.Join(o.DataDir, "events"))
+	m.home, _ = os.UserHomeDir()
 	m.agentPath = resolve(o.AgentCmd)
 	if o.Exe == "" {
 		o.Exe, _ = os.Executable()

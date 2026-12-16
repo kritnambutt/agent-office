@@ -23,11 +23,10 @@
    "seq": 0,
    "at": 0,
    "worker": "",
-   "kind": "prompt",
+   "kind": "step.start",
    "provider": "antigravity",
    "raw": "PreInvocation",
-   "session": "g1",
-   "text": "again"
+   "session": "g1"
   },
   {
    "seq": 0,
