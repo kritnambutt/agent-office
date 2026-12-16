@@ -1,0 +1,238 @@
+diff -ruN a/csi_mode.go b/csi_mode.go
+--- a/csi_mode.go
++++ b/csi_mode.go
+@@ -45,7 +45,7 @@
+ 		e.scrs[1].cur = e.scrs[0].cur
+ 		e.scr.Clear()
+ 		e.scr.ClearTouched()
+-		e.setCursor(0, 0)
++		// The cursor stays where it was, as it does in xterm and xterm.js.
+ 	} else {
+ 		e.scr = &e.scrs[0]
+ 	}
+diff -ruN a/handlers.go b/handlers.go
+--- a/handlers.go
++++ b/handlers.go
+@@ -920,4 +920,10 @@
+ 
+ 		return true
+ 	})
++
++	e.RegisterCsiHandler('u', func(params ansi.Params) bool {
++		// Restore Current Cursor Position [ansi.SCORC], the pair of SCOSC above.
++		e.scr.RestoreCursor()
++		return true
++	})
+ }
+diff -ruN a/office.go b/office.go
+--- a/office.go
++++ b/office.go
+@@ -0,0 +1,83 @@
++package vt
++
++import (
++	uv "github.com/charmbracelet/ultraviolet"
++	"github.com/charmbracelet/x/ansi"
++)
++
++// What the office's snapshots read that upstream keeps unexported. Not in upstream.
++
++// ModeSet reports whether mode is on.
++func (e *Emulator) ModeSet(mode ansi.Mode) bool {
++	return e.isModeSet(mode)
++}
++
++// MainCellAt is the cell at x, y of the main screen, also while the alternate one is up.
++func (e *Emulator) MainCellAt(x, y int) *uv.Cell {
++	return e.scrs[0].CellAt(x, y)
++}
++
++// NoAltScrollback stops keeping lines that scroll off the alternate screen, which nothing
++// reads: xterm.js has no scrollback there.
++func (e *Emulator) NoAltScrollback() {
++	e.scrs[1].SetScrollback(nil)
++}
++
++// ResizeLikeXterm resizes the way xterm.js does where its rows change. When a screen's cursor
++// would fall off the bottom, lines go off its top instead (the main screen's into the
++// scrollback); when the screens grow with the main screen's cursor on its last row, lines come
++// back from the scrollback at the top. It doesn't rewrap lines to a new width as xterm.js does.
++func (e *Emulator) ResizeLikeXterm(w, h int) {
++	oldH := e.Height()
++	_, mainY := e.scrs[0].CursorPosition()
++	for i := range e.scrs {
++		scr := &e.scrs[i]
++		x, y := scr.CursorPosition()
++		if y < h {
++			continue
++		}
++		n := y - h + 1
++		scr.scroll = scr.buf.Bounds()
++		scr.deleteLines(0, n)
++		scr.setCursor(x, y-n, false)
++	}
++	e.Resize(w, h)
++	if h > oldH && mainY == oldH-1 {
++		e.pullBack(h - oldH)
++	}
++}
++
++// pullBack moves up to n of the newest scrollback lines back onto the top of the main screen,
++// pushing its rows down so the bottom n fall off, and moves its cursor down with them.
++func (e *Emulator) pullBack(n int) {
++	scr := &e.scrs[0]
++	n = min(n, scr.scrollback.Len(), scr.Height())
++	if n <= 0 {
++		return
++	}
++	x, y := scr.CursorPosition()
++	scr.insertLines(0, n)
++	for i := n - 1; i >= 0; i-- {
++		line := scr.scrollback.popNewest()
++		for cx := 0; cx < len(line) && cx < scr.Width(); cx++ {
++			c := line[cx]
++			scr.SetCell(cx, i, &c)
++		}
++	}
++	scr.setCursor(x, y+n, false)
++}
++
++// popNewest takes the newest line out of the scrollback.
++func (s *Scrollback) popNewest() uv.Line {
++	if s.Len() == 0 {
++		return nil
++	}
++	if s.head != 0 {
++		// A full ring: put it in order first.
++		s.lines = append(make([]uv.Line, 0, cap(s.lines)), s.Lines()...)
++		s.head = 0
++	}
++	last := s.lines[len(s.lines)-1]
++	s.lines = s.lines[:len(s.lines)-1]
++	return last
++}
+diff -ruN a/osc.go b/osc.go
+--- a/osc.go
++++ b/osc.go
+@@ -19,7 +19,8 @@
+ }
+ 
+ func (e *Emulator) handleTitle(cmd int, data []byte) {
+-	parts := bytes.Split(data, []byte{';'})
++	// A title may itself hold semicolons, as it may in xterm.js.
++	parts := bytes.SplitN(data, []byte{';'}, 2)
+ 	if len(parts) != 2 {
+ 		// Invalid, ignore
+ 		return
+@@ -110,7 +111,8 @@
+ 	}
+ 
+ 	// The data is the working directory path.
+-	parts := bytes.Split(data, []byte{';'})
++	// A title may itself hold semicolons, as it may in xterm.js.
++	parts := bytes.SplitN(data, []byte{';'}, 2)
+ 	if len(parts) != 2 {
+ 		// Invalid, ignore
+ 		return
+diff -ruN a/screen.go b/screen.go
+--- a/screen.go
++++ b/screen.go
+@@ -454,7 +454,7 @@
+ 
+ 	// Save lines that will be deleted, since they would otherwise be lost
+ 	// during scroll up operations.
+-	if fullWidth && s.scrollback != nil && y == scroll.Min.Y {
++	if fullWidth && s.scrollback != nil && y == scroll.Min.Y && scroll.Min.Y == 0 {
+ 		for i := range n {
+ 			s.scrollback.pushRow(s.buf.Lines[y+i], s.used[y+i])
+ 		}
+diff -ruN a/utf8.go b/utf8.go
+--- a/utf8.go
++++ b/utf8.go
+@@ -89,6 +89,13 @@
+ 		return
+ 	}
+ 
++	// Without grapheme clustering (mode 2027) a terminal like xterm.js, which the office's browsers
++	// use, gives every character its own cell and only joins zero-width ones to the cell before.
++	if !e.isModeSet(ansi.ModeUnicodeCore) {
++		e.flushCodepoints()
++		return
++	}
++
+ 	// XXX: We always use [ansi.GraphemeWidth] here to report accurate widths
+ 	// and it's up to the caller to decide how to handle Unicode vs non-Unicode
+ 	// modes.
+@@ -105,6 +112,30 @@
+ 	e.grapheme = e.grapheme[:0] // Reset the grapheme buffer.
+ }
+ 
++// flushCodepoints prints the buffer a character to a cell, with xterm.js's widths, with zero-width
++// characters (combining marks, joiners, variation selectors) kept with the character before.
++func (e *Emulator) flushCodepoints() {
++	buf := e.grapheme
++	start, width := 0, 1
++	for i := 0; i < len(buf); {
++		r, n := utf8.DecodeRune(buf[i:])
++		w := xtermWidth(r)
++		if w == 0 && i > start {
++			i += n
++			continue
++		}
++		if i > start {
++			e.handleGrapheme(string(buf[start:i]), width)
++		}
++		start, width = i, max(w, 1)
++		i += n
++	}
++	if start < len(buf) {
++		e.handleGrapheme(string(buf[start:]), width)
++	}
++	e.grapheme = e.grapheme[:0]
++}
++
+ // maxClusters bounds how many grapheme clusters are interned.
+ const maxClusters = 4096
+ 
+@@ -133,7 +164,12 @@
+ 		return c
+ 	}
+ 	if width < 0 {
+-		_, width = ansi.FirstGraphemeCluster(cluster, ansi.GraphemeWidth)
++		if e.isModeSet(ansi.ModeUnicodeCore) {
++			_, width = ansi.FirstGraphemeCluster(cluster, ansi.GraphemeWidth)
++		} else {
++			r, _ := utf8.DecodeRune(cluster)
++			width = max(xtermWidth(r), 1)
++		}
+ 	}
+ 	c := clusterInfo{content: string(cluster), width: width}
+ 	if len(e.clusters) < maxClusters {
+@@ -267,6 +303,13 @@
+ 		e.lastChar, _ = utf8.DecodeRuneInString(content)
+ 	}
+ 
++	// A wide character that no longer fits on the line goes to the next one, as in xterm.
++	if awm && cell.Width > 1 && x+cell.Width > e.scr.Width() {
++		e.index()
++		_, y = e.scr.CursorPosition()
++		x = 0
++	}
++
+ 	e.scr.SetCell(x, y, &cell)
+ 
+ 	// Handle phantom state at the end of the line
+diff -ruN a/utf8_test.go b/utf8_test.go
+--- a/utf8_test.go
++++ b/utf8_test.go
+@@ -21,7 +21,9 @@
+ 		{"then another character", "bcéx", []string{"b", "c", "é", "x"}},
+ 		{"several in a row", "áb́c", []string{"á", "b́", "c"}},
+ 		{"mark on a wide character", "世́x", []string{"世́", "", "x"}},
+-		{"emoji with a modifier", "\U0001f44b\U0001f3ffx", []string{"\U0001f44b\U0001f3ff", "", "x"}},
++		// xterm.js's Unicode 6 widths, which the office's copy follows, give a skin tone
++		// modifier a cell of its own.
++		{"emoji with a modifier", "\U0001f44b\U0001f3ffx", []string{"\U0001f44b", "\U0001f3ff", "x"}},
+ 	} {
+ 		t.Run(tc.name, func(t *testing.T) {
+ 			term := newTestTerminal(t, 10, 1)

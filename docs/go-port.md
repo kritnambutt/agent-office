@@ -4,8 +4,8 @@ The office's server is going to move from Node.js (TypeScript) to Go: one `agent
 does everything the Node server does today, hooks and MCP servers included, and serves the same
 browser client, which stays TypeScript. This page says how far the port has got and how to try it,
 then records what the first step (PR 1, a spike) tried and decided before any of the server was
-ported. The code behind every number here is in
-[`spike/go-port/`](../spike/go-port/README.md), so each one can be run again.
+ported. The spike's code has since gone; what it checked is now the Go tests of the part it was
+for (the terminal emulator's are in `internal/pty`).
 
 Nothing here changes how the office runs today. The Node server stays the office until the Go one
 matches it.
@@ -25,7 +25,8 @@ matches it.
 | People: walking about, emotes, name and look, what they have open, voice, WebRTC signalling, chat (kept in `chat.jsonl`) | Ported. Sitting, carrying issue cards and the rooftop's drinks and games wait for the 3D office's part |
 | The building: `floors.json`, the checkout the office was started in as a floor, the elevator's list, going between floors and up to the roof, the workspace folder | Ported. Adding, cloning and taking floors off come with GitHub |
 | What the welcome says about parts not ported yet (workers, queue, boards, usage, limits, the settings, the dog, the cars…) | Each as a new office has it (`internal/office/later.go`), until its part is ported |
-| Everything else: workers, terminals, hooks, MCP servers, files, docs, models, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
+| Workers' terminals: the host process that keeps them running across restarts (`agent-office ptyhost`), the office's side of it, and the copy of each screen a browser is shown | Ported (`internal/pty`), not yet used: workers come next. The Go and Node offices and hosts speak the same messages, so a terminal started under one office carries on under the other |
+| Everything else: workers, hooks, MCP servers, files, docs, models, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
 
 ### Trying it
 
@@ -52,7 +53,7 @@ generated from `src/shared` and `src/server/config.ts` into `internal/shared/sha
 
 | Question | Decision | Why |
 | --- | --- | --- |
-| Terminal emulator for the PTY host's screen copies | [`github.com/charmbracelet/x/vt`](https://github.com/charmbracelet/x/tree/main/vt) (MIT), our own copy with four small patches, and our own snapshot writer | With the patches it holds exactly the screen xterm.js holds on every trace tried (below) |
+| Terminal emulator for the PTY host's screen copies | [`github.com/charmbracelet/x/vt`](https://github.com/charmbracelet/x/tree/main/vt) (MIT), our own copy with small patches (`internal/pty/vt`), and our own snapshot writer | With the patches it holds exactly the screen xterm.js holds on every trace tried (below) |
 | PTY | [`github.com/aymanbagabas/go-pty`](https://github.com/aymanbagabas/go-pty) (MIT) | `creack/pty` underneath on macOS and Linux, ConPTY on Windows. `creack/pty` alone has no Windows, and the office installs on Windows (`install.ps1`) |
 | WebSocket | [`github.com/coder/websocket`](https://github.com/coder/websocket) (ISC) | Small, context-based, maintained |
 | MCP servers (`office-workers`, queue, project, and later `office-code`) | [`github.com/modelcontextprotocol/go-sdk`](https://github.com/modelcontextprotocol/go-sdk) (MIT, moving to Apache-2.0) | The official SDK. Tools take a Go struct and the input schema is made from it |
@@ -67,8 +68,8 @@ that restarts, gets the screen and its scrollback back. Today that copy is `@xte
 snapshot is the serialize addon's (`src/server/ptyhost.ts`, `src/server/screen.ts`). In Go it has to
 be a Go emulator, and the browser (xterm.js) has to be shown the same screen.
 
-**How it was checked.** `spike/go-port/record.mjs` runs a program in a real PTY at 120×40 and records
-every byte it writes, with the keys sent to it. `compare.mjs` feeds a recording to xterm.js and to
+**How it was checked.** `scripts/pty-record.mjs` (then `spike/go-port/record.mjs`) runs a program in a real PTY at 120×40 and records
+every byte it writes, with the keys sent to it. The spike's `compare.mjs` fed a recording to xterm.js and to
 each Go emulator, and at checkpoints through it compares, cell by cell (character, width, colours,
 bold/dim/italic/underline/inverse/strike/hidden), plus the cursor, the alternate screen, the title and
 the scrollback:
@@ -78,7 +79,7 @@ the scrollback:
   browser attaching would see,
 - **baseline**: a fresh xterm.js fed xterm.js's own snapshot, which is what the office does today.
 
-**Recordings** (in `spike/go-port/traces/`): Claude Code's first-run screens (an Ink app: box
+**Recordings** (now in `internal/pty/testdata/traces/`): Claude Code's first-run screens (an Ink app: box
 drawing, 256 colours, links, spinners, arrow keys), vim with a split and Thai and emoji typed in, tmux
 with two panes, less, a coloured `ls`, and a stress program covering colours, styles, Thai, CJK and
 emoji, tabs, OSC 8 links, OSC 9;4 progress, wrapping at the edge, insert/delete, insert mode, scroll
@@ -100,7 +101,7 @@ The patched emulator matched xterm.js on every cell, cursor and scrollback line 
 Its snapshot even puts the cursor back where it was in vim and tmux, where today's xterm.js snapshot
 doesn't.
 
-**The four patches** (`spike/go-port/vtcheck/charm-vt.patch`, about 60 lines plus a generated table):
+**The four patches** the spike found (now in `internal/pty/vt/office.patch` with the ones below):
 
 1. `CSI u` (restore the cursor saved by `CSI s`) was missing, so a program that saves and restores
    the cursor that way wrote in the wrong place.
@@ -111,7 +112,7 @@ doesn't.
    Unicode 11 addon) gives every character its own cell with Unicode 6 widths, so 🙂 is one cell and
    Thai ำ (sara am) is a cell of its own. The emulator used clusters, so after Thai or emoji text the
    cursor was in a different column from the browser's. The width table is generated from xterm.js
-   itself (`vtcheck/gen-xterm-width.mjs`), so if the client ever loads the Unicode 11 addon, the table
+   itself (`scripts/gen-go-pty.ts`), so if the client ever loads the Unicode 11 addon, the table
    is generated again from that.
 
 Patches 1 to 3 are bugs worth sending upstream. Until they land, the office carries its own copy of
@@ -122,8 +123,8 @@ its regression test.
 
 - The emulator answers queries (device attributes, XTVERSION) by writing to an input pipe. Something
   must keep reading it, or `Write` blocks once the pipe fills.
-- It keeps no public copy of the main screen while the alternate screen is up. The spike takes one at
-  the moment a program switches. The office's copy can expose it instead.
+- It keeps no public copy of the main screen while the alternate screen is up. The office's copy
+  exposes the one it keeps.
 - OSC 8 links are kept in the cells. xterm.js shows them underlined, and the Go snapshot writes them
   back as links, so they stay clickable after a reload (today's snapshot turns them into plain
   underlines).
@@ -132,12 +133,34 @@ its regression test.
 - Neither snapshot puts back the scroll region (`DECSTBM`). Worth adding in PR 6, since it costs a
   line.
 
+**As the office runs it (PR 5).** The checks above are now tests. `scripts/gen-go-pty.ts` feeds
+every recording, plus made-up cases for resizing, titles, wide and combining text and a full reset,
+to xterm.js and writes what it shows into `internal/pty/testdata/screens.json`, 153 checkpoints in
+all. The Go tests (`make check-go`) feed the same bytes to the Go screen and require every cell, the
+cursor, the alternate screen, the title and the scrollback to match at every checkpoint, both on
+the Go screen and on a fresh one fed its snapshot. `tests/go-pty.test.ts` (in `pnpm test`, so CI
+runs it without Go) replays the Go snapshots kept in `testdata/snapshots.json` in xterm.js and
+requires the same, and fails when the generated files are out of date. Porting it turned up more to
+fix, all in `office.patch`:
+
+- Resizing: when the rows shrink below the cursor, xterm.js moves lines off the top into the
+  scrollback, and when they grow with the cursor on the last row it brings them back. The emulator
+  cut the bottom off and left blank rows. The copy now resizes like xterm.js, on both screens.
+- Switching to the alternate screen moved the cursor to the top left; xterm.js leaves it.
+- A title with a semicolon in it was dropped.
+- The alternate screen kept a 10,000-line scrollback nobody reads.
+
+One difference is left: xterm.js rewraps long lines when the width changes, and the copy doesn't, so
+after a resize a browser that attaches later sees old lines wrapped at the old width. Programs
+redraw their own screen on a resize, so this only touches the scrollback.
+
 **Speed.** Feeding the stress recording 50 times: Go 18 MB/s, xterm.js 27 MB/s, snapshot included.
 Agent CLIs write kilobytes a second, so either is far more than needed.
 
 ## The libraries
 
-`spike/go-port/libcheck` runs each once, end to end, and builds for Linux, macOS and Windows:
+The spike ran each once, end to end, and built for Linux, macOS and Windows (go-pty and
+coder/websocket are now in use and tested where they're used):
 
 - **go-pty**: starts `sh` in a PTY sized 100×30, reads its output (colour and Thai intact), sees the
   size with `stty`, and gets its exit code back.
@@ -226,10 +249,11 @@ These need CLIs and accounts the cloud machine doesn't have:
 
   ```sh
   pnpm install
-  node spike/go-port/record.mjs spike/go-port/traces/codex.jsonl -- codex
-  node spike/go-port/record.mjs spike/go-port/traces/opencode.jsonl -- opencode
-  node spike/go-port/record.mjs spike/go-port/traces/agy.jsonl -- agy
-  node spike/go-port/compare.mjs --emu charm+fix spike/go-port/traces/*.jsonl
+  node scripts/pty-record.mjs internal/pty/testdata/traces/codex.jsonl -- codex
+  node scripts/pty-record.mjs internal/pty/testdata/traces/opencode.jsonl -- opencode
+  node scripts/pty-record.mjs internal/pty/testdata/traces/agy.jsonl -- agy
+  node --import tsx scripts/gen-go-pty.ts                       # what xterm.js shows for them
+  go test ./internal/pty -run ScreensMatchXterm -update         # the Go screen against it
   ```
 
   Add `--keys keys.json` to send keys (a list of `[delay ms, text]`) and `--wait ms` to keep
@@ -244,6 +268,6 @@ PR 2 started the Go module at the repo root with the command line, the config an
 PR 3 added the generated message types and the contract tests (above). From here the order puts the
 harness first: commanding agents (terminals, workers and their providers, the event log, swarms,
 skills, the desktop app) before the 3D office's own features, which come last. Each part runs the
-contract scenarios that cover it on the Go office as it lands. PR 6
-brings in the emulator copy, its patches and these recordings as the PTY host's tests. The spike
-folder goes away once those have taken everything from it.
+contract scenarios that cover it on the Go office as it lands. PR 5 brought in the emulator copy,
+its patches and the recordings as the PTY host's tests, and the spike folder went. Next come the
+workers, which run their terminals through it.

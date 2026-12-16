@@ -26,6 +26,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/config"
 	"github.com/kritnambutt/agent-office/internal/httpapi"
 	liveoffice "github.com/kritnambutt/agent-office/internal/office"
+	"github.com/kritnambutt/agent-office/internal/pty"
 	"github.com/kritnambutt/agent-office/internal/version"
 	"github.com/kritnambutt/agent-office/internal/web"
 )
@@ -46,6 +47,9 @@ func main() {
 		case "version", "--version":
 			fmt.Println("agent-office", version.Version)
 			return
+		case "ptyhost":
+			// The workers' terminal host, which the office starts (internal/pty): not for people.
+			os.Exit(pty.RunHost(args[1:]))
 		}
 		if pr, ok := notYet[args[0]]; ok {
 			fmt.Fprintf(os.Stderr, "agent-office: `%s` isn't in the Go office yet (it comes in %s); run it with the Node office: node bin/agent-office.js %s\n", args[0], pr, strings.Join(args, " "))
