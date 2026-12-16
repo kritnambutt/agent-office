@@ -19,7 +19,8 @@ import (
 // The loopback-only server for the workers' own calls: their agents' hook events, each provider on
 // its route /hooks/<provider>, and the floor's workers for the office-workers command and MCP server
 // on /office/workers (officeworkers.go), and the task queue for the board agents on /office/queue
-// (queue.go) (src/server/hooks/server.ts). Their /office/project comes with swarms. Workers' terminals outlive a restart of
+// (queue.go), and the handoffs of /solo, /team and /swarm workers on /office/project (project.go)
+// (src/server/hooks/server.ts). Workers' terminals outlive a restart of
 // the office with its address in their environment, so it listens where the last office did when
 // that port is free.
 
@@ -69,6 +70,10 @@ func (o *Office) serveHook(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.URL.Path == "/office/queue" {
 		o.serveOfficeQueue(w, r)
+		return
+	}
+	if r.URL.Path == "/office/project" {
+		o.serveOfficeProject(w, r)
 		return
 	}
 	if r.URL.Path == "/office/code" {

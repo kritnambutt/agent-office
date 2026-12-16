@@ -1,0 +1,432 @@
+// Package project runs a floor's /solo, /team and /swarm projects (src/server/project): a roster of
+// roles, each an ordinary worker at a desk. The planner goes first; its plan unlocks the builders
+// together, each in a worktree of its own; their last report unlocks the lead, who integrates and
+// verifies. Each worker hands off with office-project, which reaches Report through the hook
+// server. One run per floor, kept in project-command.json.
+package project
+
+import (
+	"crypto/rand"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+
+	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/agent-office/internal/serial"
+	"github.com/kritnambutt/agent-office/internal/workers"
+	"github.com/kritnambutt/agent-office/internal/worktrees"
+)
+
+// Workers is what a project needs of the floor's workers (workers.Manager).
+type Workers interface {
+	Spawn(h workers.Hire) (protocol.WorkerInfo, string)
+	Get(id string) (protocol.WorkerInfo, bool)
+	FreeSeat() (workers.Seat, bool)
+	FreeSeats() int
+	Installed(list []protocol.AgentProvider) []protocol.AgentProvider
+	Trees() *worktrees.Trees
+}
+
+// Events is what a project tells the office, one at a time and in order, on a goroutine of its own.
+type Events interface {
+	Run(run protocol.ProjectRun)
+	Toast(text, level string)
+}
+
+// Options are a floor's project's settings.
+type Options struct {
+	DataDir string
+	Workers Workers
+	// Providers is the floor's agent providers.
+	Providers func() []protocol.AgentProvider
+	// Git: the floor is a git checkout, so each worker gets a worktree of its own.
+	Git    bool
+	Events Events
+	// HiringPaused says why no workers may be hired right now, if so.
+	HiringPaused func() string
+	// Active says whether the account that started a run can still hire ("" for the shared
+	// password, while it's on).
+	Active func(owner string) bool
+	// Open says whether the floor is still open.
+	Open func() bool
+}
+
+// Project is a floor's project runs.
+type Project struct {
+	o    Options
+	file string
+	out  *serial.Queue
+	// kicks are the advances still going, for Settle.
+	kicks sync.WaitGroup
+
+	mu     sync.Mutex
+	run    *protocol.ProjectRun
+	owner  string
+	hiring bool
+}
+
+// Open opens a floor's projects, with the run project-command.json kept. Loading one never
+// launches a worker: a hire that was interrupted waits for a retry.
+func Open(o Options) *Project {
+	p := &Project{o: o, file: filepath.Join(o.DataDir, "project-command.json"), out: serial.New()}
+	p.run, p.owner = p.load()
+	return p
+}
+
+// Close stops telling the office anything.
+func (p *Project) Close() {
+	p.out.Close()
+}
+
+// Settle waits for the hires under way.
+func (p *Project) Settle() { p.kicks.Wait() }
+
+// Installed is the CLIs a role can be given.
+func (p *Project) Installed() []protocol.AgentProvider {
+	return p.o.Workers.Installed(p.o.Providers())
+}
+
+// Run is the floor's latest run, if any.
+func (p *Project) Run() *protocol.ProjectRun {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.run == nil {
+		return nil
+	}
+	r := clone(*p.run)
+	return &r
+}
+
+// Manages says whether account started the running project.
+func (p *Project) Manages(account string) bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return account == p.owner
+}
+
+// Start starts a run of a checked request (see Read), as by and the account owner.
+func (p *Project) Start(request protocol.ProjectRequest, by, owner string) string {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.run != nil && p.run.Status == "running" {
+		return "A project is already running on this floor."
+	}
+	if why := p.paused(); why != "" {
+		return why
+	}
+	if p.o.Workers.FreeSeats() < len(request.Roles) {
+		return "Not enough free desks or worker capacity for this team."
+	}
+	p.owner = owner
+	steps := make([]protocol.ProjectStep, len(request.Roles))
+	for i, r := range request.Roles {
+		steps[i] = protocol.ProjectStep{Provider: r.Provider, Model: r.Model, Effort: r.Effort, Role: r.Role, Focus: r.Focus}
+	}
+	b := make([]byte, 8)
+	_, _ = rand.Read(b)
+	p.run = &protocol.ProjectRun{Mode: request.Mode, Goal: request.Goal, Roles: steps, Id: hex.EncodeToString(b), By: by, Status: "running"}
+	p.publish()
+	p.kick()
+	return ""
+}
+
+// Stop stops the running project: nobody else is hired for it.
+func (p *Project) Stop() {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.run == nil || p.run.Status != "running" {
+		return
+	}
+	p.run.Status, p.run.Error = "stopped", nil
+	p.publish()
+}
+
+// Retry tries the next hire again.
+func (p *Project) Retry() { p.kick() }
+
+// Report is a worker handing off its part, once. It returns what's wrong, if anything.
+func (p *Project) Report(worker, text string) string {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	run := p.run
+	if run == nil || run.Status != "running" {
+		return "No active project here."
+	}
+	i := slices.IndexFunc(run.Roles, func(r protocol.ProjectStep) bool { return r.Worker != nil && r.Worker.Id == worker })
+	if i < 0 {
+		return "This worker has no assignment here."
+	}
+	step := &run.Roles[i]
+	if step.Report != nil {
+		return "Already handed off."
+	}
+	max := limitOf(len(run.Roles), i)
+	if jsTrim(text) == "" || units(text) > max || strings.ContainsRune(text, 0) {
+		return "Send a handoff of 1 to " + strconv.Itoa(max) + " characters."
+	}
+	report := jsTrim(text)
+	step.Report = &report
+	if w, ok := p.o.Workers.Get(worker); ok && w.Worktree != nil && w.Worktree.Branch != "" {
+		branch := w.Worktree.Branch
+		step.Worker.Branch = &branch
+	}
+	if !slices.ContainsFunc(run.Roles, func(r protocol.ProjectStep) bool { return r.Report == nil }) {
+		run.Status = "done"
+		p.toast("All project reports received · J to review", "info")
+	}
+	p.publish()
+	if run.Error == nil {
+		p.kick()
+	}
+	return ""
+}
+
+func (p *Project) kick() {
+	p.kicks.Add(1)
+	go func() {
+		defer p.kicks.Done()
+		p.advance()
+	}()
+}
+
+// advance hires whoever is next: a plan unlocks the builders together, and only their last report
+// unlocks integration.
+func (p *Project) advance() {
+	p.mu.Lock()
+	run := p.run
+	if run == nil || run.Status != "running" || p.hiring {
+		p.mu.Unlock()
+		return
+	}
+	roles := run.Roles
+	n := len(roles)
+	var next []int
+	switch {
+	case roles[0].Report == nil:
+		next = []int{0}
+	case !slices.ContainsFunc(roles[1:n-1], func(r protocol.ProjectStep) bool { return r.Report == nil }):
+		next = []int{n - 1}
+	default:
+		for i := 1; i < n-1; i++ {
+			next = append(next, i)
+		}
+	}
+	var waiting []int
+	for _, i := range next {
+		if roles[i].Worker == nil {
+			waiting = append(waiting, i)
+		}
+	}
+	if len(waiting) == 0 {
+		p.mu.Unlock()
+		return
+	}
+	p.hiring = true
+	run.Error = nil
+	p.mu.Unlock()
+	// Each worktree starts from what's on GitHub now.
+	if trees := p.o.Workers.Trees(); p.o.Git && trees.Stale() {
+		trees.Fetch()
+	}
+	// Asked before taking the lock: the office takes its own lock first.
+	open := p.o.Open == nil || p.o.Open()
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	defer func() {
+		p.hiring = false
+		if p.run == run {
+			p.publish()
+		} else {
+			p.kick()
+		}
+	}()
+	if p.run != run || run.Status != "running" || !open {
+		return
+	}
+	if err := p.hire(run, waiting); err != nil && p.run == run && run.Status == "running" {
+		why := err.Error()
+		run.Error = &why
+		p.toast("Project paused · J to retry", "warn")
+	}
+}
+
+func (p *Project) hire(run *protocol.ProjectRun, waiting []int) error {
+	if p.o.Active != nil && !p.o.Active(p.owner) {
+		return errors.New("The hiring account is no longer active.")
+	}
+	if why := p.paused(); why != "" {
+		return errors.New(why)
+	}
+	if p.o.Workers.FreeSeats() < len(waiting) {
+		return errors.New("Free up desks or increase the office worker limit.")
+	}
+	available := p.Installed()
+	for _, i := range waiting {
+		if r := run.Roles[i]; !slices.Contains(available, r.Provider) {
+			return errors.New(string(r.Provider) + " is no longer installed.")
+		}
+	}
+	var names []string
+	for _, i := range waiting {
+		r := &run.Roles[i]
+		seat, ok := p.o.Workers.FreeSeat()
+		if !ok {
+			return errors.New("No free desk.")
+		}
+		h := workers.Hire{DeskID: seat.ID, By: run.By, Prompt: Brief(run, i, p.o.Git), Kind: "agent", Provider: string(r.Provider), Model: r.Model, Worktree: p.o.Git}
+		if r.Effort != nil {
+			h.Effort = *r.Effort
+		}
+		w, err := p.o.Workers.Spawn(h)
+		if err != "" {
+			return errors.New(err)
+		}
+		r.Worker = &protocol.ProjectStepWorker{Id: w.Id, Name: w.Name}
+		if w.Worktree != nil {
+			branch := w.Worktree.Branch
+			r.Worker.Branch = &branch
+		}
+		names = append(names, w.Name+" as "+r.Role)
+	}
+	p.toast("Project · "+strings.Join(names, ", "), "info")
+	return nil
+}
+
+func (p *Project) paused() string {
+	if p.o.HiringPaused == nil {
+		return ""
+	}
+	return p.o.HiringPaused()
+}
+
+func (p *Project) toast(text, level string) {
+	if ev := p.o.Events; ev != nil {
+		p.out.Push(func() { ev.Toast(text, level) })
+	}
+}
+
+// publish saves the run and shows it; p.mu is held.
+func (p *Project) publish() {
+	if p.run == nil {
+		return
+	}
+	if p.save() != nil {
+		p.toast("Could not save project progress to disk.", "warn")
+	}
+	if ev := p.o.Events; ev != nil {
+		run := clone(*p.run)
+		p.out.Push(func() { ev.Run(run) })
+	}
+}
+
+type saved struct {
+	Run   *protocol.ProjectRun `json:"run"`
+	Owner string               `json:"owner,omitempty"`
+}
+
+func (p *Project) save() error {
+	data, err := json.Marshal(saved{p.run, p.owner})
+	if err != nil {
+		return err
+	}
+	b := make([]byte, 6)
+	_, _ = rand.Read(b)
+	temp := p.file + "." + hex.EncodeToString(b)
+	f, err := os.OpenFile(temp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		return err
+	}
+	if _, err = f.Write(data); err == nil {
+		err = f.Close()
+	} else {
+		f.Close()
+	}
+	if err == nil {
+		err = os.Rename(temp, p.file)
+	}
+	if err != nil {
+		os.Remove(temp)
+	}
+	return err
+}
+
+// load is the run project-command.json kept, checked as a new request is: never arbitrary fields
+// from disk.
+func (p *Project) load() (*protocol.ProjectRun, string) {
+	data, err := os.ReadFile(p.file)
+	if err != nil {
+		return nil, ""
+	}
+	var s struct {
+		Run   map[string]any `json:"run"`
+		Owner any            `json:"owner"`
+	}
+	if json.Unmarshal(data, &s) != nil || s.Run == nil {
+		return nil, ""
+	}
+	owner := ""
+	if s.Owner != nil {
+		o, ok := s.Owner.(string)
+		if !ok || o == "" {
+			return nil, ""
+		}
+		owner = o
+	}
+	request, why := Read(s.Run, p.o.Providers())
+	by, okBy := s.Run["by"].(string)
+	id, okID := s.Run["id"].(string)
+	status, _ := s.Run["status"].(string)
+	if why != "" || !okBy || !okID || !slices.Contains([]string{"running", "done", "stopped"}, status) {
+		return nil, ""
+	}
+	raw, _ := s.Run["roles"].([]any)
+	steps := make([]protocol.ProjectStep, len(request.Roles))
+	for i, r := range request.Roles {
+		steps[i] = protocol.ProjectStep{Provider: r.Provider, Model: r.Model, Effort: r.Effort, Role: r.Role, Focus: r.Focus}
+		m, _ := raw[i].(map[string]any)
+		if w, has := m["worker"]; has && w != nil {
+			wm, _ := w.(map[string]any)
+			wid, ok1 := wm["id"].(string)
+			name, ok2 := wm["name"].(string)
+			if !ok1 || !ok2 {
+				return nil, ""
+			}
+			steps[i].Worker = &protocol.ProjectStepWorker{Id: wid, Name: name}
+			if b, ok := wm["branch"].(string); ok {
+				steps[i].Worker.Branch = &b
+			}
+		}
+		if rep, has := m["report"]; has && rep != nil {
+			text, ok := rep.(string)
+			if steps[i].Worker == nil || !ok || jsTrim(text) == "" || units(text) > limitOf(len(steps), i) || strings.ContainsRune(text, 0) {
+				return nil, ""
+			}
+			steps[i].Report = &text
+		}
+	}
+	run := &protocol.ProjectRun{Mode: request.Mode, Goal: request.Goal, Roles: steps, Id: id, By: by, Status: status}
+	// If a hire was interrupted, the owner can retry it.
+	_, hadError := s.Run["error"].(string)
+	if status == "running" && (hadError || !slices.ContainsFunc(steps, func(r protocol.ProjectStep) bool { return r.Worker != nil && r.Report == nil })) {
+		why := "The office restarted before the next hire. Retry to continue."
+		run.Error = &why
+	}
+	return run, owner
+}
+
+func clone(r protocol.ProjectRun) protocol.ProjectRun {
+	r.Roles = slices.Clone(r.Roles)
+	for i, s := range r.Roles {
+		if s.Worker != nil {
+			w := *s.Worker
+			r.Roles[i].Worker = &w
+		}
+	}
+	return r
+}

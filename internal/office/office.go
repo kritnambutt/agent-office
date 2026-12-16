@@ -133,6 +133,7 @@ func (o *Office) Close(keep bool) {
 	// Outside the lock: the workers' last events still take it on their way out.
 	for _, f := range floors {
 		f.queue.Shutdown()
+		f.runs.Close()
 		f.workers.Shutdown(keep)
 	}
 	if o.hooks != nil {

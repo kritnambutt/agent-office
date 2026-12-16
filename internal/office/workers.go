@@ -46,6 +46,7 @@ func (o *Office) openWorkers(f *Floor) {
 	})
 	// The queue watches the workers from the first update on, as they wake at their desks.
 	o.openQueue(f)
+	o.openProjects(f)
 	f.workers.Start()
 }
 

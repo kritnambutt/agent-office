@@ -28,6 +28,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/httpapi"
 	liveoffice "github.com/kritnambutt/agent-office/internal/office"
 	"github.com/kritnambutt/agent-office/internal/officeworkers"
+	"github.com/kritnambutt/agent-office/internal/project"
 	"github.com/kritnambutt/agent-office/internal/providers"
 	"github.com/kritnambutt/agent-office/internal/pty"
 	"github.com/kritnambutt/agent-office/internal/squeeze"
@@ -67,6 +68,9 @@ func main() {
 		case "office-workers":
 			// The office's workers, from a worker's terminal or as an MCP server (internal/officeworkers).
 			os.Exit(officeworkers.Main(args[1:], officeworkers.IO{}))
+		case "office-project":
+			// A /solo, /team or /swarm worker's plan or report, piped to the office (internal/project).
+			os.Exit(project.RunCommand())
 		}
 		if pr, ok := notYet[args[0]]; ok {
 			fmt.Fprintf(os.Stderr, "agent-office: `%s` isn't in the Go office yet (it comes in %s); run it with the Node office: node bin/agent-office.js %s\n", args[0], pr, strings.Join(args, " "))

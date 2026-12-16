@@ -1,0 +1,682 @@
+[
+ {
+  "run": {
+   "mode": "swarm",
+   "goal": "ทำปฏิทิน\nจองห้อง",
+   "id": "x",
+   "by": "Yo",
+   "status": "running",
+   "roles": [
+    {
+     "role": "Planner",
+     "focus": "Scope",
+     "provider": "claude",
+     "report": "Split by API and UI",
+     "worker": {
+      "id": "1",
+      "name": "A"
+     }
+    },
+    {
+     "role": "Developer A",
+     "focus": "",
+     "provider": "codex",
+     "report": "API done",
+     "worker": {
+      "id": "2",
+      "name": "B",
+      "branch": "office/b-1234"
+     }
+    },
+    {
+     "role": "Developer B",
+     "focus": "UI",
+     "provider": "gemini",
+     "worker": {
+      "id": "3",
+      "name": "C"
+     }
+    },
+    {
+     "role": "Lead",
+     "focus": "Review",
+     "provider": "claude"
+    }
+   ]
+  },
+  "index": 0,
+  "git": true,
+  "brief": "Planner · ทำปฏิทิน\nจองห้อง\n\nYour focus is Scope Follow the project instructions. Reply in the language of the goal.\n\nAgent Office manages all hiring and handoffs. Do not hire other workers, send them home or delegate outside this roster.\n\nBuild assignments (one per person)\n- Developer A — \n- Developer B — UI\n\nInspect the project without editing. Scope the requested work, define acceptance criteria and give each builder above a concrete assignment by name. Specify disjoint files, interfaces, dependencies and tests. Resolve overlaps before handing off.\n\nWhen ready, you MUST run the following shell command once to hand off. Replace the example with your actual plan (up to 4000 characters). A chat reply alone will not advance the project.\noffice-project <<'OFFICE_REPORT'\nYour handoff here\nOFFICE_REPORT"
+ },
+ {
+  "run": {
+   "mode": "swarm",
+   "goal": "ทำปฏิทิน\nจองห้อง",
+   "id": "x",
+   "by": "Yo",
+   "status": "running",
+   "roles": [
+    {
+     "role": "Planner",
+     "focus": "Scope",
+     "provider": "claude",
+     "report": "Split by API and UI",
+     "worker": {
+      "id": "1",
+      "name": "A"
+     }
+    },
+    {
+     "role": "Developer A",
+     "focus": "",
+     "provider": "codex",
+     "report": "API done",
+     "worker": {
+      "id": "2",
+      "name": "B",
+      "branch": "office/b-1234"
+     }
+    },
+    {
+     "role": "Developer B",
+     "focus": "UI",
+     "provider": "gemini",
+     "worker": {
+      "id": "3",
+      "name": "C"
+     }
+    },
+    {
+     "role": "Lead",
+     "focus": "Review",
+     "provider": "claude"
+    }
+   ]
+  },
+  "index": 1,
+  "git": true,
+  "brief": "Developer A · ทำปฏิทิน\nจองห้อง\n\nYour focus is Developer A Follow the project instructions. Reply in the language of the goal.\n\nAgent Office manages all hiring and handoffs. Do not hire other workers, send them home or delegate outside this roster.\n\nBuild assignments (one per person)\n- Developer A — \n- Developer B — UI\n\nPlan from Planner\nSplit by API and UI\n\nImplement only the assignment for Developer A. Run relevant checks. Work in your own worktree. Commit your changes on your own branch and report the commit SHA so the lead can integrate it. Report files, checks, results and blockers.\n\nWhen ready, you MUST run the following shell command once to hand off. Replace the example with your actual report (up to 2000 characters). A chat reply alone will not advance the project.\noffice-project <<'OFFICE_REPORT'\nYour handoff here\nOFFICE_REPORT"
+ },
+ {
+  "run": {
+   "mode": "swarm",
+   "goal": "ทำปฏิทิน\nจองห้อง",
+   "id": "x",
+   "by": "Yo",
+   "status": "running",
+   "roles": [
+    {
+     "role": "Planner",
+     "focus": "Scope",
+     "provider": "claude",
+     "report": "Split by API and UI",
+     "worker": {
+      "id": "1",
+      "name": "A"
+     }
+    },
+    {
+     "role": "Developer A",
+     "focus": "",
+     "provider": "codex",
+     "report": "API done",
+     "worker": {
+      "id": "2",
+      "name": "B",
+      "branch": "office/b-1234"
+     }
+    },
+    {
+     "role": "Developer B",
+     "focus": "UI",
+     "provider": "gemini",
+     "worker": {
+      "id": "3",
+      "name": "C"
+     }
+    },
+    {
+     "role": "Lead",
+     "focus": "Review",
+     "provider": "claude"
+    }
+   ]
+  },
+  "index": 2,
+  "git": true,
+  "brief": "Developer B · ทำปฏิทิน\nจองห้อง\n\nYour focus is UI Follow the project instructions. Reply in the language of the goal.\n\nAgent Office manages all hiring and handoffs. Do not hire other workers, send them home or delegate outside this roster.\n\nBuild assignments (one per person)\n- Developer A — \n- Developer B — UI\n\nPlan from Planner\nSplit by API and UI\n\nImplement only the assignment for Developer B. Run relevant checks. Work in your own worktree. Commit your changes on your own branch and report the commit SHA so the lead can integrate it. Report files, checks, results and blockers.\n\nWhen ready, you MUST run the following shell command once to hand off. Replace the example with your actual report (up to 2000 characters). A chat reply alone will not advance the project.\noffice-project <<'OFFICE_REPORT'\nYour handoff here\nOFFICE_REPORT"
+ },
+ {
+  "run": {
+   "mode": "swarm",
+   "goal": "ทำปฏิทิน\nจองห้อง",
+   "id": "x",
+   "by": "Yo",
+   "status": "running",
+   "roles": [
+    {
+     "role": "Planner",
+     "focus": "Scope",
+     "provider": "claude",
+     "report": "Split by API and UI",
+     "worker": {
+      "id": "1",
+      "name": "A"
+     }
+    },
+    {
+     "role": "Developer A",
+     "focus": "",
+     "provider": "codex",
+     "report": "API done",
+     "worker": {
+      "id": "2",
+      "name": "B",
+      "branch": "office/b-1234"
+     }
+    },
+    {
+     "role": "Developer B",
+     "focus": "UI",
+     "provider": "gemini",
+     "worker": {
+      "id": "3",
+      "name": "C"
+     }
+    },
+    {
+     "role": "Lead",
+     "focus": "Review",
+     "provider": "claude"
+    }
+   ]
+  },
+  "index": 3,
+  "git": true,
+  "brief": "Lead · ทำปฏิทิน\nจองห้อง\n\nYour focus is Review Follow the project instructions. Reply in the language of the goal.\n\nAgent Office manages all hiring and handoffs. Do not hire other workers, send them home or delegate outside this roster.\n\nBuild assignments (one per person)\n- Developer A — \n- Developer B — UI\n\nPlan from Planner\nSplit by API and UI\n\nDeveloper A (office/b-1234)\nAPI done\n\nDeveloper B (shared folder)\nundefined\n\nReview all contributions against the plan. Inspect the local branches and integrate the relevant commits into your own worktree. Leave the other branches and the main checkout intact. Run the combined checks. Summarize the result, test evidence and any outstanding risks. Do not claim completion for missing work.\n\nWhen ready, you MUST run the following shell command once to hand off. Replace the example with your actual report (up to 2000 characters). A chat reply alone will not advance the project.\noffice-project <<'OFFICE_REPORT'\nYour handoff here\nOFFICE_REPORT"
+ },
+ {
+  "run": {
+   "mode": "swarm",
+   "goal": "ทำปฏิทิน\nจองห้อง",
+   "id": "x",
+   "by": "Yo",
+   "status": "running",
+   "roles": [
+    {
+     "role": "Planner",
+     "focus": "Scope",
+     "provider": "claude",
+     "report": "Split by API and UI",
+     "worker": {
+      "id": "1",
+      "name": "A"
+     }
+    },
+    {
+     "role": "Developer A",
+     "focus": "",
+     "provider": "codex",
+     "report": "API done",
+     "worker": {
+      "id": "2",
+      "name": "B",
+      "branch": "office/b-1234"
+     }
+    },
+    {
+     "role": "Developer B",
+     "focus": "UI",
+     "provider": "gemini",
+     "worker": {
+      "id": "3",
+      "name": "C"
+     }
+    },
+    {
+     "role": "Lead",
+     "focus": "Review",
+     "provider": "claude"
+    }
+   ]
+  },
+  "index": 0,
+  "git": false,
+  "brief": "Planner · ทำปฏิทิน\nจองห้อง\n\nYour focus is Scope Follow the project instructions. Reply in the language of the goal.\n\nAgent Office manages all hiring and handoffs. Do not hire other workers, send them home or delegate outside this roster.\n\nBuild assignments (one per person)\n- Developer A — \n- Developer B — UI\n\nInspect the project without editing. Scope the requested work, define acceptance criteria and give each builder above a concrete assignment by name. Specify disjoint files, interfaces, dependencies and tests. Resolve overlaps before handing off.\n\nWhen ready, you MUST run the following shell command once to hand off. Replace the example with your actual plan (up to 4000 characters). A chat reply alone will not advance the project.\noffice-project <<'OFFICE_REPORT'\nYour handoff here\nOFFICE_REPORT"
+ },
+ {
+  "run": {
+   "mode": "swarm",
+   "goal": "ทำปฏิทิน\nจองห้อง",
+   "id": "x",
+   "by": "Yo",
+   "status": "running",
+   "roles": [
+    {
+     "role": "Planner",
+     "focus": "Scope",
+     "provider": "claude",
+     "report": "Split by API and UI",
+     "worker": {
+      "id": "1",
+      "name": "A"
+     }
+    },
+    {
+     "role": "Developer A",
+     "focus": "",
+     "provider": "codex",
+     "report": "API done",
+     "worker": {
+      "id": "2",
+      "name": "B",
+      "branch": "office/b-1234"
+     }
+    },
+    {
+     "role": "Developer B",
+     "focus": "UI",
+     "provider": "gemini",
+     "worker": {
+      "id": "3",
+      "name": "C"
+     }
+    },
+    {
+     "role": "Lead",
+     "focus": "Review",
+     "provider": "claude"
+    }
+   ]
+  },
+  "index": 1,
+  "git": false,
+  "brief": "Developer A · ทำปฏิทิน\nจองห้อง\n\nYour focus is Developer A Follow the project instructions. Reply in the language of the goal.\n\nAgent Office manages all hiring and handoffs. Do not hire other workers, send them home or delegate outside this roster.\n\nBuild assignments (one per person)\n- Developer A — \n- Developer B — UI\n\nPlan from Planner\nSplit by API and UI\n\nImplement only the assignment for Developer A. Run relevant checks. This folder is shared. Touch only your assigned files and preserve others’ work. Report files, checks, results and blockers.\n\nWhen ready, you MUST run the following shell command once to hand off. Replace the example with your actual report (up to 2000 characters). A chat reply alone will not advance the project.\noffice-project <<'OFFICE_REPORT'\nYour handoff here\nOFFICE_REPORT"
+ },
+ {
+  "run": {
+   "mode": "swarm",
+   "goal": "ทำปฏิทิน\nจองห้อง",
+   "id": "x",
+   "by": "Yo",
+   "status": "running",
+   "roles": [
+    {
+     "role": "Planner",
+     "focus": "Scope",
+     "provider": "claude",
+     "report": "Split by API and UI",
+     "worker": {
+      "id": "1",
+      "name": "A"
+     }
+    },
+    {
+     "role": "Developer A",
+     "focus": "",
+     "provider": "codex",
+     "report": "API done",
+     "worker": {
+      "id": "2",
+      "name": "B",
+      "branch": "office/b-1234"
+     }
+    },
+    {
+     "role": "Developer B",
+     "focus": "UI",
+     "provider": "gemini",
+     "worker": {
+      "id": "3",
+      "name": "C"
+     }
+    },
+    {
+     "role": "Lead",
+     "focus": "Review",
+     "provider": "claude"
+    }
+   ]
+  },
+  "index": 2,
+  "git": false,
+  "brief": "Developer B · ทำปฏิทิน\nจองห้อง\n\nYour focus is UI Follow the project instructions. Reply in the language of the goal.\n\nAgent Office manages all hiring and handoffs. Do not hire other workers, send them home or delegate outside this roster.\n\nBuild assignments (one per person)\n- Developer A — \n- Developer B — UI\n\nPlan from Planner\nSplit by API and UI\n\nImplement only the assignment for Developer B. Run relevant checks. This folder is shared. Touch only your assigned files and preserve others’ work. Report files, checks, results and blockers.\n\nWhen ready, you MUST run the following shell command once to hand off. Replace the example with your actual report (up to 2000 characters). A chat reply alone will not advance the project.\noffice-project <<'OFFICE_REPORT'\nYour handoff here\nOFFICE_REPORT"
+ },
+ {
+  "run": {
+   "mode": "swarm",
+   "goal": "ทำปฏิทิน\nจองห้อง",
+   "id": "x",
+   "by": "Yo",
+   "status": "running",
+   "roles": [
+    {
+     "role": "Planner",
+     "focus": "Scope",
+     "provider": "claude",
+     "report": "Split by API and UI",
+     "worker": {
+      "id": "1",
+      "name": "A"
+     }
+    },
+    {
+     "role": "Developer A",
+     "focus": "",
+     "provider": "codex",
+     "report": "API done",
+     "worker": {
+      "id": "2",
+      "name": "B",
+      "branch": "office/b-1234"
+     }
+    },
+    {
+     "role": "Developer B",
+     "focus": "UI",
+     "provider": "gemini",
+     "worker": {
+      "id": "3",
+      "name": "C"
+     }
+    },
+    {
+     "role": "Lead",
+     "focus": "Review",
+     "provider": "claude"
+    }
+   ]
+  },
+  "index": 3,
+  "git": false,
+  "brief": "Lead · ทำปฏิทิน\nจองห้อง\n\nYour focus is Review Follow the project instructions. Reply in the language of the goal.\n\nAgent Office manages all hiring and handoffs. Do not hire other workers, send them home or delegate outside this roster.\n\nBuild assignments (one per person)\n- Developer A — \n- Developer B — UI\n\nPlan from Planner\nSplit by API and UI\n\nDeveloper A (office/b-1234)\nAPI done\n\nDeveloper B (shared folder)\nundefined\n\nReview all contributions against the plan. Run the combined checks. Summarize the result, test evidence and any outstanding risks. Do not claim completion for missing work.\n\nWhen ready, you MUST run the following shell command once to hand off. Replace the example with your actual report (up to 2000 characters). A chat reply alone will not advance the project.\noffice-project <<'OFFICE_REPORT'\nYour handoff here\nOFFICE_REPORT"
+ },
+ {
+  "run": {
+   "mode": "solo",
+   "goal": "ทำปฏิทิน\nจองห้อง",
+   "id": "x",
+   "by": "Yo",
+   "status": "running",
+   "roles": [
+    {
+     "role": "Planner",
+     "focus": "Scope",
+     "provider": "claude",
+     "report": "Split by API and UI",
+     "worker": {
+      "id": "1",
+      "name": "A"
+     }
+    }
+   ]
+  },
+  "index": 0,
+  "git": true,
+  "brief": "Planner · ทำปฏิทิน\nจองห้อง\n\nYour focus is Scope Follow the project instructions. Reply in the language of the goal.\n\nAgent Office manages all hiring and handoffs. Do not hire other workers, send them home or delegate outside this roster.\n\nScope the goal, do the work yourself, run checks and summarize changes, evidence and open questions.\n\nWhen ready, you MUST run the following shell command once to hand off. Replace the example with your actual report (up to 2000 characters). A chat reply alone will not advance the project.\noffice-project <<'OFFICE_REPORT'\nYour handoff here\nOFFICE_REPORT"
+ },
+ {
+  "run": {
+   "mode": "solo",
+   "goal": "ทำปฏิทิน\nจองห้อง",
+   "id": "x",
+   "by": "Yo",
+   "status": "running",
+   "roles": [
+    {
+     "role": "Planner",
+     "focus": "Scope",
+     "provider": "claude",
+     "report": "Split by API and UI",
+     "worker": {
+      "id": "1",
+      "name": "A"
+     }
+    }
+   ]
+  },
+  "index": 0,
+  "git": false,
+  "brief": "Planner · ทำปฏิทิน\nจองห้อง\n\nYour focus is Scope Follow the project instructions. Reply in the language of the goal.\n\nAgent Office manages all hiring and handoffs. Do not hire other workers, send them home or delegate outside this roster.\n\nScope the goal, do the work yourself, run checks and summarize changes, evidence and open questions.\n\nWhen ready, you MUST run the following shell command once to hand off. Replace the example with your actual report (up to 2000 characters). A chat reply alone will not advance the project.\noffice-project <<'OFFICE_REPORT'\nYour handoff here\nOFFICE_REPORT"
+ },
+ {
+  "run": {
+   "mode": "team",
+   "goal": "ทำปฏิทิน\nจองห้อง",
+   "id": "x",
+   "by": "Yo",
+   "status": "running",
+   "roles": [
+    {
+     "role": "Planner",
+     "focus": "Scope",
+     "provider": "claude",
+     "report": "Split by API and UI",
+     "worker": {
+      "id": "1",
+      "name": "A"
+     }
+    },
+    {
+     "role": "Developer A",
+     "focus": "",
+     "provider": "codex",
+     "report": "API done",
+     "worker": {
+      "id": "2",
+      "name": "B",
+      "branch": "office/b-1234"
+     }
+    },
+    {
+     "role": "Lead",
+     "focus": "Review",
+     "provider": "claude"
+    }
+   ]
+  },
+  "index": 0,
+  "git": true,
+  "brief": "Planner · ทำปฏิทิน\nจองห้อง\n\nYour focus is Scope Follow the project instructions. Reply in the language of the goal.\n\nAgent Office manages all hiring and handoffs. Do not hire other workers, send them home or delegate outside this roster.\n\nBuild assignments (one per person)\n- Developer A — \n\nInspect the project without editing. Scope the requested work, define acceptance criteria and give each builder above a concrete assignment by name. Specify disjoint files, interfaces, dependencies and tests. Resolve overlaps before handing off.\n\nWhen ready, you MUST run the following shell command once to hand off. Replace the example with your actual plan (up to 4000 characters). A chat reply alone will not advance the project.\noffice-project <<'OFFICE_REPORT'\nYour handoff here\nOFFICE_REPORT"
+ },
+ {
+  "run": {
+   "mode": "team",
+   "goal": "ทำปฏิทิน\nจองห้อง",
+   "id": "x",
+   "by": "Yo",
+   "status": "running",
+   "roles": [
+    {
+     "role": "Planner",
+     "focus": "Scope",
+     "provider": "claude",
+     "report": "Split by API and UI",
+     "worker": {
+      "id": "1",
+      "name": "A"
+     }
+    },
+    {
+     "role": "Developer A",
+     "focus": "",
+     "provider": "codex",
+     "report": "API done",
+     "worker": {
+      "id": "2",
+      "name": "B",
+      "branch": "office/b-1234"
+     }
+    },
+    {
+     "role": "Lead",
+     "focus": "Review",
+     "provider": "claude"
+    }
+   ]
+  },
+  "index": 1,
+  "git": true,
+  "brief": "Developer A · ทำปฏิทิน\nจองห้อง\n\nYour focus is Developer A Follow the project instructions. Reply in the language of the goal.\n\nAgent Office manages all hiring and handoffs. Do not hire other workers, send them home or delegate outside this roster.\n\nBuild assignments (one per person)\n- Developer A — \n\nPlan from Planner\nSplit by API and UI\n\nImplement only the assignment for Developer A. Run relevant checks. Work in your own worktree. Commit your changes on your own branch and report the commit SHA so the lead can integrate it. Report files, checks, results and blockers.\n\nWhen ready, you MUST run the following shell command once to hand off. Replace the example with your actual report (up to 2000 characters). A chat reply alone will not advance the project.\noffice-project <<'OFFICE_REPORT'\nYour handoff here\nOFFICE_REPORT"
+ },
+ {
+  "run": {
+   "mode": "team",
+   "goal": "ทำปฏิทิน\nจองห้อง",
+   "id": "x",
+   "by": "Yo",
+   "status": "running",
+   "roles": [
+    {
+     "role": "Planner",
+     "focus": "Scope",
+     "provider": "claude",
+     "report": "Split by API and UI",
+     "worker": {
+      "id": "1",
+      "name": "A"
+     }
+    },
+    {
+     "role": "Developer A",
+     "focus": "",
+     "provider": "codex",
+     "report": "API done",
+     "worker": {
+      "id": "2",
+      "name": "B",
+      "branch": "office/b-1234"
+     }
+    },
+    {
+     "role": "Lead",
+     "focus": "Review",
+     "provider": "claude"
+    }
+   ]
+  },
+  "index": 2,
+  "git": true,
+  "brief": "Lead · ทำปฏิทิน\nจองห้อง\n\nYour focus is Review Follow the project instructions. Reply in the language of the goal.\n\nAgent Office manages all hiring and handoffs. Do not hire other workers, send them home or delegate outside this roster.\n\nBuild assignments (one per person)\n- Developer A — \n\nPlan from Planner\nSplit by API and UI\n\nDeveloper A (office/b-1234)\nAPI done\n\nReview all contributions against the plan. Inspect the local branches and integrate the relevant commits into your own worktree. Leave the other branches and the main checkout intact. Run the combined checks. Summarize the result, test evidence and any outstanding risks. Do not claim completion for missing work.\n\nWhen ready, you MUST run the following shell command once to hand off. Replace the example with your actual report (up to 2000 characters). A chat reply alone will not advance the project.\noffice-project <<'OFFICE_REPORT'\nYour handoff here\nOFFICE_REPORT"
+ },
+ {
+  "run": {
+   "mode": "team",
+   "goal": "ทำปฏิทิน\nจองห้อง",
+   "id": "x",
+   "by": "Yo",
+   "status": "running",
+   "roles": [
+    {
+     "role": "Planner",
+     "focus": "Scope",
+     "provider": "claude",
+     "report": "Split by API and UI",
+     "worker": {
+      "id": "1",
+      "name": "A"
+     }
+    },
+    {
+     "role": "Developer A",
+     "focus": "",
+     "provider": "codex",
+     "report": "API done",
+     "worker": {
+      "id": "2",
+      "name": "B",
+      "branch": "office/b-1234"
+     }
+    },
+    {
+     "role": "Lead",
+     "focus": "Review",
+     "provider": "claude"
+    }
+   ]
+  },
+  "index": 0,
+  "git": false,
+  "brief": "Planner · ทำปฏิทิน\nจองห้อง\n\nYour focus is Scope Follow the project instructions. Reply in the language of the goal.\n\nAgent Office manages all hiring and handoffs. Do not hire other workers, send them home or delegate outside this roster.\n\nBuild assignments (one per person)\n- Developer A — \n\nInspect the project without editing. Scope the requested work, define acceptance criteria and give each builder above a concrete assignment by name. Specify disjoint files, interfaces, dependencies and tests. Resolve overlaps before handing off.\n\nWhen ready, you MUST run the following shell command once to hand off. Replace the example with your actual plan (up to 4000 characters). A chat reply alone will not advance the project.\noffice-project <<'OFFICE_REPORT'\nYour handoff here\nOFFICE_REPORT"
+ },
+ {
+  "run": {
+   "mode": "team",
+   "goal": "ทำปฏิทิน\nจองห้อง",
+   "id": "x",
+   "by": "Yo",
+   "status": "running",
+   "roles": [
+    {
+     "role": "Planner",
+     "focus": "Scope",
+     "provider": "claude",
+     "report": "Split by API and UI",
+     "worker": {
+      "id": "1",
+      "name": "A"
+     }
+    },
+    {
+     "role": "Developer A",
+     "focus": "",
+     "provider": "codex",
+     "report": "API done",
+     "worker": {
+      "id": "2",
+      "name": "B",
+      "branch": "office/b-1234"
+     }
+    },
+    {
+     "role": "Lead",
+     "focus": "Review",
+     "provider": "claude"
+    }
+   ]
+  },
+  "index": 1,
+  "git": false,
+  "brief": "Developer A · ทำปฏิทิน\nจองห้อง\n\nYour focus is Developer A Follow the project instructions. Reply in the language of the goal.\n\nAgent Office manages all hiring and handoffs. Do not hire other workers, send them home or delegate outside this roster.\n\nBuild assignments (one per person)\n- Developer A — \n\nPlan from Planner\nSplit by API and UI\n\nImplement only the assignment for Developer A. Run relevant checks. This folder is shared. Touch only your assigned files and preserve others’ work. Report files, checks, results and blockers.\n\nWhen ready, you MUST run the following shell command once to hand off. Replace the example with your actual report (up to 2000 characters). A chat reply alone will not advance the project.\noffice-project <<'OFFICE_REPORT'\nYour handoff here\nOFFICE_REPORT"
+ },
+ {
+  "run": {
+   "mode": "team",
+   "goal": "ทำปฏิทิน\nจองห้อง",
+   "id": "x",
+   "by": "Yo",
+   "status": "running",
+   "roles": [
+    {
+     "role": "Planner",
+     "focus": "Scope",
+     "provider": "claude",
+     "report": "Split by API and UI",
+     "worker": {
+      "id": "1",
+      "name": "A"
+     }
+    },
+    {
+     "role": "Developer A",
+     "focus": "",
+     "provider": "codex",
+     "report": "API done",
+     "worker": {
+      "id": "2",
+      "name": "B",
+      "branch": "office/b-1234"
+     }
+    },
+    {
+     "role": "Lead",
+     "focus": "Review",
+     "provider": "claude"
+    }
+   ]
+  },
+  "index": 2,
+  "git": false,
+  "brief": "Lead · ทำปฏิทิน\nจองห้อง\n\nYour focus is Review Follow the project instructions. Reply in the language of the goal.\n\nAgent Office manages all hiring and handoffs. Do not hire other workers, send them home or delegate outside this roster.\n\nBuild assignments (one per person)\n- Developer A — \n\nPlan from Planner\nSplit by API and UI\n\nDeveloper A (office/b-1234)\nAPI done\n\nReview all contributions against the plan. Run the combined checks. Summarize the result, test evidence and any outstanding risks. Do not claim completion for missing work.\n\nWhen ready, you MUST run the following shell command once to hand off. Replace the example with your actual report (up to 2000 characters). A chat reply alone will not advance the project.\noffice-project <<'OFFICE_REPORT'\nYour handoff here\nOFFICE_REPORT"
+ }
+]

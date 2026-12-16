@@ -1,0 +1,722 @@
+{
+ "scenario": "project",
+ "steps": [
+  {
+   "step": "ada comes in on alpha",
+   "sent": [],
+   "http": [
+    {
+     "who": "ada",
+     "method": "POST",
+     "path": "/api/login",
+     "body": {
+      "password": "<id1>"
+     },
+     "status": 200,
+     "type": "application/json",
+     "cookie": "ao_session_<port>=<cookie>; HttpOnly; Max-Age=1209600; Path=/; SameSite=Lax",
+     "reply": {
+      "ok": true
+     }
+    }
+   ],
+   "got": {
+    "ada": [
+     {
+      "ball": {},
+      "cabinet": {
+       "frame": null,
+       "player": null,
+       "scores": []
+      },
+      "cars": [
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": -14.4,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": -8,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 1.6,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 11.2,
+        "z": -10.3
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": -14.4,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": -4.8,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 4.8,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 14.4,
+        "z": 10.5
+       },
+       {
+        "rotY": 1.5707963267948966,
+        "speed": 0,
+        "steer": 0,
+        "x": 9,
+        "z": 18.2
+       }
+      ],
+      "chat": [],
+      "decor": [],
+      "dog": {},
+      "floor": "alpha",
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "ice": [
+       {
+        "urls": [
+         "stun:stun.l.google.com:19302",
+         "stun:stun1.l.google.com:19302"
+        ]
+       }
+      ],
+      "invites": false,
+      "issues": {},
+      "jail": {
+       "bones": 0,
+       "prisoners": []
+      },
+      "jukebox": {
+       "elapsed": 0,
+       "on": false,
+       "startedAt": 0,
+       "track": "rainy-window"
+      },
+      "leaveOnMerge": {
+       "on": false
+      },
+      "limits": {
+       "at": 0,
+       "windows": []
+      },
+      "machine": {
+       "cpu": 0,
+       "cores": 0,
+       "memUsed": 0,
+       "memTotal": 0,
+       "history": [],
+       "workers": 0
+      },
+      "map": {
+       "custom": [],
+       "pick": "office"
+      },
+      "me": {
+       "admin": true
+      },
+      "meeting": {
+       "current": null,
+       "past": []
+      },
+      "notify": {},
+      "peers": [
+       {
+        "color": "#3366cc",
+        "floor": "alpha",
+        "id": "<id2>",
+        "look": {
+         "hair": 1,
+         "skin": 1,
+         "style": 1
+        },
+        "moving": false,
+        "muted": true,
+        "name": "ada",
+        "rotY": 0,
+        "sharing": false,
+        "voice": false,
+        "x": 2,
+        "y": 0,
+        "z": 2
+       }
+      ],
+      "plan": {
+       "labels": {},
+       "wing": 0
+      },
+      "project": {
+       "agentCmd": "<home>/bin/claude",
+       "agentProviders": [
+        "claude",
+        "opencode",
+        "codex",
+        "antigravity",
+        "grok",
+        "muse",
+        "dsh",
+        "pi",
+        "cursor",
+        "gemini"
+       ],
+       "branch": "main",
+       "defaultProvider": "claude",
+       "dir": "<home>/projects/alpha",
+       "name": "alpha"
+      },
+      "projectsDir": {
+       "custom": false,
+       "dir": "~/office"
+      },
+      "prompts": {
+       "custom": {}
+      },
+      "pulls": {},
+      "queue": {
+       "maxWorkers": 3,
+       "tasks": []
+      },
+      "services": {
+       "items": [],
+       "port": 4600
+      },
+      "sky": {
+       "intensity": 0,
+       "lat": 40,
+       "lon": 0,
+       "utcOffset": 0,
+       "weather": "clear"
+      },
+      "t": "welcome",
+      "theme": {
+       "active": "*",
+       "pick": "auto"
+      },
+      "upgrade": {
+       "available": false,
+       "current": {
+        "sha": "*",
+        "subject": "*",
+        "date": "*"
+       },
+       "phase": "*"
+      },
+      "usage": {
+       "day": "*",
+       "pauseHiring": false,
+       "today": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "calls": 0,
+        "cost": 0,
+        "input": 0,
+        "output": 0
+       },
+       "total": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "calls": 0,
+        "cost": 0,
+        "input": 0,
+        "output": 0
+       }
+      },
+      "version": "*",
+      "whiteboard": {
+       "elements": [],
+       "people": []
+      },
+      "workers": [],
+      "you": "<id2>"
+     },
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada looks at the project panel",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "floor": "alpha",
+      "t": "project.inspect"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "floor": "alpha",
+      "installed": [
+       "claude",
+       "opencode",
+       "codex",
+       "antigravity",
+       "grok",
+       "muse",
+       "dsh",
+       "pi",
+       "cursor",
+       "gemini"
+      ],
+      "t": "project.info"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada asks for an empty goal",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "floor": "alpha",
+      "request": {
+       "goal": " ",
+       "mode": "solo",
+       "roles": []
+      },
+      "t": "project.start"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "error": "Give the team a goal of up to 5000 characters.",
+      "floor": "alpha",
+      "t": "project.error"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada starts a solo project, and its worker sits down",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "floor": "alpha",
+      "request": {
+       "goal": "Add a health check",
+       "mode": "solo",
+       "roles": [
+        {
+         "focus": "Plan, implement and verify the goal.",
+         "provider": "claude",
+         "role": "Developer"
+        }
+       ]
+      },
+      "t": "project.start"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "floor": "alpha",
+      "run": {
+       "by": "ada",
+       "goal": "Add a health check",
+       "id": "<id3>",
+       "mode": "solo",
+       "roles": [
+        {
+         "focus": "Plan, implement and verify the goal.",
+         "provider": "claude",
+         "role": "Developer",
+         "worker": {
+          "branch": "office/pixel-<wt>",
+          "id": "<id4>",
+          "name": "Pixel"
+         }
+        }
+       ],
+       "status": "running"
+      },
+      "t": "project.run"
+     },
+     {
+      "floor": "alpha",
+      "run": {
+       "by": "ada",
+       "goal": "Add a health check",
+       "id": "<id3>",
+       "mode": "solo",
+       "roles": [
+        {
+         "focus": "Plan, implement and verify the goal.",
+         "provider": "claude",
+         "role": "Developer"
+        }
+       ],
+       "status": "running"
+      },
+      "t": "project.run"
+     },
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 1
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "Project · Pixel as Developer"
+     },
+     {
+      "t": "worker.update",
+      "worker": {
+       "acked": true,
+       "activity": "Developer · Add a health check Your focus is Plan, implement and verify the goa…",
+       "color": "*",
+       "cols": 100,
+       "createdAt": 1111111111111,
+       "createdBy": "ada",
+       "deskId": "desk-1",
+       "id": "<id4>",
+       "kind": "agent",
+       "name": "Pixel",
+       "prompt": "Developer · Add a health check\n\nYour focus is Plan, implement and verify the goal. Follow the project instructions. Reply in the language of the goal.\n\nAgent Office manages all hiring and handoffs. Do not hire other workers, send them home or delegate outside this roster.\n\nScope the goal, do the work yourself, run checks and summarize changes, evidence and open questions.\n\nWhen ready, you MUST run the following shell command once to hand off. Replace the example with your actual report (up to 2000 characters). A chat reply alone will not advance the project.\noffice-project <<'OFFICE_REPORT'\nYour handoff here\nOFFICE_REPORT",
+       "provider": "claude",
+       "rows": 30,
+       "status": "starting",
+       "task": {
+        "name": "Developer · Add a",
+        "summary": "Developer · Add a health check Your focus is Plan, implement and verify the goal. Follow the project instruct…"
+       },
+       "viewerIds": [],
+       "viewers": [],
+       "worktree": {
+        "base": "<id5>",
+        "branch": "office/pixel-<wt>",
+        "from": "main",
+        "path": ".agent-office/worktrees/pixel-<wt>"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada asks for a second one",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "floor": "alpha",
+      "request": {
+       "goal": "Add a health check",
+       "mode": "solo",
+       "roles": [
+        {
+         "focus": "Plan, implement and verify the goal.",
+         "provider": "claude",
+         "role": "Developer"
+        }
+       ]
+      },
+      "t": "project.start"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "error": "A project is already running on this floor.",
+      "floor": "alpha",
+      "t": "project.error"
+     },
+     {
+      "t": "worker.update",
+      "worker": {
+       "acked": true,
+       "activity": "Developer · Add a health check Your focus is Plan, implement and verify the goa…",
+       "color": "*",
+       "cols": 100,
+       "createdAt": 1111111111111,
+       "createdBy": "ada",
+       "deskId": "desk-1",
+       "id": "<id4>",
+       "kind": "agent",
+       "name": "Pixel",
+       "prompt": "Developer · Add a health check\n\nYour focus is Plan, implement and verify the goal. Follow the project instructions. Reply in the language of the goal.\n\nAgent Office manages all hiring and handoffs. Do not hire other workers, send them home or delegate outside this roster.\n\nScope the goal, do the work yourself, run checks and summarize changes, evidence and open questions.\n\nWhen ready, you MUST run the following shell command once to hand off. Replace the example with your actual report (up to 2000 characters). A chat reply alone will not advance the project.\noffice-project <<'OFFICE_REPORT'\nYour handoff here\nOFFICE_REPORT",
+       "provider": "claude",
+       "rows": 30,
+       "status": "starting",
+       "task": {
+        "name": "Greeter",
+        "summary": "Saying hello"
+       },
+       "viewerIds": [],
+       "viewers": [],
+       "worktree": {
+        "base": "<id5>",
+        "branch": "office/pixel-<wt>",
+        "from": "main",
+        "path": ".agent-office/worktrees/pixel-<wt>"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada hands off for it",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "floor": "alpha",
+      "id": "<id3>",
+      "report": "Done: /health returns ok.",
+      "t": "project.report",
+      "worker": "<id4>"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "floor": "alpha",
+      "run": {
+       "by": "ada",
+       "goal": "Add a health check",
+       "id": "<id3>",
+       "mode": "solo",
+       "roles": [
+        {
+         "focus": "Plan, implement and verify the goal.",
+         "provider": "claude",
+         "report": "Done: /health returns ok.",
+         "role": "Developer",
+         "worker": {
+          "branch": "office/pixel-<wt>",
+          "id": "<id4>",
+          "name": "Pixel"
+         }
+        }
+       ],
+       "status": "done"
+      },
+      "t": "project.run"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "All project reports received · J to review"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada tries to stop the finished run",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "floor": "alpha",
+      "id": "<id3>",
+      "t": "project.stop"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "error": "This run is no longer active.",
+      "floor": "alpha",
+      "t": "project.error"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada sends the worker home",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "t": "worker.kill",
+      "workerId": "<id4>"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "Deleted Pixel's worktree and branch office/pixel-<wt>"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "ada sent Pixel home"
+     },
+     {
+      "t": "worker.remove",
+      "workerId": "<id4>"
+     }
+    ]
+   }
+  }
+ ]
+}

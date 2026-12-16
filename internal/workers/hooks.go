@@ -10,6 +10,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/events"
 	"github.com/kritnambutt/agent-office/internal/guard"
 	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/agent-office/internal/shared"
 	"github.com/kritnambutt/agent-office/internal/squeeze"
 	"github.com/kritnambutt/agent-office/internal/usage"
 )
@@ -235,4 +236,36 @@ func (m *Manager) squeeze(route, tool string, args map[string]any, d *guard.Deci
 	changed["command"] = rewritten
 	d.Args, d.Changed = changed, []string{"command"}
 	return d
+}
+
+// FreeSeats is how many desks and bean bags are free on the floor as it's built out.
+func (m *Manager) FreeSeats() int {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	n := 0
+	for _, s := range seatOrder {
+		if s.built(m.o.Wing()) && !m.deskOccupied(s.ID) {
+			n++
+		}
+	}
+	return n
+}
+
+// Installed is which of list this machine can run: the office's own --agent for its provider, else
+// each provider's CLI on PATH. Custom is never one.
+func (m *Manager) Installed(list []protocol.AgentProvider) []protocol.AgentProvider {
+	out := []protocol.AgentProvider{}
+	for _, p := range list {
+		if p == "custom" {
+			continue
+		}
+		if string(p) == m.o.DefaultProvider {
+			if m.agentPath != "" {
+				out = append(out, p)
+			}
+		} else if bin := shared.ProviderBins[string(p)]; bin != "" && resolve(bin) != "" {
+			out = append(out, p)
+		}
+	}
+	return out
 }

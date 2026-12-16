@@ -250,6 +250,43 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
+    // A /solo project: its worker is hired with the brief, and the run ends with its handoff.
+    name: 'project',
+    go: true,
+    async run(s) {
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      type Run = { id: string; status: string; roles: { worker?: { id: string }; report?: string }[] };
+      let run: Run | undefined;
+      const seen = () => {
+        const m = s.last('ada', 'project.run') ?? s.last('ada', 'project.info');
+        if (m?.run) run = m.run as Run;
+        return run;
+      };
+      const drop = (m: Record<string, unknown>) => m.t === 'screen' || String(m.t).startsWith('gh.');
+      await s.step('ada looks at the project panel', () => s.send('ada', { t: 'project.inspect', floor: 'alpha' }), { until: () => !!s.last('ada', 'project.info') });
+      await s.step('ada asks for an empty goal', () => s.send('ada', { t: 'project.start', floor: 'alpha', request: { mode: 'solo', goal: ' ', roles: [] } }), {
+        until: () => !!s.last('ada', 'project.error'),
+      });
+      const request = { mode: 'solo', goal: 'Add a health check', roles: [{ role: 'Developer', focus: 'Plan, implement and verify the goal.', provider: 'claude' }] };
+      await s.step('ada starts a solo project, and its worker sits down', () => s.send('ada', { t: 'project.start', floor: 'alpha', request }), {
+        until: () => !!seen()?.roles[0].worker && !!s.last('ada', 'toast', (m) => String(m.text).startsWith('Project · ')) && !!s.last('ada', 'worker.update'),
+        drop,
+      });
+      await s.step('ada asks for a second one', () => s.send('ada', { t: 'project.start', floor: 'alpha', request }), { until: () => !!s.last('ada', 'project.error'), drop });
+      const id = run!.id;
+      const worker = run!.roles[0].worker!.id;
+      await s.step('ada hands off for it', () => s.send('ada', { t: 'project.report', floor: 'alpha', id, worker, report: 'Done: /health returns ok.' }), {
+        until: () => seen()?.status === 'done' && !!s.last('ada', 'toast', (m) => String(m.text).startsWith('All project reports')),
+        drop,
+      });
+      await s.step('ada tries to stop the finished run', () => s.send('ada', { t: 'project.stop', floor: 'alpha', id }), { until: () => !!s.last('ada', 'project.error'), drop });
+      await s.step('ada sends the worker home', () => s.send('ada', { t: 'worker.kill', workerId: worker }), {
+        until: () => !!s.last('ada', 'worker.remove') && !!s.last('ada', 'toast', (m) => /^(Deleted|Kept) /.test(String(m.text))),
+        drop,
+      });
+    },
+  },
+  {
     // DeepSeek Harness has no terminal: the office talks ACP to it and draws what it says itself.
     name: 'dsh',
     go: true,

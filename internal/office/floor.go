@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/kritnambutt/agent-office/internal/config"
+	"github.com/kritnambutt/agent-office/internal/project"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/providers"
 	"github.com/kritnambutt/agent-office/internal/queue"
@@ -26,6 +27,7 @@ type Floor struct {
 	project protocol.ProjectInfo
 	workers *workers.Manager
 	queue   *queue.Queue
+	runs    *project.Project
 }
 
 // openFloor opens a floor of the building, or says in the log why it can't.

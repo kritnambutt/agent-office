@@ -37,9 +37,10 @@ matches it.
 | The code tools (below): `outline`, `symbol`, `refs`, `diagnostics`, `rename` and `replace_symbol` through a language server, as the `office-code` MCP server for Claude Code, Codex and OpenCode and an `office-code` command on every worker's PATH, answered on `/office/code` | New in the Go office (`internal/code`, `internal/office/code.go`) |
 | Worktrees (below): a worker hired in a git worktree of its own on `office/<name>-<id>`, from origin's latest; what it holds (`worker.worktree`); one deleted from under a worker (lost) and put back (`worker.rebuild`); what becomes of it when the worker goes home (keep, worktree, all, or auto) | Ported (`internal/worktrees`, `internal/workers/worktree.go`). A worker across several floors' repositories isn't yet: hiring one says so, and one kept from the Node office keeps its worktrees |
 | The 📋 task queue (below): adding, moving, retrying and clearing tasks, its limit, seating a worker per task in a worktree of its own, finishing a task with its worker's turn, and `/office/queue` for the board agents | Ported (`internal/queue`, `internal/office/queue.go`). Linking a task's pull request and taking its issue on GitHub wait for GitHub |
-| Pull requests, the board agents, meetings | Not yet: with the swarm and GitHub |
+| `/solo`, `/team` and `/swarm` projects (below): a roster of roles hired in turn (planner, builders together, lead), each in a worktree of its own, handing off with `office-project` to `/office/project`; stopping, retrying a paused hire, and the run kept over a restart | Ported (`internal/project`, `internal/office/project.go`) |
+| Pull requests, the board agents, meetings | Not yet: with GitHub |
 | The floor's workers for the agents (below): `agent-office office-workers` on every worker's PATH, the same as an MCP server for Claude Code, Codex and OpenCode, and `/office/workers` on the hook server (list, hire, send home, tell) | Ported (`internal/officeworkers`, `internal/office/officeworkers.go`). Saying which pull request is a worker's (`/pr`) and sending home everyone whose work merged wait for GitHub |
-| Everything else: the board agents' `/office/project` on the hook server, files, docs, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
+| Everything else: files, docs, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
 
 ### Trying it
 
@@ -501,6 +502,21 @@ The model lists come from each CLI (`opencode models --verbose`, `grok models`, 
 `cursor-agent models`), kept a minute and served stale while a new one loads, and the last good list
 is kept if the CLI fails.
 
+### Projects
+
+`/solo`, `/team` and `/swarm` (the 🧭 project panel) start a run on a floor, kept in
+`project-command.json` in its data: a goal and a roster of roles, each with its CLI, model, effort
+and focus. The first role plans, the builders (one for a team, two to four for a swarm) start
+together on its plan, each in a worktree of its own when the floor is a git checkout, and the last
+role, the lead, starts when every builder has reported, with their branches and reports in its
+brief. A worker hands off by piping its plan (up to 4000 characters) or report (up to 2000) to
+`office-project`, which the office puts on every worker's PATH and which posts it to
+`/office/project` with the worker's own token; the person who started the run, or an admin, can
+hand off for it from the panel. A hire that can't happen (no seat, the budget, a CLI gone) pauses
+the run until a retry. A restart keeps the run and never hires by itself. The briefs are Node's,
+word for word (`scripts/go-project-vectors.ts`), and the contract scenario `project` plays a solo
+run.
+
 ## The libraries
 
 The spike ran each once, end to end, and built for Linux, macOS and Windows (go-pty and
@@ -704,4 +720,5 @@ worker spends, read off its transcript, and the office's ledger and budget, then
 (`internal/events`), the guard (`internal/guard`), replay (`/replay`) and the spend
 panel, and a read-only view of Antigravity's own swarms. That ended step 9. Step 10 brought squeeze
 (cutting a command's output down for the agent) and the office's code tools. Step 11 started with
-workers' worktrees and the task queue; swarms come next.
+workers' worktrees, the task queue and `/solo` `/team` `/swarm` projects; a shared board the
+agents post to and wait on comes next.
