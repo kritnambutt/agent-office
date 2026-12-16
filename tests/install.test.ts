@@ -1,5 +1,5 @@
 // install.sh against a local release tarball (AGENT_OFFICE_TARBALL), with a stand-in pnpm so nothing
-// is downloaded. Releases ship their dependency versions as pnpm-lock.yaml (release.yml).
+// is downloaded. Releases ship their dependency versions as pnpm-lock.yaml (upstream's release workflow).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
