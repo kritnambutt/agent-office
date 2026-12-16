@@ -1,0 +1,200 @@
+{
+ "scenario": "sign-in",
+ "steps": [
+  {
+   "step": "health and the sign-in options, signed out",
+   "sent": [],
+   "http": [
+    {
+     "who": "ada",
+     "method": "GET",
+     "path": "/api/health",
+     "status": 200,
+     "type": "application/json",
+     "reply": {
+      "ok": true
+     }
+    },
+    {
+     "who": "ada",
+     "method": "GET",
+     "path": "/api/login",
+     "status": 200,
+     "type": "application/json",
+     "reply": {
+      "accounts": false,
+      "shared": true
+     }
+    },
+    {
+     "who": "ada",
+     "method": "GET",
+     "path": "/api/claim",
+     "status": 200,
+     "type": "application/json",
+     "reply": {
+      "claimable": false
+     }
+    }
+   ],
+   "got": {}
+  },
+  {
+   "step": "pages and the API refuse a browser that is signed out",
+   "sent": [],
+   "http": [
+    {
+     "who": "ada",
+     "method": "GET",
+     "path": "/",
+     "status": 302,
+     "type": null,
+     "reply": {
+      "location": "/login"
+     }
+    },
+    {
+     "who": "ada",
+     "method": "GET",
+     "path": "/lite",
+     "status": 302,
+     "type": null,
+     "reply": {
+      "location": "/login?next=/lite"
+     }
+    },
+    {
+     "who": "ada",
+     "method": "GET",
+     "path": "/api/whoami",
+     "status": 401,
+     "type": "application/json",
+     "reply": {
+      "error": "Not logged in"
+     }
+    }
+   ],
+   "got": {}
+  },
+  {
+   "step": "a wrong password, then the right one",
+   "sent": [],
+   "http": [
+    {
+     "who": "ada",
+     "method": "POST",
+     "path": "/api/login",
+     "body": {
+      "password": "nope"
+     },
+     "status": 401,
+     "type": "application/json",
+     "reply": {
+      "error": "Wrong password"
+     }
+    },
+    {
+     "who": "ada",
+     "method": "POST",
+     "path": "/api/login",
+     "body": {
+      "password": "<id1>"
+     },
+     "status": 200,
+     "type": "application/json",
+     "cookie": "ao_session_<port>=<cookie>; HttpOnly; Max-Age=1209600; Path=/; SameSite=Lax",
+     "reply": {
+      "ok": true
+     }
+    },
+    {
+     "who": "ada",
+     "method": "GET",
+     "path": "/api/whoami",
+     "status": 200,
+     "type": "application/json",
+     "reply": {
+      "ok": true,
+      "me": {
+       "admin": true
+      }
+     }
+    }
+   ],
+   "got": {}
+  },
+  {
+   "step": "a bad body and a used-up sign-in link",
+   "sent": [],
+   "http": [
+    {
+     "who": "bob",
+     "method": "POST",
+     "path": "/api/login",
+     "body": "not an object",
+     "status": 400,
+     "type": "application/json",
+     "reply": {
+      "error": "Bad request"
+     }
+    },
+    {
+     "who": "bob",
+     "method": "POST",
+     "path": "/api/link",
+     "body": {
+      "key": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     },
+     "status": 410,
+     "type": "application/json",
+     "reply": {
+      "error": "That sign-in link was already used. Sign in with the office password."
+     }
+    },
+    {
+     "who": "bob",
+     "method": "POST",
+     "path": "/api/join",
+     "body": {
+      "token": "nope",
+      "peek": true
+     },
+     "status": 410,
+     "type": "application/json",
+     "reply": {
+      "error": "This invite link has expired or was already used. Ask whoever sent it for a new one."
+     }
+    }
+   ],
+   "got": {}
+  },
+  {
+   "step": "signing out",
+   "sent": [],
+   "http": [
+    {
+     "who": "ada",
+     "method": "POST",
+     "path": "/api/logout",
+     "status": 200,
+     "type": "application/json",
+     "cookie": "ao_session_<port>=<cookie>; HttpOnly; Max-Age=0; Path=/; SameSite=Lax",
+     "reply": {
+      "ok": true
+     }
+    },
+    {
+     "who": "ada",
+     "method": "GET",
+     "path": "/api/whoami",
+     "status": 401,
+     "type": "application/json",
+     "reply": {
+      "error": "Not logged in"
+     }
+    }
+   ],
+   "got": {}
+  }
+ ]
+}

@@ -15,4 +15,3 @@ Needs Go 1.26 and the repo's `pnpm install`.
 | `vtcheck/` | Go: feeds a recording to a Go emulator, prints its screen and its snapshot. `charm-vt.patch` and `patched.sh` build it with the four fixes; `gen-xterm-width.mjs` writes xterm.js's width table |
 | `compare.mjs` | Compares them cell by cell: `node compare.mjs [--emu charm,unixshells,charm+fix] [--detail] traces/*.jsonl` |
 | `libcheck/` | Go: runs go-pty, coder/websocket and the MCP go-sdk once each: `cd libcheck && go run .` |
-| `typegen/` | Generates Go for the wire protocol from `src/shared` and round-trips every message: `typegen/run.sh` |

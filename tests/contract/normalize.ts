@@ -1,0 +1,106 @@
+// Takes out of a recording what changes from run to run (random ids, the clock, the throwaway home,
+// the machine's load), so two runs of a scenario, on the Node office or the Go one, can be compared.
+// What's left keeps its JSON types, so the Go types can still decode every recorded message.
+
+/**
+ * Messages that come on a clock of their own rather than from anything a scenario does (the dog
+ * wandering about, the machine's load), so they're left out of recordings altogether.
+ */
+export const IGNORED = new Set(['dog', 'machine']);
+
+/** A time (ms since 1970) once normalized. */
+export const TIME = 1111111111111;
+
+/**
+ * Parts of messages that are the machine's or the calendar's rather than the office's, as paths:
+ * the message's t, then keys, split by /, with * for any key or index. Masked leaves keep their type (strings
+ * become "*", numbers 0), and masked lists come out empty, since how long they are changes too.
+ */
+const MASK = [
+  // The checkout the office runs from, and what upgrading it would bring.
+  '*/version',
+  '*/upgrade',
+  // CPU and memory.
+  '*/machine',
+  'machine/*',
+  // The holiday the calendar says it is, and today's date.
+  '*/theme/active',
+  'theme/state/active',
+  '*/usage/day',
+  'usage/state/day',
+  // The jukebox plays on a clock of its own.
+  '*/jukebox/startedAt',
+  '*/jukebox/elapsed',
+  // The weather's strength is drawn at random.
+  '*/sky/intensity',
+  'sky/*/intensity',
+  // How long ago the boards were last fetched.
+  '*/issues/fetchedAt',
+  '*/pulls/fetchedAt',
+  // A new worker's colour is picked at random.
+  'worker.update/worker/color',
+  '*/workers/*/color',
+];
+
+/**
+ * Parts that are emptied altogether ({} for an object), since even which keys they have changes:
+ * the dog wanders on a clock of its own, and says where it's facing only when it stops.
+ */
+const BLANK = ['*/dog', 'dog/*'];
+
+const blank = (v: unknown) => (Array.isArray(v) ? [] : v && typeof v === 'object' ? {} : mask(v));
+
+const match = (pattern: string, at: string[]) => {
+  const p = pattern.split('/');
+  return p.length === at.length && p.every((seg, i) => seg === '*' || seg === at[i]);
+};
+
+function mask(v: unknown): unknown {
+  if (typeof v === 'string') return '*';
+  if (typeof v === 'number') return 0;
+  if (Array.isArray(v)) return [];
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, mask(x)]));
+  return v;
+}
+
+// Ids the office makes up: a connection's (10 hex digits), a worker's, an invite's, a git sha.
+const ID = /^(?:[0-9a-f]{7,40}|w-[0-9a-z-]+|[0-9a-z]{8,12}-[0-9a-z]{4,})$/;
+
+export class Normalizer {
+  private ids = new Map<string, string>();
+  constructor(private readonly home: string, private readonly port: number) {}
+
+  /** The same id gets the same stand-in all through a run: <id1>, <id2>... in the order first seen. */
+  id(s: string): string {
+    let n = this.ids.get(s);
+    if (!n) this.ids.set(s, (n = `<id${this.ids.size + 1}>`));
+    return n;
+  }
+
+  string(s: string): string {
+    if (this.ids.has(s)) return this.ids.get(s)!;
+    let out = s.split(this.home).join('<home>').split(`:${this.port}`).join(':<port>');
+    out = out.replace(/ao_session_\d+=[^;]*/g, 'ao_session_<port>=<cookie>');
+    if (ID.test(out)) return this.id(out);
+    return out;
+  }
+
+  /** Keys masked wherever they are, for the step being recorded (see Session.step). */
+  extra = new Set<string>();
+
+  value(v: unknown, at: string[]): unknown {
+    if (BLANK.some((p) => match(p, at))) return blank(v);
+    if (MASK.some((p) => match(p, at)) || this.extra.has(at[at.length - 1])) return mask(v);
+    if (typeof v === 'string') return this.string(v);
+    if (typeof v === 'number') return v > 1.5e12 && v < 2.5e12 ? TIME : v === this.port ? 4600 : v;
+    if (Array.isArray(v)) return v.map((x) => this.value(x, [...at, '*']));
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [this.string(k), this.value(x, [...at, k])]));
+    return v;
+  }
+
+  /** A message, either way: paths in MASK start with its t. */
+  message(m: Record<string, unknown>): Record<string, unknown> {
+    const t = typeof m.t === 'string' ? m.t : '?';
+    return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, this.value(v, [t, k])])) as Record<string, unknown>;
+  }
+}

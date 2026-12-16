@@ -1,0 +1,94 @@
+// What the contract tests do in the office, in order. Each scenario runs on a fresh office (two
+// floors, alpha and beta, and a fake agent), and its recording is kept in fixtures/<name>.json.
+// A step's name says what it does; keep them in plain words, since a failing step is named by it.
+import type { Session } from './recorder.js';
+
+export interface Scenario {
+  name: string;
+  run(s: Session): Promise<void>;
+}
+
+/** Where someone stands when they come in, and how they look, so arriving is the same every run. */
+const at = (floor: string, x: number, z: number, look: number) => ({ floor, x, y: 0, z, rotY: 0, skin: look, hair: look, style: look % 4, color: '#3366cc' });
+
+/** Stepping out of the elevator, people spread out at random a little, so where they stand is masked. */
+const elevator = { mask: ['x', 'z'] };
+
+export const SCENARIOS: Scenario[] = [
+  {
+    name: 'sign-in',
+    async run(s) {
+      await s.step('health and the sign-in options, signed out', async () => {
+        await s.http('ada', 'GET', '/api/health');
+        await s.http('ada', 'GET', '/api/login');
+        await s.http('ada', 'GET', '/api/claim');
+      });
+      await s.step('pages and the API refuse a browser that is signed out', async () => {
+        await s.http('ada', 'GET', '/');
+        await s.http('ada', 'GET', '/lite');
+        await s.http('ada', 'GET', '/api/whoami');
+      });
+      await s.step('a wrong password, then the right one', async () => {
+        await s.http('ada', 'POST', '/api/login', { password: 'nope' });
+        await s.http('ada', 'POST', '/api/login', { password: 'contract-password' });
+        await s.http('ada', 'GET', '/api/whoami');
+      });
+      await s.step('a bad body and a used-up sign-in link', async () => {
+        await s.http('bob', 'POST', '/api/login', 'not an object');
+        await s.http('bob', 'POST', '/api/link', { key: 'x'.repeat(32) });
+        await s.http('bob', 'POST', '/api/join', { token: 'nope', peek: true });
+      });
+      await s.step('signing out', async () => {
+        await s.http('ada', 'POST', '/api/logout');
+        await s.http('ada', 'GET', '/api/whoami');
+      });
+    },
+  },
+  {
+    name: 'presence',
+    async run(s) {
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      await s.step('bob comes in on alpha', () => s.enter('bob', at('alpha', 4, 2, 2)));
+      await s.step('ada walks', () => s.send('ada', { t: 'move', x: 3, y: 0, z: 3, rotY: 1.5, moving: true }));
+      await s.step('ada stops', () => s.send('ada', { t: 'move', x: 3.5, y: 0, z: 3, rotY: 1.5, moving: false }));
+      await s.step('ada waves', () => s.send('ada', { t: 'emote', emote: 'wave' }));
+      await s.step('bob says hello', () => s.send('bob', { t: 'chat', text: 'hello <b>ada</b> 👋' }));
+      await s.step('ada changes her name and look', () => s.send('ada', { t: 'profile', name: 'Ada L', color: '#cc3366', look: { skin: 3, hair: 4, style: 1 } }));
+      await s.step('bob says what he is doing', () => s.send('bob', { t: 'doing', what: 'reading the board', reading: true }));
+      await s.step('bob turns his voice on', () => s.send('bob', { t: 'voice', voice: true, muted: false, sharing: false }));
+      await s.step('a message the office does not know is ignored', () => s.send('ada', { t: 'no.such.message' }));
+      await s.step('bob leaves', () => s.leave('bob'));
+    },
+  },
+  {
+    name: 'floors',
+    async run(s) {
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      await s.step('bob comes in on beta', () => s.enter('bob', at('beta', 2, 2, 2)));
+      await s.step('ada rides the elevator to beta', () => s.send('ada', { t: 'floor.go', floor: 'beta' }), elevator);
+      await s.step('ada goes back to alpha, arriving where she says', () => s.send('ada', { t: 'floor.go', floor: 'alpha', at: { x: 5, y: 0, z: 5, rotY: 0 } }));
+      await s.step('a floor that is not there', () => s.send('ada', { t: 'floor.go', floor: 'gamma' }));
+      await s.step('ada labels a desk', () => s.send('ada', { t: 'desk.label', deskId: 'desk-1', text: 'Front desk', color: '#ffcc00' }));
+      await s.step('bob leaves', () => s.leave('bob'));
+      await s.step('someone coming back to a floor that has gone lands on the first one', () => s.enter('carol', at('gamma', 1, 1, 3)), elevator);
+    },
+  },
+  {
+    name: 'workers',
+    async run(s) {
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      type W = { id: string; task?: { name: string } };
+      const newest = () => s.last('ada', 'worker.update')?.worker as W | undefined;
+      // Hired, its agent has said it's ready, and the office has named its task.
+      const ready = () => newest()?.task?.name === 'Greeter' && !!s.last('ada', 'screen', (m) => JSON.stringify(m.lines).includes('fake agent ready'));
+      await s.step('ada hires a worker at desk 1', () => s.send('ada', { t: 'worker.spawn', deskId: 'desk-1', prompt: 'Say hello', provider: 'claude' }), { until: ready });
+      const worker = newest();
+      if (!worker) throw new Error('no worker.update after worker.spawn');
+      await s.step('ada opens its terminal', () => s.send('ada', { t: 'worker.attach', workerId: worker.id }), { until: () => !!s.last('ada', 'term.snapshot') });
+      const echoed = () => (s.last('ada', 'term.data') ? s.all('ada', 'term.data').map((m) => m.data).join('').includes('hi') : false);
+      await s.step('ada types into it', () => s.send('ada', { t: 'term.input', workerId: worker.id, data: 'hi\r' }), { until: echoed });
+      await s.step('ada closes the terminal', () => s.send('ada', { t: 'worker.detach', workerId: worker.id }));
+      await s.step('ada sends the worker home', () => s.send('ada', { t: 'worker.kill', workerId: worker.id }), { until: () => !!s.last('ada', 'worker.remove') });
+    },
+  },
+];

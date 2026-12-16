@@ -1,0 +1,122 @@
+// Starts an office for the contract tests: the Node one, or the Go one (CONTRACT_OFFICE=go, or a
+// path to a binary), on a throwaway home with two floors (git checkouts) and a fake agent, so a run
+// needs no network, no GitHub and no real agent CLI.
+import { spawn } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:net';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { AGENT_PROVIDERS, PROVIDER_META } from '../../src/shared/providers.js';
+
+const root = path.join(import.meta.dirname, '..', '..');
+
+export const PASSWORD = 'contract-password';
+
+export interface Office {
+  /** http://127.0.0.1:<port> */
+  base: string;
+  port: number;
+  /** The throwaway home everything lives in: normalized to <home> in the recordings. */
+  home: string;
+  /** Which office this is: "node", or the Go binary's path. */
+  target: string;
+  /** What the office printed so far. */
+  output(): string;
+  stop(): Promise<void>;
+}
+
+/** The office under test: CONTRACT_OFFICE=node (the default), go (dist/go/agent-office) or a path to a binary. */
+export function target(): string {
+  const t = process.env.CONTRACT_OFFICE || 'node';
+  return t === 'go' ? path.join(root, 'dist', 'go', 'agent-office') : t;
+}
+
+function command(t: string, args: string[]): [string, string[]] {
+  if (t === 'node') return [process.execPath, ['--import', import.meta.resolve('tsx'), path.join(root, 'src', 'server', 'cli.ts'), ...args]];
+  return [t, args];
+}
+
+async function freePort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const s = createServer();
+    s.on('error', reject);
+    s.listen(0, '127.0.0.1', () => {
+      const { port } = s.address() as { port: number };
+      s.close(() => resolve(port));
+    });
+  });
+}
+
+const git = (dir: string, ...args: string[]) => execFileSync('git', ['-C', dir, '-c', 'user.name=Contract', '-c', 'user.email=contract@example.com', ...args], { stdio: 'ignore' });
+
+/** A home with an office folder whose building has two floors, alpha and beta, and a fake agent. */
+function makeHome(): { home: string; office: string; agent: string } {
+  const home = mkdtempSync(path.join(tmpdir(), 'ao-contract-'));
+  const office = path.join(home, 'office');
+  mkdirSync(path.join(office, '.agent-office'), { recursive: true });
+  const floors = ['alpha', 'beta'].map((name, i) => {
+    const dir = path.join(home, 'projects', name);
+    mkdirSync(dir, { recursive: true });
+    execFileSync('git', ['init', '-q', '-b', 'main', dir]);
+    git(dir, 'commit', '-q', '--allow-empty', '-m', 'First');
+    return { id: name, name, dir, palette: i, addedBy: 'contract', addedAt: 1700000000000 };
+  });
+  writeFileSync(path.join(office, '.agent-office', 'floors.json'), JSON.stringify(floors, null, 2));
+  // The agent a hired worker runs, as `claude` so it's the Claude provider: says it's ready, then
+  // waits for input like an agent would. Asked to name a task (-p, see src/server/tasks.ts), it
+  // answers at once with a fixed name. Every other agent CLI gets the same stand-in, ahead of any
+  // real one on PATH, so nothing a run does can reach a real agent.
+  const bin = path.join(home, 'bin');
+  mkdirSync(bin, { recursive: true });
+  const fake = `#!/bin/sh
+if [ "$1" = "-p" ]; then
+  cat >/dev/null
+  printf '%s\\n' '{"structured_output":{"name":"Greeter","summary":"Saying hello"}}'
+  exit 0
+fi
+printf 'fake agent ready\\r\\n> '
+exec cat >/dev/null
+`;
+  for (const p of AGENT_PROVIDERS) {
+    const name = PROVIDER_META[p].bin;
+    if (!name) continue;
+    writeFileSync(path.join(bin, name), fake);
+    chmodSync(path.join(bin, name), 0o755);
+  }
+  const agent = path.join(bin, 'claude');
+  return { home, office, agent };
+}
+
+/** Starts an office and waits until it answers. */
+export async function startOffice(): Promise<Office> {
+  const t = target();
+  const { home, office, agent } = makeHome();
+  const port = await freePort();
+  const [cmd, args] = command(t, ['--home', office, '--port', String(port), '--password', PASSWORD, '--no-open', '--agent', agent, '--weather', 'clear']);
+  // HOME is the throwaway one too, so nothing of the machine's own (agent settings, gh logins) leaks
+  // in, and the fake agents come first on PATH.
+  const env: NodeJS.ProcessEnv = { PATH: [path.dirname(agent), process.env.PATH].join(path.delimiter), HOME: home, TZ: 'UTC', LANG: 'C.UTF-8', CI: '1' };
+  const child = spawn(cmd, args, { env, cwd: home, stdio: ['ignore', 'pipe', 'pipe'] });
+  let out = '';
+  child.stdout.on('data', (d) => (out += d));
+  child.stderr.on('data', (d) => (out += d));
+  const exited = new Promise<void>((resolve) => child.on('exit', () => resolve()));
+  const base = `http://127.0.0.1:${port}`;
+  const stop = async () => {
+    child.kill('SIGTERM');
+    const timer = setTimeout(() => child.kill('SIGKILL'), 5000);
+    await exited;
+    clearTimeout(timer);
+    rmSync(home, { recursive: true, force: true });
+  };
+  for (let i = 0; i < 300; i++) {
+    if (child.exitCode !== null) break;
+    try {
+      if ((await fetch(`${base}/api/health`)).ok) return { base, port, home, target: t, output: () => out, stop };
+    } catch {}
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  await stop();
+  throw new Error(`the office (${t}) didn't start:\n${out}`);
+}

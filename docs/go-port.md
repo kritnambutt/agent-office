@@ -19,6 +19,8 @@ matches it.
 | Signing in: office password, accounts, invites, claim link, one-time sign-in links, rate limit, session cookies | Ported (`internal/auth`, `internal/accounts`, `internal/httpapi`). A cookie from either office works in the other |
 | Serving the client: pages, hashed assets, built into the binary with `go:embed` | Ported (`internal/web`) |
 | `--self-signed` TLS | Ported (same certificate files) |
+| Message types: every message a browser and the office send, as Go types | Generated from `src/shared` (`internal/protocol`, below) |
+| Contract tests: scenarios played on a running office, recorded and compared | On the Node office; the Go one runs each as the part it covers is ported (below) |
 | Everything else: floors, workers, terminals, WebSocket, hooks, MCP servers, files, docs, models, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
 
 ### Trying it
@@ -143,27 +145,65 @@ Agent CLIs write kilobytes a second, so either is far more than needed.
 `src/shared` stays the one definition of the wire protocol. The Go types are generated from it, so
 the browser and the server can't drift apart:
 
-1. [`ts-json-schema-generator`](https://github.com/vega/ts-json-schema-generator) turns `ClientMsg`
-   and `ServerMsg` into JSON Schema. It needs TypeScript 5.9 to 6 (the repo is on 7, which has no
-   compiler API yet), so it runs from a throwaway install, not the repo's dependencies.
-2. `spike/go-port/typegen/gen.mjs` writes Go from the schema: a struct per message, named from its
-   `t` (`queue.add` → `QueueAddMsg`), named types and string enums, and a table from each `t` to its
-   Go type, for decoding.
-3. A test decodes a sample of every message (required fields only, then every field) and checks it
-   encodes back to the same JSON.
+```sh
+node --import tsx scripts/gen-go-protocol.ts   # internal/protocol/schema.json, from ClientMsg and ServerMsg
+go generate ./internal/protocol                # internal/protocol/protocol_gen.go, from the schema
+```
 
-All 115 browser and 74 server messages (355 Go types) round-trip. What PR 3 has to settle:
+1. [`ts-json-schema-generator`](https://github.com/vega/ts-json-schema-generator) (a dev dependency,
+   which brings its own TypeScript 6, since the repo's TypeScript 7 has no compiler API) turns
+   `ClientMsg` and `ServerMsg` into JSON Schema. `PromptId` is `keyof typeof DEFS`, a type made from
+   a value, which it can't read, so the script spells it out as the union of the prompt ids first.
+   `tests/go-protocol.test.ts` fails when `schema.json` is stale, so a protocol change in a Node-only
+   PR is caught by the Node CI.
+2. `internal/protocol/internal/gogen` writes Go from the schema: a struct per message named from its
+   `t` (`queue.add` → `QueueAddMsg`), the named types and string enums (with constants), and
+   `ClientMsgs` / `ServerMsgs`, a table from each `t` to its Go type for decoding. The Go tests fail
+   when `protocol_gen.go` is stale against the schema.
+3. Optional fields are pointers tagged `omitzero` (Go 1.24+), not `omitempty`, so a field that's
+   absent stays absent and an empty list the server sends stays `[]`. Numbers are `float64`, as in
+   JavaScript: whole numbers and millisecond times print the same as JSON.stringify prints them.
 
-- **`PromptId`** is `keyof typeof PROMPTS`, a type made from a value, which the generator can't read.
-  The spike reads it as a string. Either the generator does that, or the prompt ids get written out
-  as a union.
-- **Five shapes** are left as raw JSON and need a Go type written by hand: `ThemePick` (a theme or a
-  string), `SendHomeStep` (nine kinds of step), ICE server `urls` (a string or a list), and two
-  tuples (`Run`, `WorkerInsight.tools`).
-- **Optional fields** are tagged `omitzero` (Go 1.24+), not `omitempty`, so an empty list the server
-  sends arrives as `[]` and doesn't vanish.
-- **Numbers** are `float64`, as in JavaScript. Counts and millisecond times fit exactly, but fields
-  that are always whole could be marked to come out as `int64`.
+Every shape in the protocol maps to a Go type, with nothing left as raw JSON:
+
+| TypeScript | Go | Where |
+| --- | --- | --- |
+| A union of string literals, or of named ones (`ThemePick = Theme \| 'auto' \| 'off'`) | a string type with constants | `ThemePick`, `AgentProvider`, ... |
+| A union of objects told apart by one field (`{ do: 'pack' } \| { do: 'say'; text } ...`) | one struct with every member's fields | `SendHomeStep` |
+| `string \| string[]` | `StringOrList` | ICE server `urls`, `SendHomeStep.text` |
+| String literals or one object (`'door' \| ... \| { x; z }`) | a struct holding a `Name` or an `Object` | `SendHomePlace` |
+| A tuple (`[text, fg, bg, flags]`) | a struct that is an array on the wire | `Run`, `WorkerInsight.tools` |
+
+The tests decode a made-up sample of all 189 message types (required fields only, then every
+field), and every message in the contract fixtures, and check each encodes back to the same JSON.
+
+## Contract tests
+
+`tests/contract/` plays scenarios on a running office and records, step by step, what each person's
+browser sent and got back over the WebSocket and HTTP. A scenario runs on a fresh office: a
+throwaway home with two floors (git checkouts, `alpha` and `beta`) and a fake agent CLI standing in
+for every real one, so nothing reaches the network or a real agent. The recordings are kept in
+`tests/contract/fixtures/`, recorded from the Node office, and the Go office has to give the same.
+
+| Scenario | What it does |
+| --- | --- |
+| `sign-in` | health, sign-in options, redirects and 401s signed out, wrong and right password, bad bodies, a used-up link, signing out |
+| `presence` | two people come in, walk, stop, wave, chat, change name and look, say what they're doing, turn the voice on, send a message the office doesn't know, leave |
+| `floors` | riding the elevator to the other floor and back (to a spot), a floor that isn't there, labelling a desk, coming back to a floor that has gone |
+| `workers` | hiring a worker (the fake agent), opening its terminal, typing into it, closing it, sending it home |
+
+What changes from run to run is normalized away before comparing: ids become `<id1>`, `<id2>`... in
+the order they're first seen, times become one fixed time, the throwaway home becomes `<home>`, and
+what's drawn at random or belongs to the machine (where the elevator lets someone out, a new worker's
+colour, CPU and memory, the dog, the holiday) is masked, keeping its JSON type. The messages that
+come on a clock of their own (`dog`, `machine`) are left out. Within a step, each person's messages
+are compared as a set, since the order two broadcasts go out in isn't part of the contract.
+
+```sh
+make contract                    # the Node office against the fixtures (also part of pnpm test)
+make contract OFFICE=go          # the Go office (once it has a WebSocket)
+node --import tsx tests/contract/run.ts --update   # record the fixtures again, after a deliberate change
+```
 
 ## Still to do on a Mac
 
@@ -187,7 +227,10 @@ These need CLIs and accounts the cloud machine doesn't have:
 
 ## What comes next
 
-PR 2 started the Go module at the repo root with the command line, the config and signing in (above).
-PR 3 moves `typegen` into the build and adds the contract tests, and PR 6
+PR 2 started the Go module at the repo root with the command line, the config and signing in, and
+PR 3 added the generated message types and the contract tests (above). From here the order puts the
+harness first: commanding agents (terminals, workers and their providers, the event log, swarms,
+skills, the desktop app) before the 3D office's own features, which come last. Each part runs the
+contract scenarios that cover it on the Go office as it lands. PR 6
 brings in the emulator copy, its patches and these recordings as the PTY host's tests. The spike
 folder goes away once those have taken everything from it.

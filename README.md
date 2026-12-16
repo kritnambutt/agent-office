@@ -91,6 +91,7 @@ Run `make` on its own to list every command:
 | `make clean` | Remove the build output (`dist/`) |
 | `make docker` | Build the container image the cloud deploys use |
 | `make start-go` / `make check-go` | The Go office being ported (needs Go 1.26): build and start it, or run its checks. It only signs people in so far, so keep using `make start`. See [docs/go-port.md](docs/go-port.md) |
+| `make contract` | Play the contract scenarios (sign-in, people, floors, workers) on a real office and compare them with the recorded fixtures. `OFFICE=go` for the Go one |
 
 The same commands work without make as `pnpm install`, `pnpm start`, `pnpm dev`, `pnpm test` and so on.
 
