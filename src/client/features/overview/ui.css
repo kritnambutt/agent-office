@@ -6,6 +6,13 @@
 .ov-canvas { display: block; width: 100%; height: 100%; cursor: grab; }
 .ov-canvas:active { cursor: grabbing; }
 .ov-all.hidden { display: none; }
+/* Over the floor you're on: the window is a frame round the office itself, drawn behind it. */
+.backdrop.ov-see { background: transparent; }
+.modal.ov.fly { background: transparent; }
+.modal.ov.fly .ov-main { background: transparent; }
+.modal.ov.fly .ov-stage { cursor: grab; }
+.modal.ov.fly .ov-stage:active { cursor: grabbing; }
+.ov-tags.close .ov-tag:not(.on):not([data-mood='asking']) { opacity: .8; }
 .modal.ov header .ov-all { padding: 4px 12px; font-size: 13px; }
 
 .ov-legend { position: absolute; left: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; padding: 6px 12px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); font-size: 12px; font-weight: 800; pointer-events: none; }
