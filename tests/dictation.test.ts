@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HOLD_MS, PushToTalk, QUIET_MS, Transcript, cleanSpoken, listen, speechProblem, spliceSpoken, type RecResults, type Recognizer, type RecognizerCtor } from '../src/client/ui/speech.js';
+import { HOLD_MS, PushToTalk, QUIET_MS, Transcript, cleanSpoken, listen, prepareOnDevice, speechProblem, spliceSpoken, type RecResults, type Recognizer, type RecognizerCtor } from '../src/client/ui/speech.js';
 
 /** A recognizer's results so far: [words, whether it has settled on them]. */
 const results = (...rs: [string, boolean][]): RecResults => Object.assign(rs.map(([transcript, isFinal]) => Object.assign([{ transcript }], { isFinal })), { length: rs.length });
@@ -219,4 +219,37 @@ test('without a recognizer, listening ends at once and says so', () => {
   listen({ interim: () => undefined, said: () => undefined, end: (p) => log.push(p ?? '') }, { Ctor: undefined });
   assert.equal(log.length, 1);
   assert.match(log[0], /no speech recognition/);
+});
+
+test('offline dictation requests the Thai pack and starts the recognizer in Thai on-device', async () => {
+  const requests: unknown[] = [];
+  const Ctor = Object.assign(class extends FakeRec {}, {
+    available: async (opts: unknown) => {
+      requests.push(opts);
+      return 'downloadable';
+    },
+    install: async (opts: unknown) => {
+      requests.push(opts);
+      return true;
+    },
+  });
+  const expected = { langs: ['th-TH'], processLocally: true };
+  assert.equal(await prepareOnDevice('th-TH', Ctor), true);
+  assert.deepEqual(requests, [expected, expected]);
+
+  const spoken: string[] = [];
+  listen({ interim() {}, said: (text) => spoken.push(text), end() {} }, { Ctor, lang: 'th-TH', local: true });
+  const rec = FakeRec.made.at(-1)!;
+  assert.equal(rec.lang, 'th-TH');
+  assert.equal(rec.processLocally, true);
+  rec.hear(['ช่วยตรวจงานนี้ให้หน่อย', true]);
+  assert.deepEqual(spoken, ['ช่วยตรวจงานนี้ให้หน่อย']);
+});
+
+test('an unavailable on-device language is never installed', async () => {
+  const Ctor = Object.assign(class extends FakeRec {}, {
+    available: async () => 'unavailable',
+    install: async () => assert.fail('must not install an unavailable pack'),
+  });
+  assert.equal(await prepareOnDevice('tlh', Ctor), false);
 });
