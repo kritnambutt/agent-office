@@ -1,0 +1,161 @@
+# Moving the server to Go: what the spike decided
+
+The office's server is going to move from Node.js (TypeScript) to Go: one `agent-office` binary that
+does everything the Node server does today, hooks and MCP servers included, and serves the same
+browser client, which stays TypeScript. This page records what the first step (PR 1, a spike) tried
+and decided before any of the server is ported. The code behind every number here is in
+[`spike/go-port/`](../spike/go-port/README.md), so each one can be run again.
+
+Nothing here changes how the office runs today. The Node server stays the office until the Go one
+matches it.
+
+## Decisions
+
+| Question | Decision | Why |
+| --- | --- | --- |
+| Terminal emulator for the PTY host's screen copies | [`github.com/charmbracelet/x/vt`](https://github.com/charmbracelet/x/tree/main/vt) (MIT), our own copy with four small patches, and our own snapshot writer | With the patches it holds exactly the screen xterm.js holds on every trace tried (below) |
+| PTY | [`github.com/aymanbagabas/go-pty`](https://github.com/aymanbagabas/go-pty) (MIT) | `creack/pty` underneath on macOS and Linux, ConPTY on Windows. `creack/pty` alone has no Windows, and the office installs on Windows (`install.ps1`) |
+| WebSocket | [`github.com/coder/websocket`](https://github.com/coder/websocket) (ISC) | Small, context-based, maintained |
+| MCP servers (`office-workers`, queue, project, and later `office-code`) | [`github.com/modelcontextprotocol/go-sdk`](https://github.com/modelcontextprotocol/go-sdk) (MIT, moving to Apache-2.0) | The official SDK. Tools take a Go struct and the input schema is made from it |
+| Go version | 1.26 | `coder/websocket` and the current `x/vt` need it |
+| Protocol types | Generated from `src/shared` (TypeScript stays the source of truth) | Every one of the 189 message types round-trips through the generated Go |
+| Fallback if the emulator had failed | Replay the raw bytes to xterm.js | Not needed: the emulator passed |
+
+## The terminal emulator
+
+The PTY host keeps a copy of every worker's screen, so a browser that opens a terminal, or an office
+that restarts, gets the screen and its scrollback back. Today that copy is `@xterm/headless` and its
+snapshot is the serialize addon's (`src/server/ptyhost.ts`, `src/server/screen.ts`). In Go it has to
+be a Go emulator, and the browser (xterm.js) has to be shown the same screen.
+
+**How it was checked.** `spike/go-port/record.mjs` runs a program in a real PTY at 120×40 and records
+every byte it writes, with the keys sent to it. `compare.mjs` feeds a recording to xterm.js and to
+each Go emulator, and at checkpoints through it compares, cell by cell (character, width, colours,
+bold/dim/italic/underline/inverse/strike/hidden), plus the cursor, the alternate screen, the title and
+the scrollback:
+
+- **direct**: the Go emulator's own screen against xterm.js's,
+- **replay**: a fresh xterm.js fed the Go snapshot against xterm.js fed the recording, which is what a
+  browser attaching would see,
+- **baseline**: a fresh xterm.js fed xterm.js's own snapshot, which is what the office does today.
+
+**Recordings** (in `spike/go-port/traces/`): Claude Code's first-run screens (an Ink app: box
+drawing, 256 colours, links, spinners, arrow keys), vim with a split and Thai and emoji typed in, tmux
+with two panes, less, a coloured `ls`, and a stress program covering colours, styles, Thai, CJK and
+emoji, tabs, OSC 8 links, OSC 9;4 progress, wrapping at the edge, insert/delete, insert mode, scroll
+regions, 3,500 lines of scrollback, cursor save/restore, mouse and paste modes and the alternate
+screen.
+
+**Results** (cells that match, averaged over the checkpoints, worst checkpoint in brackets):
+
+| Recording | Checkpoints | `x/vt` unpatched (direct / replay) | `x/vt` patched (direct / replay) | xterm.js snapshot today |
+| --- | --- | --- | --- | --- |
+| Claude Code first run | 19 | 100% / 100% | 100% / 100% | 100% |
+| vim | 25 | 100% / 100% | 100% / 100% | 99.9% (98.8%), cursor wrong at 4 |
+| tmux | 30 | 100% / 100% | 100% / 100% | 100%, cursor wrong at 22 |
+| less | 18 | 100% / 100% | 100% / 100% | 100% |
+| coloured `ls` | 5 | 100% / 100% | 100% / 100% | 100% |
+| stress | 40 | 99.8% (90.9%), scrollback 91% | 100% / 100%, scrollback 100% | 100% |
+
+The patched emulator matched xterm.js on every cell, cursor and scrollback line of every checkpoint.
+Its snapshot even puts the cursor back where it was in vim and tmux, where today's xterm.js snapshot
+doesn't.
+
+**The four patches** (`spike/go-port/vtcheck/charm-vt.patch`, about 60 lines plus a generated table):
+
+1. `CSI u` (restore the cursor saved by `CSI s`) was missing, so a program that saves and restores
+   the cursor that way wrote in the wrong place.
+2. A scroll region that doesn't start at the top of the screen pushed lines into the scrollback.
+   xterm only does that for a region that starts at the top.
+3. A wide character arriving at the last column was dropped. xterm moves it to the next line.
+4. Character widths follow xterm.js instead of grapheme clusters. The browser's xterm.js (no
+   Unicode 11 addon) gives every character its own cell with Unicode 6 widths, so 🙂 is one cell and
+   Thai ำ (sara am) is a cell of its own. The emulator used clusters, so after Thai or emoji text the
+   cursor was in a different column from the browser's. The width table is generated from xterm.js
+   itself (`vtcheck/gen-xterm-width.mjs`), so if the client ever loads the Unicode 11 addon, the table
+   is generated again from that.
+
+Patches 1 to 3 are bugs worth sending upstream. Until they land, the office carries its own copy of
+the package (MIT, with its licence) under `internal/pty/vt`, with the patches and the recordings as
+its regression test.
+
+**Things the Go side has to do itself**, found on the way:
+
+- The emulator answers queries (device attributes, XTVERSION) by writing to an input pipe. Something
+  must keep reading it, or `Write` blocks once the pipe fills.
+- It keeps no public copy of the main screen while the alternate screen is up. The spike takes one at
+  the moment a program switches. The office's copy can expose it instead.
+- OSC 8 links are kept in the cells. xterm.js shows them underlined, and the Go snapshot writes them
+  back as links, so they stay clickable after a reload (today's snapshot turns them into plain
+  underlines).
+- OSC 9;4 (Claude's busy/idle report) and the mouse encoding (`screen.ts`) are followed with handlers,
+  as today.
+- Neither snapshot puts back the scroll region (`DECSTBM`). Worth adding in PR 6, since it costs a
+  line.
+
+**Speed.** Feeding the stress recording 50 times: Go 18 MB/s, xterm.js 27 MB/s, snapshot included.
+Agent CLIs write kilobytes a second, so either is far more than needed.
+
+## The libraries
+
+`spike/go-port/libcheck` runs each once, end to end, and builds for Linux, macOS and Windows:
+
+- **go-pty**: starts `sh` in a PTY sized 100×30, reads its output (colour and Thai intact), sees the
+  size with `stty`, and gets its exit code back.
+- **coder/websocket**: a server and a client exchange text frames.
+- **MCP go-sdk**: a server with a `hire_worker` tool, whose input schema comes from a Go struct, is
+  listed and called by an MCP client.
+
+## Protocol types from `src/shared`
+
+`src/shared` stays the one definition of the wire protocol. The Go types are generated from it, so
+the browser and the server can't drift apart:
+
+1. [`ts-json-schema-generator`](https://github.com/vega/ts-json-schema-generator) turns `ClientMsg`
+   and `ServerMsg` into JSON Schema. It needs TypeScript 5.9 to 6 (the repo is on 7, which has no
+   compiler API yet), so it runs from a throwaway install, not the repo's dependencies.
+2. `spike/go-port/typegen/gen.mjs` writes Go from the schema: a struct per message, named from its
+   `t` (`queue.add` → `QueueAddMsg`), named types and string enums, and a table from each `t` to its
+   Go type, for decoding.
+3. A test decodes a sample of every message (required fields only, then every field) and checks it
+   encodes back to the same JSON.
+
+All 115 browser and 74 server messages (355 Go types) round-trip. What PR 3 has to settle:
+
+- **`PromptId`** is `keyof typeof PROMPTS`, a type made from a value, which the generator can't read.
+  The spike reads it as a string. Either the generator does that, or the prompt ids get written out
+  as a union.
+- **Five shapes** are left as raw JSON and need a Go type written by hand: `ThemePick` (a theme or a
+  string), `SendHomeStep` (nine kinds of step), ICE server `urls` (a string or a list), and two
+  tuples (`Run`, `WorkerInsight.tools`).
+- **Optional fields** are tagged `omitzero` (Go 1.24+), not `omitempty`, so an empty list the server
+  sends arrives as `[]` and doesn't vanish.
+- **Numbers** are `float64`, as in JavaScript. Counts and millisecond times fit exactly, but fields
+  that are always whole could be marked to come out as `int64`.
+
+## Still to do on a Mac
+
+These need CLIs and accounts the cloud machine doesn't have:
+
+- **Recordings of Codex, OpenCode and Antigravity (`agy`).** On the office's machine, from the repo:
+
+  ```sh
+  pnpm install
+  node spike/go-port/record.mjs spike/go-port/traces/codex.jsonl -- codex
+  node spike/go-port/record.mjs spike/go-port/traces/opencode.jsonl -- opencode
+  node spike/go-port/record.mjs spike/go-port/traces/agy.jsonl -- agy
+  node spike/go-port/compare.mjs --emu charm+fix spike/go-port/traces/*.jsonl
+  ```
+
+  Add `--keys keys.json` to send keys (a list of `[delay ms, text]`) and `--wait ms` to keep
+  recording after the last one. Check a recording holds nothing private before committing it.
+- **Whether Antigravity's `PreToolUse` hook can rewrite a command.** This decides whether the token
+  filter (PR 17) works for `agy` through its hook or only through the PATH shim. It is checked in
+  PR 16, where the office's `agy` hooks are written.
+
+## What comes next
+
+PR 2 starts the Go module at the repo root (`cmd/agent-office`, `internal/...`) with `agent-office
+version` and the config. PR 3 moves `typegen` into the build and adds the contract tests, and PR 6
+brings in the emulator copy, its patches and these recordings as the PTY host's tests. The spike
+folder goes away once those have taken everything from it.
