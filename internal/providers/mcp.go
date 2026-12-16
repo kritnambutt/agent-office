@@ -70,6 +70,7 @@ func WriteOfficeCommands(dataDir, exe string) string {
 	scripts := map[string]string{
 		"office-workers": "# Agent Office's workers, for every worker (agent-office office-workers).\nexec " + shellJoin(exe, "office-workers"),
 		"office-project": "# Hand a project task to the next worker (agent-office office-project).\nexec " + shellJoin(exe, "office-project"),
+		"office-board":   "# A team's or swarm's shared board: read, post, wait for a mention (agent-office office-board).\nexec " + shellJoin(exe, "office-board"),
 		"office-code":    "# The office's code tools: a file's outline, a symbol, its uses (agent-office office-code).\nexec " + shellJoin(exe, "office-code"),
 		// The office's hooks run some commands through it to cut their output down (internal/squeeze).
 		"squeeze": "# A command with its output cut down to what an agent needs (agent-office squeeze).\nexec " + shellJoin(exe, "squeeze", "--store", filepath.Join(dataDir, "squeeze")),

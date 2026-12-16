@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -429,5 +430,48 @@ func TestBriefs(t *testing.T) {
 		if got := Brief(&c.Run, c.Index, c.Git); got != c.Brief {
 			t.Errorf("%s %d git=%v:\n%s\nwant\n%s", c.Run.Mode, c.Index, c.Git, got, c.Brief)
 		}
+	}
+}
+
+// A team's workers share a board: the office posts the brief, who joined and each handoff, and a
+// restart finds it again. A solo has none.
+func TestBoard(t *testing.T) {
+	dir := t.TempDir()
+	fl := &floor{w: &fakeWorkers{capacity: 10, trees: worktrees.New(dir, dir)}}
+	opts := fl.options(dir, true)
+	opts.Boards = filepath.Join(dir, "swarms")
+	fl.p = Open(opts)
+	fl.p.Start(read(t, request("team")), "Yo", "")
+	fl.settle()
+	bd, name := fl.p.Board("1")
+	if bd == nil || name != "Worker 1" || !strings.HasSuffix(fl.w.list()[0].Prompt, BoardNote) {
+		t.Fatalf("board %v %q", bd, name)
+	}
+	if b, _ := fl.p.Board("someone"); b != nil {
+		t.Fatal("a stranger got the board")
+	}
+	fl.p.Report("1", "Make an API")
+	fl.settle()
+	var got []string
+	for _, p := range bd.Read("nobody", 0) {
+		got = append(got, p.Agent+"/"+p.Kind+": "+strings.SplitN(p.Text, "\n", 2)[0])
+	}
+	want := "office/brief: team by Yo · Planner, Developer, Lead|office/: Worker 1 joined as Planner.|Worker 1/handoff: Make an API|office/: Worker 2 joined as Developer."
+	if strings.Join(got, "|") != want {
+		t.Fatalf("board:\n%s", strings.Join(got, "|"))
+	}
+	fl.p.Close()
+	again := Open(opts)
+	defer again.Close()
+	if b, name := again.Board("2"); b == nil || b.ID != bd.ID || name != "Worker 2" {
+		t.Fatalf("after a restart: %v %q", b, name)
+	}
+
+	solo := open(t, false)
+	solo.p.o.Boards = filepath.Join(dir, "solo")
+	solo.p.Start(read(t, request("solo")), "Yo", "")
+	solo.settle()
+	if b, _ := solo.p.Board("1"); b != nil || strings.Contains(solo.w.list()[0].Prompt, "office-board") {
+		t.Fatal("a solo got a board")
 	}
 }

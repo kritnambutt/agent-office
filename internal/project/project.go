@@ -17,6 +17,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/kritnambutt/agent-office/internal/board"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/serial"
 	"github.com/kritnambutt/agent-office/internal/workers"
@@ -55,6 +56,8 @@ type Options struct {
 	Active func(owner string) bool
 	// Open says whether the floor is still open.
 	Open func() bool
+	// Boards is where a team's or swarm's board is kept (board.Root); "" for none.
+	Boards string
 }
 
 // Project is a floor's project runs.
@@ -69,13 +72,19 @@ type Project struct {
 	run    *protocol.ProjectRun
 	owner  string
 	hiring bool
+	// board is the run's board, for a team or a swarm.
+	board *board.Board
 }
 
 // Open opens a floor's projects, with the run project-command.json kept. Loading one never
 // launches a worker: a hire that was interrupted waits for a retry.
 func Open(o Options) *Project {
 	p := &Project{o: o, file: filepath.Join(o.DataDir, "project-command.json"), out: serial.New()}
-	p.run, p.owner = p.load()
+	var boardID string
+	p.run, p.owner, boardID = p.load()
+	if p.run != nil && boardID != "" && o.Boards != "" {
+		p.board, _ = board.Open(o.Boards, boardID)
+	}
 	return p
 }
 
@@ -131,6 +140,15 @@ func (p *Project) Start(request protocol.ProjectRequest, by, owner string) strin
 	b := make([]byte, 8)
 	_, _ = rand.Read(b)
 	p.run = &protocol.ProjectRun{Mode: request.Mode, Goal: request.Goal, Roles: steps, Id: hex.EncodeToString(b), By: by, Status: "running"}
+	p.board = nil
+	if request.Mode != "solo" && p.o.Boards != "" {
+		if bd, err := board.Create(p.o.Boards, by+"'s "+string(request.Mode), request.Goal); err == nil {
+			p.board = bd
+			_, _ = bd.Post("office", "brief", boardBrief(p.run))
+		} else {
+			p.toast("Could not make the project's board: its workers work without one.", "warn")
+		}
+	}
 	p.publish()
 	p.kick()
 	return ""
@@ -172,6 +190,10 @@ func (p *Project) Report(worker, text string) string {
 	}
 	report := jsTrim(text)
 	step.Report = &report
+	if p.board != nil {
+		_, _ = p.board.Post(step.Worker.Name, "handoff", cutBytes(report, board.MaxPost))
+		p.board.Leave(step.Worker.Name)
+	}
 	if w, ok := p.o.Workers.Get(worker); ok && w.Worktree != nil && w.Worktree.Branch != "" {
 		branch := w.Worktree.Branch
 		step.Worker.Branch = &branch
@@ -279,7 +301,11 @@ func (p *Project) hire(run *protocol.ProjectRun, waiting []int) error {
 		if !ok {
 			return errors.New("No free desk.")
 		}
-		h := workers.Hire{DeskID: seat.ID, By: run.By, Prompt: Brief(run, i, p.o.Git), Kind: "agent", Provider: string(r.Provider), Model: r.Model, Worktree: p.o.Git}
+		prompt := Brief(run, i, p.o.Git)
+		if p.board != nil {
+			prompt += BoardNote
+		}
+		h := workers.Hire{DeskID: seat.ID, By: run.By, Prompt: prompt, Kind: "agent", Provider: string(r.Provider), Model: r.Model, Worktree: p.o.Git}
 		if r.Effort != nil {
 			h.Effort = *r.Effort
 		}
@@ -293,6 +319,10 @@ func (p *Project) hire(run *protocol.ProjectRun, waiting []int) error {
 			r.Worker.Branch = &branch
 		}
 		names = append(names, w.Name+" as "+r.Role)
+		if p.board != nil {
+			p.board.Join(w.Name, r.Role, deref(r.Model), r.Focus)
+			_, _ = p.board.Post("office", "", w.Name+" joined as "+r.Role+".")
+		}
 	}
 	p.toast("Project · "+strings.Join(names, ", "), "info")
 	return nil
@@ -328,10 +358,15 @@ func (p *Project) publish() {
 type saved struct {
 	Run   *protocol.ProjectRun `json:"run"`
 	Owner string               `json:"owner,omitempty"`
+	Board string               `json:"board,omitempty"`
 }
 
 func (p *Project) save() error {
-	data, err := json.Marshal(saved{p.run, p.owner})
+	s := saved{Run: p.run, Owner: p.owner}
+	if p.board != nil {
+		s.Board = p.board.ID
+	}
+	data, err := json.Marshal(s)
 	if err != nil {
 		return err
 	}
@@ -358,23 +393,24 @@ func (p *Project) save() error {
 
 // load is the run project-command.json kept, checked as a new request is: never arbitrary fields
 // from disk.
-func (p *Project) load() (*protocol.ProjectRun, string) {
+func (p *Project) load() (*protocol.ProjectRun, string, string) {
 	data, err := os.ReadFile(p.file)
 	if err != nil {
-		return nil, ""
+		return nil, "", ""
 	}
 	var s struct {
 		Run   map[string]any `json:"run"`
 		Owner any            `json:"owner"`
+		Board string         `json:"board"`
 	}
 	if json.Unmarshal(data, &s) != nil || s.Run == nil {
-		return nil, ""
+		return nil, "", ""
 	}
 	owner := ""
 	if s.Owner != nil {
 		o, ok := s.Owner.(string)
 		if !ok || o == "" {
-			return nil, ""
+			return nil, "", ""
 		}
 		owner = o
 	}
@@ -383,7 +419,7 @@ func (p *Project) load() (*protocol.ProjectRun, string) {
 	id, okID := s.Run["id"].(string)
 	status, _ := s.Run["status"].(string)
 	if why != "" || !okBy || !okID || !slices.Contains([]string{"running", "done", "stopped"}, status) {
-		return nil, ""
+		return nil, "", ""
 	}
 	raw, _ := s.Run["roles"].([]any)
 	steps := make([]protocol.ProjectStep, len(request.Roles))
@@ -395,7 +431,7 @@ func (p *Project) load() (*protocol.ProjectRun, string) {
 			wid, ok1 := wm["id"].(string)
 			name, ok2 := wm["name"].(string)
 			if !ok1 || !ok2 {
-				return nil, ""
+				return nil, "", ""
 			}
 			steps[i].Worker = &protocol.ProjectStepWorker{Id: wid, Name: name}
 			if b, ok := wm["branch"].(string); ok {
@@ -405,7 +441,7 @@ func (p *Project) load() (*protocol.ProjectRun, string) {
 		if rep, has := m["report"]; has && rep != nil {
 			text, ok := rep.(string)
 			if steps[i].Worker == nil || !ok || jsTrim(text) == "" || units(text) > limitOf(len(steps), i) || strings.ContainsRune(text, 0) {
-				return nil, ""
+				return nil, "", ""
 			}
 			steps[i].Report = &text
 		}
@@ -417,7 +453,7 @@ func (p *Project) load() (*protocol.ProjectRun, string) {
 		why := "The office restarted before the next hire. Retry to continue."
 		run.Error = &why
 	}
-	return run, owner
+	return run, owner, s.Board
 }
 
 func clone(r protocol.ProjectRun) protocol.ProjectRun {
@@ -429,4 +465,45 @@ func clone(r protocol.ProjectRun) protocol.ProjectRun {
 		}
 	}
 	return r
+}
+
+// BoardNote is what a team's or swarm's worker is told of its board, after its brief.
+const BoardNote = "\n\nYour team shares a board. `office-board read` shows what's new on it (who joined, " +
+	"each handoff as it comes in, and notes). `office-board post <<'EOF'` … `EOF` posts a short note: " +
+	"@Name wakes a teammate, @all everyone. `office-board wait` waits until someone mentions you, " +
+	"without using tokens. Keep posts short; your handoff with office-project is posted there for you."
+
+// boardBrief is the office's first post on a run's board.
+func boardBrief(run *protocol.ProjectRun) string {
+	var roles []string
+	for _, r := range run.Roles {
+		roles = append(roles, r.Role)
+	}
+	return cutBytes(string(run.Mode)+" by "+run.By+" · "+strings.Join(roles, ", ")+"\n\n"+run.Goal, board.MaxPost)
+}
+
+// Board is the board of the latest run, with worker's name on it, if worker has a part in it.
+func (p *Project) Board(worker string) (*board.Board, string) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.run == nil || p.board == nil {
+		return nil, ""
+	}
+	for _, r := range p.run.Roles {
+		if r.Worker != nil && r.Worker.Id == worker {
+			return p.board, r.Worker.Name
+		}
+	}
+	return nil, ""
+}
+
+// cutBytes is s cut to at most n bytes, at a character's start.
+func cutBytes(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	for n > 0 && s[n]&0xC0 == 0x80 {
+		n--
+	}
+	return s[:n]
 }

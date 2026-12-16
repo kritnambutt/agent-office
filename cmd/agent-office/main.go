@@ -22,6 +22,7 @@ import (
 
 	"golang.org/x/term"
 
+	"github.com/kritnambutt/agent-office/internal/board"
 	"github.com/kritnambutt/agent-office/internal/browser"
 	"github.com/kritnambutt/agent-office/internal/code"
 	"github.com/kritnambutt/agent-office/internal/config"
@@ -68,6 +69,9 @@ func main() {
 		case "office-workers":
 			// The office's workers, from a worker's terminal or as an MCP server (internal/officeworkers).
 			os.Exit(officeworkers.Main(args[1:], officeworkers.IO{}))
+		case "office-board":
+			// A /team or /swarm worker's board: read, post, wait for a mention (internal/board).
+			os.Exit(board.RunCommand(args[1:]))
 		case "office-project":
 			// A /solo, /team or /swarm worker's plan or report, piped to the office (internal/project).
 			os.Exit(project.RunCommand())

@@ -93,4 +93,6 @@ Starting checks the team's total size against free seats, the office worker limi
 
 Press **J** again to see the latest run, read reports or click a worker's name to open its terminal. Each worker passes its plan or report to `office-project` on standard input. If a worker finishes without doing that, expand **Hand off manually** and paste its result. Plans accept 4,000 characters and other reports 2,000. **Retry** attempts pending hires after an interruption. **Stop handoffs** prevents future hires and leaves existing workers and files in place. Use **New command** after a run ends.
 
+In the Go office, a team's or swarm's workers also share a board. The office posts the goal, who joined and each handoff there, and the workers use `office-board`: `read` shows what's new, `post` leaves a short note (`@Name` wakes a teammate, `@all` everyone), and `wait` holds until someone mentions them, with the office holding the call so waiting costs no tokens. The board shows on the replay page's **🐝 swarms** tab, beside Antigravity's swarms.
+
 One run can be active per floor. The office keeps the latest run and its reports in `project-command.json` beside `workers.json`. Closing the window leaves the run active. After a restart, check the most recent terminal if a worker was interrupted. Only the initiating account or an admin can submit manual handoffs, retry or stop.

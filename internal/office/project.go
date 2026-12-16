@@ -5,10 +5,15 @@ package office
 // (src/server/hooks/project.ts).
 
 import (
+	"context"
+	"encoding/json"
 	"io"
 	"net/http"
 	"slices"
+	"strconv"
+	"time"
 
+	teamboard "github.com/kritnambutt/agent-office/internal/board"
 	"github.com/kritnambutt/agent-office/internal/project"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 )
@@ -29,6 +34,7 @@ func (o *Office) openProjects(f *Floor) {
 		DataDir: f.def.dataDir(), Workers: f.workers, Git: f.project.Branch != nil && *f.project.Branch != "",
 		Providers:    func() []protocol.AgentProvider { return f.project.AgentProviders },
 		Events:       projectEvents{o, f},
+		Boards:       teamboard.Root(o.cfg.DataDir),
 		HiringPaused: o.ledger.HiringPaused,
 		Active: func(owner string) bool {
 			if owner == "" {
@@ -138,4 +144,62 @@ func (o *Office) serveOfficeProject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	reply(http.StatusOK, []byte(`{"ok":true}`))
+}
+
+// serveOfficeBoard is a team's or swarm's board for its own workers: GET reads what's new (or
+// what's after ?after=), POST posts the body, and GET /office/board/wait holds until someone
+// mentions the worker or ?timeout= seconds pass (internal/board).
+func (o *Office) serveOfficeBoard(w http.ResponseWriter, r *http.Request) {
+	reply := func(status int, v any) {
+		body, _ := json.Marshal(v)
+		hookReply(w, status, string(body))
+	}
+	wait := r.URL.Path == "/office/board/wait"
+	if wait && r.Method != http.MethodGet || !wait && r.Method != http.MethodGet && r.Method != http.MethodPost {
+		reply(http.StatusMethodNotAllowed, map[string]string{"error": "GET or POST the board"})
+		return
+	}
+	id, q := r.URL.Query().Get("worker"), r.URL.Query()
+	token := bearer.ReplaceAllString(r.Header.Get("Authorization"), "")
+	o.mu.Lock()
+	f := o.workerFloor(id)
+	o.mu.Unlock()
+	if f == nil {
+		reply(http.StatusUnauthorized, map[string]string{"error": "Run office-board inside your own worker terminal."})
+		return
+	}
+	if _, ok := f.workers.Authenticate(id, token); !ok {
+		reply(http.StatusUnauthorized, map[string]string{"error": "Run office-board inside your own worker terminal."})
+		return
+	}
+	bd, name := f.runs.Board(id)
+	if bd == nil {
+		reply(http.StatusNotFound, map[string]string{"error": "You aren't on a team's board: only /team and /swarm workers have one."})
+		return
+	}
+	after := int64(-1)
+	if a, err := strconv.ParseInt(q.Get("after"), 10, 64); err == nil && a >= 0 {
+		after = a
+	}
+	switch {
+	case r.Method == http.MethodPost:
+		raw, _ := io.ReadAll(io.LimitReader(r.Body, teamboard.MaxPost*4))
+		seq, err := bd.Post(name, "", string(raw))
+		if err != nil {
+			reply(http.StatusBadRequest, map[string]string{"error": err.Error()})
+			return
+		}
+		reply(http.StatusOK, map[string]int64{"seq": seq})
+	case wait:
+		secs, err := strconv.Atoi(q.Get("timeout"))
+		if err != nil || secs < 1 || secs > teamboard.MaxWait {
+			secs = teamboard.DefaultWait
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), time.Duration(secs)*time.Second)
+		defer cancel()
+		posts, called := bd.Wait(ctx, name, after)
+		reply(http.StatusOK, map[string]any{"posts": posts, "called": called})
+	default:
+		reply(http.StatusOK, map[string]any{"posts": bd.Read(name, after)})
+	}
 }

@@ -13,6 +13,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/accounts"
 	"github.com/kritnambutt/agent-office/internal/agyswarm"
 	"github.com/kritnambutt/agent-office/internal/auth"
+	"github.com/kritnambutt/agent-office/internal/board"
 	"github.com/kritnambutt/agent-office/internal/config"
 	"github.com/kritnambutt/agent-office/internal/providers"
 )
@@ -60,6 +61,13 @@ func New(cfg *config.Config, public fs.FS) *Office {
 	var swarms *agyswarm.Reader
 	if home, err := os.UserHomeDir(); err == nil {
 		swarms = agyswarm.New(home)
+	}
+	if cfg.DataDir != "" {
+		if swarms == nil {
+			swarms = &agyswarm.Reader{Roots: map[string]string{}}
+		}
+		// The office's own /team and /swarm boards (internal/board), laid out as Antigravity's.
+		swarms.Roots[board.App] = board.Root(cfg.DataDir)
 	}
 	return &Office{Swarms: swarms, Cfg: cfg, Accounts: acc, Auth: auth.New(cfg.Verifier, cfg.Salt, cfg.Secret, acc), Public: public, OfficeName: name, Models: providers.Catalogues(cli, cfg.Dir), done: done, stop: stop}
 }

@@ -30,6 +30,10 @@ func TestHookServerAnswersAsNodeDoes(t *testing.T) {
 		// A /solo, /team or /swarm worker's handoff.
 		{"GET", "/office/project?worker=w-1", "", 405, `{"error":"POST a report"}`},
 		{"POST", "/office/project?worker=w-1", "the plan", 401, `{"error":"Run office-project inside your own worker terminal."}`},
+		// A team's board (Go's office only).
+		{"GET", "/office/board?worker=w-1", "", 401, `{"error":"Run office-board inside your own worker terminal."}`},
+		{"DELETE", "/office/board?worker=w-1", "", 405, `{"error":"GET or POST the board"}`},
+		{"POST", "/office/board/wait?worker=w-1", "", 405, `{"error":"GET or POST the board"}`},
 		// The code tools (Go's office only).
 		{"POST", "/office/code?worker=w-1", `{"tool":"outline","file":"a.go"}`, 401, `{"error":"Send your own AGENT_OFFICE_WORKER_ID as ?worker= and AGENT_OFFICE_HOOK_TOKEN as the bearer token"}`},
 	} {

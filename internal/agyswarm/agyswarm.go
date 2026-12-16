@@ -1,6 +1,7 @@
 // Package agyswarm reads the swarms Antigravity runs, as Antigravity leaves them on disk, so the
 // office can show them without taking part: read-only, never written to. A swarm lives in its
-// coordinator's conversation folder, <app>/brain/<conversation>/.system_generated/swarm/:
+// coordinator's conversation folder, <app>/brain/<conversation>/.system_generated/swarm/ (the
+// office's own project boards, internal/board, are laid out the same way under "office"):
 //
 //   - board.jsonl: the message board, one post a line: {seq, agent, kind?, request_id, text,
 //     time} with time as "2006-01-02 15:04:05" on the machine's clock, and kind "brief" on the
@@ -192,7 +193,7 @@ func (r *Reader) summary(app, id string) (Swarm, error) {
 	s.Title = cmp.Or(title, s.Goal, "Swarm "+id[:8])
 	s.Agents = len(members)
 	for _, m := range members {
-		if !m.Killed && m.Phase != "KILLED" {
+		if !m.Killed && m.Phase != "KILLED" && m.Phase != "DONE" {
 			s.Running++
 		}
 	}
@@ -276,7 +277,7 @@ func (r *Reader) Read(id string, after int64, limit int) (Board, error) {
 	s.Threads = plan.Threads
 	board := Board{Swarm: s, Posts: []Post{}}
 	byAgent := map[string]int{}
-	err = scan(filepath.Join(dir, "board.jsonl"), func(p Post) bool {
+	err = Scan(filepath.Join(dir, "board.jsonl"), func(p Post) bool {
 		byAgent[p.Agent]++
 		if p.Seq <= after {
 			return true
@@ -294,8 +295,8 @@ func (r *Reader) Read(id string, after int64, limit int) (Board, error) {
 	return board, err
 }
 
-// scan hands each post of a board to f, in order, until f says stop.
-func scan(file string, f func(Post) bool) error {
+// Scan hands each post of a board file to f, in order, until f says stop.
+func Scan(file string, f func(Post) bool) error {
 	fh, err := os.Open(file)
 	if err != nil {
 		return err
@@ -369,7 +370,7 @@ func utf8Start(b byte) bool { return b&0xC0 != 0x80 }
 // lastSeq is the board's last post's seq, 0 for none.
 func lastSeq(file string) int64 {
 	var last int64
-	_ = scan(file, func(p Post) bool {
+	_ = Scan(file, func(p Post) bool {
 		last = max(last, p.Seq)
 		return true
 	})
