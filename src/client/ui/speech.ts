@@ -1,8 +1,6 @@
 // Speech to text with the recognizer the browser comes with (the Web Speech API), for dictating a
-// prompt (see dictate.ts). Chrome, Edge and Safari have one; Firefox doesn't. Nothing is installed
-// and the office never gets the audio: the browser listens and hands back words. Chrome and Edge
-// send what they hear to their maker's speech service, unless the on-device model for your language
-// is already there, and then it's used instead.
+// prompt (see dictate.ts). The office receives text from the browser. Dictation can use the
+// browser's speech service, an installed language pack, or require on-device recognition.
 
 // The parts of the Web Speech API used here (TypeScript's DOM types leave it out).
 interface RecAlternative {
@@ -28,9 +26,14 @@ export interface Recognizer {
   stop(): void;
   abort(): void;
 }
+interface OnDeviceOptions {
+  langs: string[];
+  processLocally: true;
+}
+
 export type RecognizerCtor = (new () => Recognizer) & {
-  /** Whether a language can be recognized, here on the device with `processLocally` (Chrome 139+). */
-  available?(opts: { langs: string[]; processLocally: boolean }): Promise<string>;
+  available?(opts: OnDeviceOptions): Promise<string>;
+  install?(opts: OnDeviceOptions): Promise<boolean>;
 };
 
 /** The browser's recognizer, if it has one (Chrome and Safari still call it by its prefixed name). */
@@ -52,13 +55,31 @@ export function speechLang(): string {
 
 /** Whether the on-device model for a language is installed, once the browser has said (it's asked once). */
 const onDevice = new Map<string, boolean>();
+
+export function onDeviceReady(lang: string): boolean {
+  return onDevice.get(lang) === true;
+}
+
 /** Asks ahead of time, so starting to listen never waits on the answer. */
 export function checkOnDevice(lang = speechLang(), Ctor = recognizer()) {
   if (onDevice.has(lang) || !Ctor?.available) return;
   onDevice.set(lang, false);
   Ctor.available({ langs: [lang], processLocally: true })
-    .then((s) => onDevice.set(lang, s === 'available'))
+    .then((s) => {
+      if (s === 'available') onDevice.set(lang, true);
+    })
     .catch(() => undefined);
+}
+
+export async function prepareOnDevice(lang: string, Ctor = recognizer()): Promise<boolean> {
+  if (onDeviceReady(lang)) return true;
+  if (!Ctor?.available) return false;
+  const options: OnDeviceOptions = { langs: [lang], processLocally: true };
+  const status = await Ctor.available(options);
+  const ready = status === 'available' ||
+    ((status === 'downloadable' || status === 'downloading') && await Ctor.install?.(options) === true);
+  if (ready) onDevice.set(lang, true);
+  return ready;
 }
 
 /** What was said, as plain text on one line: nothing a terminal would take for a key. */
@@ -150,7 +171,7 @@ const TOO_SOON_MS = 1000;
  * Listens until told to stop, handing over each phrase as the recognizer settles on it. `end` is
  * called once, whoever ends it.
  */
-export function listen(on: ListenHandlers, opts: { Ctor?: RecognizerCtor; lang?: string; now?: () => number; phone?: boolean } = {}): Listening {
+export function listen(on: ListenHandlers, opts: { Ctor?: RecognizerCtor; lang?: string; local?: boolean; now?: () => number; phone?: boolean } = {}): Listening {
   const Ctor = opts.Ctor ?? recognizer();
   const lang = opts.lang ?? speechLang();
   const now = opts.now ?? Date.now;
@@ -165,7 +186,7 @@ export function listen(on: ListenHandlers, opts: { Ctor?: RecognizerCtor; lang?:
   const phone = opts.phone ?? (typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent));
   rec.continuous = !phone;
   rec.interimResults = !phone;
-  if (onDevice.get(lang)) rec.processLocally = true;
+  if (opts.local || onDeviceReady(lang)) rec.processLocally = true;
 
   let transcript = new Transcript();
   let over = false;

@@ -5,7 +5,7 @@
 
 import './dictate.css';
 import { h, onModalChange, toast } from './dom';
-import { checkOnDevice, listen, PushToTalk, speechSupport, spliceSpoken, type Listening } from './speech';
+import { checkOnDevice, listen, onDeviceReady, prepareOnDevice, PushToTalk, speechLang, speechSupport, spliceSpoken, type Listening } from './speech';
 
 export interface DictateTarget {
   /** Puts a phrase where the cursor is. */
@@ -26,6 +26,58 @@ export interface Dictation {
 }
 
 const TITLE = 'Dictate: hold to talk (or hold Ctrl+Space) and let go, and what you said is typed in. A quick click leaves it listening until you click again';
+
+const LANGUAGE_KEY = 'agent-office.dictation-language';
+const THAI = 'th-TH';
+const THAI_OFFLINE = 'thai-offline';
+type Language = '' | typeof THAI | typeof THAI_OFFLINE;
+
+let selectedLanguage: Language = '';
+try {
+  const saved = localStorage.getItem(LANGUAGE_KEY);
+  if (saved === THAI || saved === THAI_OFFLINE) selectedLanguage = saved;
+} catch {
+  // The choice still works for this page when storage is unavailable.
+}
+
+let thaiOfflinePreparing = false;
+
+function languagePicker(): HTMLSelectElement {
+  const select = h(
+    'select.dictate-language',
+    { title: 'Dictation language', 'aria-label': 'Dictation language' },
+    h('option', { value: '' }, 'Auto'),
+    h('option', { value: THAI, lang: 'th' }, 'ไทย'),
+    h('option', { value: THAI_OFFLINE, lang: 'th' }, 'ไทย Offline'),
+  );
+  select.value = selectedLanguage;
+  select.addEventListener('change', () => {
+    active?.abort();
+    selectedLanguage = select.value as Language;
+    try {
+      localStorage.setItem(LANGUAGE_KEY, selectedLanguage);
+    } catch {
+      // The page can still use the selection.
+    }
+    for (const picker of document.querySelectorAll<HTMLSelectElement>('.dictate-language')) picker.value = selectedLanguage;
+    checkOnDevice(selectedLanguage ? THAI : speechLang());
+  });
+  return select;
+}
+
+async function prepareThaiOffline() {
+  if (thaiOfflinePreparing) return;
+  thaiOfflinePreparing = true;
+  toast('Checking the offline Thai speech pack. Chrome may download it on first use.');
+  try {
+    if (await prepareOnDevice(THAI)) toast('Offline Thai dictation is ready. Press the microphone again to speak.');
+    else toast('Offline Thai dictation is unavailable in this browser. Try Chrome or select ไทย to use the browser’s speech service.', 'warn');
+  } catch {
+    toast('Chrome couldn’t prepare the offline Thai speech pack. Check your connection and try again.', 'warn');
+  } finally {
+    thaiOfflinePreparing = false;
+  }
+}
 
 /** The one that's listening now: there's one microphone, so a second 🎤 cuts off the first. */
 let active: { button: HTMLElement; abort(): void } | null = null;
@@ -49,7 +101,7 @@ function tail(text: string, max = 90): string {
 export function dictation(target: DictateTarget, opts: { label?: string } = {}): Dictation {
   const live = h('div.dictate-live.hidden', { role: 'status' });
   if (speechSupport() === 'none') return { button: null, live, key: () => false, drop() {} };
-  checkOnDevice();
+  checkOnDevice(selectedLanguage ? THAI : speechLang());
 
   const button = h('button.btn.dictate-mic', { type: 'button', title: TITLE, 'aria-label': 'Dictate', 'aria-pressed': 'false' }, opts.label ? `🎤 ${opts.label}` : '🎤');
   let listening: Listening | null = null;
@@ -67,7 +119,13 @@ export function dictation(target: DictateTarget, opts: { label?: string } = {}):
       toast('Dictation needs HTTPS (or localhost), like voice. Ask whoever runs the office to enable TLS.', 'warn');
       return;
     }
+    const local = selectedLanguage === THAI_OFFLINE;
+    if (local && !onDeviceReady(THAI)) {
+      void prepareThaiOffline();
+      return;
+    }
     active?.abort();
+    const lang = selectedLanguage ? THAI : speechLang();
     let over = false;
     const mine = listen({
       interim: (text) => paint(text),
@@ -82,7 +140,7 @@ export function dictation(target: DictateTarget, opts: { label?: string } = {}):
         paint();
         if (problem) toast(problem, 'warn');
       },
-    });
+    }, { lang, local });
     // It couldn't even start.
     if (over) return;
     listening = mine;
@@ -169,5 +227,6 @@ export function dictateField(field: HTMLTextAreaElement | HTMLInputElement): HTM
   });
   if (!d.button) return field;
   field.addEventListener('keydown', (e) => void d.key(e as KeyboardEvent));
-  return h('div.dictate-field', { class: field instanceof HTMLInputElement ? 'line' : '' }, field, d.button, d.live);
+  const controls = h('div.dictate-controls', {}, languagePicker(), d.button);
+  return h('div.dictate-field', { class: field instanceof HTMLInputElement ? 'line' : '' }, field, controls, d.live);
 }

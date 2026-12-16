@@ -119,6 +119,8 @@ Every option is in [docs/configuration.md](docs/configuration.md). Choosing prov
 | Tab | The ☰ menu |
 | Esc | Close any window. Closing a terminal only hides it; the worker keeps running |
 
+Choose **ไทย** or **ไทย Offline** next to the microphone to dictate in Thai. See [Dictation](docs/features.md) for details.
+
 The full list is in [docs/controls.md](docs/controls.md).
 
 ## Sharing it with a team
