@@ -19,6 +19,8 @@ type Floor struct {
 	// Exe is the office's own binary: the hooks run `<Exe> hook <provider> <event>`, which takes the
 	// place of the Node office's .cjs helpers (see hook.go).
 	Exe string
+	// DshProfile is the DSH profile a DeepSeek Harness worker boots (--dsh-profile).
+	DshProfile string
 }
 
 // Launch is one run of a worker, for its adapter to turn into a command line.
@@ -84,6 +86,8 @@ type Adapter struct {
 	NamesTasks bool
 	// SignIn is the sign-in a worker hired by an account needs on that account.
 	SignIn string
+	// PersistUsage: the usage it reports is saved with its worker, since nothing else keeps it.
+	PersistUsage bool
 }
 
 var registry = map[string]*Adapter{}

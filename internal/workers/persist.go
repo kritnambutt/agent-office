@@ -231,6 +231,16 @@ func (m *Manager) restore() {
 				w.extra[k] = v
 			}
 		}
+		// Usage nothing else keeps comes back with it (providers.Adapter.PersistUsage).
+		if a := adapter(&w.info); a != nil && a.PersistUsage {
+			if raw, ok := w.extra["usage"]; ok {
+				if u := reportedUsage(raw); u != nil {
+					w.info.Usage = u
+				} else {
+					delete(w.extra, "usage")
+				}
+			}
+		}
 		var p struct {
 			ID           *string  `json:"id"`
 			Status       string   `json:"status"`

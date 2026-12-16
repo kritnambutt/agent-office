@@ -1,0 +1,2804 @@
+{
+ "renders": {
+  "prose": {
+   "steps": [
+    {
+     "u": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+       "type": "text",
+       "text": "Hello "
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+       "type": "text",
+       "text": "world.\nSecond line"
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+       "type": "text",
+       "text": " ends here.\n"
+      }
+     }
+    },
+    {
+     "end": "Worked"
+    }
+   ],
+   "out": [
+    {
+     "text": "",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "Hello world.\u001b[0m\r\n",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "Second line ends here.\u001b[0m\r\n",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "\u001b[38;2;173;178;184m  Worked\u001b[0m\r\n"
+    }
+   ]
+  },
+  "markdown": {
+   "steps": [
+    {
+     "u": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+       "type": "text",
+       "text": "# Title\n## Sub *heading*\n---\n- item **one**\n  * nested `code`\n+ plus [link](https://example.com/a)\n> quoted _it_\nplain *it* and _under_ and **bold** `x` [l](u)\n"
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+       "type": "text",
+       "text": "* * *\n   ___\n    ---\n-- -\n#nospace\n####### seven\n"
+      }
+     }
+    },
+    {
+     "end": "Worked"
+    }
+   ],
+   "out": [
+    {
+     "text": "\u001b[1m\u001b[4mTitle\u001b[0m\u001b[38;2;249;250;251m\u001b[0m\r\n\u001b[1m\u001b[4mSub *heading*\u001b[0m\u001b[38;2;249;250;251m\u001b[0m\r\n\u001b[38;2;129;133;140m────────────────────────\u001b[0m\u001b[38;2;249;250;251m\u001b[0m\r\n\u001b[38;2;129;133;140m•\u001b[0m\u001b[38;2;249;250;251m item \u001b[1mone\u001b[0m\u001b[38;2;249;250;251m\u001b[0m\r\n  \u001b[38;2;129;133;140m•\u001b[0m\u001b[38;2;249;250;251m nested \u001b[48;2;41;41;41m\u001b[38;2;225;229;238mcode\u001b[0m\u001b[38;2;249;250;251m\u001b[0m\r\n\u001b[38;2;129;133;140m•\u001b[0m\u001b[38;2;249;250;251m plus \u001b[4mlink\u001b[0m\u001b[38;2;249;250;251m \u001b[38;2;173;178;184mhttps://example.com/a\u001b[0m\u001b[38;2;249;250;251m\u001b[0m\r\n\u001b[38;2;173;178;184m│ quoted \u001b[3mit\u001b[0m\u001b[38;2;173;178;184m\u001b[0m\u001b[0m\r\nplain \u001b[3mit\u001b[0m\u001b[38;2;249;250;251m and \u001b[3munder\u001b[0m\u001b[38;2;249;250;251m and \u001b[1mbold\u001b[0m\u001b[38;2;249;250;251m \u001b[48;2;41;41;41m\u001b[38;2;225;229;238mx\u001b[0m\u001b[38;2;249;250;251m \u001b[4ml\u001b[0m\u001b[38;2;249;250;251m \u001b[38;2;173;178;184mu\u001b[0m\u001b[38;2;249;250;251m\u001b[0m\r\n",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "\u001b[38;2;129;133;140m────────────────────────\u001b[0m\u001b[38;2;249;250;251m\u001b[0m\r\n\u001b[38;2;129;133;140m────────────────────────\u001b[0m\u001b[38;2;249;250;251m\u001b[0m\r\n    ---\u001b[0m\r\n\u001b[38;2;129;133;140m────────────────────────\u001b[0m\u001b[38;2;249;250;251m\u001b[0m\r\n#nospace\u001b[0m\r\n####### seven\u001b[0m\r\n",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "\u001b[38;2;173;178;184m  Worked\u001b[0m\r\n"
+    }
+   ]
+  },
+  "fence": {
+   "steps": [
+    {
+     "u": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+       "type": "text",
+       "text": "Look:\n```ts\nconst a = 1;\t// tab\n"
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+       "type": "text",
+       "text": "```\nafter\n```\nunclosed"
+      }
+     }
+    },
+    {
+     "end": "Worked"
+    }
+   ],
+   "out": [
+    {
+     "text": "Look:\u001b[0m\r\n  \u001b[38;2;129;133;140m┌─ \u001b[38;2;225;229;238m\u001b[48;2;27;27;28mts\u001b[0m\r\n  \u001b[48;2;27;27;28m\u001b[38;2;225;229;238mconst a = 1;  // tab\u001b[0m\r\n",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "  \u001b[38;2;129;133;140m└─\u001b[0m\r\nafter\u001b[0m\r\n  \u001b[38;2;129;133;140m┌─\u001b[0m\r\n",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "  \u001b[48;2;27;27;28m\u001b[38;2;225;229;238munclosed\u001b[0m\r\n  \u001b[38;2;129;133;140m└─\u001b[0m\r\n\u001b[38;2;173;178;184m  Worked\u001b[0m\r\n"
+    }
+   ]
+  },
+  "fence across a tool": {
+   "steps": [
+    {
+     "u": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+       "type": "text",
+       "text": "```\ncode"
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "tool_call",
+      "toolCallId": "a",
+      "name": "read",
+      "rawInput": {
+       "path": "x.ts"
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+       "type": "text",
+       "text": "more\n"
+      }
+     }
+    },
+    {
+     "end": "Stopped"
+    }
+   ],
+   "out": [
+    {
+     "text": "  \u001b[38;2;129;133;140m┌─\u001b[0m\r\n",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "  \u001b[38;2;129;133;140m└─\u001b[0m\r\ncode\u001b[0m\r\n  \u001b[38;2;129;133;140m▤\u001b[0m \u001b[38;2;207;211;214mRead\u001b[0m \u001b[38;2;129;133;140m·\u001b[0m \u001b[38;2;173;178;184mx.ts\u001b[0m\r\n",
+     "action": "read",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "more\u001b[0m\r\n",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "\u001b[38;2;245;158;11m  Stopped · 1 tool call\u001b[0m\r\n"
+    }
+   ]
+  },
+  "thinking": {
+   "steps": [
+    {
+     "u": {
+      "sessionUpdate": "agent_thought_chunk",
+      "content": {
+       "type": "text",
+       "text": "weighing"
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "agent_thought_chunk",
+      "content": {
+       "type": "text",
+       "text": " it up\nsecond thought"
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+       "type": "text",
+       "text": "answer"
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "agent_thought_chunk",
+      "content": {
+       "type": "text",
+       "text": "again"
+      }
+     }
+    },
+    {
+     "end": "Worked"
+    }
+   ],
+   "out": [
+    {
+     "text": "\u001b[38;2;207;211;214m  ✻ Think\u001b[0m\r\n",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "\u001b[38;2;173;178;184m  │ weighing it up\u001b[0m\r\n",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "\u001b[38;2;173;178;184m  │ second thought\u001b[0m\r\n\r\n",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "answer\u001b[0m\r\n\u001b[38;2;207;211;214m  ✻ Think\u001b[0m\r\n",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "\u001b[38;2;173;178;184m  │ again\u001b[0m\r\n\u001b[38;2;173;178;184m  Worked\u001b[0m\r\n"
+    }
+   ]
+  },
+  "tools": {
+   "steps": [
+    {
+     "u": {
+      "sessionUpdate": "tool_call",
+      "toolCallId": "t1",
+      "title": "Run tests",
+      "kind": "execute",
+      "status": "pending",
+      "rawInput": {
+       "command": "npm test"
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "tool_call",
+      "toolCallId": "t2",
+      "name": "bash",
+      "rawInput": {
+       "description": "List files",
+       "command": "ls -la"
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "tool_call",
+      "toolCallId": "t3",
+      "name": "web_search",
+      "rawInput": {
+       "query": "go regexp"
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "tool_call",
+      "toolCallId": "t4",
+      "name": "mystery_tool",
+      "kind": "other",
+      "rawInput": {
+       "z": 3,
+       "b": "short string",
+       "a": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "tool_call",
+      "toolCallId": "t5",
+      "kind": "search",
+      "title": "Search the web",
+      "rawInput": {
+       "2": "two",
+       "10": "ten",
+       "q": "q"
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "tool_call",
+      "toolCallId": "t6"
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "tool_call",
+      "toolCallId": "t7",
+      "name": "Edit",
+      "rawInput": {
+       "file_path": "/a/b.go",
+       "old": "x"
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "tool_call",
+      "toolCallId": "t8",
+      "name": "run_code",
+      "rawInput": {
+       "code": "print(1)"
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "tool_call",
+      "toolCallId": "t9",
+      "kind": "fetch",
+      "rawInput": {
+       "url": "https://x.dev"
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "tool_call",
+      "toolCallId": "t10",
+      "name": "grep",
+      "kind": "search",
+      "rawInput": {
+       "pattern": "TODO",
+       "path": "src"
+      }
+     }
+    },
+    {
+     "detail": "t1"
+    },
+    {
+     "detail": "t2"
+    },
+    {
+     "detail": "nope"
+    },
+    {
+     "u": {
+      "sessionUpdate": "tool_call_update",
+      "toolCallId": "t1",
+      "status": "completed",
+      "kind": "execute",
+      "rawInput": {
+       "command": "go test ./..."
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "tool_call_update",
+      "toolCallId": "t2",
+      "status": "completed"
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "tool_call_update",
+      "toolCallId": "t3",
+      "status": "failed",
+      "rawOutput": {
+       "message": "rate\nlimited"
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "tool_call_update",
+      "toolCallId": "t4",
+      "status": "failed",
+      "rawOutput": "plain failure",
+      "content": [
+       {
+        "type": "content",
+        "content": {
+         "type": "text",
+         "text": "line 0  \nline 1  \nline 2  \nline 3  \nline 4  \nline 5  \nline 6  \nline 7  \nline 8  \nline 9  \nline 10  \nline 11  \n\n  \n"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "tool_call_update",
+      "toolCallId": "unknown",
+      "status": "failed",
+      "content": [
+       {
+        "text": "boom"
+       },
+       {
+        "nope": 1
+       },
+       {
+        "content": {
+         "text": "nested"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "tool_call_update",
+      "toolCallId": "t7",
+      "status": "failed"
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "tool_call_update",
+      "toolCallId": "t8",
+      "status": "in_progress",
+      "title": "Read",
+      "kind": "read"
+     }
+    },
+    {
+     "end": "Worked"
+    },
+    {
+     "u": {
+      "sessionUpdate": "tool_call",
+      "toolCallId": "only"
+     }
+    },
+    {
+     "end": "Failed"
+    }
+   ],
+   "out": [
+    {
+     "text": "  \u001b[38;2;129;133;140m❯\u001b[0m \u001b[38;2;207;211;214mBash\u001b[0m \u001b[38;2;129;133;140m·\u001b[0m \u001b[38;2;173;178;184mnpm test\u001b[0m\r\n",
+     "action": "test",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "  \u001b[38;2;129;133;140m❯\u001b[0m \u001b[38;2;207;211;214mBash\u001b[0m \u001b[38;2;129;133;140m·\u001b[0m \u001b[38;2;173;178;184mList files\u001b[0m\r\n",
+     "action": "read",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "  \u001b[38;2;129;133;140m⌕\u001b[0m \u001b[38;2;207;211;214mSearch\u001b[0m \u001b[38;2;129;133;140m·\u001b[0m \u001b[38;2;173;178;184mgo regexp\u001b[0m\r\n",
+     "action": "web",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "  \u001b[38;2;129;133;140m✦\u001b[0m \u001b[38;2;207;211;214mTool call\u001b[0m \u001b[38;2;129;133;140m·\u001b[0m \u001b[38;2;173;178;184mshort string\u001b[0m\r\n",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "  \u001b[38;2;129;133;140m⌕\u001b[0m \u001b[38;2;207;211;214mSearch\u001b[0m \u001b[38;2;129;133;140m·\u001b[0m \u001b[38;2;173;178;184mtwo\u001b[0m\r\n",
+     "action": "web",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "  \u001b[38;2;129;133;140m✦\u001b[0m \u001b[38;2;207;211;214mTool call\u001b[0m\r\n",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "  \u001b[38;2;129;133;140m✎\u001b[0m \u001b[38;2;207;211;214mEdit\u001b[0m \u001b[38;2;129;133;140m·\u001b[0m \u001b[38;2;173;178;184m/a/b.go\u001b[0m\r\n",
+     "action": "edit",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "  \u001b[38;2;129;133;140m{ }\u001b[0m \u001b[38;2;207;211;214mCode\u001b[0m \u001b[38;2;129;133;140m·\u001b[0m \u001b[38;2;173;178;184mprint(1)\u001b[0m\r\n",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "  \u001b[38;2;129;133;140m⇅\u001b[0m \u001b[38;2;207;211;214mFetch\u001b[0m \u001b[38;2;129;133;140m·\u001b[0m \u001b[38;2;173;178;184mhttps://x.dev\u001b[0m\r\n",
+     "action": "web",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "  \u001b[38;2;129;133;140m⌕\u001b[0m \u001b[38;2;207;211;214mGrep\u001b[0m \u001b[38;2;129;133;140m·\u001b[0m \u001b[38;2;173;178;184mTODO\u001b[0m\r\n",
+     "action": "read",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "npm test"
+    },
+    {
+     "text": "ls -la"
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "",
+     "action": "test",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "  \u001b[38;2;129;133;140m└\u001b[0m \u001b[38;2;242;90;90mSearch failed\u001b[0m \u001b[38;2;129;133;140m·\u001b[0m \u001b[38;2;173;178;184mrate limited\u001b[0m\r\n",
+     "action": "failing",
+     "failed": true,
+     "usage": null
+    },
+    {
+     "text": "  \u001b[38;2;129;133;140m└\u001b[0m \u001b[38;2;242;90;90mTool call failed\u001b[0m \u001b[38;2;129;133;140m·\u001b[0m \u001b[38;2;173;178;184mplain failure\u001b[0m\r\n      \u001b[38;2;129;133;140m… 4 more lines\u001b[0m\r\n      \u001b[38;2;173;178;184mline 4\u001b[0m\r\n      \u001b[38;2;173;178;184mline 5\u001b[0m\r\n      \u001b[38;2;173;178;184mline 6\u001b[0m\r\n      \u001b[38;2;173;178;184mline 7\u001b[0m\r\n      \u001b[38;2;173;178;184mline 8\u001b[0m\r\n      \u001b[38;2;173;178;184mline 9\u001b[0m\r\n      \u001b[38;2;173;178;184mline 10\u001b[0m\r\n      \u001b[38;2;173;178;184mline 11\u001b[0m\r\n",
+     "action": "failing",
+     "failed": true,
+     "usage": null
+    },
+    {
+     "text": "  \u001b[38;2;129;133;140m└\u001b[0m \u001b[38;2;242;90;90mTool call failed\u001b[0m \u001b[38;2;129;133;140m·\u001b[0m \u001b[38;2;173;178;184mboom nested\u001b[0m\r\n      \u001b[38;2;173;178;184mboom\u001b[0m\r\n      \u001b[38;2;173;178;184mnested\u001b[0m\r\n",
+     "action": "failing",
+     "failed": true,
+     "usage": null
+    },
+    {
+     "text": "  \u001b[38;2;129;133;140m└\u001b[0m \u001b[38;2;242;90;90mEdit failed\u001b[0m\r\n",
+     "action": "failing",
+     "failed": true,
+     "usage": null
+    },
+    {
+     "text": "",
+     "action": "read",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "\u001b[38;2;173;178;184m  Worked · 10 tool calls\u001b[0m\r\n"
+    },
+    {
+     "text": "  \u001b[38;2;129;133;140m✦\u001b[0m \u001b[38;2;207;211;214mTool call\u001b[0m\r\n",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "\u001b[38;2;242;90;90m  Failed · 1 tool call\u001b[0m\r\n"
+    }
+   ]
+  },
+  "usage and config": {
+   "steps": [
+    {
+     "u": {
+      "sessionUpdate": "usage_update",
+      "used": 1234.5,
+      "size": 200000,
+      "cost": {
+       "amount": 0.02,
+       "currency": "USD"
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "usage_update",
+      "used": -3,
+      "size": 10.4
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "usage_update",
+      "used": "x",
+      "size": 1
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "usage_update",
+      "used": 5,
+      "size": 9,
+      "cost": {
+       "amount": -1
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+       "type": "text",
+       "text": "pending text"
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "config_option_update",
+      "configOptions": [
+       {
+        "id": "model",
+        "currentValue": "[\"p\",\"m\"]"
+       },
+       {
+        "id": "fast",
+        "currentValue": true
+       },
+       {
+        "id": "off",
+        "currentValue": false
+       },
+       {
+        "id": "",
+        "currentValue": "x"
+       },
+       "junk",
+       {
+        "id": "long",
+        "currentValue": "v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v "
+       }
+      ]
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "plan",
+      "entries": []
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "available_commands_update"
+     }
+    },
+    {
+     "u": "not an object"
+    },
+    {
+     "u": null
+    },
+    {
+     "u": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+       "type": "text",
+       "text": ""
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+       "text": 7
+      }
+     }
+    },
+    {
+     "end": "Worked"
+    }
+   ],
+   "out": [
+    {
+     "text": "",
+     "action": "",
+     "failed": false,
+     "usage": {
+      "input": 1235,
+      "output": 0,
+      "reasoning": 0,
+      "cacheWrite": 0,
+      "cacheRead": 0,
+      "cost": 0.02,
+      "costKnown": true,
+      "calls": 0,
+      "callsKnown": false,
+      "totalTokens": 1235,
+      "contextSize": 200000
+     }
+    },
+    {
+     "text": "",
+     "action": "",
+     "failed": false,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "reasoning": 0,
+      "cacheWrite": 0,
+      "cacheRead": 0,
+      "cost": 0,
+      "costKnown": false,
+      "calls": 0,
+      "callsKnown": false,
+      "totalTokens": 0,
+      "contextSize": 10
+     }
+    },
+    {
+     "text": "",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "",
+     "action": "",
+     "failed": false,
+     "usage": {
+      "input": 5,
+      "output": 0,
+      "reasoning": 0,
+      "cacheWrite": 0,
+      "cacheRead": 0,
+      "cost": 0,
+      "costKnown": true,
+      "calls": 0,
+      "callsKnown": false,
+      "totalTokens": 5,
+      "contextSize": 9
+     }
+    },
+    {
+     "text": "",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "pending text\u001b[0m\r\n  \u001b[38;2;173;178;184mmodel \u001b[38;2;129;133;140m→\u001b[0m \u001b[38;2;173;178;184m[\"p\",\"m\"]\u001b[0m\r\n  \u001b[38;2;173;178;184mfast \u001b[38;2;129;133;140m→\u001b[0m \u001b[38;2;173;178;184mtrue\u001b[0m\r\n  \u001b[38;2;173;178;184moff \u001b[38;2;129;133;140m→\u001b[0m \u001b[38;2;173;178;184mfalse\u001b[0m\r\n  \u001b[38;2;173;178;184mlong \u001b[38;2;129;133;140m→\u001b[0m \u001b[38;2;173;178;184mv v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v v …\u001b[0m\r\n",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "\u001b[38;2;173;178;184m  Worked\u001b[0m\r\n"
+    }
+   ]
+  },
+  "hostile text": {
+   "steps": [
+    {
+     "u": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+       "type": "text",
+       "text": "clear \u001b[2J\u001b]0;title\u001b\\ bell\u0007 c12J bidi‮evil⁦ ok \u001bc \u001b(B\n"
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+       "type": "text",
+       "text": "split \u001b"
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+       "type": "text",
+       "text": "[31mred\r\nnext\rline\n"
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+       "type": "text",
+       "text": "[[]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([](x\n"
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+       "type": "text",
+       "text": "**unclosed and `tick\n_a_b_ *c*d* (x) _y_\n"
+      }
+     }
+    },
+    {
+     "end": "Worked"
+    }
+   ],
+   "out": [
+    {
+     "text": "clear  bell c12J bidievil ok c (B\u001b[0m\r\n",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "split [31mred\u001b[0m\r\nnext\u001b[0m\r\nline\u001b[0m\r\n",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "[[]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([]([](x\u001b[0m\r\n",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "**unclosed and `tick\u001b[0m\r\n\u001b[3ma\u001b[0m\u001b[38;2;249;250;251mb_ \u001b[3mc\u001b[0m\u001b[38;2;249;250;251md* (x) \u001b[3my\u001b[0m\u001b[38;2;249;250;251m\u001b[0m\r\n",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "\u001b[38;2;173;178;184m  Worked\u001b[0m\r\n"
+    }
+   ]
+  },
+  "long and wide": {
+   "steps": [
+    {
+     "u": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+       "type": "text",
+       "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+       "type": "text",
+       "text": "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂"
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+       "type": "text",
+       "text": "é\tok   \n"
+      }
+     }
+    },
+    {
+     "u": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+       "type": "text",
+       "text": "[label](uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu) [ok](https://a.b/c)\n"
+      }
+     }
+    },
+    {
+     "end": "Worked"
+    }
+   ],
+   "out": [
+    {
+     "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\u001b[0m\r\n",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂\u001b[0m\r\n",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "é  ok\u001b[0m\r\n",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "[label](uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu) \u001b[4mok\u001b[0m\u001b[38;2;249;250;251m \u001b[38;2;173;178;184mhttps://a.b/c\u001b[0m\u001b[38;2;249;250;251m\u001b[0m\r\n",
+     "action": "",
+     "failed": false,
+     "usage": null
+    },
+    {
+     "text": "\u001b[38;2;173;178;184m  Worked\u001b[0m\r\n"
+    }
+   ]
+  }
+ },
+ "permissions": [
+  {
+   "params": {
+    "toolCall": {
+     "toolCallId": "t1",
+     "title": "Run tests",
+     "kind": "execute",
+     "rawInput": {
+      "command": "npm test -- --watch=false"
+     }
+    },
+    "options": [
+     {
+      "optionId": "allow-once",
+      "name": "Allow once",
+      "kind": "allow_once"
+     },
+     {
+      "optionId": "allow-always",
+      "name": "Always allow",
+      "kind": "allow_always"
+     },
+     {
+      "optionId": "reject-once",
+      "name": "Reject",
+      "kind": "reject_once"
+     }
+    ]
+   },
+   "remembered": "",
+   "options": [
+    {
+     "optionId": "allow-once",
+     "name": "Allow once",
+     "kind": "allow_once",
+     "once": true
+    },
+    {
+     "optionId": "allow-always",
+     "name": "Always allow",
+     "kind": "allow_always",
+     "once": false
+    },
+    {
+     "optionId": "reject-once",
+     "name": "Reject",
+     "kind": "reject_once",
+     "once": true
+    }
+   ],
+   "text": "\r\n\u001b[38;2;245;158;11m\u001b[1m  ▲ Waiting for approval\u001b[0m \u001b[38;2;207;211;214mTool Run tests requests privileged execution\u001b[0m\r\n    \u001b[38;2;225;229;238mnpm test -- --watch=false\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m1\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mAllow once  \u001b[0m  \u001b[38;2;129;133;140mallow_once\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m2\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mAlways allow\u001b[0m  \u001b[38;2;129;133;140mallow_always\u001b[0m\r\n  \u001b[38;2;242;90;90m\u001b[1m3\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mReject      \u001b[0m  \u001b[38;2;129;133;140mreject_once\u001b[0m\r\n  \u001b[38;2;173;178;184mEnter allows once, Esc rejects, or type a number for another choice.\u001b[0m\r\n",
+   "choices": [
+    "allow-once",
+    "allow-always",
+    "reject-once",
+    "",
+    "",
+    "allow-once",
+    "allow-once",
+    "allow-once",
+    "reject-once",
+    "allow-always",
+    "",
+    "",
+    "",
+    "allow-always"
+   ]
+  },
+  {
+   "params": {
+    "toolCall": {
+     "toolCallId": "t1",
+     "title": "Run tests"
+    },
+    "options": [
+     {
+      "optionId": "allow-always",
+      "name": "Always",
+      "kind": "allow_always"
+     },
+     {
+      "optionId": "reject-once",
+      "name": "Reject",
+      "kind": "reject_once"
+     }
+    ]
+   },
+   "remembered": "rm -rf build",
+   "options": [
+    {
+     "optionId": "allow-always",
+     "name": "Always",
+     "kind": "allow_always",
+     "once": false
+    },
+    {
+     "optionId": "reject-once",
+     "name": "Reject",
+     "kind": "reject_once",
+     "once": true
+    }
+   ],
+   "text": "\r\n\u001b[38;2;245;158;11m\u001b[1m  ▲ Waiting for approval\u001b[0m \u001b[38;2;207;211;214mTool Run tests requests privileged execution\u001b[0m\r\n    \u001b[38;2;225;229;238mrm -rf build\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m1\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mAlways\u001b[0m  \u001b[38;2;129;133;140mallow_always\u001b[0m\r\n  \u001b[38;2;242;90;90m\u001b[1m2\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mReject\u001b[0m  \u001b[38;2;129;133;140mreject_once\u001b[0m\r\n  \u001b[38;2;173;178;184mType a number to choose, or Esc to reject.\u001b[0m\r\n",
+   "choices": [
+    "allow-always",
+    "reject-once",
+    "",
+    "",
+    "",
+    "allow-always",
+    "",
+    "",
+    "reject-once",
+    "reject-once",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "params": {
+    "toolCall": {
+     "name": "edit",
+     "rawInput": {
+      "description": "tidy",
+      "path": "/x"
+     }
+    },
+    "options": [
+     {
+      "optionId": "ok"
+     },
+     {
+      "name": "no id"
+     },
+     "junk",
+     {
+      "optionId": "deny",
+      "name": "\u001b[31mDeny‮",
+      "kind": "deny"
+     }
+    ]
+   },
+   "remembered": "",
+   "options": [
+    {
+     "optionId": "ok",
+     "name": "ok",
+     "kind": "other",
+     "once": false
+    },
+    {
+     "optionId": "deny",
+     "name": "\u001b[31mDeny‮",
+     "kind": "deny",
+     "once": false
+    }
+   ],
+   "text": "\r\n\u001b[38;2;245;158;11m\u001b[1m  ▲ Waiting for approval\u001b[0m \u001b[38;2;207;211;214mTool edit requests privileged execution\u001b[0m\r\n    \u001b[38;2;225;229;238m/x\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m1\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mok        \u001b[0m  \u001b[38;2;129;133;140mother\u001b[0m\r\n  \u001b[38;2;242;90;90m\u001b[1m2\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mDeny\u001b[0m  \u001b[38;2;129;133;140mdeny\u001b[0m\r\n  \u001b[38;2;173;178;184mType a number to choose, or Esc to reject.\u001b[0m\r\n",
+   "choices": [
+    "ok",
+    "deny",
+    "",
+    "",
+    "",
+    "ok",
+    "",
+    "",
+    "",
+    "deny",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "params": {
+    "options": [
+     {
+      "optionId": "o0",
+      "name": "Option   0\n",
+      "kind": "other"
+     },
+     {
+      "optionId": "o1",
+      "name": "Option   1\n",
+      "kind": "allow_once"
+     },
+     {
+      "optionId": "o2",
+      "name": "Option   2\n",
+      "kind": "other"
+     },
+     {
+      "optionId": "o3",
+      "name": "Option   3\n",
+      "kind": "allow_once"
+     },
+     {
+      "optionId": "o4",
+      "name": "Option   4\n",
+      "kind": "other"
+     },
+     {
+      "optionId": "o5",
+      "name": "Option   5\n",
+      "kind": "allow_once"
+     },
+     {
+      "optionId": "o6",
+      "name": "Option   6\n",
+      "kind": "other"
+     },
+     {
+      "optionId": "o7",
+      "name": "Option   7\n",
+      "kind": "allow_once"
+     },
+     {
+      "optionId": "o8",
+      "name": "Option   8\n",
+      "kind": "other"
+     },
+     {
+      "optionId": "o9",
+      "name": "Option   9\n",
+      "kind": "allow_once"
+     },
+     {
+      "optionId": "o10",
+      "name": "Option   10\n",
+      "kind": "other"
+     },
+     {
+      "optionId": "o11",
+      "name": "Option   11\n",
+      "kind": "allow_once"
+     },
+     {
+      "optionId": "o12",
+      "name": "Option   12\n",
+      "kind": "other"
+     },
+     {
+      "optionId": "o13",
+      "name": "Option   13\n",
+      "kind": "allow_once"
+     },
+     {
+      "optionId": "o14",
+      "name": "Option   14\n",
+      "kind": "other"
+     },
+     {
+      "optionId": "o15",
+      "name": "Option   15\n",
+      "kind": "allow_once"
+     },
+     {
+      "optionId": "o16",
+      "name": "Option   16\n",
+      "kind": "other"
+     },
+     {
+      "optionId": "o17",
+      "name": "Option   17\n",
+      "kind": "allow_once"
+     },
+     {
+      "optionId": "o18",
+      "name": "Option   18\n",
+      "kind": "other"
+     },
+     {
+      "optionId": "o19",
+      "name": "Option   19\n",
+      "kind": "allow_once"
+     },
+     {
+      "optionId": "o20",
+      "name": "Option   20\n",
+      "kind": "other"
+     },
+     {
+      "optionId": "o21",
+      "name": "Option   21\n",
+      "kind": "allow_once"
+     },
+     {
+      "optionId": "o22",
+      "name": "Option   22\n",
+      "kind": "other"
+     },
+     {
+      "optionId": "o23",
+      "name": "Option   23\n",
+      "kind": "allow_once"
+     },
+     {
+      "optionId": "o24",
+      "name": "Option   24\n",
+      "kind": "other"
+     }
+    ]
+   },
+   "remembered": "",
+   "options": [
+    {
+     "optionId": "o0",
+     "name": "Option 0",
+     "kind": "other",
+     "once": false
+    },
+    {
+     "optionId": "o1",
+     "name": "Option 1",
+     "kind": "allow_once",
+     "once": true
+    },
+    {
+     "optionId": "o2",
+     "name": "Option 2",
+     "kind": "other",
+     "once": false
+    },
+    {
+     "optionId": "o3",
+     "name": "Option 3",
+     "kind": "allow_once",
+     "once": true
+    },
+    {
+     "optionId": "o4",
+     "name": "Option 4",
+     "kind": "other",
+     "once": false
+    },
+    {
+     "optionId": "o5",
+     "name": "Option 5",
+     "kind": "allow_once",
+     "once": true
+    },
+    {
+     "optionId": "o6",
+     "name": "Option 6",
+     "kind": "other",
+     "once": false
+    },
+    {
+     "optionId": "o7",
+     "name": "Option 7",
+     "kind": "allow_once",
+     "once": true
+    },
+    {
+     "optionId": "o8",
+     "name": "Option 8",
+     "kind": "other",
+     "once": false
+    },
+    {
+     "optionId": "o9",
+     "name": "Option 9",
+     "kind": "allow_once",
+     "once": true
+    },
+    {
+     "optionId": "o10",
+     "name": "Option 10",
+     "kind": "other",
+     "once": false
+    },
+    {
+     "optionId": "o11",
+     "name": "Option 11",
+     "kind": "allow_once",
+     "once": true
+    },
+    {
+     "optionId": "o12",
+     "name": "Option 12",
+     "kind": "other",
+     "once": false
+    },
+    {
+     "optionId": "o13",
+     "name": "Option 13",
+     "kind": "allow_once",
+     "once": true
+    },
+    {
+     "optionId": "o14",
+     "name": "Option 14",
+     "kind": "other",
+     "once": false
+    },
+    {
+     "optionId": "o15",
+     "name": "Option 15",
+     "kind": "allow_once",
+     "once": true
+    },
+    {
+     "optionId": "o16",
+     "name": "Option 16",
+     "kind": "other",
+     "once": false
+    },
+    {
+     "optionId": "o17",
+     "name": "Option 17",
+     "kind": "allow_once",
+     "once": true
+    },
+    {
+     "optionId": "o18",
+     "name": "Option 18",
+     "kind": "other",
+     "once": false
+    },
+    {
+     "optionId": "o19",
+     "name": "Option 19",
+     "kind": "allow_once",
+     "once": true
+    }
+   ],
+   "text": "\r\n\u001b[38;2;245;158;11m\u001b[1m  ▲ Waiting for approval\u001b[0m \u001b[38;2;207;211;214mA tool call requests privileged execution\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m1\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mOption 0 \u001b[0m  \u001b[38;2;129;133;140mother\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m2\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mOption 1 \u001b[0m  \u001b[38;2;129;133;140mallow_once\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m3\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mOption 2 \u001b[0m  \u001b[38;2;129;133;140mother\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m4\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mOption 3 \u001b[0m  \u001b[38;2;129;133;140mallow_once\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m5\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mOption 4 \u001b[0m  \u001b[38;2;129;133;140mother\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m6\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mOption 5 \u001b[0m  \u001b[38;2;129;133;140mallow_once\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m7\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mOption 6 \u001b[0m  \u001b[38;2;129;133;140mother\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m8\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mOption 7 \u001b[0m  \u001b[38;2;129;133;140mallow_once\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m9\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mOption 8 \u001b[0m  \u001b[38;2;129;133;140mother\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m10\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mOption 9 \u001b[0m  \u001b[38;2;129;133;140mallow_once\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m11\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mOption 10\u001b[0m  \u001b[38;2;129;133;140mother\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m12\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mOption 11\u001b[0m  \u001b[38;2;129;133;140mallow_once\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m13\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mOption 12\u001b[0m  \u001b[38;2;129;133;140mother\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m14\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mOption 13\u001b[0m  \u001b[38;2;129;133;140mallow_once\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m15\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mOption 14\u001b[0m  \u001b[38;2;129;133;140mother\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m16\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mOption 15\u001b[0m  \u001b[38;2;129;133;140mallow_once\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m17\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mOption 16\u001b[0m  \u001b[38;2;129;133;140mother\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m18\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mOption 17\u001b[0m  \u001b[38;2;129;133;140mallow_once\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m19\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mOption 18\u001b[0m  \u001b[38;2;129;133;140mother\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m20\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mOption 19\u001b[0m  \u001b[38;2;129;133;140mallow_once\u001b[0m\r\n  \u001b[38;2;173;178;184mEnter allows once, Esc rejects, or type a number for another choice.\u001b[0m\r\n",
+   "choices": [
+    "o0",
+    "o1",
+    "o2",
+    "o8",
+    "",
+    "o0",
+    "",
+    "",
+    "",
+    "o1",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "params": {
+    "toolCall": {
+     "title": "Same",
+     "rawInput": {
+      "command": "Same"
+     }
+    },
+    "options": []
+   },
+   "remembered": "",
+   "options": [],
+   "text": "\r\n\u001b[38;2;245;158;11m\u001b[1m  ▲ Waiting for approval\u001b[0m \u001b[38;2;207;211;214mTool Same requests privileged execution\u001b[0m\r\n  \u001b[38;2;173;178;184mType a number to choose, or Esc to reject.\u001b[0m\r\n",
+   "choices": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "params": "not an object",
+   "remembered": "",
+   "options": [],
+   "text": "\r\n\u001b[38;2;245;158;11m\u001b[1m  ▲ Waiting for approval\u001b[0m \u001b[38;2;207;211;214mA tool call requests privileged execution\u001b[0m\r\n  \u001b[38;2;173;178;184mType a number to choose, or Esc to reject.\u001b[0m\r\n",
+   "choices": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "params": {
+    "toolCall": {
+     "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "rawInput": {
+      "command": "echo yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+     }
+    },
+    "options": [
+     {
+      "optionId": "cancel",
+      "name": "Cancel",
+      "kind": "cancel"
+     }
+    ]
+   },
+   "remembered": "",
+   "options": [
+    {
+     "optionId": "cancel",
+     "name": "Cancel",
+     "kind": "cancel",
+     "once": false
+    }
+   ],
+   "text": "\r\n\u001b[38;2;245;158;11m\u001b[1m  ▲ Waiting for approval\u001b[0m \u001b[38;2;207;211;214mTool xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… requests privileged execution\u001b[0m\r\n    \u001b[38;2;225;229;238mecho yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy…\u001b[0m\r\n  \u001b[38;2;242;90;90m\u001b[1m1\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mCancel\u001b[0m  \u001b[38;2;129;133;140mcancel\u001b[0m\r\n  \u001b[38;2;173;178;184mType a number to choose, or Esc to reject.\u001b[0m\r\n",
+   "choices": [
+    "cancel",
+    "",
+    "",
+    "",
+    "",
+    "cancel",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  }
+ ],
+ "toolKinds": [
+  {
+   "kind": "read",
+   "action": "read"
+  },
+  {
+   "kind": "edit",
+   "action": "edit"
+  },
+  {
+   "kind": "delete",
+   "action": "edit"
+  },
+  {
+   "kind": "move",
+   "action": "edit"
+  },
+  {
+   "kind": "fetch",
+   "action": "web"
+  },
+  {
+   "kind": "execute",
+   "rawInput": {
+    "command": "pnpm test"
+   },
+   "action": "test"
+  },
+  {
+   "kind": "execute",
+   "rawInput": {
+    "command": "cat a"
+   },
+   "action": "read"
+  },
+  {
+   "kind": "execute",
+   "rawInput": {
+    "command": "git push"
+   },
+   "action": ""
+  },
+  {
+   "kind": "execute",
+   "rawInput": {
+    "cmd": "npm test"
+   },
+   "action": ""
+  },
+  {
+   "kind": "search",
+   "name": "grep",
+   "title": "Search code",
+   "rawInput": {},
+   "action": "read"
+  },
+  {
+   "kind": "search",
+   "title": "Search the web",
+   "rawInput": {},
+   "action": "web"
+  },
+  {
+   "kind": "search",
+   "name": "web_fetch",
+   "rawInput": {},
+   "action": "web"
+  },
+  {
+   "kind": "think",
+   "name": "Read",
+   "action": ""
+  },
+  {
+   "kind": "",
+   "name": "Read",
+   "action": "read"
+  },
+  {
+   "name": "Bash",
+   "rawInput": {
+    "command": "go test ./..."
+   },
+   "action": "test"
+  },
+  {
+   "title": "WebFetch",
+   "action": "web"
+  },
+  {
+   "name": 7,
+   "title": "Read",
+   "action": ""
+  },
+  {
+   "name": null,
+   "title": "Read",
+   "action": "read"
+  },
+  {
+   "kind": 3,
+   "name": "Read",
+   "action": "read"
+  }
+ ],
+ "usages": [
+  {
+   "update": {
+    "used": 10,
+    "size": 100
+   },
+   "usage": {
+    "input": 10,
+    "output": 0,
+    "reasoning": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "cost": 0,
+    "costKnown": false,
+    "calls": 0,
+    "callsKnown": false,
+    "totalTokens": 10,
+    "contextSize": 100
+   }
+  },
+  {
+   "update": {
+    "used": 10.5,
+    "size": 99.5,
+    "cost": {
+     "amount": 1.25
+    }
+   },
+   "usage": {
+    "input": 11,
+    "output": 0,
+    "reasoning": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "cost": 1.25,
+    "costKnown": true,
+    "calls": 0,
+    "callsKnown": false,
+    "totalTokens": 11,
+    "contextSize": 100
+   }
+  },
+  {
+   "update": {
+    "used": 2.5,
+    "size": -1,
+    "cost": {
+     "amount": "x"
+    }
+   },
+   "usage": {
+    "input": 3,
+    "output": 0,
+    "reasoning": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "cost": 0,
+    "costKnown": false,
+    "calls": 0,
+    "callsKnown": false,
+    "totalTokens": 3,
+    "contextSize": 0
+   }
+  },
+  {
+   "update": {
+    "used": 1
+   },
+   "usage": null
+  },
+  {
+   "update": {
+    "size": 1
+   },
+   "usage": null
+  },
+  {
+   "update": "nope",
+   "usage": null
+  },
+  {
+   "update": {
+    "used": 100000000000000000000,
+    "size": 1,
+    "cost": {}
+   },
+   "usage": {
+    "input": 100000000000000000000,
+    "output": 0,
+    "reasoning": 0,
+    "cacheWrite": 0,
+    "cacheRead": 0,
+    "cost": 0,
+    "costKnown": false,
+    "calls": 0,
+    "callsKnown": false,
+    "totalTokens": 100000000000000000000,
+    "contextSize": 1
+   }
+  }
+ ],
+ "configs": [
+  {
+   "option": {
+    "id": "model",
+    "options": [
+     {
+      "group": "deepseek",
+      "name": "DeepSeek",
+      "options": [
+       {
+        "value": "[\"deepseek-official\",\"deepseek-v4-pro\"]",
+        "name": "V4 Pro"
+       },
+       {
+        "value": "[\"deepseek-official\",\"deepseek-v4-flash\"]"
+       }
+      ]
+     },
+     {
+      "value": "plain-model",
+      "name": "Plain"
+     },
+     {
+      "value": ""
+     },
+     "junk",
+     {
+      "value": "[1,2]",
+      "name": "numbers"
+     }
+    ]
+   },
+   "values": [
+    {
+     "value": "[\"deepseek-official\",\"deepseek-v4-pro\"]",
+     "name": "V4 Pro"
+    },
+    {
+     "value": "[\"deepseek-official\",\"deepseek-v4-flash\"]"
+    },
+    {
+     "value": "plain-model",
+     "name": "Plain"
+    },
+    {
+     "value": "[1,2]",
+     "name": "numbers"
+    }
+   ],
+   "resolved": [
+    {
+     "input": "V4 Pro",
+     "value": "[\"deepseek-official\",\"deepseek-v4-pro\"]"
+    },
+    {
+     "input": "v4 pro",
+     "value": "[\"deepseek-official\",\"deepseek-v4-pro\"]"
+    },
+    {
+     "input": "deepseek-v4-flash",
+     "value": "[\"deepseek-official\",\"deepseek-v4-flash\"]"
+    },
+    {
+     "input": "DEEPSEEK-V4-PRO",
+     "value": "[\"deepseek-official\",\"deepseek-v4-pro\"]"
+    },
+    {
+     "input": "plain-model",
+     "value": "plain-model"
+    },
+    {
+     "input": " Plain ",
+     "value": "plain-model"
+    },
+    {
+     "input": "unknown",
+     "value": "unknown"
+    },
+    {
+     "input": "",
+     "value": "plain-model"
+    },
+    {
+     "input": "2",
+     "value": "2"
+    },
+    {
+     "input": "[\"deepseek-official\",\"deepseek-v4-pro\"]",
+     "value": "[\"deepseek-official\",\"deepseek-v4-pro\"]"
+    }
+   ]
+  },
+  {
+   "option": {
+    "id": "x"
+   },
+   "values": [],
+   "resolved": [
+    {
+     "input": " keep ",
+     "value": "keep"
+    }
+   ]
+  },
+  {
+   "option": {
+    "options": [
+     {
+      "value": "not json"
+     },
+     {
+      "value": "{\"a\":1}"
+     },
+     {
+      "value": "[\"only\"]"
+     }
+    ]
+   },
+   "values": [
+    {
+     "value": "not json"
+    },
+    {
+     "value": "{\"a\":1}"
+    },
+    {
+     "value": "[\"only\"]"
+    }
+   ],
+   "resolved": [
+    {
+     "input": "only",
+     "value": "[\"only\"]"
+    },
+    {
+     "input": "not json",
+     "value": "not json"
+    },
+    {
+     "input": "",
+     "value": "not json"
+    }
+   ]
+  },
+  {
+   "option": "junk",
+   "values": [],
+   "resolved": [
+    {
+     "input": "a",
+     "value": "a"
+    }
+   ]
+  }
+ ],
+ "efforts": [
+  {
+   "effort": "low",
+   "dsh": "low"
+  },
+  {
+   "effort": "medium",
+   "dsh": "high"
+  },
+  {
+   "effort": "high",
+   "dsh": "high"
+  },
+  {
+   "effort": "xhigh",
+   "dsh": "max"
+  },
+  {
+   "effort": "max",
+   "dsh": "max"
+  },
+  {
+   "effort": "other",
+   "dsh": "high"
+  }
+ ],
+ "args": [
+  {
+   "profile": "acp",
+   "patches": [
+    "/p.yml"
+   ],
+   "extra": [
+    "--verbose"
+   ],
+   "args": [
+    "--verbose",
+    "--profile",
+    "acp",
+    "--patch",
+    "/p.yml"
+   ]
+  },
+  {
+   "profile": "other",
+   "patches": [],
+   "extra": [],
+   "args": [
+    "--profile",
+    "other"
+   ]
+  }
+ ],
+ "sessions": {
+  "model and effort": {
+   "actions": [
+    {
+     "start": "a",
+     "launch": {
+      "model": "Fake Pro",
+      "effort": "xhigh"
+     }
+    },
+    {
+     "on": "a",
+     "wait": "status",
+     "value": "idle"
+    }
+   ],
+   "sessions": {
+    "a": {
+     "statuses": [
+      "starting",
+      "idle"
+     ],
+     "output": "\u001b[38;2;122;170;255m◆\u001b[0m \u001b[38;2;122;170;255mDeepSeek Harness ready\u001b[0m\r\n\u001b[38;2;173;178;184m·\u001b[0m \u001b[38;2;173;178;184mmodel → [\"fake-provider\",\"fake-pro\"]\u001b[0m\r\n\u001b[38;2;173;178;184m·\u001b[0m \u001b[38;2;173;178;184mreasoning_effort → max\u001b[0m\r\n",
+     "actions": [],
+     "usage": [],
+     "sessions": [
+      "sess-1"
+     ],
+     "prompts": [],
+     "exits": [
+      {
+       "code": 0,
+       "error": "",
+       "quiet": true
+      }
+     ]
+    }
+   },
+   "answers": []
+  },
+  "stale model": {
+   "actions": [
+    {
+     "start": "a",
+     "launch": {
+      "model": "no-such-model"
+     }
+    },
+    {
+     "on": "a",
+     "wait": "status",
+     "value": "idle"
+    }
+   ],
+   "sessions": {
+    "a": {
+     "statuses": [
+      "starting",
+      "idle"
+     ],
+     "output": "\u001b[38;2;122;170;255m◆\u001b[0m \u001b[38;2;122;170;255mDeepSeek Harness ready\u001b[0m\r\n\u001b[38;2;245;158;11m▲\u001b[0m \u001b[38;2;245;158;11mmodel \"no-such-model\" was not accepted (unknown model); keeping the profile default\u001b[0m\r\n",
+     "actions": [],
+     "usage": [],
+     "sessions": [
+      "sess-1"
+     ],
+     "prompts": [],
+     "exits": [
+      {
+       "code": 0,
+       "error": "",
+       "quiet": true
+      }
+     ]
+    }
+   },
+   "answers": []
+  },
+  "prompt and approve with a number": {
+   "actions": [
+    {
+     "start": "a"
+    },
+    {
+     "on": "a",
+     "wait": "status",
+     "value": "idle"
+    },
+    {
+     "on": "a",
+     "prompt": "run the tests"
+    },
+    {
+     "on": "a",
+     "wait": "status",
+     "value": "needs_input"
+    },
+    {
+     "on": "a",
+     "input": "1\r"
+    },
+    {
+     "on": "a",
+     "wait": "status",
+     "value": "done"
+    }
+   ],
+   "sessions": {
+    "a": {
+     "statuses": [
+      "starting",
+      "idle",
+      "working",
+      "needs_input",
+      "working",
+      "done"
+     ],
+     "output": "\u001b[38;2;122;170;255m◆\u001b[0m \u001b[38;2;122;170;255mDeepSeek Harness ready\u001b[0m\r\n\u001b[38;2;122;170;255m\u001b[1m>\u001b[0m \u001b[38;2;249;250;251mrun the tests\u001b[0m\r\npo\u001b[0m\r\n\u001b[38;2;207;211;214m  ✻ Think\u001b[0m\r\n\u001b[38;2;173;178;184m  │ weighing it up\u001b[0m\r\n  \u001b[38;2;129;133;140m❯\u001b[0m \u001b[38;2;207;211;214mBash\u001b[0m \u001b[38;2;129;133;140m·\u001b[0m \u001b[38;2;173;178;184mnpm test\u001b[0m\r\n\r\n\u001b[38;2;245;158;11m\u001b[1m  ▲ Waiting for approval\u001b[0m \u001b[38;2;207;211;214mTool Run tests requests privileged execution\u001b[0m\r\n    \u001b[38;2;225;229;238mnpm test\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m1\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mAllow once\u001b[0m  \u001b[38;2;129;133;140mallow_once\u001b[0m\r\n  \u001b[38;2;242;90;90m\u001b[1m2\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mReject    \u001b[0m  \u001b[38;2;129;133;140mreject_once\u001b[0m\r\n  \u001b[38;2;173;178;184mEnter allows once, Esc rejects, or type a number for another choice.\u001b[0m\r\n1\r\n\u001b[38;2;173;178;184m·\u001b[0m \u001b[38;2;173;178;184mpermission answered: allow-once\u001b[0m\r\n\r\nng\u001b[0m\r\n\u001b[38;2;173;178;184m  Worked · 1 tool call\u001b[0m\r\n",
+     "actions": [
+      "test",
+      ""
+     ],
+     "usage": [
+      {
+       "input": 1234,
+       "output": 0,
+       "reasoning": 0,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.02,
+       "costKnown": true,
+       "calls": 0,
+       "callsKnown": false,
+       "totalTokens": 1234,
+       "contextSize": 200000
+      }
+     ],
+     "sessions": [
+      "sess-1"
+     ],
+     "prompts": [],
+     "exits": [
+      {
+       "code": 0,
+       "error": "",
+       "quiet": true
+      }
+     ]
+    }
+   },
+   "answers": [
+    {
+     "outcome": {
+      "outcome": "selected",
+      "optionId": "allow-once"
+     }
+    }
+   ]
+  },
+  "Escape cancels a turn": {
+   "actions": [
+    {
+     "start": "a",
+     "env": {
+      "DSH_FAKE_NO_SETTLE": "1"
+     }
+    },
+    {
+     "on": "a",
+     "wait": "status",
+     "value": "idle"
+    },
+    {
+     "on": "a",
+     "prompt": "something long"
+    },
+    {
+     "on": "a",
+     "wait": "output",
+     "value": "npm test"
+    },
+    {
+     "on": "a",
+     "prompt": "second"
+    },
+    {
+     "on": "a",
+     "input": "\u001b"
+    },
+    {
+     "on": "a",
+     "wait": "status",
+     "value": "done"
+    }
+   ],
+   "sessions": {
+    "a": {
+     "statuses": [
+      "starting",
+      "idle",
+      "working",
+      "done"
+     ],
+     "output": "\u001b[38;2;122;170;255m◆\u001b[0m \u001b[38;2;122;170;255mDeepSeek Harness ready\u001b[0m\r\n\u001b[38;2;122;170;255m\u001b[1m>\u001b[0m \u001b[38;2;249;250;251msomething long\u001b[0m\r\npo\u001b[0m\r\n\u001b[38;2;207;211;214m  ✻ Think\u001b[0m\r\n\u001b[38;2;173;178;184m  │ weighing it up\u001b[0m\r\n  \u001b[38;2;129;133;140m❯\u001b[0m \u001b[38;2;207;211;214mBash\u001b[0m \u001b[38;2;129;133;140m·\u001b[0m \u001b[38;2;173;178;184mnpm test\u001b[0m\r\n\u001b[38;2;245;158;11m▲\u001b[0m \u001b[38;2;245;158;11mone prompt at a time — this turn is still running\u001b[0m\r\n\r\n\u001b[38;2;173;178;184m·\u001b[0m \u001b[38;2;173;178;184mcancelled\u001b[0m\r\n\u001b[38;2;245;158;11m  Stopped · 1 tool call\u001b[0m\r\n",
+     "actions": [
+      "test",
+      ""
+     ],
+     "usage": [
+      {
+       "input": 1234,
+       "output": 0,
+       "reasoning": 0,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.02,
+       "costKnown": true,
+       "calls": 0,
+       "callsKnown": false,
+       "totalTokens": 1234,
+       "contextSize": 200000
+      }
+     ],
+     "sessions": [
+      "sess-1"
+     ],
+     "prompts": [],
+     "exits": [
+      {
+       "code": 0,
+       "error": "",
+       "quiet": true
+      }
+     ]
+    }
+   },
+   "answers": []
+  },
+  "Escape rejects, Enter allows once": {
+   "actions": [
+    {
+     "start": "a"
+    },
+    {
+     "on": "a",
+     "wait": "status",
+     "value": "idle"
+    },
+    {
+     "on": "a",
+     "prompt": "run the tests"
+    },
+    {
+     "on": "a",
+     "wait": "status",
+     "value": "needs_input"
+    },
+    {
+     "on": "a",
+     "input": "\u001b"
+    },
+    {
+     "on": "a",
+     "wait": "status",
+     "value": "done"
+    },
+    {
+     "on": "a",
+     "prompt": "again"
+    },
+    {
+     "on": "a",
+     "wait": "output",
+     "value": "Waiting for approval"
+    },
+    {
+     "sleep": 100
+    },
+    {
+     "on": "a",
+     "input": "\r"
+    },
+    {
+     "on": "a",
+     "wait": "output",
+     "value": "Worked"
+    }
+   ],
+   "sessions": {
+    "a": {
+     "statuses": [
+      "starting",
+      "idle",
+      "working",
+      "needs_input",
+      "working",
+      "done",
+      "working",
+      "needs_input",
+      "working",
+      "done"
+     ],
+     "output": "\u001b[38;2;122;170;255m◆\u001b[0m \u001b[38;2;122;170;255mDeepSeek Harness ready\u001b[0m\r\n\u001b[38;2;122;170;255m\u001b[1m>\u001b[0m \u001b[38;2;249;250;251mrun the tests\u001b[0m\r\npo\u001b[0m\r\n\u001b[38;2;207;211;214m  ✻ Think\u001b[0m\r\n\u001b[38;2;173;178;184m  │ weighing it up\u001b[0m\r\n  \u001b[38;2;129;133;140m❯\u001b[0m \u001b[38;2;207;211;214mBash\u001b[0m \u001b[38;2;129;133;140m·\u001b[0m \u001b[38;2;173;178;184mnpm test\u001b[0m\r\n\r\n\u001b[38;2;245;158;11m\u001b[1m  ▲ Waiting for approval\u001b[0m \u001b[38;2;207;211;214mTool Run tests requests privileged execution\u001b[0m\r\n    \u001b[38;2;225;229;238mnpm test\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m1\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mAllow once\u001b[0m  \u001b[38;2;129;133;140mallow_once\u001b[0m\r\n  \u001b[38;2;242;90;90m\u001b[1m2\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mReject    \u001b[0m  \u001b[38;2;129;133;140mreject_once\u001b[0m\r\n  \u001b[38;2;173;178;184mEnter allows once, Esc rejects, or type a number for another choice.\u001b[0m\r\n\u001b[38;2;173;178;184m·\u001b[0m \u001b[38;2;173;178;184mpermission answered: reject-once\u001b[0m\r\n\r\nng\u001b[0m\r\n\u001b[38;2;173;178;184m  Worked · 1 tool call\u001b[0m\r\n\u001b[38;2;122;170;255m\u001b[1m>\u001b[0m \u001b[38;2;249;250;251magain\u001b[0m\r\npo\u001b[0m\r\n\u001b[38;2;207;211;214m  ✻ Think\u001b[0m\r\n\u001b[38;2;173;178;184m  │ weighing it up\u001b[0m\r\n  \u001b[38;2;129;133;140m❯\u001b[0m \u001b[38;2;207;211;214mBash\u001b[0m \u001b[38;2;129;133;140m·\u001b[0m \u001b[38;2;173;178;184mnpm test\u001b[0m\r\n\r\n\u001b[38;2;245;158;11m\u001b[1m  ▲ Waiting for approval\u001b[0m \u001b[38;2;207;211;214mTool Run tests requests privileged execution\u001b[0m\r\n    \u001b[38;2;225;229;238mnpm test\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m1\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mAllow once\u001b[0m  \u001b[38;2;129;133;140mallow_once\u001b[0m\r\n  \u001b[38;2;242;90;90m\u001b[1m2\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mReject    \u001b[0m  \u001b[38;2;129;133;140mreject_once\u001b[0m\r\n  \u001b[38;2;173;178;184mEnter allows once, Esc rejects, or type a number for another choice.\u001b[0m\r\n\r\n\u001b[38;2;173;178;184m·\u001b[0m \u001b[38;2;173;178;184mpermission answered: allow-once\u001b[0m\r\n\r\nng\u001b[0m\r\n\u001b[38;2;173;178;184m  Worked · 1 tool call\u001b[0m\r\n",
+     "actions": [
+      "test",
+      "",
+      "test",
+      ""
+     ],
+     "usage": [
+      {
+       "input": 1234,
+       "output": 0,
+       "reasoning": 0,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.02,
+       "costKnown": true,
+       "calls": 0,
+       "callsKnown": false,
+       "totalTokens": 1234,
+       "contextSize": 200000
+      },
+      {
+       "input": 1234,
+       "output": 0,
+       "reasoning": 0,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.02,
+       "costKnown": true,
+       "calls": 0,
+       "callsKnown": false,
+       "totalTokens": 1234,
+       "contextSize": 200000
+      }
+     ],
+     "sessions": [
+      "sess-1"
+     ],
+     "prompts": [],
+     "exits": [
+      {
+       "code": 0,
+       "error": "",
+       "quiet": true
+      }
+     ]
+    }
+   },
+   "answers": [
+    {
+     "outcome": {
+      "outcome": "selected",
+      "optionId": "reject-once"
+     }
+    },
+    {
+     "outcome": {
+      "outcome": "selected",
+      "optionId": "allow-once"
+     }
+    }
+   ]
+  },
+  "always only": {
+   "actions": [
+    {
+     "start": "a",
+     "env": {
+      "DSH_FAKE_ALWAYS_ONLY": "1"
+     }
+    },
+    {
+     "on": "a",
+     "wait": "status",
+     "value": "idle"
+    },
+    {
+     "on": "a",
+     "prompt": "run the tests"
+    },
+    {
+     "on": "a",
+     "wait": "status",
+     "value": "needs_input"
+    },
+    {
+     "on": "a",
+     "input": "\r"
+    },
+    {
+     "on": "a",
+     "wait": "output",
+     "value": "no allow-once choice here"
+    },
+    {
+     "on": "a",
+     "input": "some pasted text\r\r\r"
+    },
+    {
+     "on": "a",
+     "wait": "output",
+     "value": "Enter allows once, Esc rejects, or type a listed number"
+    },
+    {
+     "on": "a",
+     "input": "Always allow"
+    },
+    {
+     "on": "a",
+     "input": "\r"
+    },
+    {
+     "on": "a",
+     "wait": "status",
+     "value": "done"
+    }
+   ],
+   "sessions": {
+    "a": {
+     "statuses": [
+      "starting",
+      "idle",
+      "working",
+      "needs_input",
+      "working",
+      "done"
+     ],
+     "output": "\u001b[38;2;122;170;255m◆\u001b[0m \u001b[38;2;122;170;255mDeepSeek Harness ready\u001b[0m\r\n\u001b[38;2;122;170;255m\u001b[1m>\u001b[0m \u001b[38;2;249;250;251mrun the tests\u001b[0m\r\npo\u001b[0m\r\n\u001b[38;2;207;211;214m  ✻ Think\u001b[0m\r\n\u001b[38;2;173;178;184m  │ weighing it up\u001b[0m\r\n  \u001b[38;2;129;133;140m❯\u001b[0m \u001b[38;2;207;211;214mBash\u001b[0m \u001b[38;2;129;133;140m·\u001b[0m \u001b[38;2;173;178;184mnpm test\u001b[0m\r\n\r\n\u001b[38;2;245;158;11m\u001b[1m  ▲ Waiting for approval\u001b[0m \u001b[38;2;207;211;214mTool Run tests requests privileged execution\u001b[0m\r\n    \u001b[38;2;225;229;238mnpm test\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m1\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mAlways allow\u001b[0m  \u001b[38;2;129;133;140mallow_always\u001b[0m\r\n  \u001b[38;2;242;90;90m\u001b[1m2\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mReject      \u001b[0m  \u001b[38;2;129;133;140mreject_once\u001b[0m\r\n  \u001b[38;2;173;178;184mType a number to choose, or Esc to reject.\u001b[0m\r\n\r\n\u001b[38;2;245;158;11m▲\u001b[0m \u001b[38;2;245;158;11mno allow-once choice here: type a listed number, or Esc\u001b[0m\r\nsome pasted text\r\n\u001b[38;2;245;158;11m▲\u001b[0m \u001b[38;2;245;158;11mEnter allows once, Esc rejects, or type a listed number\u001b[0m\r\nAlways allow\r\n\u001b[38;2;173;178;184m·\u001b[0m \u001b[38;2;173;178;184mpermission answered: allow-always\u001b[0m\r\n\r\nng\u001b[0m\r\n\u001b[38;2;173;178;184m  Worked · 1 tool call\u001b[0m\r\n",
+     "actions": [
+      "test",
+      ""
+     ],
+     "usage": [
+      {
+       "input": 1234,
+       "output": 0,
+       "reasoning": 0,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.02,
+       "costKnown": true,
+       "calls": 0,
+       "callsKnown": false,
+       "totalTokens": 1234,
+       "contextSize": 200000
+      }
+     ],
+     "sessions": [
+      "sess-1"
+     ],
+     "prompts": [],
+     "exits": [
+      {
+       "code": 0,
+       "error": "",
+       "quiet": true
+      }
+     ]
+    }
+   },
+   "answers": [
+    {
+     "outcome": {
+      "outcome": "selected",
+      "optionId": "allow-always"
+     }
+    }
+   ]
+  },
+  "no reject choice": {
+   "actions": [
+    {
+     "start": "a",
+     "env": {
+      "DSH_FAKE_NO_REJECT": "1"
+     }
+    },
+    {
+     "on": "a",
+     "wait": "status",
+     "value": "idle"
+    },
+    {
+     "on": "a",
+     "prompt": "run the tests"
+    },
+    {
+     "on": "a",
+     "wait": "status",
+     "value": "needs_input"
+    },
+    {
+     "on": "a",
+     "input": "\u001b"
+    },
+    {
+     "on": "a",
+     "wait": "status",
+     "value": "done"
+    }
+   ],
+   "sessions": {
+    "a": {
+     "statuses": [
+      "starting",
+      "idle",
+      "working",
+      "needs_input",
+      "working",
+      "done"
+     ],
+     "output": "\u001b[38;2;122;170;255m◆\u001b[0m \u001b[38;2;122;170;255mDeepSeek Harness ready\u001b[0m\r\n\u001b[38;2;122;170;255m\u001b[1m>\u001b[0m \u001b[38;2;249;250;251mrun the tests\u001b[0m\r\npo\u001b[0m\r\n\u001b[38;2;207;211;214m  ✻ Think\u001b[0m\r\n\u001b[38;2;173;178;184m  │ weighing it up\u001b[0m\r\n  \u001b[38;2;129;133;140m❯\u001b[0m \u001b[38;2;207;211;214mBash\u001b[0m \u001b[38;2;129;133;140m·\u001b[0m \u001b[38;2;173;178;184mnpm test\u001b[0m\r\n\r\n\u001b[38;2;245;158;11m\u001b[1m  ▲ Waiting for approval\u001b[0m \u001b[38;2;207;211;214mTool Run tests requests privileged execution\u001b[0m\r\n    \u001b[38;2;225;229;238mnpm test\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m1\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mAllow once\u001b[0m  \u001b[38;2;129;133;140mallow_once\u001b[0m\r\n  \u001b[38;2;173;178;184mEnter allows once, Esc rejects, or type a number for another choice.\u001b[0m\r\n\u001b[38;2;173;178;184m·\u001b[0m \u001b[38;2;173;178;184mpermission cancelled\u001b[0m\r\n  \u001b[38;2;129;133;140m└\u001b[0m \u001b[38;2;242;90;90mTool call failed\u001b[0m\r\n\r\nng\u001b[0m\r\n\u001b[38;2;245;158;11m  Stopped · 1 tool call\u001b[0m\r\n",
+     "actions": [
+      "test",
+      "failing",
+      ""
+     ],
+     "usage": [
+      {
+       "input": 1234,
+       "output": 0,
+       "reasoning": 0,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.02,
+       "costKnown": true,
+       "calls": 0,
+       "callsKnown": false,
+       "totalTokens": 1234,
+       "contextSize": 200000
+      }
+     ],
+     "sessions": [
+      "sess-1"
+     ],
+     "prompts": [],
+     "exits": [
+      {
+       "code": 0,
+       "error": "",
+       "quiet": true
+      }
+     ]
+    }
+   },
+   "answers": [
+    {
+     "outcome": {
+      "outcome": "cancelled"
+     }
+    }
+   ]
+  },
+  "typing and echo": {
+   "actions": [
+    {
+     "start": "a",
+     "env": {
+      "DSH_FAKE_NO_PERMISSION": "1",
+      "DSH_FAKE_NO_COST": "1"
+     }
+    },
+    {
+     "on": "a",
+     "wait": "status",
+     "value": "idle"
+    },
+    {
+     "on": "a",
+     "prompt": "fix \u001b]0;owned\u0007it\nand 2Jthis"
+    },
+    {
+     "on": "a",
+     "wait": "status",
+     "value": "done"
+    },
+    {
+     "on": "a",
+     "input": "a"
+    },
+    {
+     "on": "a",
+     "input": ""
+    },
+    {
+     "on": "a",
+     "input": "b‮c"
+    },
+    {
+     "on": "a",
+     "input": "\u001b[A\u001bOPfix 🙂x"
+    },
+    {
+     "on": "a",
+     "input": "\u0003"
+    },
+    {
+     "on": "a",
+     "input": "fix the"
+    },
+    {
+     "on": "a",
+     "input": " login\r"
+    },
+    {
+     "on": "a",
+     "wait": "prompts",
+     "value": "fix the login"
+    },
+    {
+     "on": "a",
+     "wait": "output",
+     "value": "Worked"
+    }
+   ],
+   "sessions": {
+    "a": {
+     "statuses": [
+      "starting",
+      "idle",
+      "working",
+      "done",
+      "working",
+      "done"
+     ],
+     "output": "\u001b[38;2;122;170;255m◆\u001b[0m \u001b[38;2;122;170;255mDeepSeek Harness ready\u001b[0m\r\n\u001b[38;2;122;170;255m\u001b[1m>\u001b[0m \u001b[38;2;249;250;251mfix it\r\n  and 2Jthis\u001b[0m\r\npo\u001b[0m\r\n\u001b[38;2;207;211;214m  ✻ Think\u001b[0m\r\n\u001b[38;2;173;178;184m  │ weighing it up\u001b[0m\r\n  \u001b[38;2;129;133;140m❯\u001b[0m \u001b[38;2;207;211;214mBash\u001b[0m \u001b[38;2;129;133;140m·\u001b[0m \u001b[38;2;173;178;184mnpm test\u001b[0m\r\n\r\nng\u001b[0m\r\n\u001b[38;2;173;178;184m  Worked · 1 tool call\u001b[0m\r\nabcfix 🙂x\b \b\b \b\r\nfix the login\r\npo\u001b[0m\r\n\u001b[38;2;207;211;214m  ✻ Think\u001b[0m\r\n\u001b[38;2;173;178;184m  │ weighing it up\u001b[0m\r\n  \u001b[38;2;129;133;140m❯\u001b[0m \u001b[38;2;207;211;214mBash\u001b[0m \u001b[38;2;129;133;140m·\u001b[0m \u001b[38;2;173;178;184mnpm test\u001b[0m\r\n\r\nng\u001b[0m\r\n\u001b[38;2;173;178;184m  Worked · 1 tool call\u001b[0m\r\n",
+     "actions": [
+      "test",
+      "",
+      "test",
+      ""
+     ],
+     "usage": [
+      {
+       "input": 1234,
+       "output": 0,
+       "reasoning": 0,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0,
+       "costKnown": false,
+       "calls": 0,
+       "callsKnown": false,
+       "totalTokens": 1234,
+       "contextSize": 200000
+      },
+      {
+       "input": 1234,
+       "output": 0,
+       "reasoning": 0,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0,
+       "costKnown": false,
+       "calls": 0,
+       "callsKnown": false,
+       "totalTokens": 1234,
+       "contextSize": 200000
+      }
+     ],
+     "sessions": [
+      "sess-1"
+     ],
+     "prompts": [
+      "fix the login"
+     ],
+     "exits": [
+      {
+       "code": 0,
+       "error": "",
+       "quiet": true
+      }
+     ]
+    }
+   },
+   "answers": []
+  },
+  "first prompt and resume": {
+   "actions": [
+    {
+     "start": "a",
+     "launch": {
+      "firstPrompt": "hello"
+     },
+     "env": {
+      "DSH_FAKE_NO_PERMISSION": "1"
+     }
+    },
+    {
+     "on": "a",
+     "wait": "status",
+     "value": "done"
+    },
+    {
+     "on": "a",
+     "close": true
+    },
+    {
+     "on": "a",
+     "wait": "exit"
+    },
+    {
+     "start": "b",
+     "launch": {
+      "resume": "sess-1"
+     }
+    },
+    {
+     "on": "b",
+     "wait": "status",
+     "value": "idle"
+    },
+    {
+     "start": "c",
+     "launch": {
+      "resume": "sess-1"
+     },
+     "env": {
+      "DSH_FAKE_RESUME_FAILS": "1"
+     }
+    },
+    {
+     "on": "c",
+     "wait": "status",
+     "value": "idle"
+    }
+   ],
+   "sessions": {
+    "a": {
+     "statuses": [
+      "starting",
+      "working",
+      "done"
+     ],
+     "output": "\u001b[38;2;122;170;255m◆\u001b[0m \u001b[38;2;122;170;255mDeepSeek Harness ready\u001b[0m\r\n\u001b[38;2;122;170;255m\u001b[1m>\u001b[0m \u001b[38;2;249;250;251mhello\u001b[0m\r\npo\u001b[0m\r\n\u001b[38;2;207;211;214m  ✻ Think\u001b[0m\r\n\u001b[38;2;173;178;184m  │ weighing it up\u001b[0m\r\n  \u001b[38;2;129;133;140m❯\u001b[0m \u001b[38;2;207;211;214mBash\u001b[0m \u001b[38;2;129;133;140m·\u001b[0m \u001b[38;2;173;178;184mnpm test\u001b[0m\r\n\r\nng\u001b[0m\r\n\u001b[38;2;173;178;184m  Worked · 1 tool call\u001b[0m\r\n",
+     "actions": [
+      "test",
+      ""
+     ],
+     "usage": [
+      {
+       "input": 1234,
+       "output": 0,
+       "reasoning": 0,
+       "cacheWrite": 0,
+       "cacheRead": 0,
+       "cost": 0.02,
+       "costKnown": true,
+       "calls": 0,
+       "callsKnown": false,
+       "totalTokens": 1234,
+       "contextSize": 200000
+      }
+     ],
+     "sessions": [
+      "sess-1"
+     ],
+     "prompts": [],
+     "exits": [
+      {
+       "code": 0,
+       "error": "",
+       "quiet": true
+      }
+     ]
+    },
+    "b": {
+     "statuses": [
+      "starting",
+      "idle"
+     ],
+     "output": "\u001b[38;2;122;170;255m◆\u001b[0m \u001b[38;2;122;170;255mresumed session sess-1\u001b[0m\r\n",
+     "actions": [],
+     "usage": [],
+     "sessions": [
+      "sess-1"
+     ],
+     "prompts": [],
+     "exits": [
+      {
+       "code": 0,
+       "error": "",
+       "quiet": true
+      }
+     ]
+    },
+    "c": {
+     "statuses": [
+      "starting",
+      "idle"
+     ],
+     "output": "\u001b[38;2;173;178;184m·\u001b[0m \u001b[38;2;173;178;184mcould not resume session sess-1: unknown session\u001b[0m\r\n\u001b[38;2;122;170;255m◆\u001b[0m \u001b[38;2;122;170;255mDeepSeek Harness ready\u001b[0m\r\n",
+     "actions": [],
+     "usage": [],
+     "sessions": [
+      "sess-2"
+     ],
+     "prompts": [],
+     "exits": [
+      {
+       "code": 0,
+       "error": "",
+       "quiet": true
+      }
+     ]
+    }
+   },
+   "answers": []
+  },
+  "not running": {
+   "actions": [
+    {
+     "start": "a",
+     "launch": {},
+     "env": {
+      "DSH_FAKE_BINARY": "missing"
+     }
+    },
+    {
+     "on": "a",
+     "wait": "exit"
+    }
+   ],
+   "sessions": {
+    "a": {
+     "statuses": [
+      "starting"
+     ],
+     "output": "\u001b[38;2;242;90;90m✖\u001b[0m \u001b[38;2;242;90;90mDeepSeek Harness did not answer initialize: the DeepSeek Harness process ended\u001b[0m\r\n",
+     "actions": [],
+     "usage": [],
+     "sessions": [],
+     "prompts": [],
+     "exits": [
+      {
+       "code": -1,
+       "error": "spawn <root>/no-such-dsh ENOENT",
+       "quiet": false
+      }
+     ]
+    }
+   },
+   "answers": []
+  }
+ }
+}

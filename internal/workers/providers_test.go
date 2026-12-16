@@ -42,10 +42,6 @@ func TestEachProviderStartsWithItsOwnCommandLine(t *testing.T) {
 	if _, err := m.Spawn(Hire{DeskID: "desk-1", Kind: "agent", Provider: "cursor", Effort: "high"}); !strings.Contains(err, "Reasoning effort can only be selected for") {
 		t.Fatalf("cursor effort: %q", err)
 	}
-	if _, err := m.Spawn(Hire{DeskID: "desk-1", Kind: "agent", Provider: "dsh"}); !strings.Contains(err, "aren't in this office yet") {
-		t.Fatalf("dsh: %q", err)
-	}
-
 	info, err := m.Spawn(Hire{DeskID: "desk-1", By: "ada", Prompt: "- fix login", Kind: "agent", Provider: "codex", Model: &model, Effort: "high"})
 	if err != "" {
 		t.Fatal(err)

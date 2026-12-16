@@ -20,6 +20,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/kritnambutt/agent-office/internal/dsh"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/providers"
 	"github.com/kritnambutt/agent-office/internal/pty"
@@ -67,13 +68,18 @@ type Options struct {
 	Host *pty.Client
 	// Exe is the office's own binary, which agents' hooks run: the running one when "".
 	Exe string
+	// DshProfile is the DSH profile a DeepSeek Harness worker boots ("acp" when "").
+	DshProfile string
 }
 
 type viewer struct{ id, name string }
 
 type worker struct {
-	info        protocol.WorkerInfo
-	proc        pty.Proc
+	info protocol.WorkerInfo
+	proc pty.Proc
+	// acp is its ACP connection, for a provider that runs over ACP instead of in a terminal (DSH):
+	// the office draws what it says on screen itself.
+	acp         *dsh.Session
 	screen      *pty.Screen
 	viewers     []viewer
 	dirty       bool
@@ -136,7 +142,7 @@ func New(o Options) *Manager {
 	m.setups = map[string]any{}
 	for _, a := range providers.All() {
 		if a.Prepare != nil {
-			m.setups[a.ID] = a.Prepare(providers.Floor{DataDir: o.DataDir, Exe: o.Exe})
+			m.setups[a.ID] = a.Prepare(providers.Floor{DataDir: o.DataDir, Exe: o.Exe, DshProfile: o.DshProfile})
 		}
 	}
 	m.host = o.Host
@@ -188,11 +194,14 @@ func (m *Manager) Start() {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	for _, w := range m.list() {
-		if w.proc == nil {
+		if !isRunning(w) {
 			m.resume(w, "")
 		}
 	}
 }
+
+// running says whether a worker's program is running: in a terminal, or over ACP.
+func isRunning(w *worker) bool { return w.proc != nil || w.acp != nil }
 
 // Shutdown stops the workers: keep leaves their terminals running in the host for the next office
 // (a restart), else they end with it.
@@ -202,6 +211,12 @@ func (m *Manager) Shutdown(keep bool) {
 	m.stopping = !keep
 	close(m.stop)
 	for _, w := range m.list() {
+		// An ACP child can't outlive the office the way a hosted terminal can: its session closes
+		// quietly, and the next office resumes it.
+		if w.acp != nil {
+			w.acp.Close()
+			w.acp = nil
+		}
 		if keep && w.proc != nil && w.proc.ID() != "" {
 			continue
 		}
@@ -329,9 +344,6 @@ func (m *Manager) Spawn(h Hire) (protocol.WorkerInfo, string) {
 		return protocol.WorkerInfo{}, "Shell workers do not have an agent provider"
 	case kind == "agent" && provider == "custom" && m.o.DefaultProvider != "custom":
 		return protocol.WorkerInfo{}, "Custom is not the configured agent provider"
-	case kind == "agent" && providers.Get(provider) != nil && providers.Get(provider).Transport == "acp":
-		// Its office draws its terminal over ACP, which comes later in the port.
-		return protocol.WorkerInfo{}, shared.ProviderNames[provider] + " workers aren't in this office yet: hire another agent"
 	}
 	used := map[string]bool{}
 	for _, w := range m.workers {
@@ -413,7 +425,7 @@ func (m *Manager) Resume(id, prompt string) string {
 	if w == nil {
 		return "No such worker"
 	}
-	if w.proc != nil {
+	if isRunning(w) {
 		return "Worker is already running"
 	}
 	m.resume(w, prompt)
@@ -453,6 +465,10 @@ func (m *Manager) Kill(id string) {
 	if proc != nil {
 		proc.Kill()
 		m.exited(w)
+	}
+	if session := w.acp; session != nil {
+		w.acp = nil
+		session.Close()
 	}
 	if w.screen != nil {
 		w.screen.Close()
@@ -548,10 +564,15 @@ func (m *Manager) Write(id, data, by string) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	w := m.workers[id]
-	if w == nil || w.proc == nil {
+	if w == nil || !isRunning(w) {
 		return
 	}
-	w.proc.Write(data)
+	if w.acp != nil {
+		// ACP has no terminal: the session buffers these into a line and sends it on Enter.
+		w.acp.WriteInput(data)
+	} else {
+		w.proc.Write(data)
+	}
 	changed := m.typed(w, by)
 	if w.info.Status == "needs_input" && !w.info.Acked {
 		w.info.Acked = true
@@ -581,17 +602,21 @@ func (m *Manager) Prompt(id, text, by string) string {
 	if w == nil {
 		return "No such worker"
 	}
-	if w.proc == nil {
+	if !isRunning(w) {
 		return "Worker is not running"
 	}
 	clean := strings.TrimSpace(strings.NewReplacer("\r\n", "\n", "\r", "\n").Replace(text))
 	if clean == "" {
 		return "Empty prompt"
 	}
-	// Bracketed paste keeps a prompt of many lines one message, then Enter submits it.
-	proc := w.proc
-	proc.Write("\x1b[200~" + clean + "\x1b[201~")
-	time.AfterFunc(120*time.Millisecond, func() { proc.Write("\r") })
+	if w.acp != nil {
+		w.acp.Prompt(clean)
+	} else {
+		// Bracketed paste keeps a prompt of many lines one message, then Enter submits it.
+		proc := w.proc
+		proc.Write("\x1b[200~" + clean + "\x1b[201~")
+		time.AfterFunc(120*time.Millisecond, func() { proc.Write("\r") })
+	}
 	a := truncate(clean, 80)
 	w.info.Activity = &a
 	m.notePrompt(w, clean)
@@ -607,7 +632,8 @@ func (m *Manager) Resize(id string, cols, rows int) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	w := m.workers[id]
-	if w == nil || w.proc == nil || w.screen == nil {
+	// One over ACP has no terminal to resize, but its screen still fits the window it's shown in.
+	if w == nil || !isRunning(w) || w.screen == nil {
 		return
 	}
 	cols, rows = min(max(cols, 20), 400), min(max(rows, 5), 200)
@@ -615,7 +641,9 @@ func (m *Manager) Resize(id string, cols, rows int) {
 		return
 	}
 	w.info.Cols, w.info.Rows = float64(cols), float64(rows)
-	w.proc.Resize(cols, rows)
+	if w.proc != nil {
+		w.proc.Resize(cols, rows)
+	}
 	w.screen.Resize(cols, rows)
 	w.dirty = true
 	w.lastLines = nil
@@ -730,6 +758,14 @@ func (m *Manager) launch(w *worker, prompt, resumeSession string) {
 	env["AGENT_OFFICE_WORKER_ID"], env["AGENT_OFFICE_HOOK_TOKEN"] = info.Id, w.hookToken
 	for k, v := range plan.Env {
 		env[k] = v
+	}
+	if a != nil && a.Transport == "acp" {
+		// No terminal, and no command line for prompts or resuming: the office holds an ACP
+		// connection instead, and draws what it says on this same screen.
+		m.launchACP(w, file, args, cwd, env, prompt, resumeSession)
+		m.update(w)
+		m.persist()
+		return
 	}
 	if plan.FinishEnv != nil {
 		if err := plan.FinishEnv(env); err != nil {
@@ -972,7 +1008,7 @@ func (m *Manager) setStatus(w *worker, status protocol.WorkerStatus) {
 		w.info.Acked = true
 	}
 	m.update(w)
-	if w.proc != nil && w.proc.ID() != "" {
+	if (w.proc != nil && w.proc.ID() != "") || w.acp != nil {
 		m.persist()
 	}
 }

@@ -137,4 +137,32 @@ export const SCENARIOS: Scenario[] = [
       }, { until: gone });
     },
   },
+  {
+    // DeepSeek Harness has no terminal: the office talks ACP to it and draws what it says itself.
+    name: 'dsh',
+    go: true,
+    async run(s) {
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      type W = { id: string; provider?: string; status?: string };
+      const worker = () => s.all('ada', 'worker.update').map((m) => m.worker as W).findLast((w) => w.provider === 'dsh');
+      let id = '';
+      const status = (want: string, text: string) => () => {
+        const w = worker();
+        if (w) id = w.id;
+        return w?.status === want && !!s.last('ada', 'screen', (m) => m.workerId === id && JSON.stringify(m.lines).includes(text));
+      };
+      await s.step('ada hires a DSH worker to run the tests, and it asks to run them', () => s.send('ada', { t: 'worker.spawn', deskId: 'desk-1', prompt: 'run the tests', provider: 'dsh', effort: 'xhigh' }), {
+        until: status('needs_input', 'Waiting for approval'),
+      });
+      const hired = id;
+      await s.step('ada opens its terminal', () => s.send('ada', { t: 'worker.attach', workerId: hired }));
+      await s.step('ada presses Enter: allow once', () => s.send('ada', { t: 'term.input', workerId: hired, data: '\r' }), { until: status('done', 'Worked') });
+      await s.step('ada types a prompt and rejects with Escape', () => {
+        s.send('ada', { t: 'term.input', workerId: hired, data: 'again' });
+        s.send('ada', { t: 'term.input', workerId: hired, data: '\r' });
+      }, { until: status('needs_input', 'again') });
+      await s.step('Escape', () => s.send('ada', { t: 'term.input', workerId: hired, data: '\x1b' }), { until: status('done', 'permission answered: reject-once') });
+      await s.step('ada sends it home', () => s.send('ada', { t: 'worker.kill', workerId: hired }), { until: () => s.all('ada', 'worker.remove').length === 1 });
+    },
+  },
 ];

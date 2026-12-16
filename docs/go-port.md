@@ -27,7 +27,7 @@ matches it.
 | What the welcome says about parts not ported yet (workers, queue, boards, usage, limits, the settings, the dog, the cars…) | Each as a new office has it (`internal/office/later.go`), until its part is ported |
 | Workers' terminals: the host process that keeps them running across restarts (`agent-office ptyhost`), the office's side of it, and the copy of each screen a browser is shown | Ported (`internal/pty`). The Go and Node offices and hosts speak the same messages, so a terminal started under one office carries on under the other |
 | Workers (below): hiring an agent or a shell at a desk, its terminal and screen, typing and prompting, sending it home, naming its task, and keeping every worker across a restart (`workers.json`) | Ported (`internal/workers`) |
-| Providers (below): each CLI's own command line, settings and hooks files, model and effort checks, the model lists (`/api/agents/<provider>/models`), a worker that says it can't be used, and the hook helpers (`agent-office hook`) | Ported (`internal/providers`), except `dsh`, which talks ACP and comes next. Hiring it says so |
+| Providers (below): each CLI's own command line, settings and hooks files, model and effort checks, the model lists (`/api/agents/<provider>/models`), a worker that says it can't be used, and the hook helpers (`agent-office hook`) | Ported (`internal/providers`), and `dsh` over ACP (`internal/dsh`) |
 | Worktrees and pull requests, the board agents, meetings, the queue, usage | Not yet: with hooks, the event log and GitHub. Hiring with a worktree says so |
 | Everything else: the hook route the helpers post to, MCP servers, files, docs, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
 
@@ -202,7 +202,24 @@ registered in the Node office's order, which the workers manager asks how to sta
 | `grok`, `muse` | A home of their own under the data folder with the hooks in it, linked to your sign-in |
 | `pi` | Its extension file and a sessions folder per worker |
 | `gemini`, `custom` | The model and the prompt; a custom command as you wrote it |
-| `dsh` | Talks ACP, not a terminal: comes next, and hiring it says so for now |
+| `dsh` | Talks ACP, not a terminal (below): its profile and the patch that keeps its sessions under the floor's data folder |
+
+### DeepSeek Harness over ACP
+
+`internal/dsh` is `src/server/dsh.ts` and `src/server/workers/acp.ts`. A `dsh` worker has no
+terminal: the office starts `dsh --profile acp`, speaks JSON-RPC to it over stdio, and draws its
+answers, thinking, tool calls and approval cards on the worker's screen in DSH's own colours. Keys
+typed into that screen are echoed and sent as a prompt on Enter; at an approval card Enter allows
+once, Escape rejects and a number picks a choice. The usage it reports is saved with the worker.
+On a restart its child can't outlive the office, so it comes back offline and resumes its session.
+
+`internal/actions` is `src/shared/actions.ts` (what a tool call or a command is acted out as), which
+the DSH renderer uses and the hooks will.
+
+`scripts/go-dsh-vectors.ts` writes `internal/dsh/testdata/node.json` (what the Node renderer draws
+for runs of updates, its approval cards, and whole sessions played against the fake ACP agent in
+`tests/fakes/`) and `internal/actions/testdata/node.json`. The Go side has to match them exactly,
+sessions included, which its tests play against the same fake agent when `node` is on the PATH.
 
 `testdata/node.json` holds what the Node adapters make for 34 launches, the folder `hooks.json`
 steps and the hook helpers' posts and answers (`node --import tsx scripts/go-provider-vectors.ts`
@@ -283,11 +300,12 @@ for every real one, so nothing reaches the network or a real agent. The recordin
 | `desk-signs` | hanging a sign over a desk and taking it down | With the 3D office's part |
 | `workers` | hiring a worker (the fake agent), opening its terminal, typing into it, closing it, sending it home | Passes |
 | `providers` | a model and an effort a provider doesn't take, hiring Codex and Gemini with a model, a provider's model list that fails and one that has none, sending them home | Passes |
+| `dsh` | hiring a DeepSeek Harness worker (the fake ACP agent) with a prompt, its approval card, allowing once with Enter, typing a prompt into it, rejecting with Escape, sending it home | Passes |
 
 What changes from run to run is normalized away before comparing: ids become `<id1>`, `<id2>`... in
 the order they're first seen, times become one fixed time, the throwaway home becomes `<home>`, and
 what's drawn at random or belongs to the machine (where the elevator lets someone out, a new worker's
-colour, CPU and memory, the dog, the holiday) is masked, keeping its JSON type. The issues and pull
+colour, how many milliseconds it has worked, CPU and memory, the dog, the holiday) is masked, keeping its JSON type. The issues and pull
 request boards are emptied, since they're whatever the machine's `gh` says. The messages that come on
 a clock of their own (`dog`, `machine`) are left out. Within a step, each person's messages are
 compared as a set, since the order two broadcasts go out in isn't part of the contract, and a
@@ -336,5 +354,5 @@ harness first: commanding agents (terminals, workers and their providers, the ev
 skills, the desktop app) before the 3D office's own features, which come last. Each part runs the
 contract scenarios that cover it on the Go office as it lands. PR 5 brought in the emulator copy,
 its patches and the recordings as the PTY host's tests, and the spike folder went. PR 6 brought the
-workers and PR 7 their providers. Next comes `dsh` over ACP, then the hook route, the MCP servers and
-the project, which turn the providers' hooks into what the office shows.
+workers and PR 7 their providers, then `dsh` over ACP followed. Next come the hook route, the MCP
+servers and the project, which turn the providers' hooks into what the office shows.

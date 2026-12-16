@@ -135,12 +135,3 @@ var gemini = register(&Adapter{
 	},
 	TitleNoise: regexp.MustCompile(`(?i)^gemini( cli)?$`),
 })
-
-// DeepSeek Harness runs over ACP, with the office drawing its terminal: not in this office yet.
-var dsh = register(&Adapter{
-	ID:        "dsh",
-	Transport: "acp",
-	Launch: func(l Launch) (Plan, error) {
-		return Plan{}, fmt.Errorf("DeepSeek Harness workers aren't in this office yet")
-	},
-})

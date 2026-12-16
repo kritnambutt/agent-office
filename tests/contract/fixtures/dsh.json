@@ -1,0 +1,1973 @@
+{
+ "scenario": "dsh",
+ "steps": [
+  {
+   "step": "ada comes in on alpha",
+   "sent": [],
+   "http": [
+    {
+     "who": "ada",
+     "method": "POST",
+     "path": "/api/login",
+     "body": {
+      "password": "<id1>"
+     },
+     "status": 200,
+     "type": "application/json",
+     "cookie": "ao_session_<port>=<cookie>; HttpOnly; Max-Age=1209600; Path=/; SameSite=Lax",
+     "reply": {
+      "ok": true
+     }
+    }
+   ],
+   "got": {
+    "ada": [
+     {
+      "ball": {},
+      "cabinet": {
+       "frame": null,
+       "player": null,
+       "scores": []
+      },
+      "cars": [
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": -14.4,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": -8,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 1.6,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 11.2,
+        "z": -10.3
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": -14.4,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": -4.8,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 4.8,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 14.4,
+        "z": 10.5
+       },
+       {
+        "rotY": 1.5707963267948966,
+        "speed": 0,
+        "steer": 0,
+        "x": 9,
+        "z": 18.2
+       }
+      ],
+      "chat": [],
+      "decor": [],
+      "dog": {},
+      "floor": "alpha",
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "ice": [
+       {
+        "urls": [
+         "stun:stun.l.google.com:19302",
+         "stun:stun1.l.google.com:19302"
+        ]
+       }
+      ],
+      "invites": false,
+      "issues": {},
+      "jail": {
+       "bones": 0,
+       "prisoners": []
+      },
+      "jukebox": {
+       "elapsed": 0,
+       "on": false,
+       "startedAt": 0,
+       "track": "rainy-window"
+      },
+      "leaveOnMerge": {
+       "on": false
+      },
+      "limits": {
+       "at": 0,
+       "windows": []
+      },
+      "machine": {
+       "cpu": 0,
+       "cores": 0,
+       "memUsed": 0,
+       "memTotal": 0,
+       "history": [],
+       "workers": 0
+      },
+      "map": {
+       "custom": [],
+       "pick": "office"
+      },
+      "me": {
+       "admin": true
+      },
+      "meeting": {
+       "current": null,
+       "past": []
+      },
+      "notify": {},
+      "peers": [
+       {
+        "color": "#3366cc",
+        "floor": "alpha",
+        "id": "<id2>",
+        "look": {
+         "hair": 1,
+         "skin": 1,
+         "style": 1
+        },
+        "moving": false,
+        "muted": true,
+        "name": "ada",
+        "rotY": 0,
+        "sharing": false,
+        "voice": false,
+        "x": 2,
+        "y": 0,
+        "z": 2
+       }
+      ],
+      "plan": {
+       "labels": {},
+       "wing": 0
+      },
+      "project": {
+       "agentCmd": "<home>/bin/claude",
+       "agentProviders": [
+        "claude",
+        "opencode",
+        "codex",
+        "antigravity",
+        "grok",
+        "muse",
+        "dsh",
+        "pi",
+        "cursor",
+        "gemini"
+       ],
+       "branch": "main",
+       "defaultProvider": "claude",
+       "dir": "<home>/projects/alpha",
+       "name": "alpha"
+      },
+      "projectsDir": {
+       "custom": false,
+       "dir": "~/office"
+      },
+      "prompts": {
+       "custom": {}
+      },
+      "pulls": {},
+      "queue": {
+       "maxWorkers": 3,
+       "tasks": []
+      },
+      "services": {
+       "items": [],
+       "port": 4600
+      },
+      "sky": {
+       "intensity": 0,
+       "lat": 40,
+       "lon": 0,
+       "utcOffset": 0,
+       "weather": "clear"
+      },
+      "t": "welcome",
+      "theme": {
+       "active": "*",
+       "pick": "auto"
+      },
+      "upgrade": {
+       "available": false,
+       "current": {
+        "sha": "*",
+        "subject": "*",
+        "date": "*"
+       },
+       "phase": "*"
+      },
+      "usage": {
+       "day": "*",
+       "pauseHiring": false,
+       "today": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "calls": 0,
+        "cost": 0,
+        "input": 0,
+        "output": 0
+       },
+       "total": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "calls": 0,
+        "cost": 0,
+        "input": 0,
+        "output": 0
+       }
+      },
+      "version": "*",
+      "whiteboard": {
+       "elements": [],
+       "people": []
+      },
+      "workers": [],
+      "you": "<id2>"
+     },
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada hires a DSH worker to run the tests, and it asks to run them",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "deskId": "desk-1",
+      "effort": "xhigh",
+      "prompt": "run the tests",
+      "provider": "dsh",
+      "t": "worker.spawn"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "cols": 100,
+      "cursor": [
+       0,
+       13
+      ],
+      "full": true,
+      "lines": {
+       "0": [
+        [
+         "◆",
+         24816383,
+         -1,
+         0
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "DeepSeek Harness ready",
+         24816383,
+         -1,
+         0
+        ]
+       ],
+       "1": [
+        [
+         "·",
+         28160696,
+         -1,
+         0
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "reasoning_effort → max",
+         28160696,
+         -1,
+         0
+        ]
+       ],
+       "2": [
+        [
+         ">",
+         24816383,
+         -1,
+         1
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "run the tests",
+         33159931,
+         -1,
+         0
+        ]
+       ],
+       "3": [
+        [
+         "po",
+         -1,
+         -1,
+         0
+        ]
+       ],
+       "4": [
+        [
+         "  ✻ Think",
+         30397398,
+         -1,
+         0
+        ]
+       ],
+       "5": [
+        [
+         "  │ weighing it up",
+         28160696,
+         -1,
+         0
+        ]
+       ],
+       "6": [
+        [
+         "  ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "❯",
+         25265548,
+         -1,
+         0
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "Bash",
+         30397398,
+         -1,
+         0
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "·",
+         25265548,
+         -1,
+         0
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "npm test",
+         28160696,
+         -1,
+         0
+        ]
+       ],
+       "7": [],
+       "8": [
+        [
+         "  ▲ Waiting for approval",
+         32873995,
+         -1,
+         1
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "Tool Run tests requests privileged execution",
+         30397398,
+         -1,
+         0
+        ]
+       ],
+       "9": [
+        [
+         "    ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "npm test",
+         31581678,
+         -1,
+         0
+        ]
+       ],
+       "10": [
+        [
+         "  ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "1",
+         33008945,
+         -1,
+         1
+        ],
+        [
+         ")",
+         25265548,
+         -1,
+         0
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "Allow once",
+         30397398,
+         -1,
+         0
+        ],
+        [
+         "  ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "allow_once",
+         25265548,
+         -1,
+         0
+        ]
+       ],
+       "11": [
+        [
+         "  ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "2",
+         32660058,
+         -1,
+         1
+        ],
+        [
+         ")",
+         25265548,
+         -1,
+         0
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "Reject    ",
+         30397398,
+         -1,
+         0
+        ],
+        [
+         "  ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "reject_once",
+         25265548,
+         -1,
+         0
+        ]
+       ],
+       "12": [
+        [
+         "  ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "Enter allows once, Esc rejects, or type a number for another choice.",
+         28160696,
+         -1,
+         0
+        ]
+       ],
+       "13": [],
+       "14": [],
+       "15": [],
+       "16": [],
+       "17": [],
+       "18": [],
+       "19": [],
+       "20": [],
+       "21": [],
+       "22": [],
+       "23": [],
+       "24": [],
+       "25": [],
+       "26": [],
+       "27": [],
+       "28": [],
+       "29": []
+      },
+      "rows": 30,
+      "t": "screen",
+      "workerId": "<id3>"
+     },
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 1,
+        "wing": 0,
+        "workers": 1
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "ada hired Pixel with a task"
+     },
+     {
+      "t": "worker.update",
+      "worker": {
+       "acked": false,
+       "action": "test",
+       "activity": "run the tests",
+       "color": "*",
+       "cols": 100,
+       "createdAt": 1111111111111,
+       "createdBy": "ada",
+       "deskId": "desk-1",
+       "effort": "xhigh",
+       "id": "<id3>",
+       "kind": "agent",
+       "name": "Pixel",
+       "prompt": "run the tests",
+       "provider": "dsh",
+       "rows": 30,
+       "sessionId": "sess-1",
+       "status": "needs_input",
+       "task": {
+        "name": "Run the tests",
+        "summary": "Run the tests"
+       },
+       "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "calls": 0,
+        "callsKnown": false,
+        "contextSize": 200000,
+        "cost": 0.02,
+        "costKnown": true,
+        "input": 1234,
+        "output": 0,
+        "reasoning": 0,
+        "totalTokens": 1234
+       },
+       "viewerIds": [],
+       "viewers": [],
+       "waitingSince": 1111111111111,
+       "workedMs": 0
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada opens its terminal",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "t": "worker.attach",
+      "workerId": "<id3>"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "cols": 100,
+      "data": "◆ DeepSeek Harness ready\n· reasoning_effort → max\n> run the tests\npo\n  ✻ Think\n  │ weighing it up\n  ❯ Bash · npm test\n\n  ▲ Waiting for approval Tool Run tests requests privileged execution\n    npm test\n  1) Allow once  allow_once\n  2) Reject      reject_once\n  Enter allows once, Esc rejects, or type a number for another choice.",
+      "rows": 30,
+      "t": "term.snapshot",
+      "workerId": "<id3>"
+     },
+     {
+      "t": "worker.update",
+      "worker": {
+       "acked": false,
+       "action": "test",
+       "activity": "run the tests",
+       "color": "*",
+       "cols": 100,
+       "createdAt": 1111111111111,
+       "createdBy": "ada",
+       "deskId": "desk-1",
+       "effort": "xhigh",
+       "id": "<id3>",
+       "kind": "agent",
+       "name": "Pixel",
+       "prompt": "run the tests",
+       "provider": "dsh",
+       "rows": 30,
+       "sessionId": "sess-1",
+       "status": "needs_input",
+       "task": {
+        "name": "Run the tests",
+        "summary": "Run the tests"
+       },
+       "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "calls": 0,
+        "callsKnown": false,
+        "contextSize": 200000,
+        "cost": 0.02,
+        "costKnown": true,
+        "input": 1234,
+        "output": 0,
+        "reasoning": 0,
+        "totalTokens": 1234
+       },
+       "viewerIds": [
+        "<id2>"
+       ],
+       "viewers": [
+        "ada"
+       ],
+       "waitingSince": 1111111111111,
+       "workedMs": 0
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada presses Enter: allow once",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "data": "\r",
+      "t": "term.input",
+      "workerId": "<id3>"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "cols": 100,
+      "cursor": [
+       0,
+       18
+      ],
+      "full": false,
+      "lines": {
+       "14": [
+        [
+         "·",
+         28160696,
+         -1,
+         0
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "permission answered: allow-once",
+         28160696,
+         -1,
+         0
+        ]
+       ],
+       "16": [
+        [
+         "ng",
+         -1,
+         -1,
+         0
+        ]
+       ],
+       "17": [
+        [
+         "  Worked · 1 tool call",
+         28160696,
+         -1,
+         0
+        ]
+       ]
+      },
+      "rows": 30,
+      "t": "screen",
+      "workerId": "<id3>"
+     },
+     {
+      "data": "\r\n\u001b[38;2;173;178;184m·\u001b[0m \u001b[38;2;173;178;184mpermission answered: allow-once\u001b[0m\r\n\r\nng\u001b[0m\r\n\u001b[38;2;173;178;184m  Worked · 1 tool call\u001b[0m\r\n",
+      "t": "term.data",
+      "workerId": "<id3>"
+     },
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 1
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     },
+     {
+      "t": "worker.update",
+      "worker": {
+       "acked": true,
+       "activity": "run the tests",
+       "color": "*",
+       "cols": 100,
+       "createdAt": 1111111111111,
+       "createdBy": "ada",
+       "deskId": "desk-1",
+       "effort": "xhigh",
+       "id": "<id3>",
+       "kind": "agent",
+       "lastInput": {
+        "at": 1111111111111,
+        "by": "ada"
+       },
+       "name": "Pixel",
+       "prompt": "run the tests",
+       "provider": "dsh",
+       "rows": 30,
+       "sessionId": "sess-1",
+       "status": "done",
+       "task": {
+        "name": "Run the tests",
+        "summary": "Run the tests"
+       },
+       "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "calls": 0,
+        "callsKnown": false,
+        "contextSize": 200000,
+        "cost": 0.02,
+        "costKnown": true,
+        "input": 1234,
+        "output": 0,
+        "reasoning": 0,
+        "totalTokens": 1234
+       },
+       "viewerIds": [
+        "<id2>"
+       ],
+       "viewers": [
+        "ada"
+       ],
+       "waitingSince": 1111111111111,
+       "workedMs": 0
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada types a prompt and rejects with Escape",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "data": "again",
+      "t": "term.input",
+      "workerId": "<id3>"
+     }
+    },
+    {
+     "who": "ada",
+     "msg": {
+      "data": "\r",
+      "t": "term.input",
+      "workerId": "<id3>"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "cols": 100,
+      "cursor": [
+       0,
+       29
+      ],
+      "full": false,
+      "lines": {
+       "18": [
+        [
+         "again",
+         -1,
+         -1,
+         0
+        ]
+       ],
+       "19": [
+        [
+         "po",
+         -1,
+         -1,
+         0
+        ]
+       ],
+       "20": [
+        [
+         "  ✻ Think",
+         30397398,
+         -1,
+         0
+        ]
+       ],
+       "21": [
+        [
+         "  │ weighing it up",
+         28160696,
+         -1,
+         0
+        ]
+       ],
+       "22": [
+        [
+         "  ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "❯",
+         25265548,
+         -1,
+         0
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "Bash",
+         30397398,
+         -1,
+         0
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "·",
+         25265548,
+         -1,
+         0
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "npm test",
+         28160696,
+         -1,
+         0
+        ]
+       ],
+       "24": [
+        [
+         "  ▲ Waiting for approval",
+         32873995,
+         -1,
+         1
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "Tool Run tests requests privileged execution",
+         30397398,
+         -1,
+         0
+        ]
+       ],
+       "25": [
+        [
+         "    ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "npm test",
+         31581678,
+         -1,
+         0
+        ]
+       ],
+       "26": [
+        [
+         "  ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "1",
+         33008945,
+         -1,
+         1
+        ],
+        [
+         ")",
+         25265548,
+         -1,
+         0
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "Allow once",
+         30397398,
+         -1,
+         0
+        ],
+        [
+         "  ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "allow_once",
+         25265548,
+         -1,
+         0
+        ]
+       ],
+       "27": [
+        [
+         "  ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "2",
+         32660058,
+         -1,
+         1
+        ],
+        [
+         ")",
+         25265548,
+         -1,
+         0
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "Reject    ",
+         30397398,
+         -1,
+         0
+        ],
+        [
+         "  ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "reject_once",
+         25265548,
+         -1,
+         0
+        ]
+       ],
+       "28": [
+        [
+         "  ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "Enter allows once, Esc rejects, or type a number for another choice.",
+         28160696,
+         -1,
+         0
+        ]
+       ]
+      },
+      "rows": 30,
+      "t": "screen",
+      "workerId": "<id3>"
+     },
+     {
+      "data": "again\r\npo\u001b[0m\r\n\u001b[38;2;207;211;214m  ✻ Think\u001b[0m\r\n\u001b[38;2;173;178;184m  │ weighing it up\u001b[0m\r\n  \u001b[38;2;129;133;140m❯\u001b[0m \u001b[38;2;207;211;214mBash\u001b[0m \u001b[38;2;129;133;140m·\u001b[0m \u001b[38;2;173;178;184mnpm test\u001b[0m\r\n\r\n\u001b[38;2;245;158;11m\u001b[1m  ▲ Waiting for approval\u001b[0m \u001b[38;2;207;211;214mTool Run tests requests privileged execution\u001b[0m\r\n    \u001b[38;2;225;229;238mnpm test\u001b[0m\r\n  \u001b[38;2;247;173;49m\u001b[1m1\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mAllow once\u001b[0m  \u001b[38;2;129;133;140mallow_once\u001b[0m\r\n  \u001b[38;2;242;90;90m\u001b[1m2\u001b[0m\u001b[38;2;129;133;140m)\u001b[0m \u001b[38;2;207;211;214mReject    \u001b[0m  \u001b[38;2;129;133;140mreject_once\u001b[0m\r\n  \u001b[38;2;173;178;184mEnter allows once, Esc rejects, or type a number for another choice.\u001b[0m\r\n",
+      "t": "term.data",
+      "workerId": "<id3>"
+     },
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 1,
+        "wing": 0,
+        "workers": 1
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     },
+     {
+      "t": "worker.update",
+      "worker": {
+       "acked": false,
+       "action": "test",
+       "activity": "run the tests",
+       "color": "*",
+       "cols": 100,
+       "createdAt": 1111111111111,
+       "createdBy": "ada",
+       "deskId": "desk-1",
+       "effort": "xhigh",
+       "id": "<id3>",
+       "kind": "agent",
+       "lastInput": {
+        "at": 1111111111111,
+        "by": "ada"
+       },
+       "name": "Pixel",
+       "prompt": "run the tests",
+       "provider": "dsh",
+       "rows": 30,
+       "sessionId": "sess-1",
+       "status": "needs_input",
+       "task": {
+        "name": "Run the tests",
+        "summary": "Run the tests"
+       },
+       "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "calls": 0,
+        "callsKnown": false,
+        "contextSize": 200000,
+        "cost": 0.02,
+        "costKnown": true,
+        "input": 1234,
+        "output": 0,
+        "reasoning": 0,
+        "totalTokens": 1234
+       },
+       "viewerIds": [
+        "<id2>"
+       ],
+       "viewers": [
+        "ada"
+       ],
+       "waitingSince": 1111111111111,
+       "workedMs": 0
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "Escape",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "data": "\u001b",
+      "t": "term.input",
+      "workerId": "<id3>"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "cols": 100,
+      "cursor": [
+       0,
+       29
+      ],
+      "full": false,
+      "lines": {
+       "0": [
+        [
+         "  ✻ Think",
+         30397398,
+         -1,
+         0
+        ]
+       ],
+       "1": [
+        [
+         "  │ weighing it up",
+         28160696,
+         -1,
+         0
+        ]
+       ],
+       "2": [
+        [
+         "  ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "❯",
+         25265548,
+         -1,
+         0
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "Bash",
+         30397398,
+         -1,
+         0
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "·",
+         25265548,
+         -1,
+         0
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "npm test",
+         28160696,
+         -1,
+         0
+        ]
+       ],
+       "3": [],
+       "4": [
+        [
+         "  ▲ Waiting for approval",
+         32873995,
+         -1,
+         1
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "Tool Run tests requests privileged execution",
+         30397398,
+         -1,
+         0
+        ]
+       ],
+       "5": [
+        [
+         "    ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "npm test",
+         31581678,
+         -1,
+         0
+        ]
+       ],
+       "6": [
+        [
+         "  ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "1",
+         33008945,
+         -1,
+         1
+        ],
+        [
+         ")",
+         25265548,
+         -1,
+         0
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "Allow once",
+         30397398,
+         -1,
+         0
+        ],
+        [
+         "  ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "allow_once",
+         25265548,
+         -1,
+         0
+        ]
+       ],
+       "7": [
+        [
+         "  ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "2",
+         32660058,
+         -1,
+         1
+        ],
+        [
+         ")",
+         25265548,
+         -1,
+         0
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "Reject    ",
+         30397398,
+         -1,
+         0
+        ],
+        [
+         "  ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "reject_once",
+         25265548,
+         -1,
+         0
+        ]
+       ],
+       "8": [
+        [
+         "  ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "Enter allows once, Esc rejects, or type a number for another choice.",
+         28160696,
+         -1,
+         0
+        ]
+       ],
+       "9": [],
+       "10": [
+        [
+         "·",
+         28160696,
+         -1,
+         0
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "permission answered: allow-once",
+         28160696,
+         -1,
+         0
+        ]
+       ],
+       "11": [],
+       "12": [
+        [
+         "ng",
+         -1,
+         -1,
+         0
+        ]
+       ],
+       "13": [
+        [
+         "  Worked · 1 tool call",
+         28160696,
+         -1,
+         0
+        ]
+       ],
+       "14": [
+        [
+         "again",
+         -1,
+         -1,
+         0
+        ]
+       ],
+       "15": [
+        [
+         "po",
+         -1,
+         -1,
+         0
+        ]
+       ],
+       "16": [
+        [
+         "  ✻ Think",
+         30397398,
+         -1,
+         0
+        ]
+       ],
+       "17": [
+        [
+         "  │ weighing it up",
+         28160696,
+         -1,
+         0
+        ]
+       ],
+       "18": [
+        [
+         "  ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "❯",
+         25265548,
+         -1,
+         0
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "Bash",
+         30397398,
+         -1,
+         0
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "·",
+         25265548,
+         -1,
+         0
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "npm test",
+         28160696,
+         -1,
+         0
+        ]
+       ],
+       "19": [],
+       "20": [
+        [
+         "  ▲ Waiting for approval",
+         32873995,
+         -1,
+         1
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "Tool Run tests requests privileged execution",
+         30397398,
+         -1,
+         0
+        ]
+       ],
+       "21": [
+        [
+         "    ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "npm test",
+         31581678,
+         -1,
+         0
+        ]
+       ],
+       "22": [
+        [
+         "  ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "1",
+         33008945,
+         -1,
+         1
+        ],
+        [
+         ")",
+         25265548,
+         -1,
+         0
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "Allow once",
+         30397398,
+         -1,
+         0
+        ],
+        [
+         "  ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "allow_once",
+         25265548,
+         -1,
+         0
+        ]
+       ],
+       "23": [
+        [
+         "  ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "2",
+         32660058,
+         -1,
+         1
+        ],
+        [
+         ")",
+         25265548,
+         -1,
+         0
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "Reject    ",
+         30397398,
+         -1,
+         0
+        ],
+        [
+         "  ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "reject_once",
+         25265548,
+         -1,
+         0
+        ]
+       ],
+       "24": [
+        [
+         "  ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "Enter allows once, Esc rejects, or type a number for another choice.",
+         28160696,
+         -1,
+         0
+        ]
+       ],
+       "25": [
+        [
+         "·",
+         28160696,
+         -1,
+         0
+        ],
+        [
+         " ",
+         -1,
+         -1,
+         0
+        ],
+        [
+         "permission answered: reject-once",
+         28160696,
+         -1,
+         0
+        ]
+       ],
+       "26": [],
+       "27": [
+        [
+         "ng",
+         -1,
+         -1,
+         0
+        ]
+       ],
+       "28": [
+        [
+         "  Worked · 1 tool call",
+         28160696,
+         -1,
+         0
+        ]
+       ]
+      },
+      "rows": 30,
+      "t": "screen",
+      "workerId": "<id3>"
+     },
+     {
+      "data": "\u001b[38;2;173;178;184m·\u001b[0m \u001b[38;2;173;178;184mpermission answered: reject-once\u001b[0m\r\n\r\nng\u001b[0m\r\n\u001b[38;2;173;178;184m  Worked · 1 tool call\u001b[0m\r\n",
+      "t": "term.data",
+      "workerId": "<id3>"
+     },
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 1
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     },
+     {
+      "t": "worker.update",
+      "worker": {
+       "acked": true,
+       "activity": "run the tests",
+       "color": "*",
+       "cols": 100,
+       "createdAt": 1111111111111,
+       "createdBy": "ada",
+       "deskId": "desk-1",
+       "effort": "xhigh",
+       "id": "<id3>",
+       "kind": "agent",
+       "lastInput": {
+        "at": 1111111111111,
+        "by": "ada"
+       },
+       "name": "Pixel",
+       "prompt": "run the tests",
+       "provider": "dsh",
+       "rows": 30,
+       "sessionId": "sess-1",
+       "status": "done",
+       "task": {
+        "name": "Run the tests",
+        "summary": "Run the tests"
+       },
+       "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "calls": 0,
+        "callsKnown": false,
+        "contextSize": 200000,
+        "cost": 0.02,
+        "costKnown": true,
+        "input": 1234,
+        "output": 0,
+        "reasoning": 0,
+        "totalTokens": 1234
+       },
+       "viewerIds": [
+        "<id2>"
+       ],
+       "viewers": [
+        "ada"
+       ],
+       "waitingSince": 1111111111111,
+       "workedMs": 0
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada sends it home",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "t": "worker.kill",
+      "workerId": "<id3>"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "ada sent Pixel home"
+     },
+     {
+      "t": "worker.remove",
+      "workerId": "<id3>"
+     }
+    ]
+   }
+  }
+ ]
+}

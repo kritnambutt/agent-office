@@ -7,6 +7,7 @@ import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:f
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { AGENT_PROVIDERS, PROVIDER_META } from '../../src/shared/providers.js';
 
 const root = path.join(import.meta.dirname, '..', '..');
@@ -87,6 +88,10 @@ exec cat >/dev/null
     writeFileSync(path.join(bin, name), fake);
     chmodSync(path.join(bin, name), 0o755);
   }
+  // DeepSeek Harness talks ACP, not a terminal: its stand-in is the fake ACP agent the DSH tests use.
+  const acp = fileURLToPath(new URL('../fakes/fake-acp-agent.mjs', import.meta.url));
+  writeFileSync(path.join(bin, 'dsh'), `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(acp)} "$@"\n`);
+  chmodSync(path.join(bin, 'dsh'), 0o755);
   const agent = path.join(bin, 'claude');
   return { home, office, agent };
 }

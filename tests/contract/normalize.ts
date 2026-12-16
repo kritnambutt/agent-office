@@ -38,6 +38,9 @@ const MASK = [
   // A new worker's colour is picked at random.
   'worker.update/worker/color',
   '*/workers/*/color',
+  // How long a worker has worked, in milliseconds of the run's own clock.
+  'worker.update/worker/workedMs',
+  '*/workers/*/workedMs',
 ];
 
 /**
