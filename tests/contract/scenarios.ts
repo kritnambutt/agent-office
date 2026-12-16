@@ -110,4 +110,31 @@ export const SCENARIOS: Scenario[] = [
       await s.step('ada sends the worker home', () => s.send('ada', { t: 'worker.kill', workerId: worker.id }), { until: () => !!s.last('ada', 'worker.remove') });
     },
   },
+  {
+    name: 'providers',
+    go: true,
+    async run(s) {
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      await s.step('a model its provider does not take is turned down', () => s.send('ada', { t: 'worker.spawn', deskId: 'desk-1', provider: 'codex', model: 'gpt 5' }));
+      await s.step('so is an effort for a provider that takes none', () => s.send('ada', { t: 'worker.spawn', deskId: 'desk-1', provider: 'cursor', effort: 'high' }));
+      type W = { id: string; provider?: string };
+      const hired = (provider: string) => s.all('ada', 'worker.update').map((m) => m.worker as W).find((w) => w.provider === provider);
+      // Hired, and its agent has said it's ready.
+      const ready = (provider: string) => () => {
+        const w = hired(provider);
+        return !!w && !!s.last('ada', 'screen', (m) => m.workerId === w.id && JSON.stringify(m.lines).includes('fake agent ready'));
+      };
+      await s.step('ada hires a Codex worker with its own model and effort', () => s.send('ada', { t: 'worker.spawn', deskId: 'desk-1', prompt: 'Say hello', provider: 'codex', model: 'gpt-5.5', effort: 'high' }), { until: ready('codex') });
+      const codex = hired('codex')!.id;
+      await s.step('ada hires a Gemini worker with its own model', () => s.send('ada', { t: 'worker.spawn', deskId: 'desk-2', provider: 'gemini', model: 'gemini-3-pro' }), { until: ready('gemini') });
+      const gemini = hired('gemini')!.id;
+      await s.step('the hire dialog asks for the models Codex lists', () => s.http('ada', 'GET', '/api/agents/codex/models'));
+      await s.step('and for a provider whose CLI lists none', () => s.http('ada', 'GET', '/api/agents/claude/models'));
+      const gone = () => s.all('ada', 'worker.remove').length === 2;
+      await s.step('ada sends them home', () => {
+        s.send('ada', { t: 'worker.kill', workerId: codex });
+        s.send('ada', { t: 'worker.kill', workerId: gemini });
+      }, { until: gone });
+    },
+  },
 ];

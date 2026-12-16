@@ -175,8 +175,10 @@ func workerSpawn(o *Office, c *Client, msg Msg) {
 		return
 	}
 	h := workers.Hire{DeskID: str(msg["deskId"], 32), By: who, Prompt: str(msg["prompt"], 20000), Kind: kind, Provider: provider}
-	if m, ok := msg["model"]; ok && m != nil {
-		h.Model = str(m, 257)
+	// Checked against its provider's: a model that isn't one is turned down, not dropped.
+	if m, ok := msg["model"]; ok {
+		model := str(m, 257)
+		h.Model = &model
 	}
 	if e, ok := msg["effort"].(string); ok && slices.Contains(efforts, e) {
 		h.Effort = protocol.AgentEffort(e)

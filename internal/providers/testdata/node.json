@@ -1,0 +1,2034 @@
+{
+  "files": {
+    "claude-hooks.json": "{\n  \"hooks\": {\n    \"SessionStart\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"if [ -z \\\"$AGENT_OFFICE_WORKER_ID\\\" ] || [ -z \\\"$AGENT_OFFICE_HOOK_URL\\\" ]; then exit 0; fi; if command -v curl >/dev/null 2>&1; then curl -sS -m 3 --retry 5 --retry-delay 1 --retry-connrefused -X POST -H \\\"Authorization: Bearer $AGENT_OFFICE_HOOK_TOKEN\\\" -H \\\"Content-Type: application/json\\\" --data-binary @- \\\"$AGENT_OFFICE_HOOK_URL/hooks/claude?worker=$AGENT_OFFICE_WORKER_ID&event=SessionStart\\\" >/dev/null 2>&1; else '<exe>' 'hook' 'claude' 'SessionStart' >/dev/null 2>&1; fi; true\"\n          }\n        ]\n      }\n    ],\n    \"UserPromptSubmit\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"if [ -z \\\"$AGENT_OFFICE_WORKER_ID\\\" ] || [ -z \\\"$AGENT_OFFICE_HOOK_URL\\\" ]; then exit 0; fi; if command -v curl >/dev/null 2>&1; then curl -sS -m 3 --retry 5 --retry-delay 1 --retry-connrefused -X POST -H \\\"Authorization: Bearer $AGENT_OFFICE_HOOK_TOKEN\\\" -H \\\"Content-Type: application/json\\\" --data-binary @- \\\"$AGENT_OFFICE_HOOK_URL/hooks/claude?worker=$AGENT_OFFICE_WORKER_ID&event=UserPromptSubmit\\\" >/dev/null 2>&1; else '<exe>' 'hook' 'claude' 'UserPromptSubmit' >/dev/null 2>&1; fi; true\"\n          }\n        ]\n      }\n    ],\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"if [ -z \\\"$AGENT_OFFICE_WORKER_ID\\\" ] || [ -z \\\"$AGENT_OFFICE_HOOK_URL\\\" ]; then exit 0; fi; if command -v curl >/dev/null 2>&1; then curl -sS -m 3 --retry 5 --retry-delay 1 --retry-connrefused -X POST -H \\\"Authorization: Bearer $AGENT_OFFICE_HOOK_TOKEN\\\" -H \\\"Content-Type: application/json\\\" --data-binary @- \\\"$AGENT_OFFICE_HOOK_URL/hooks/claude?worker=$AGENT_OFFICE_WORKER_ID&event=Stop\\\" >/dev/null 2>&1; else '<exe>' 'hook' 'claude' 'Stop' >/dev/null 2>&1; fi; true\"\n          }\n        ]\n      }\n    ],\n    \"Notification\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"if [ -z \\\"$AGENT_OFFICE_WORKER_ID\\\" ] || [ -z \\\"$AGENT_OFFICE_HOOK_URL\\\" ]; then exit 0; fi; if command -v curl >/dev/null 2>&1; then curl -sS -m 3 --retry 5 --retry-delay 1 --retry-connrefused -X POST -H \\\"Authorization: Bearer $AGENT_OFFICE_HOOK_TOKEN\\\" -H \\\"Content-Type: application/json\\\" --data-binary @- \\\"$AGENT_OFFICE_HOOK_URL/hooks/claude?worker=$AGENT_OFFICE_WORKER_ID&event=Notification\\\" >/dev/null 2>&1; else '<exe>' 'hook' 'claude' 'Notification' >/dev/null 2>&1; fi; true\"\n          }\n        ]\n      }\n    ],\n    \"PermissionRequest\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"if [ -z \\\"$AGENT_OFFICE_WORKER_ID\\\" ] || [ -z \\\"$AGENT_OFFICE_HOOK_URL\\\" ]; then exit 0; fi; if command -v curl >/dev/null 2>&1; then curl -sS -m 3 --retry 5 --retry-delay 1 --retry-connrefused -X POST -H \\\"Authorization: Bearer $AGENT_OFFICE_HOOK_TOKEN\\\" -H \\\"Content-Type: application/json\\\" --data-binary @- \\\"$AGENT_OFFICE_HOOK_URL/hooks/claude?worker=$AGENT_OFFICE_WORKER_ID&event=PermissionRequest\\\" >/dev/null 2>&1; else '<exe>' 'hook' 'claude' 'PermissionRequest' >/dev/null 2>&1; fi; true\"\n          }\n        ]\n      }\n    ],\n    \"PreToolUse\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"if [ -z \\\"$AGENT_OFFICE_WORKER_ID\\\" ] || [ -z \\\"$AGENT_OFFICE_HOOK_URL\\\" ]; then exit 0; fi; if command -v curl >/dev/null 2>&1; then curl -sS -m 3 --retry 5 --retry-delay 1 --retry-connrefused -X POST -H \\\"Authorization: Bearer $AGENT_OFFICE_HOOK_TOKEN\\\" -H \\\"Content-Type: application/json\\\" --data-binary @- \\\"$AGENT_OFFICE_HOOK_URL/hooks/claude?worker=$AGENT_OFFICE_WORKER_ID&event=PreToolUse\\\" >/dev/null 2>&1; else '<exe>' 'hook' 'claude' 'PreToolUse' >/dev/null 2>&1; fi; true\"\n          }\n        ]\n      }\n    ],\n    \"PostToolUse\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"if [ -z \\\"$AGENT_OFFICE_WORKER_ID\\\" ] || [ -z \\\"$AGENT_OFFICE_HOOK_URL\\\" ]; then exit 0; fi; if command -v curl >/dev/null 2>&1; then curl -sS -m 3 --retry 5 --retry-delay 1 --retry-connrefused -X POST -H \\\"Authorization: Bearer $AGENT_OFFICE_HOOK_TOKEN\\\" -H \\\"Content-Type: application/json\\\" --data-binary @- \\\"$AGENT_OFFICE_HOOK_URL/hooks/claude?worker=$AGENT_OFFICE_WORKER_ID&event=PostToolUse\\\" >/dev/null 2>&1; else '<exe>' 'hook' 'claude' 'PostToolUse' >/dev/null 2>&1; fi; true\"\n          }\n        ]\n      }\n    ],\n    \"PostToolUseFailure\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"if [ -z \\\"$AGENT_OFFICE_WORKER_ID\\\" ] || [ -z \\\"$AGENT_OFFICE_HOOK_URL\\\" ]; then exit 0; fi; if command -v curl >/dev/null 2>&1; then curl -sS -m 3 --retry 5 --retry-delay 1 --retry-connrefused -X POST -H \\\"Authorization: Bearer $AGENT_OFFICE_HOOK_TOKEN\\\" -H \\\"Content-Type: application/json\\\" --data-binary @- \\\"$AGENT_OFFICE_HOOK_URL/hooks/claude?worker=$AGENT_OFFICE_WORKER_ID&event=PostToolUseFailure\\\" >/dev/null 2>&1; else '<exe>' 'hook' 'claude' 'PostToolUseFailure' >/dev/null 2>&1; fi; true\"\n          }\n        ]\n      }\n    ],\n    \"SubagentStart\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"if [ -z \\\"$AGENT_OFFICE_WORKER_ID\\\" ] || [ -z \\\"$AGENT_OFFICE_HOOK_URL\\\" ]; then exit 0; fi; if command -v curl >/dev/null 2>&1; then curl -sS -m 3 --retry 5 --retry-delay 1 --retry-connrefused -X POST -H \\\"Authorization: Bearer $AGENT_OFFICE_HOOK_TOKEN\\\" -H \\\"Content-Type: application/json\\\" --data-binary @- \\\"$AGENT_OFFICE_HOOK_URL/hooks/claude?worker=$AGENT_OFFICE_WORKER_ID&event=SubagentStart\\\" >/dev/null 2>&1; else '<exe>' 'hook' 'claude' 'SubagentStart' >/dev/null 2>&1; fi; true\"\n          }\n        ]\n      }\n    ],\n    \"SubagentStop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"if [ -z \\\"$AGENT_OFFICE_WORKER_ID\\\" ] || [ -z \\\"$AGENT_OFFICE_HOOK_URL\\\" ]; then exit 0; fi; if command -v curl >/dev/null 2>&1; then curl -sS -m 3 --retry 5 --retry-delay 1 --retry-connrefused -X POST -H \\\"Authorization: Bearer $AGENT_OFFICE_HOOK_TOKEN\\\" -H \\\"Content-Type: application/json\\\" --data-binary @- \\\"$AGENT_OFFICE_HOOK_URL/hooks/claude?worker=$AGENT_OFFICE_WORKER_ID&event=SubagentStop\\\" >/dev/null 2>&1; else '<exe>' 'hook' 'claude' 'SubagentStop' >/dev/null 2>&1; fi; true\"\n          }\n        ]\n      }\n    ]\n  },\n  \"permissions\": {\n    \"allow\": [\n      \"mcp__agent-office__list_workers\"\n    ]\n  }\n}",
+    "grok-home/hooks/agent-office.json": "{\n  \"hooks\": {\n    \"SessionStart\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"'<exe>' 'hook' 'grok' 'SessionStart'\",\n            \"timeout\": 3\n          }\n        ]\n      }\n    ],\n    \"UserPromptSubmit\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"'<exe>' 'hook' 'grok' 'UserPromptSubmit'\",\n            \"timeout\": 3\n          }\n        ]\n      }\n    ],\n    \"PreToolUse\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"'<exe>' 'hook' 'grok' 'PreToolUse'\",\n            \"timeout\": 3\n          }\n        ]\n      }\n    ],\n    \"PostToolUse\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"'<exe>' 'hook' 'grok' 'PostToolUse'\",\n            \"timeout\": 3\n          }\n        ]\n      }\n    ],\n    \"Notification\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"'<exe>' 'hook' 'grok' 'Notification'\",\n            \"timeout\": 3\n          }\n        ]\n      }\n    ],\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"'<exe>' 'hook' 'grok' 'Stop'\",\n            \"timeout\": 3\n          }\n        ]\n      }\n    ],\n    \"StopFailure\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"'<exe>' 'hook' 'grok' 'StopFailure'\",\n            \"timeout\": 3\n          }\n        ]\n      }\n    ],\n    \"StopCancelled\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"'<exe>' 'hook' 'grok' 'StopCancelled'\",\n            \"timeout\": 3\n          }\n        ]\n      }\n    ]\n  }\n}",
+    "muse-home/config/muse/settings.json": "{\n  \"schema_version\": 1,\n  \"provider\": \"meta\",\n  \"hooks\": {\n    \"SessionStart\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"'<exe>' 'hook' 'muse' 'SessionStart'\",\n            \"timeout\": 3\n          }\n        ]\n      }\n    ],\n    \"UserPromptSubmit\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"'<exe>' 'hook' 'muse' 'UserPromptSubmit'\",\n            \"timeout\": 3\n          }\n        ]\n      }\n    ],\n    \"PreToolUse\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"'<exe>' 'hook' 'muse' 'PreToolUse'\",\n            \"timeout\": 3\n          }\n        ]\n      }\n    ],\n    \"PostToolUse\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"'<exe>' 'hook' 'muse' 'PostToolUse'\",\n            \"timeout\": 3\n          }\n        ]\n      }\n    ],\n    \"PostToolUseFailure\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"'<exe>' 'hook' 'muse' 'PostToolUseFailure'\",\n            \"timeout\": 3\n          }\n        ]\n      }\n    ],\n    \"Notification\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"'<exe>' 'hook' 'muse' 'Notification'\",\n            \"timeout\": 3\n          }\n        ]\n      }\n    ],\n    \"PermissionRequest\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"'<exe>' 'hook' 'muse' 'PermissionRequest'\",\n            \"timeout\": 3\n          }\n        ]\n      }\n    ],\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"'<exe>' 'hook' 'muse' 'Stop'\",\n            \"timeout\": 3\n          }\n        ]\n      }\n    ],\n    \"StopFailure\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"'<exe>' 'hook' 'muse' 'StopFailure'\",\n            \"timeout\": 3\n          }\n        ]\n      }\n    ]\n  }\n}"
+  },
+  "launches": [
+    {
+      "name": "fresh",
+      "provider": "claude",
+      "args": [
+        "--keep",
+        "--model",
+        "office-wide",
+        "-m",
+        "x",
+        "--model=y",
+        "--effort",
+        "low",
+        "--",
+        "after"
+      ],
+      "info": {
+        "model": "m-1",
+        "effort": "high",
+        "sessionId": "sess-1"
+      },
+      "prompt": "- fix login",
+      "id": "w-claude",
+      "plan": {
+        "args": [
+          "--settings",
+          "<data>/claude-hooks.json",
+          "--keep",
+          "--model",
+          "office-wide",
+          "-m",
+          "x",
+          "--model=y",
+          "--effort",
+          "low",
+          "--",
+          "after",
+          "--model",
+          "m-1",
+          "--effort",
+          "high",
+          "--",
+          "- fix login"
+        ],
+        "rotateToken": false,
+        "sessionId": "sess-1"
+      }
+    },
+    {
+      "name": "bare",
+      "provider": "claude",
+      "args": [],
+      "info": {},
+      "id": "w-claude",
+      "plan": {
+        "args": [
+          "--settings",
+          "<data>/claude-hooks.json"
+        ],
+        "rotateToken": false
+      }
+    },
+    {
+      "name": "resume",
+      "provider": "claude",
+      "args": [
+        "--resume",
+        "old",
+        "--continue",
+        "-c",
+        "resume",
+        "z",
+        "--session-id=q"
+      ],
+      "info": {
+        "model": "m-1",
+        "effort": "low",
+        "sessionId": "sess-2"
+      },
+      "prompt": "@file please",
+      "resume": "sess-2",
+      "id": "w-claude",
+      "plan": {
+        "args": [
+          "--settings",
+          "<data>/claude-hooks.json",
+          "--resume",
+          "old",
+          "--continue",
+          "-c",
+          "resume",
+          "z",
+          "--session-id=q",
+          "--model",
+          "m-1",
+          "--effort",
+          "low",
+          "--resume",
+          "sess-2",
+          "--",
+          "@file please"
+        ],
+        "rotateToken": false,
+        "sessionId": "sess-2"
+      }
+    },
+    {
+      "name": "fresh",
+      "provider": "codex",
+      "args": [
+        "--keep",
+        "--model",
+        "office-wide",
+        "-m",
+        "x",
+        "--model=y",
+        "--effort",
+        "low",
+        "--",
+        "after"
+      ],
+      "info": {
+        "model": "m-1",
+        "effort": "high",
+        "sessionId": "sess-1"
+      },
+      "prompt": "- fix login",
+      "id": "w-codex",
+      "plan": {
+        "args": [
+          "--keep",
+          "--effort",
+          "low",
+          "--",
+          "after",
+          "--model",
+          "m-1",
+          "-c",
+          "model_reasoning_effort=\"high\"",
+          "-c",
+          "hooks.SessionStart=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'SessionStart'\",timeout=3}]}]",
+          "-c",
+          "hooks.UserPromptSubmit=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'UserPromptSubmit'\",timeout=3}]}]",
+          "-c",
+          "hooks.PreToolUse=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'PreToolUse'\",timeout=3}]}]",
+          "-c",
+          "hooks.PostToolUse=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'PostToolUse'\",timeout=3}]}]",
+          "-c",
+          "hooks.PermissionRequest=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'PermissionRequest'\",timeout=3}]}]",
+          "-c",
+          "hooks.Stop=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'Stop'\",timeout=3}]}]",
+          "-c",
+          "hooks.Interrupt=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'Interrupt'\",timeout=3}]}]",
+          "-c",
+          "hooks.SubagentStart=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'SubagentStart'\",timeout=3}]}]",
+          "-c",
+          "hooks.SubagentStop=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'SubagentStop'\",timeout=3}]}]",
+          "--no-alt-screen",
+          "--",
+          "- fix login"
+        ],
+        "rotateToken": true,
+        "sessionId": "sess-1"
+      }
+    },
+    {
+      "name": "bare",
+      "provider": "codex",
+      "args": [],
+      "info": {},
+      "id": "w-codex",
+      "plan": {
+        "args": [
+          "-c",
+          "hooks.SessionStart=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'SessionStart'\",timeout=3}]}]",
+          "-c",
+          "hooks.UserPromptSubmit=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'UserPromptSubmit'\",timeout=3}]}]",
+          "-c",
+          "hooks.PreToolUse=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'PreToolUse'\",timeout=3}]}]",
+          "-c",
+          "hooks.PostToolUse=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'PostToolUse'\",timeout=3}]}]",
+          "-c",
+          "hooks.PermissionRequest=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'PermissionRequest'\",timeout=3}]}]",
+          "-c",
+          "hooks.Stop=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'Stop'\",timeout=3}]}]",
+          "-c",
+          "hooks.Interrupt=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'Interrupt'\",timeout=3}]}]",
+          "-c",
+          "hooks.SubagentStart=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'SubagentStart'\",timeout=3}]}]",
+          "-c",
+          "hooks.SubagentStop=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'SubagentStop'\",timeout=3}]}]",
+          "--no-alt-screen"
+        ],
+        "rotateToken": true
+      }
+    },
+    {
+      "name": "resume",
+      "provider": "codex",
+      "args": [
+        "--resume",
+        "old",
+        "--continue",
+        "-c",
+        "resume",
+        "z",
+        "--session-id=q"
+      ],
+      "info": {
+        "model": "m-1",
+        "effort": "low",
+        "sessionId": "sess-2"
+      },
+      "prompt": "@file please",
+      "resume": "sess-2",
+      "id": "w-codex",
+      "plan": {
+        "args": [
+          "--resume",
+          "old",
+          "--continue",
+          "-c",
+          "resume",
+          "z",
+          "--session-id=q",
+          "--model",
+          "m-1",
+          "-c",
+          "model_reasoning_effort=\"low\"",
+          "-c",
+          "hooks.SessionStart=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'SessionStart'\",timeout=3}]}]",
+          "-c",
+          "hooks.UserPromptSubmit=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'UserPromptSubmit'\",timeout=3}]}]",
+          "-c",
+          "hooks.PreToolUse=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'PreToolUse'\",timeout=3}]}]",
+          "-c",
+          "hooks.PostToolUse=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'PostToolUse'\",timeout=3}]}]",
+          "-c",
+          "hooks.PermissionRequest=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'PermissionRequest'\",timeout=3}]}]",
+          "-c",
+          "hooks.Stop=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'Stop'\",timeout=3}]}]",
+          "-c",
+          "hooks.Interrupt=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'Interrupt'\",timeout=3}]}]",
+          "-c",
+          "hooks.SubagentStart=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'SubagentStart'\",timeout=3}]}]",
+          "-c",
+          "hooks.SubagentStop=[{hooks=[{type=\"command\",command=\"'<exe>' 'hook' 'codex' 'SubagentStop'\",timeout=3}]}]",
+          "--no-alt-screen",
+          "resume",
+          "sess-2",
+          "--",
+          "@file please"
+        ],
+        "rotateToken": true,
+        "sessionId": "sess-2"
+      }
+    },
+    {
+      "name": "fresh",
+      "provider": "antigravity",
+      "args": [
+        "--keep",
+        "--model",
+        "office-wide",
+        "-m",
+        "x",
+        "--model=y",
+        "--effort",
+        "low",
+        "--",
+        "after"
+      ],
+      "info": {
+        "model": "m-1",
+        "effort": "high",
+        "sessionId": "sess-1"
+      },
+      "prompt": "- fix login",
+      "id": "w-antigravity",
+      "plan": {
+        "args": [
+          "--keep",
+          "--model",
+          "office-wide",
+          "-m",
+          "x",
+          "--model=y",
+          "--effort",
+          "low",
+          "--",
+          "after",
+          "--model",
+          "m-1",
+          "--effort",
+          "high",
+          "--prompt-interactive",
+          "- fix login"
+        ],
+        "env": {
+          "AGENT_OFFICE_AGY_HOOK": "<data>/agent-office-antigravity-hook.cjs",
+          "AGENT_OFFICE_NODE": "<exe>"
+        },
+        "rotateToken": true,
+        "sessionId": "sess-1"
+      }
+    },
+    {
+      "name": "bare",
+      "provider": "antigravity",
+      "args": [],
+      "info": {},
+      "id": "w-antigravity",
+      "plan": {
+        "args": [],
+        "env": {
+          "AGENT_OFFICE_AGY_HOOK": "<data>/agent-office-antigravity-hook.cjs",
+          "AGENT_OFFICE_NODE": "<exe>"
+        },
+        "rotateToken": true
+      }
+    },
+    {
+      "name": "resume",
+      "provider": "antigravity",
+      "args": [
+        "--resume",
+        "old",
+        "--continue",
+        "-c",
+        "resume",
+        "z",
+        "--session-id=q"
+      ],
+      "info": {
+        "model": "m-1",
+        "effort": "low",
+        "sessionId": "sess-2"
+      },
+      "prompt": "@file please",
+      "resume": "sess-2",
+      "id": "w-antigravity",
+      "plan": {
+        "args": [
+          "--resume",
+          "old",
+          "--continue",
+          "-c",
+          "resume",
+          "z",
+          "--session-id=q",
+          "--model",
+          "m-1",
+          "--effort",
+          "low",
+          "--conversation",
+          "sess-2",
+          "--prompt-interactive",
+          "@file please"
+        ],
+        "env": {
+          "AGENT_OFFICE_AGY_HOOK": "<data>/agent-office-antigravity-hook.cjs",
+          "AGENT_OFFICE_NODE": "<exe>"
+        },
+        "rotateToken": true,
+        "sessionId": "sess-2"
+      }
+    },
+    {
+      "name": "fresh",
+      "provider": "cursor",
+      "args": [
+        "--keep",
+        "--model",
+        "office-wide",
+        "-m",
+        "x",
+        "--model=y",
+        "--effort",
+        "low",
+        "--",
+        "after"
+      ],
+      "info": {
+        "model": "m-1",
+        "effort": "high",
+        "sessionId": "sess-1"
+      },
+      "prompt": "- fix login",
+      "id": "w-cursor",
+      "plan": {
+        "args": [
+          "--keep",
+          "-m",
+          "x",
+          "--effort",
+          "low",
+          "--trust",
+          "--model",
+          "m-1",
+          "--",
+          "- fix login"
+        ],
+        "rotateToken": true,
+        "sessionId": "sess-1"
+      }
+    },
+    {
+      "name": "bare",
+      "provider": "cursor",
+      "args": [],
+      "info": {},
+      "id": "w-cursor",
+      "plan": {
+        "args": [
+          "--trust"
+        ],
+        "rotateToken": true
+      }
+    },
+    {
+      "name": "resume",
+      "provider": "cursor",
+      "args": [
+        "--resume",
+        "old",
+        "--continue",
+        "-c",
+        "resume",
+        "z",
+        "--session-id=q"
+      ],
+      "info": {
+        "model": "m-1",
+        "effort": "low",
+        "sessionId": "sess-2"
+      },
+      "prompt": "@file please",
+      "resume": "sess-2",
+      "id": "w-cursor",
+      "plan": {
+        "args": [
+          "-c",
+          "resume",
+          "z",
+          "--session-id=q",
+          "--trust",
+          "--resume=sess-2",
+          "--",
+          "@file please"
+        ],
+        "rotateToken": true,
+        "sessionId": "sess-2"
+      }
+    },
+    {
+      "name": "fresh",
+      "provider": "grok",
+      "args": [
+        "--keep",
+        "--model",
+        "office-wide",
+        "-m",
+        "x",
+        "--model=y",
+        "--effort",
+        "low",
+        "--",
+        "after"
+      ],
+      "info": {
+        "model": "m-1",
+        "effort": "high",
+        "sessionId": "sess-1"
+      },
+      "prompt": "- fix login",
+      "id": "w-grok",
+      "plan": {
+        "args": [
+          "--keep",
+          "--",
+          "after",
+          "--no-alt-screen",
+          "--trust",
+          "--leader-socket",
+          "<data>/grok-leader.sock",
+          "--session-id",
+          "sess-1",
+          "--model",
+          "m-1",
+          "--effort",
+          "high",
+          "--",
+          "- fix login"
+        ],
+        "env": {
+          "GROK_HOME": "<data>/grok-home"
+        },
+        "rotateToken": true,
+        "sessionId": "sess-1"
+      }
+    },
+    {
+      "name": "bare",
+      "provider": "grok",
+      "args": [],
+      "info": {},
+      "id": "w-grok",
+      "plan": {
+        "args": [
+          "--no-alt-screen",
+          "--trust",
+          "--leader-socket",
+          "<data>/grok-leader.sock",
+          "--session-id",
+          "<uuid>"
+        ],
+        "env": {
+          "GROK_HOME": "<data>/grok-home"
+        },
+        "rotateToken": true,
+        "sessionId": "<uuid>"
+      }
+    },
+    {
+      "name": "resume",
+      "provider": "grok",
+      "args": [
+        "--resume",
+        "old",
+        "--continue",
+        "-c",
+        "resume",
+        "z",
+        "--session-id=q"
+      ],
+      "info": {
+        "model": "m-1",
+        "effort": "low",
+        "sessionId": "sess-2"
+      },
+      "prompt": "@file please",
+      "resume": "sess-2",
+      "id": "w-grok",
+      "plan": {
+        "args": [
+          "resume",
+          "z",
+          "--no-alt-screen",
+          "--trust",
+          "--leader-socket",
+          "<data>/grok-leader.sock",
+          "--resume",
+          "sess-2",
+          "--",
+          "@file please"
+        ],
+        "env": {
+          "GROK_HOME": "<data>/grok-home"
+        },
+        "rotateToken": true,
+        "sessionId": "sess-2"
+      }
+    },
+    {
+      "name": "fresh",
+      "provider": "muse",
+      "args": [
+        "--keep",
+        "--model",
+        "office-wide",
+        "-m",
+        "x",
+        "--model=y",
+        "--effort",
+        "low",
+        "--",
+        "after"
+      ],
+      "info": {
+        "model": "m-1",
+        "effort": "high",
+        "sessionId": "sess-1"
+      },
+      "prompt": "- fix login",
+      "id": "w-muse",
+      "plan": {
+        "args": [
+          "--keep",
+          "-m",
+          "x",
+          "--effort",
+          "low",
+          "--trust-workspace",
+          "--model",
+          "m-1",
+          "--reasoning-effort",
+          "high",
+          "--",
+          "- fix login"
+        ],
+        "env": {
+          "XDG_CONFIG_HOME": "<data>/muse-home/config",
+          "XDG_DATA_HOME": "<data>/muse-home/share",
+          "XDG_STATE_HOME": "<data>/muse-home/state"
+        },
+        "rotateToken": true,
+        "sessionId": "sess-1"
+      }
+    },
+    {
+      "name": "bare",
+      "provider": "muse",
+      "args": [],
+      "info": {},
+      "id": "w-muse",
+      "plan": {
+        "args": [
+          "--trust-workspace"
+        ],
+        "env": {
+          "XDG_CONFIG_HOME": "<data>/muse-home/config",
+          "XDG_DATA_HOME": "<data>/muse-home/share",
+          "XDG_STATE_HOME": "<data>/muse-home/state"
+        },
+        "rotateToken": true
+      }
+    },
+    {
+      "name": "resume",
+      "provider": "muse",
+      "args": [
+        "--resume",
+        "old",
+        "--continue",
+        "-c",
+        "resume",
+        "z",
+        "--session-id=q"
+      ],
+      "info": {
+        "model": "m-1",
+        "effort": "low",
+        "sessionId": "sess-2"
+      },
+      "prompt": "@file please",
+      "resume": "sess-2",
+      "id": "w-muse",
+      "plan": {
+        "args": [
+          "--resume",
+          "old",
+          "--continue",
+          "-c",
+          "--session-id=q",
+          "--trust-workspace",
+          "resume",
+          "sess-2"
+        ],
+        "env": {
+          "XDG_CONFIG_HOME": "<data>/muse-home/config",
+          "XDG_DATA_HOME": "<data>/muse-home/share",
+          "XDG_STATE_HOME": "<data>/muse-home/state"
+        },
+        "rotateToken": true,
+        "pendingPrompt": "@file please",
+        "sessionId": "sess-2"
+      }
+    },
+    {
+      "name": "fresh",
+      "provider": "opencode",
+      "args": [
+        "--keep",
+        "--model",
+        "office-wide",
+        "-m",
+        "x",
+        "--model=y",
+        "--effort",
+        "low",
+        "--",
+        "after"
+      ],
+      "info": {
+        "model": "m-1",
+        "effort": "high",
+        "sessionId": "sess-1"
+      },
+      "prompt": "- fix login",
+      "id": "w-opencode",
+      "plan": {
+        "args": [
+          "--keep",
+          "--effort",
+          "low",
+          "--",
+          "after",
+          "--model",
+          "m-1",
+          "--prompt",
+          "- fix login"
+        ],
+        "rotateToken": true,
+        "finishEnv": {
+          "AGENT_OFFICE_SESSION_ID": "",
+          "AGENT_OFFICE_EFFORT": "high",
+          "AGENT_OFFICE_MODEL": "m-1",
+          "OPENCODE_CONFIG_CONTENT": "{\"plugin\":[\"file://<data>/agent-office-opencode.mjs\"]}"
+        },
+        "sessionId": "sess-1"
+      }
+    },
+    {
+      "name": "bare",
+      "provider": "opencode",
+      "args": [],
+      "info": {},
+      "id": "w-opencode",
+      "plan": {
+        "args": [],
+        "rotateToken": true,
+        "finishEnv": {
+          "AGENT_OFFICE_SESSION_ID": "",
+          "AGENT_OFFICE_EFFORT": "",
+          "AGENT_OFFICE_MODEL": "",
+          "OPENCODE_CONFIG_CONTENT": "{\"plugin\":[\"file://<data>/agent-office-opencode.mjs\"]}"
+        }
+      }
+    },
+    {
+      "name": "resume",
+      "provider": "opencode",
+      "args": [
+        "--resume",
+        "old",
+        "--continue",
+        "-c",
+        "resume",
+        "z",
+        "--session-id=q"
+      ],
+      "info": {
+        "model": "m-1",
+        "effort": "low",
+        "sessionId": "sess-2"
+      },
+      "prompt": "@file please",
+      "resume": "sess-2",
+      "id": "w-opencode",
+      "plan": {
+        "args": [
+          "--resume",
+          "old",
+          "--continue",
+          "-c",
+          "resume",
+          "z",
+          "--session-id=q",
+          "--session",
+          "sess-2",
+          "--prompt",
+          "@file please"
+        ],
+        "rotateToken": true,
+        "finishEnv": {
+          "AGENT_OFFICE_SESSION_ID": "sess-2",
+          "AGENT_OFFICE_EFFORT": "",
+          "AGENT_OFFICE_MODEL": "",
+          "OPENCODE_CONFIG_CONTENT": "{\"plugin\":[\"file://<data>/agent-office-opencode.mjs\"]}"
+        },
+        "sessionId": "sess-2"
+      }
+    },
+    {
+      "name": "fresh",
+      "provider": "pi",
+      "args": [
+        "--keep",
+        "--model",
+        "office-wide",
+        "-m",
+        "x",
+        "--model=y",
+        "--effort",
+        "low",
+        "--",
+        "after"
+      ],
+      "info": {
+        "model": "m-1",
+        "effort": "high",
+        "sessionId": "sess-1"
+      },
+      "prompt": "- fix login",
+      "id": "w-pi",
+      "plan": {
+        "args": [
+          "--keep",
+          "-m",
+          "x",
+          "--effort",
+          "low",
+          "--session-dir",
+          "<data>/pi-sessions/w-pi",
+          "--extension",
+          "<data>/agent-office-pi-extension.mjs",
+          "--model",
+          "m-1",
+          "--thinking",
+          "high",
+          "--",
+          "- fix login"
+        ],
+        "rotateToken": true,
+        "sessionId": "sess-1"
+      }
+    },
+    {
+      "name": "bare",
+      "provider": "pi",
+      "args": [],
+      "info": {},
+      "id": "w-pi",
+      "plan": {
+        "args": [
+          "--session-dir",
+          "<data>/pi-sessions/w-pi",
+          "--extension",
+          "<data>/agent-office-pi-extension.mjs"
+        ],
+        "rotateToken": true
+      }
+    },
+    {
+      "name": "resume",
+      "provider": "pi",
+      "args": [
+        "--resume",
+        "old",
+        "--continue",
+        "-c",
+        "resume",
+        "z",
+        "--session-id=q"
+      ],
+      "info": {
+        "model": "m-1",
+        "effort": "low",
+        "sessionId": "sess-2"
+      },
+      "prompt": "@file please",
+      "resume": "sess-2",
+      "id": "w-pi",
+      "plan": {
+        "args": [
+          "old",
+          "resume",
+          "z",
+          "--session-dir",
+          "<data>/pi-sessions/w-pi",
+          "--extension",
+          "<data>/agent-office-pi-extension.mjs",
+          "--session-id",
+          "sess-2",
+          "--model",
+          "m-1",
+          "--thinking",
+          "low",
+          "--",
+          " @file please"
+        ],
+        "rotateToken": true,
+        "sessionId": "sess-2"
+      }
+    },
+    {
+      "name": "fresh",
+      "provider": "gemini",
+      "args": [
+        "--keep",
+        "--model",
+        "office-wide",
+        "-m",
+        "x",
+        "--model=y",
+        "--effort",
+        "low",
+        "--",
+        "after"
+      ],
+      "info": {
+        "model": "m-1",
+        "effort": "high",
+        "sessionId": "sess-1"
+      },
+      "prompt": "- fix login",
+      "id": "w-gemini",
+      "plan": {
+        "args": [
+          "--keep",
+          "--model",
+          "office-wide",
+          "-m",
+          "x",
+          "--model=y",
+          "--effort",
+          "low",
+          "--",
+          "after",
+          "--model",
+          "m-1",
+          "--prompt-interactive",
+          "- fix login"
+        ],
+        "rotateToken": true,
+        "sessionId": "sess-1"
+      }
+    },
+    {
+      "name": "bare",
+      "provider": "gemini",
+      "args": [],
+      "info": {},
+      "id": "w-gemini",
+      "plan": {
+        "args": [],
+        "rotateToken": true
+      }
+    },
+    {
+      "name": "resume",
+      "provider": "gemini",
+      "args": [
+        "--resume",
+        "old",
+        "--continue",
+        "-c",
+        "resume",
+        "z",
+        "--session-id=q"
+      ],
+      "info": {
+        "model": "m-1",
+        "effort": "low",
+        "sessionId": "sess-2"
+      },
+      "prompt": "@file please",
+      "resume": "sess-2",
+      "id": "w-gemini",
+      "plan": {
+        "args": [
+          "--resume",
+          "old",
+          "--continue",
+          "-c",
+          "resume",
+          "z",
+          "--session-id=q",
+          "--model",
+          "m-1",
+          "--prompt-interactive",
+          "@file please"
+        ],
+        "rotateToken": true,
+        "sessionId": "sess-2"
+      }
+    },
+    {
+      "name": "fresh",
+      "provider": "custom",
+      "args": [
+        "--keep",
+        "--model",
+        "office-wide",
+        "-m",
+        "x",
+        "--model=y",
+        "--effort",
+        "low",
+        "--",
+        "after"
+      ],
+      "info": {
+        "model": "m-1",
+        "effort": "high",
+        "sessionId": "sess-1"
+      },
+      "prompt": "- fix login",
+      "id": "w-custom",
+      "plan": {
+        "args": [
+          "--keep",
+          "--model",
+          "office-wide",
+          "-m",
+          "x",
+          "--model=y",
+          "--effort",
+          "low",
+          "--",
+          "after"
+        ],
+        "rotateToken": false,
+        "sessionId": "sess-1"
+      }
+    },
+    {
+      "name": "bare",
+      "provider": "custom",
+      "args": [],
+      "info": {},
+      "id": "w-custom",
+      "plan": {
+        "args": [],
+        "rotateToken": false
+      }
+    },
+    {
+      "name": "resume",
+      "provider": "custom",
+      "args": [
+        "--resume",
+        "old",
+        "--continue",
+        "-c",
+        "resume",
+        "z",
+        "--session-id=q"
+      ],
+      "info": {
+        "model": "m-1",
+        "effort": "low",
+        "sessionId": "sess-2"
+      },
+      "prompt": "@file please",
+      "resume": "sess-2",
+      "id": "w-custom",
+      "plan": {
+        "args": [
+          "--resume",
+          "old",
+          "--continue",
+          "-c",
+          "resume",
+          "z",
+          "--session-id=q"
+        ],
+        "rotateToken": false,
+        "sessionId": "sess-2"
+      }
+    },
+    {
+      "name": "queue",
+      "provider": "claude",
+      "args": [],
+      "info": {},
+      "prompt": "go",
+      "station": "queue",
+      "id": "w-claude",
+      "plan": {
+        "args": [
+          "--settings",
+          "<data>/claude-hooks.json",
+          "--disallowedTools",
+          "Edit",
+          "Write",
+          "NotebookEdit",
+          "--",
+          "go"
+        ],
+        "rotateToken": false
+      }
+    },
+    {
+      "name": "qualified",
+      "provider": "pi",
+      "args": [
+        "--provider",
+        "x",
+        "--thinking=low"
+      ],
+      "info": {
+        "model": "openai/gpt-x",
+        "effort": "max"
+      },
+      "id": "w-pi",
+      "plan": {
+        "args": [
+          "--session-dir",
+          "<data>/pi-sessions/w-pi",
+          "--extension",
+          "<data>/agent-office-pi-extension.mjs",
+          "--model",
+          "openai/gpt-x",
+          "--thinking",
+          "max"
+        ],
+        "rotateToken": true
+      }
+    },
+    {
+      "name": "config",
+      "provider": "opencode",
+      "args": [],
+      "info": {
+        "model": "a/b"
+      },
+      "env": {
+        "OPENCODE_CONFIG_CONTENT": "{\"theme\":\"x\",\"plugin\":[\"p\"],\"z\":1}"
+      },
+      "id": "w-opencode",
+      "plan": {
+        "args": [
+          "--model",
+          "a/b"
+        ],
+        "rotateToken": true,
+        "finishEnv": {
+          "OPENCODE_CONFIG_CONTENT": "{\"theme\":\"x\",\"plugin\":[\"p\",\"file://<data>/agent-office-opencode.mjs\"],\"z\":1}",
+          "AGENT_OFFICE_SESSION_ID": "",
+          "AGENT_OFFICE_EFFORT": "",
+          "AGENT_OFFICE_MODEL": "a/b"
+        }
+      }
+    },
+    {
+      "name": "badconfig",
+      "provider": "opencode",
+      "args": [],
+      "info": {},
+      "env": {
+        "OPENCODE_CONFIG_CONTENT": "{\"plugin\":\"p\"}"
+      },
+      "id": "w-opencode",
+      "plan": {
+        "args": [],
+        "rotateToken": true,
+        "finishError": "OPENCODE_CONFIG_CONTENT must be valid JSON"
+      }
+    }
+  ],
+  "folders": [
+    {
+      "provider": "antigravity",
+      "own": null,
+      "first": "{\n  \"agent-office\": {\n    \"SessionStart\": [\n      {\n        \"type\": \"command\",\n        \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" SessionStart; else cat > /dev/null; echo '{}'; fi\",\n        \"timeout\": 5\n      }\n    ],\n    \"PreInvocation\": [\n      {\n        \"type\": \"command\",\n        \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" PreInvocation; else cat > /dev/null; echo '{}'; fi\",\n        \"timeout\": 5\n      }\n    ],\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"*\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" PreToolUse; else cat > /dev/null; fi\",\n            \"timeout\": 5\n          }\n        ]\n      }\n    ],\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"*\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" PostToolUse; else cat > /dev/null; echo '{}'; fi\",\n            \"timeout\": 5\n          }\n        ]\n      }\n    ],\n    \"Stop\": [\n      {\n        \"type\": \"command\",\n        \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" Stop; else cat > /dev/null; echo '{}'; fi\",\n        \"timeout\": 5\n      }\n    ]\n  }\n}\n",
+      "both": "{\n  \"agent-office\": {\n    \"SessionStart\": [\n      {\n        \"type\": \"command\",\n        \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" SessionStart; else cat > /dev/null; echo '{}'; fi\",\n        \"timeout\": 5\n      }\n    ],\n    \"PreInvocation\": [\n      {\n        \"type\": \"command\",\n        \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" PreInvocation; else cat > /dev/null; echo '{}'; fi\",\n        \"timeout\": 5\n      }\n    ],\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"*\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" PreToolUse; else cat > /dev/null; fi\",\n            \"timeout\": 5\n          }\n        ]\n      }\n    ],\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"*\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" PostToolUse; else cat > /dev/null; echo '{}'; fi\",\n            \"timeout\": 5\n          }\n        ]\n      }\n    ],\n    \"Stop\": [\n      {\n        \"type\": \"command\",\n        \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" Stop; else cat > /dev/null; echo '{}'; fi\",\n        \"timeout\": 5\n      }\n    ]\n  }\n}\n",
+      "left": "{\n  \"agent-office\": {\n    \"SessionStart\": [\n      {\n        \"type\": \"command\",\n        \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" SessionStart; else cat > /dev/null; echo '{}'; fi\",\n        \"timeout\": 5\n      }\n    ],\n    \"PreInvocation\": [\n      {\n        \"type\": \"command\",\n        \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" PreInvocation; else cat > /dev/null; echo '{}'; fi\",\n        \"timeout\": 5\n      }\n    ],\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"*\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" PreToolUse; else cat > /dev/null; fi\",\n            \"timeout\": 5\n          }\n        ]\n      }\n    ],\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"*\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" PostToolUse; else cat > /dev/null; echo '{}'; fi\",\n            \"timeout\": 5\n          }\n        ]\n      }\n    ],\n    \"Stop\": [\n      {\n        \"type\": \"command\",\n        \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" Stop; else cat > /dev/null; echo '{}'; fi\",\n        \"timeout\": 5\n      }\n    ]\n  }\n}\n",
+      "after": null
+    },
+    {
+      "provider": "antigravity",
+      "own": "{\"mine\":{\"Stop\":[]},\"x\":2}",
+      "first": "{\n  \"mine\": {\n    \"Stop\": []\n  },\n  \"x\": 2,\n  \"agent-office\": {\n    \"SessionStart\": [\n      {\n        \"type\": \"command\",\n        \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" SessionStart; else cat > /dev/null; echo '{}'; fi\",\n        \"timeout\": 5\n      }\n    ],\n    \"PreInvocation\": [\n      {\n        \"type\": \"command\",\n        \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" PreInvocation; else cat > /dev/null; echo '{}'; fi\",\n        \"timeout\": 5\n      }\n    ],\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"*\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" PreToolUse; else cat > /dev/null; fi\",\n            \"timeout\": 5\n          }\n        ]\n      }\n    ],\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"*\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" PostToolUse; else cat > /dev/null; echo '{}'; fi\",\n            \"timeout\": 5\n          }\n        ]\n      }\n    ],\n    \"Stop\": [\n      {\n        \"type\": \"command\",\n        \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" Stop; else cat > /dev/null; echo '{}'; fi\",\n        \"timeout\": 5\n      }\n    ]\n  }\n}\n",
+      "both": "{\n  \"mine\": {\n    \"Stop\": []\n  },\n  \"x\": 2,\n  \"agent-office\": {\n    \"SessionStart\": [\n      {\n        \"type\": \"command\",\n        \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" SessionStart; else cat > /dev/null; echo '{}'; fi\",\n        \"timeout\": 5\n      }\n    ],\n    \"PreInvocation\": [\n      {\n        \"type\": \"command\",\n        \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" PreInvocation; else cat > /dev/null; echo '{}'; fi\",\n        \"timeout\": 5\n      }\n    ],\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"*\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" PreToolUse; else cat > /dev/null; fi\",\n            \"timeout\": 5\n          }\n        ]\n      }\n    ],\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"*\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" PostToolUse; else cat > /dev/null; echo '{}'; fi\",\n            \"timeout\": 5\n          }\n        ]\n      }\n    ],\n    \"Stop\": [\n      {\n        \"type\": \"command\",\n        \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" Stop; else cat > /dev/null; echo '{}'; fi\",\n        \"timeout\": 5\n      }\n    ]\n  }\n}\n",
+      "left": "{\n  \"mine\": {\n    \"Stop\": []\n  },\n  \"x\": 2,\n  \"agent-office\": {\n    \"SessionStart\": [\n      {\n        \"type\": \"command\",\n        \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" SessionStart; else cat > /dev/null; echo '{}'; fi\",\n        \"timeout\": 5\n      }\n    ],\n    \"PreInvocation\": [\n      {\n        \"type\": \"command\",\n        \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" PreInvocation; else cat > /dev/null; echo '{}'; fi\",\n        \"timeout\": 5\n      }\n    ],\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"*\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" PreToolUse; else cat > /dev/null; fi\",\n            \"timeout\": 5\n          }\n        ]\n      }\n    ],\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"*\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" PostToolUse; else cat > /dev/null; echo '{}'; fi\",\n            \"timeout\": 5\n          }\n        ]\n      }\n    ],\n    \"Stop\": [\n      {\n        \"type\": \"command\",\n        \"command\": \"if [ -n \\\"$AGENT_OFFICE_AGY_HOOK\\\" ]; then \\\"$AGENT_OFFICE_NODE\\\" \\\"$AGENT_OFFICE_AGY_HOOK\\\" Stop; else cat > /dev/null; echo '{}'; fi\",\n        \"timeout\": 5\n      }\n    ]\n  }\n}\n",
+      "after": "{\n  \"mine\": {\n    \"Stop\": []\n  },\n  \"x\": 2\n}\n"
+    },
+    {
+      "provider": "cursor",
+      "own": null,
+      "first": "{\n  \"version\": 1,\n  \"hooks\": {\n    \"sessionStart\": [\n      {\n        \"command\": \"'<exe>' 'hook' 'cursor' 'sessionStart' 'one'\",\n        \"timeout\": 5\n      }\n    ],\n    \"beforeSubmitPrompt\": [\n      {\n        \"command\": \"'<exe>' 'hook' 'cursor' 'beforeSubmitPrompt' 'one'\",\n        \"timeout\": 5\n      }\n    ],\n    \"preToolUse\": [\n      {\n        \"command\": \"'<exe>' 'hook' 'cursor' 'preToolUse' 'one'\",\n        \"timeout\": 5\n      }\n    ],\n    \"postToolUse\": [\n      {\n        \"command\": \"'<exe>' 'hook' 'cursor' 'postToolUse' 'one'\",\n        \"timeout\": 5\n      }\n    ],\n    \"postToolUseFailure\": [\n      {\n        \"command\": \"'<exe>' 'hook' 'cursor' 'postToolUseFailure' 'one'\",\n        \"timeout\": 5\n      }\n    ],\n    \"stop\": [\n      {\n        \"command\": \"'<exe>' 'hook' 'cursor' 'stop' 'one'\",\n        \"timeout\": 5\n      }\n    ]\n  }\n}\n",
+      "both": "{\n  \"version\": 1,\n  \"hooks\": {\n    \"sessionStart\": [\n      {\n        \"command\": \"'<exe>' 'hook' 'cursor' 'sessionStart' 'one'\",\n        \"timeout\": 5\n      },\n      {\n        \"command\": \"'<exe>' 'hook' 'cursor' 'sessionStart' 'two'\",\n        \"timeout\": 5\n      }\n    ],\n    \"beforeSubmitPrompt\": [\n      {\n        \"command\": \"'<exe>' 'hook' 'cursor' 'beforeSubmitPrompt' 'one'\",\n        \"timeout\": 5\n      },\n      {\n        \"command\": \"'<exe>' 'hook' 'cursor' 'beforeSubmitPrompt' 'two'\",\n        \"timeout\": 5\n      }\n    ],\n    \"preToolUse\": [\n      {\n        \"command\": \"'<exe>' 'hook' 'cursor' 'preToolUse' 'one'\",\n        \"timeout\": 5\n      },\n      {\n        \"command\": \"'<exe>' 'hook' 'cursor' 'preToolUse' 'two'\",\n        \"timeout\": 5\n      }\n    ],\n    \"postToolUse\": [\n      {\n        \"command\": \"'<exe>' 'hook' 'cursor' 'postToolUse' 'one'\",\n        \"timeout\": 5\n      },\n      {\n        \"command\": \"'<exe>' 'hook' 'cursor' 'postToolUse' 'two'\",\n        \"timeout\": 5\n      }\n    ],\n    \"postToolUseFailure\": [\n      {\n        \"command\": \"'<exe>' 'hook' 'cursor' 'postToolUseFailure' 'one'\",\n        \"timeout\": 5\n      },\n      {\n        \"command\": \"'<exe>' 'hook' 'cursor' 'postToolUseFailure' 'two'\",\n        \"timeout\": 5\n      }\n    ],\n    \"stop\": [\n      {\n        \"command\": \"'<exe>' 'hook' 'cursor' 'stop' 'one'\",\n        \"timeout\": 5\n      },\n      {\n        \"command\": \"'<exe>' 'hook' 'cursor' 'stop' 'two'\",\n        \"timeout\": 5\n      }\n    ]\n  }\n}\n",
+      "left": "{\n  \"version\": 1,\n  \"hooks\": {\n    \"sessionStart\": [\n      {\n        \"command\": \"'<exe>' 'hook' 'cursor' 'sessionStart' 'two'\",\n        \"timeout\": 5\n      }\n    ],\n    \"beforeSubmitPrompt\": [\n      {\n        \"command\": \"'<exe>' 'hook' 'cursor' 'beforeSubmitPrompt' 'two'\",\n        \"timeout\": 5\n      }\n    ],\n    \"preToolUse\": [\n      {\n        \"command\": \"'<exe>' 'hook' 'cursor' 'preToolUse' 'two'\",\n        \"timeout\": 5\n      }\n    ],\n    \"postToolUse\": [\n      {\n        \"command\": \"'<exe>' 'hook' 'cursor' 'postToolUse' 'two'\",\n        \"timeout\": 5\n      }\n    ],\n    \"postToolUseFailure\": [\n      {\n        \"command\": \"'<exe>' 'hook' 'cursor' 'postToolUseFailure' 'two'\",\n        \"timeout\": 5\n      }\n    ],\n    \"stop\": [\n      {\n        \"command\": \"'<exe>' 'hook' 'cursor' 'stop' 'two'\",\n        \"timeout\": 5\n      }\n    ]\n  }\n}\n",
+      "after": null
+    },
+    {
+      "provider": "cursor",
+      "own": "{\n\t\"version\": 1,\n\t\"hooks\": {\n\t\t\"stop\": [{ \"command\": \"say done\" }]\n\t}\n}",
+      "first": "{\n\t\"version\": 1,\n\t\"hooks\": {\n\t\t\"stop\": [\n\t\t\t{\n\t\t\t\t\"command\": \"say done\"\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"command\": \"'<exe>' 'hook' 'cursor' 'stop' 'one'\",\n\t\t\t\t\"timeout\": 5\n\t\t\t}\n\t\t],\n\t\t\"sessionStart\": [\n\t\t\t{\n\t\t\t\t\"command\": \"'<exe>' 'hook' 'cursor' 'sessionStart' 'one'\",\n\t\t\t\t\"timeout\": 5\n\t\t\t}\n\t\t],\n\t\t\"beforeSubmitPrompt\": [\n\t\t\t{\n\t\t\t\t\"command\": \"'<exe>' 'hook' 'cursor' 'beforeSubmitPrompt' 'one'\",\n\t\t\t\t\"timeout\": 5\n\t\t\t}\n\t\t],\n\t\t\"preToolUse\": [\n\t\t\t{\n\t\t\t\t\"command\": \"'<exe>' 'hook' 'cursor' 'preToolUse' 'one'\",\n\t\t\t\t\"timeout\": 5\n\t\t\t}\n\t\t],\n\t\t\"postToolUse\": [\n\t\t\t{\n\t\t\t\t\"command\": \"'<exe>' 'hook' 'cursor' 'postToolUse' 'one'\",\n\t\t\t\t\"timeout\": 5\n\t\t\t}\n\t\t],\n\t\t\"postToolUseFailure\": [\n\t\t\t{\n\t\t\t\t\"command\": \"'<exe>' 'hook' 'cursor' 'postToolUseFailure' 'one'\",\n\t\t\t\t\"timeout\": 5\n\t\t\t}\n\t\t]\n\t}\n}",
+      "both": "{\n\t\"version\": 1,\n\t\"hooks\": {\n\t\t\"stop\": [\n\t\t\t{\n\t\t\t\t\"command\": \"say done\"\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"command\": \"'<exe>' 'hook' 'cursor' 'stop' 'one'\",\n\t\t\t\t\"timeout\": 5\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"command\": \"'<exe>' 'hook' 'cursor' 'stop' 'two'\",\n\t\t\t\t\"timeout\": 5\n\t\t\t}\n\t\t],\n\t\t\"sessionStart\": [\n\t\t\t{\n\t\t\t\t\"command\": \"'<exe>' 'hook' 'cursor' 'sessionStart' 'one'\",\n\t\t\t\t\"timeout\": 5\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"command\": \"'<exe>' 'hook' 'cursor' 'sessionStart' 'two'\",\n\t\t\t\t\"timeout\": 5\n\t\t\t}\n\t\t],\n\t\t\"beforeSubmitPrompt\": [\n\t\t\t{\n\t\t\t\t\"command\": \"'<exe>' 'hook' 'cursor' 'beforeSubmitPrompt' 'one'\",\n\t\t\t\t\"timeout\": 5\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"command\": \"'<exe>' 'hook' 'cursor' 'beforeSubmitPrompt' 'two'\",\n\t\t\t\t\"timeout\": 5\n\t\t\t}\n\t\t],\n\t\t\"preToolUse\": [\n\t\t\t{\n\t\t\t\t\"command\": \"'<exe>' 'hook' 'cursor' 'preToolUse' 'one'\",\n\t\t\t\t\"timeout\": 5\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"command\": \"'<exe>' 'hook' 'cursor' 'preToolUse' 'two'\",\n\t\t\t\t\"timeout\": 5\n\t\t\t}\n\t\t],\n\t\t\"postToolUse\": [\n\t\t\t{\n\t\t\t\t\"command\": \"'<exe>' 'hook' 'cursor' 'postToolUse' 'one'\",\n\t\t\t\t\"timeout\": 5\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"command\": \"'<exe>' 'hook' 'cursor' 'postToolUse' 'two'\",\n\t\t\t\t\"timeout\": 5\n\t\t\t}\n\t\t],\n\t\t\"postToolUseFailure\": [\n\t\t\t{\n\t\t\t\t\"command\": \"'<exe>' 'hook' 'cursor' 'postToolUseFailure' 'one'\",\n\t\t\t\t\"timeout\": 5\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"command\": \"'<exe>' 'hook' 'cursor' 'postToolUseFailure' 'two'\",\n\t\t\t\t\"timeout\": 5\n\t\t\t}\n\t\t]\n\t}\n}",
+      "left": "{\n\t\"version\": 1,\n\t\"hooks\": {\n\t\t\"stop\": [\n\t\t\t{\n\t\t\t\t\"command\": \"say done\"\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"command\": \"'<exe>' 'hook' 'cursor' 'stop' 'two'\",\n\t\t\t\t\"timeout\": 5\n\t\t\t}\n\t\t],\n\t\t\"sessionStart\": [\n\t\t\t{\n\t\t\t\t\"command\": \"'<exe>' 'hook' 'cursor' 'sessionStart' 'two'\",\n\t\t\t\t\"timeout\": 5\n\t\t\t}\n\t\t],\n\t\t\"beforeSubmitPrompt\": [\n\t\t\t{\n\t\t\t\t\"command\": \"'<exe>' 'hook' 'cursor' 'beforeSubmitPrompt' 'two'\",\n\t\t\t\t\"timeout\": 5\n\t\t\t}\n\t\t],\n\t\t\"preToolUse\": [\n\t\t\t{\n\t\t\t\t\"command\": \"'<exe>' 'hook' 'cursor' 'preToolUse' 'two'\",\n\t\t\t\t\"timeout\": 5\n\t\t\t}\n\t\t],\n\t\t\"postToolUse\": [\n\t\t\t{\n\t\t\t\t\"command\": \"'<exe>' 'hook' 'cursor' 'postToolUse' 'two'\",\n\t\t\t\t\"timeout\": 5\n\t\t\t}\n\t\t],\n\t\t\"postToolUseFailure\": [\n\t\t\t{\n\t\t\t\t\"command\": \"'<exe>' 'hook' 'cursor' 'postToolUseFailure' 'two'\",\n\t\t\t\t\"timeout\": 5\n\t\t\t}\n\t\t]\n\t}\n}",
+      "after": "{\n\t\"version\": 1,\n\t\"hooks\": {\n\t\t\"stop\": [{ \"command\": \"say done\" }]\n\t}\n}"
+    }
+  ],
+  "hooks": [
+    {
+      "provider": "codex",
+      "argv": [
+        "SessionStart"
+      ],
+      "stdin": "{\"session_id\":\" s1 \",\"source\":\"startup\",\"transcript_path\":\"/t.jsonl\",\"turn_id\":\"t\",\"extra\":\"dropped\"}",
+      "status": 200,
+      "stdout": "{}",
+      "posted": {
+        "url": "/hooks/codex?worker=w-1&event=SessionStart",
+        "auth": "Bearer tok",
+        "body": {
+          "session_id": "s1",
+          "hook_event_name": "SessionStart",
+          "source": "startup",
+          "turn_id": "t",
+          "transcript_path": "/t.jsonl"
+        }
+      }
+    },
+    {
+      "provider": "codex",
+      "argv": [
+        "SessionStart"
+      ],
+      "stdin": "{\"session_id\":\" s1 \",\"source\":\"startup\",\"transcript_path\":\"/t.jsonl\",\"turn_id\":\"t\",\"extra\":\"dropped\"}",
+      "status": 500,
+      "stdout": "",
+      "posted": {
+        "url": "/hooks/codex?worker=w-1&event=SessionStart",
+        "auth": "Bearer tok",
+        "body": {
+          "session_id": "s1",
+          "hook_event_name": "SessionStart",
+          "source": "startup",
+          "turn_id": "t",
+          "transcript_path": "/t.jsonl"
+        }
+      }
+    },
+    {
+      "provider": "codex",
+      "argv": [
+        "UserPromptSubmit"
+      ],
+      "stdin": "{\"session_id\":\"s1\",\"prompt\":\"  hello  \"}",
+      "status": 200,
+      "stdout": "{}",
+      "posted": {
+        "url": "/hooks/codex?worker=w-1&event=UserPromptSubmit",
+        "auth": "Bearer tok",
+        "body": {
+          "session_id": "s1",
+          "hook_event_name": "UserPromptSubmit",
+          "prompt": "hello"
+        }
+      }
+    },
+    {
+      "provider": "codex",
+      "argv": [
+        "UserPromptSubmit"
+      ],
+      "stdin": "{\"session_id\":\"s1\",\"prompt\":\"  hello  \"}",
+      "status": 500,
+      "stdout": "",
+      "posted": {
+        "url": "/hooks/codex?worker=w-1&event=UserPromptSubmit",
+        "auth": "Bearer tok",
+        "body": {
+          "session_id": "s1",
+          "hook_event_name": "UserPromptSubmit",
+          "prompt": "hello"
+        }
+      }
+    },
+    {
+      "provider": "codex",
+      "argv": [
+        "UserPromptSubmit"
+      ],
+      "stdin": "{\"session_id\":\"s1\",\"prompt\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+      "status": 200,
+      "stdout": "{}",
+      "posted": {
+        "url": "/hooks/codex?worker=w-1&event=UserPromptSubmit",
+        "auth": "Bearer tok",
+        "body": {
+          "session_id": "s1",
+          "hook_event_name": "UserPromptSubmit"
+        }
+      }
+    },
+    {
+      "provider": "codex",
+      "argv": [
+        "UserPromptSubmit"
+      ],
+      "stdin": "{\"session_id\":\"s1\",\"prompt\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+      "status": 500,
+      "stdout": "",
+      "posted": {
+        "url": "/hooks/codex?worker=w-1&event=UserPromptSubmit",
+        "auth": "Bearer tok",
+        "body": {
+          "session_id": "s1",
+          "hook_event_name": "UserPromptSubmit"
+        }
+      }
+    },
+    {
+      "provider": "codex",
+      "argv": [
+        "PreToolUse"
+      ],
+      "stdin": "{\"session_id\":\"s1\",\"tool_name\":\"shell\",\"tool_use_id\":\"u1\",\"tool_input\":{\"command\":\"ls\"}}",
+      "status": 200,
+      "stdout": "{}",
+      "posted": {
+        "url": "/hooks/codex?worker=w-1&event=PreToolUse",
+        "auth": "Bearer tok",
+        "body": {
+          "session_id": "s1",
+          "hook_event_name": "PreToolUse",
+          "tool_name": "shell",
+          "tool_use_id": "u1"
+        }
+      }
+    },
+    {
+      "provider": "codex",
+      "argv": [
+        "PreToolUse"
+      ],
+      "stdin": "{\"session_id\":\"s1\",\"tool_name\":\"shell\",\"tool_use_id\":\"u1\",\"tool_input\":{\"command\":\"ls\"}}",
+      "status": 500,
+      "stdout": "",
+      "posted": {
+        "url": "/hooks/codex?worker=w-1&event=PreToolUse",
+        "auth": "Bearer tok",
+        "body": {
+          "session_id": "s1",
+          "hook_event_name": "PreToolUse",
+          "tool_name": "shell",
+          "tool_use_id": "u1"
+        }
+      }
+    },
+    {
+      "provider": "codex",
+      "argv": [
+        "SubagentStart"
+      ],
+      "stdin": "{\"session_id\":\"s1\",\"agent_type\":\"explorer\"}",
+      "status": 200,
+      "stdout": "",
+      "posted": null
+    },
+    {
+      "provider": "codex",
+      "argv": [
+        "SubagentStart"
+      ],
+      "stdin": "{\"session_id\":\"s1\",\"agent_type\":\"explorer\"}",
+      "status": 500,
+      "stdout": "",
+      "posted": null
+    },
+    {
+      "provider": "codex",
+      "argv": [
+        "SubagentStart"
+      ],
+      "stdin": "{\"session_id\":\"s1\",\"agent_id\":\"a1\",\"agent_type\":\"explorer\"}",
+      "status": 200,
+      "stdout": "{}",
+      "posted": {
+        "url": "/hooks/codex?worker=w-1&event=SubagentStart",
+        "auth": "Bearer tok",
+        "body": {
+          "session_id": "s1",
+          "hook_event_name": "SubagentStart",
+          "agent_id": "a1",
+          "agent_type": "explorer"
+        }
+      }
+    },
+    {
+      "provider": "codex",
+      "argv": [
+        "SubagentStart"
+      ],
+      "stdin": "{\"session_id\":\"s1\",\"agent_id\":\"a1\",\"agent_type\":\"explorer\"}",
+      "status": 500,
+      "stdout": "",
+      "posted": {
+        "url": "/hooks/codex?worker=w-1&event=SubagentStart",
+        "auth": "Bearer tok",
+        "body": {
+          "session_id": "s1",
+          "hook_event_name": "SubagentStart",
+          "agent_id": "a1",
+          "agent_type": "explorer"
+        }
+      }
+    },
+    {
+      "provider": "codex",
+      "argv": [
+        "Nope"
+      ],
+      "stdin": "{\"session_id\":\"s1\"}",
+      "status": 200,
+      "stdout": "",
+      "posted": null
+    },
+    {
+      "provider": "codex",
+      "argv": [
+        "Nope"
+      ],
+      "stdin": "{\"session_id\":\"s1\"}",
+      "status": 500,
+      "stdout": "",
+      "posted": null
+    },
+    {
+      "provider": "codex",
+      "argv": [
+        "Stop"
+      ],
+      "stdin": "[\"not\",\"an\",\"object\"]",
+      "status": 200,
+      "stdout": "",
+      "posted": null
+    },
+    {
+      "provider": "codex",
+      "argv": [
+        "Stop"
+      ],
+      "stdin": "[\"not\",\"an\",\"object\"]",
+      "status": 500,
+      "stdout": "",
+      "posted": null
+    },
+    {
+      "provider": "antigravity",
+      "argv": [
+        "PreInvocation"
+      ],
+      "stdin": "{\"conversationId\":\"c1\",\"rootConversationId\":\"c1\",\"invocationNum\":0,\"lastUserInput\":\"fix it\"}",
+      "status": 200,
+      "stdout": "{}",
+      "posted": {
+        "url": "/hooks/antigravity?worker=w-1&event=PreInvocation",
+        "auth": "Bearer tok",
+        "body": {
+          "conversationId": "c1",
+          "rootConversationId": "c1",
+          "hookEventName": "PreInvocation",
+          "invocationNum": 0,
+          "lastUserInput": "fix it"
+        }
+      }
+    },
+    {
+      "provider": "antigravity",
+      "argv": [
+        "PreInvocation"
+      ],
+      "stdin": "{\"conversationId\":\"c1\",\"rootConversationId\":\"c1\",\"invocationNum\":0,\"lastUserInput\":\"fix it\"}",
+      "status": 500,
+      "stdout": "{}",
+      "posted": {
+        "url": "/hooks/antigravity?worker=w-1&event=PreInvocation",
+        "auth": "Bearer tok",
+        "body": {
+          "conversationId": "c1",
+          "rootConversationId": "c1",
+          "hookEventName": "PreInvocation",
+          "invocationNum": 0,
+          "lastUserInput": "fix it"
+        }
+      }
+    },
+    {
+      "provider": "antigravity",
+      "argv": [
+        "PreInvocation"
+      ],
+      "stdin": "{\"conversationId\":\"c1\",\"invocationNum\":1}",
+      "status": 200,
+      "stdout": "{}",
+      "posted": null
+    },
+    {
+      "provider": "antigravity",
+      "argv": [
+        "PreInvocation"
+      ],
+      "stdin": "{\"conversationId\":\"c1\",\"invocationNum\":1}",
+      "status": 500,
+      "stdout": "{}",
+      "posted": null
+    },
+    {
+      "provider": "antigravity",
+      "argv": [
+        "PreToolUse"
+      ],
+      "stdin": "{\"conversationId\":\"c2\",\"rootConversationId\":\"c1\",\"toolCall\":{\"id\":\"k\",\"name\":\"run_command\",\"args\":{\"CommandLine\":\"npm test\",\"Other\":\"x\",\"Path\":7}}}",
+      "status": 200,
+      "stdout": "",
+      "posted": {
+        "url": "/hooks/antigravity?worker=w-1&event=PreToolUse",
+        "auth": "Bearer tok",
+        "body": {
+          "conversationId": "c2",
+          "rootConversationId": "c1",
+          "hookEventName": "PreToolUse",
+          "toolCall": {
+            "id": "k",
+            "name": "run_command",
+            "args": {
+              "CommandLine": "npm test"
+            }
+          }
+        }
+      }
+    },
+    {
+      "provider": "antigravity",
+      "argv": [
+        "PreToolUse"
+      ],
+      "stdin": "{\"conversationId\":\"c2\",\"rootConversationId\":\"c1\",\"toolCall\":{\"id\":\"k\",\"name\":\"run_command\",\"args\":{\"CommandLine\":\"npm test\",\"Other\":\"x\",\"Path\":7}}}",
+      "status": 500,
+      "stdout": "",
+      "posted": {
+        "url": "/hooks/antigravity?worker=w-1&event=PreToolUse",
+        "auth": "Bearer tok",
+        "body": {
+          "conversationId": "c2",
+          "rootConversationId": "c1",
+          "hookEventName": "PreToolUse",
+          "toolCall": {
+            "id": "k",
+            "name": "run_command",
+            "args": {
+              "CommandLine": "npm test"
+            }
+          }
+        }
+      }
+    },
+    {
+      "provider": "antigravity",
+      "argv": [
+        "PostToolUse"
+      ],
+      "stdin": "{\"conversationId\":\"c1\",\"error\":\"boom\",\"toolCall\":{\"name\":\"view_file\"}}",
+      "status": 200,
+      "stdout": "{}",
+      "posted": {
+        "url": "/hooks/antigravity?worker=w-1&event=PostToolUse",
+        "auth": "Bearer tok",
+        "body": {
+          "conversationId": "c1",
+          "hookEventName": "PostToolUse",
+          "error": "boom",
+          "toolCall": {
+            "name": "view_file",
+            "args": {}
+          }
+        }
+      }
+    },
+    {
+      "provider": "antigravity",
+      "argv": [
+        "PostToolUse"
+      ],
+      "stdin": "{\"conversationId\":\"c1\",\"error\":\"boom\",\"toolCall\":{\"name\":\"view_file\"}}",
+      "status": 500,
+      "stdout": "{}",
+      "posted": {
+        "url": "/hooks/antigravity?worker=w-1&event=PostToolUse",
+        "auth": "Bearer tok",
+        "body": {
+          "conversationId": "c1",
+          "hookEventName": "PostToolUse",
+          "error": "boom",
+          "toolCall": {
+            "name": "view_file",
+            "args": {}
+          }
+        }
+      }
+    },
+    {
+      "provider": "antigravity",
+      "argv": [
+        "Stop"
+      ],
+      "stdin": "{\"conversationId\":\"c1\"}",
+      "status": 200,
+      "stdout": "{}",
+      "posted": {
+        "url": "/hooks/antigravity?worker=w-1&event=Stop",
+        "auth": "Bearer tok",
+        "body": {
+          "conversationId": "c1",
+          "hookEventName": "Stop"
+        }
+      }
+    },
+    {
+      "provider": "antigravity",
+      "argv": [
+        "Stop"
+      ],
+      "stdin": "{\"conversationId\":\"c1\"}",
+      "status": 500,
+      "stdout": "{}",
+      "posted": {
+        "url": "/hooks/antigravity?worker=w-1&event=Stop",
+        "auth": "Bearer tok",
+        "body": {
+          "conversationId": "c1",
+          "hookEventName": "Stop"
+        }
+      }
+    },
+    {
+      "provider": "cursor",
+      "argv": [
+        "beforeSubmitPrompt",
+        "w-1"
+      ],
+      "stdin": "{\"conversation_id\":\"chat-1\",\"prompt\":\"  do it  \"}",
+      "status": 200,
+      "stdout": "{}",
+      "posted": {
+        "url": "/hooks/cursor?worker=w-1&event=beforeSubmitPrompt",
+        "auth": "Bearer tok",
+        "body": {
+          "conversation_id": "chat-1",
+          "hook_event_name": "beforeSubmitPrompt",
+          "prompt": "do it"
+        }
+      }
+    },
+    {
+      "provider": "cursor",
+      "argv": [
+        "beforeSubmitPrompt",
+        "w-1"
+      ],
+      "stdin": "{\"conversation_id\":\"chat-1\",\"prompt\":\"  do it  \"}",
+      "status": 500,
+      "stdout": "{}",
+      "posted": {
+        "url": "/hooks/cursor?worker=w-1&event=beforeSubmitPrompt",
+        "auth": "Bearer tok",
+        "body": {
+          "conversation_id": "chat-1",
+          "hook_event_name": "beforeSubmitPrompt",
+          "prompt": "do it"
+        }
+      }
+    },
+    {
+      "provider": "cursor",
+      "argv": [
+        "preToolUse",
+        "w-1"
+      ],
+      "stdin": "{\"session_id\":\"chat-1\",\"tool_name\":\"Shell\",\"tool_use_id\":\"t1\"}",
+      "status": 200,
+      "stdout": "{}",
+      "posted": {
+        "url": "/hooks/cursor?worker=w-1&event=preToolUse",
+        "auth": "Bearer tok",
+        "body": {
+          "conversation_id": "chat-1",
+          "hook_event_name": "preToolUse",
+          "tool_name": "Shell",
+          "tool_use_id": "t1"
+        }
+      }
+    },
+    {
+      "provider": "cursor",
+      "argv": [
+        "preToolUse",
+        "w-1"
+      ],
+      "stdin": "{\"session_id\":\"chat-1\",\"tool_name\":\"Shell\",\"tool_use_id\":\"t1\"}",
+      "status": 500,
+      "stdout": "{}",
+      "posted": {
+        "url": "/hooks/cursor?worker=w-1&event=preToolUse",
+        "auth": "Bearer tok",
+        "body": {
+          "conversation_id": "chat-1",
+          "hook_event_name": "preToolUse",
+          "tool_name": "Shell",
+          "tool_use_id": "t1"
+        }
+      }
+    },
+    {
+      "provider": "cursor",
+      "argv": [
+        "stop",
+        "w-other"
+      ],
+      "stdin": "{\"conversation_id\":\"chat-1\"}",
+      "status": 200,
+      "stdout": "{}",
+      "posted": null
+    },
+    {
+      "provider": "cursor",
+      "argv": [
+        "stop",
+        "w-other"
+      ],
+      "stdin": "{\"conversation_id\":\"chat-1\"}",
+      "status": 500,
+      "stdout": "{}",
+      "posted": null
+    },
+    {
+      "provider": "cursor",
+      "argv": [
+        "stop",
+        "w-1"
+      ],
+      "stdin": "{\"conversation_id\":\"chat-1\",\"subagent_id\":\"sub\"}",
+      "status": 200,
+      "stdout": "{}",
+      "posted": null
+    },
+    {
+      "provider": "cursor",
+      "argv": [
+        "stop",
+        "w-1"
+      ],
+      "stdin": "{\"conversation_id\":\"chat-1\",\"subagent_id\":\"sub\"}",
+      "status": 500,
+      "stdout": "{}",
+      "posted": null
+    },
+    {
+      "provider": "grok",
+      "argv": [
+        "UserPromptSubmit"
+      ],
+      "stdin": "{\"sessionId\":\"g1\",\"prompt\":\"hi\"}",
+      "status": 200,
+      "stdout": "{}",
+      "posted": {
+        "url": "/hooks/grok?worker=w-1&event=UserPromptSubmit",
+        "auth": "Bearer tok",
+        "body": {
+          "session_id": "g1",
+          "hook_event_name": "UserPromptSubmit",
+          "prompt": "hi"
+        }
+      }
+    },
+    {
+      "provider": "grok",
+      "argv": [
+        "UserPromptSubmit"
+      ],
+      "stdin": "{\"sessionId\":\"g1\",\"prompt\":\"hi\"}",
+      "status": 500,
+      "stdout": "",
+      "posted": {
+        "url": "/hooks/grok?worker=w-1&event=UserPromptSubmit",
+        "auth": "Bearer tok",
+        "body": {
+          "session_id": "g1",
+          "hook_event_name": "UserPromptSubmit",
+          "prompt": "hi"
+        }
+      }
+    },
+    {
+      "provider": "grok",
+      "argv": [
+        "PreToolUse"
+      ],
+      "stdin": "{\"session_id\":\"g1\",\"toolName\":\"bash\",\"toolUseId\":\"b1\"}",
+      "status": 200,
+      "stdout": "{}",
+      "posted": {
+        "url": "/hooks/grok?worker=w-1&event=PreToolUse",
+        "auth": "Bearer tok",
+        "body": {
+          "session_id": "g1",
+          "hook_event_name": "PreToolUse",
+          "tool_name": "bash",
+          "tool_use_id": "b1"
+        }
+      }
+    },
+    {
+      "provider": "grok",
+      "argv": [
+        "PreToolUse"
+      ],
+      "stdin": "{\"session_id\":\"g1\",\"toolName\":\"bash\",\"toolUseId\":\"b1\"}",
+      "status": 500,
+      "stdout": "",
+      "posted": {
+        "url": "/hooks/grok?worker=w-1&event=PreToolUse",
+        "auth": "Bearer tok",
+        "body": {
+          "session_id": "g1",
+          "hook_event_name": "PreToolUse",
+          "tool_name": "bash",
+          "tool_use_id": "b1"
+        }
+      }
+    },
+    {
+      "provider": "grok",
+      "argv": [
+        "Stop"
+      ],
+      "stdin": "{\"sessionId\":\"g1\",\"reason\":\"end\"}",
+      "status": 200,
+      "stdout": "{}",
+      "posted": {
+        "url": "/hooks/grok?worker=w-1&event=Stop",
+        "auth": "Bearer tok",
+        "body": {
+          "session_id": "g1",
+          "hook_event_name": "Stop",
+          "reason": "end"
+        }
+      }
+    },
+    {
+      "provider": "grok",
+      "argv": [
+        "Stop"
+      ],
+      "stdin": "{\"sessionId\":\"g1\",\"reason\":\"end\"}",
+      "status": 500,
+      "stdout": "",
+      "posted": {
+        "url": "/hooks/grok?worker=w-1&event=Stop",
+        "auth": "Bearer tok",
+        "body": {
+          "session_id": "g1",
+          "hook_event_name": "Stop",
+          "reason": "end"
+        }
+      }
+    },
+    {
+      "provider": "grok",
+      "argv": [
+        "Stop"
+      ],
+      "stdin": "{\"sessionId\":\"g1\",\"subagent_type\":\"x\"}",
+      "status": 200,
+      "stdout": "",
+      "posted": null
+    },
+    {
+      "provider": "grok",
+      "argv": [
+        "Stop"
+      ],
+      "stdin": "{\"sessionId\":\"g1\",\"subagent_type\":\"x\"}",
+      "status": 500,
+      "stdout": "",
+      "posted": null
+    },
+    {
+      "provider": "muse",
+      "argv": [
+        "Whatever"
+      ],
+      "stdin": "{\"hook_event_name\":\"Notification\",\"session_id\":\"m1\",\"notification_type\":\"idle\"}",
+      "status": 200,
+      "stdout": "{}",
+      "posted": {
+        "url": "/hooks/muse?worker=w-1&event=Notification",
+        "auth": "Bearer tok",
+        "body": {
+          "session_id": "m1",
+          "hook_event_name": "Notification",
+          "notification_type": "idle"
+        }
+      }
+    },
+    {
+      "provider": "muse",
+      "argv": [
+        "Whatever"
+      ],
+      "stdin": "{\"hook_event_name\":\"Notification\",\"session_id\":\"m1\",\"notification_type\":\"idle\"}",
+      "status": 500,
+      "stdout": "",
+      "posted": {
+        "url": "/hooks/muse?worker=w-1&event=Notification",
+        "auth": "Bearer tok",
+        "body": {
+          "session_id": "m1",
+          "hook_event_name": "Notification",
+          "notification_type": "idle"
+        }
+      }
+    },
+    {
+      "provider": "muse",
+      "argv": [
+        "PermissionRequest"
+      ],
+      "stdin": "{\"session_id\":\"m1\",\"tool\":\"write\"}",
+      "status": 200,
+      "stdout": "{}",
+      "posted": {
+        "url": "/hooks/muse?worker=w-1&event=PermissionRequest",
+        "auth": "Bearer tok",
+        "body": {
+          "session_id": "m1",
+          "hook_event_name": "PermissionRequest",
+          "tool_name": "write"
+        }
+      }
+    },
+    {
+      "provider": "muse",
+      "argv": [
+        "PermissionRequest"
+      ],
+      "stdin": "{\"session_id\":\"m1\",\"tool\":\"write\"}",
+      "status": 500,
+      "stdout": "",
+      "posted": {
+        "url": "/hooks/muse?worker=w-1&event=PermissionRequest",
+        "auth": "Bearer tok",
+        "body": {
+          "session_id": "m1",
+          "hook_event_name": "PermissionRequest",
+          "tool_name": "write"
+        }
+      }
+    },
+    {
+      "provider": "muse",
+      "argv": [
+        "StopFailure"
+      ],
+      "stdin": "{\"sessionId\":\"m1\",\"reason\":\"error\",\"parent_session\":\"\"}",
+      "status": 200,
+      "stdout": "{}",
+      "posted": {
+        "url": "/hooks/muse?worker=w-1&event=StopFailure",
+        "auth": "Bearer tok",
+        "body": {
+          "session_id": "m1",
+          "hook_event_name": "StopFailure",
+          "reason": "error"
+        }
+      }
+    },
+    {
+      "provider": "muse",
+      "argv": [
+        "StopFailure"
+      ],
+      "stdin": "{\"sessionId\":\"m1\",\"reason\":\"error\",\"parent_session\":\"\"}",
+      "status": 500,
+      "stdout": "",
+      "posted": {
+        "url": "/hooks/muse?worker=w-1&event=StopFailure",
+        "auth": "Bearer tok",
+        "body": {
+          "session_id": "m1",
+          "hook_event_name": "StopFailure",
+          "reason": "error"
+        }
+      }
+    },
+    {
+      "provider": "codex",
+      "argv": [
+        "Stop"
+      ],
+      "stdin": "{\"session_id\":\"s\",\"conversationId\":\"c\",\"conversation_id\":\"c\"}",
+      "status": 200,
+      "noOffice": true,
+      "stdout": "",
+      "posted": null
+    },
+    {
+      "provider": "antigravity",
+      "argv": [
+        "Stop"
+      ],
+      "stdin": "{\"session_id\":\"s\",\"conversationId\":\"c\",\"conversation_id\":\"c\"}",
+      "status": 200,
+      "noOffice": true,
+      "stdout": "{}",
+      "posted": null
+    },
+    {
+      "provider": "cursor",
+      "argv": [
+        "stop",
+        "w-1"
+      ],
+      "stdin": "{\"session_id\":\"s\",\"conversationId\":\"c\",\"conversation_id\":\"c\"}",
+      "status": 200,
+      "noOffice": true,
+      "stdout": "{}",
+      "posted": null
+    },
+    {
+      "provider": "grok",
+      "argv": [
+        "Stop"
+      ],
+      "stdin": "{\"session_id\":\"s\",\"conversationId\":\"c\",\"conversation_id\":\"c\"}",
+      "status": 200,
+      "noOffice": true,
+      "stdout": "",
+      "posted": null
+    },
+    {
+      "provider": "muse",
+      "argv": [
+        "Stop"
+      ],
+      "stdin": "{\"session_id\":\"s\",\"conversationId\":\"c\",\"conversation_id\":\"c\"}",
+      "status": 200,
+      "noOffice": true,
+      "stdout": "",
+      "posted": null
+    }
+  ]
+}

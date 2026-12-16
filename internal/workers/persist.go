@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/agent-office/internal/providers"
 	"github.com/kritnambutt/agent-office/internal/shared"
 )
 
@@ -178,9 +179,14 @@ func (m *Manager) restore() {
 			}
 			p := protocol.AgentProvider(provider)
 			info.Provider = &p
-			getPtr(s, "model", &info.Model)
-			var effort string
-			if get(s, "effort", &effort) && slices.Contains([]string{"low", "medium", "high", "xhigh", "max"}, effort) {
+			// Only one its provider takes: they go on its command line.
+			var model, effort string
+			get(s, "model", &model)
+			if model = providers.SavedModel(provider, model); model != "" {
+				info.Model = &model
+			}
+			get(s, "effort", &effort)
+			if effort = providers.SavedEffort(provider, effort); effort != "" {
 				e := protocol.AgentEffort(effort)
 				info.Effort = &e
 			}

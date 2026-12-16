@@ -3,7 +3,7 @@ package httpapi
 // Routes is every HTTP route the Go office answers so far, in the order they're tried, as in
 // src/server/http/routes/index.ts. The public ones are tried first, then the sign-in check, then
 // the rest; the last one answers every path left with the client bundle, or a 404.
-// Still to come with the parts they belong to: models (PR 8), files and docs (PR 4-5), search,
+// Still to come with the parts they belong to: files and docs (PR 4-5), search,
 // service forwards and GitHub (PR 10-12), and relaying service tunnels (PR 12).
 var Routes = []Route{
 	// Anyone.
@@ -22,6 +22,7 @@ var Routes = []Route{
 	page([]string{"/favicon.svg"}, "favicon.svg", true),
 	// Signed in.
 	whoamiRoute,
+	modelsRoute,
 	page([]string{"/", "/index.html"}, "index.html", false),
 	// The 2D view: the workers, their terminals and the boards, without the 3D office.
 	page([]string{"/lite", "/lite.html"}, "lite.html", false),

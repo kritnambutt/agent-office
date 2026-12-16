@@ -8,12 +8,12 @@ import (
 	"log"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strings"
 
 	"github.com/kritnambutt/agent-office/internal/config"
 	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/agent-office/internal/providers"
 	"github.com/kritnambutt/agent-office/internal/shared"
 	"github.com/kritnambutt/agent-office/internal/workers"
 )
@@ -111,19 +111,8 @@ func projectInfo(dir, name, agentCmd string, agentArgs []string) protocol.Projec
 	return p
 }
 
-var exeSuffix = regexp.MustCompile(`\.(?:exe|cmd|bat|com)$`)
-
-// configuredProvider is the provider an --agent command runs, by its executable's name (src/server/agents.ts).
-func configuredProvider(command string) string {
-	base := strings.ToLower(filepath.Base(strings.ReplaceAll(command, `\`, "/")))
-	base = exeSuffix.ReplaceAllString(base, "")
-	for _, p := range shared.AgentProviders {
-		if bin, ok := shared.ProviderBins[p]; ok && bin == base {
-			return p
-		}
-	}
-	return "custom"
-}
+// configuredProvider is the provider an --agent command runs, by its executable's name.
+func configuredProvider(command string) string { return providers.Configured(command) }
 
 // agentProviders are the providers an office started with configured can hire: the ones it knows,
 // and a custom --agent only when that's what it was started with.

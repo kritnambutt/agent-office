@@ -79,7 +79,17 @@ func (s *Scrollback) popNewest() uv.Line {
 	}
 	last := s.lines[len(s.lines)-1]
 	s.lines = s.lines[:len(s.lines)-1]
+	s.pushed--
 	return last
+}
+
+// Pushed is how many lines the main screen has ever pushed to its scrollback, less those taken back:
+// a line's number counted that way stays the same as old lines drop off the top.
+func (e *Emulator) Pushed() int {
+	if sb := e.Scrollback(); sb != nil {
+		return sb.pushed
+	}
+	return 0
 }
 
 // VerticalMargins are the active screen's scroll region, rows top to bottom (exclusive).
