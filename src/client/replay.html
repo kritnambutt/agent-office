@@ -11,6 +11,7 @@
   <body class="replay">
     <!-- Replay (replay.ts): what one worker did, event by event, off the office's event log. -->
     <header class="rp-bar">
+      <a class="btn rp-back" href="/harness" title="Back to your sessions">← Sessions</a>
       <nav class="rp-tabs" aria-label="View">
         <a id="tab-replay" class="btn on" href="/replay">⏪ Replay</a>
         <a id="tab-spend" class="btn" href="/replay?view=spend">💰 Spend</a>
@@ -20,8 +21,8 @@
       <label class="rp-pick replay-only"><span>Floor</span><select id="floor" aria-label="Floor"></select></label>
       <label class="rp-pick rp-grow replay-only"><span>Worker</span><select id="worker" aria-label="Worker"></select></label>
       <span class="rp-grow spend-only"></span>
-      <a class="btn" href="/lite" title="The 2D view">📋 2D</a>
-      <a class="btn" href="/" title="The 3D office">🏢 3D</a>
+      <a class="btn" href="/lite" target="_blank" rel="noopener" title="The 2D view, in a new tab">📋 2D</a>
+      <a class="btn" href="/?3d=1" target="_blank" rel="noopener" title="The Agent Office, in a new tab">🏢 3D</a>
     </header>
     <main class="rp-main">
       <section id="spend" class="sp spend-only"></section>

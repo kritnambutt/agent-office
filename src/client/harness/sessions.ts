@@ -94,6 +94,6 @@ function floorRow(f: FloorInfo, deps: SessionsDeps): HTMLElement {
 
 export function renderSessions(deps: SessionsDeps) {
   const box = $('hx-floors');
-  if (!store.floors.length) return box.replaceChildren(h('p.hx-f-empty', {}, 'No projects yet. Add one from Agent Office (3D).'));
+  if (!store.floors.length) return box.replaceChildren(h('p.hx-f-empty', {}, 'No projects yet. Add one with + above.'));
   box.replaceChildren(...store.floors.map((f) => floorRow(f, deps)));
 }

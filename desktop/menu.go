@@ -7,9 +7,9 @@ import (
 )
 
 // menu is the app's menu bar: the usual macOS app menu with Check for Updates… under About, Edit
-// (so copy and paste work in the harness) and Window. Elsewhere a Hive Deck menu holds Check
-// for Updates… and Quit.
-func menu(app *application.App, checkForUpdates func()) *application.Menu {
+// (so copy and paste work in the harness), Go (back to the sessions, or the Agent Office in the
+// browser) and Window. Elsewhere a Hive Deck menu holds Check for Updates… and Quit.
+func menu(app *application.App, checkForUpdates func(), win *application.WebviewWindow) *application.Menu {
 	m := app.Menu.New()
 	own := m.AddSubmenu("Hive Deck")
 	if runtime.GOOS == "darwin" {
@@ -29,6 +29,22 @@ func menu(app *application.App, checkForUpdates func()) *application.Menu {
 		own.AddRole(application.Quit)
 	}
 	m.AddRole(application.EditMenu)
+	goMenu(m.AddSubmenu("Go"), win)
 	m.AddRole(application.WindowMenu)
 	return m
+}
+
+// goMenu is the way back to the harness from wherever the window ended up, and the way out to the
+// Agent Office.
+func goMenu(g *application.Menu, win *application.WebviewWindow) {
+	g.Add("Sessions").SetAccelerator("CmdOrCtrl+Shift+H").OnClick(func(*application.Context) {
+		if at := officeOrigin(); at != "" {
+			win.SetURL(at + "/harness")
+		}
+	})
+	g.Add("Back").SetAccelerator("CmdOrCtrl+[").OnClick(func(*application.Context) { win.ExecJS("history.back()") })
+	g.AddSeparator()
+	g.Add("Open Agent Office in Browser").SetAccelerator("CmdOrCtrl+Shift+O").OnClick(func(*application.Context) {
+		win.ExecJS("window.hiveDeckOpenOffice && window.hiveDeckOpenOffice()")
+	})
 }

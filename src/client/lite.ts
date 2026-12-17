@@ -31,6 +31,10 @@ import { pushOn, pushSupported, registerServiceWorker, turnOnPush, workerFromUrl
 import { repoChoices } from './shared/hiring';
 // The tab title counts the workers waiting on someone, on every floor, as the 3D office's does.
 import { renderTitle } from './shared/title';
+import { leaveDesktop } from './shared/outside';
+
+// In the desktop app's window the 2D view opens in the browser instead (shared/outside.ts).
+if (leaveDesktop()) await new Promise(() => {});
 
 // Sent here because this browser can't draw the 3D office (see noWebGL in core/scene.ts).
 if (new URLSearchParams(location.search).get('why') === 'webgl') {

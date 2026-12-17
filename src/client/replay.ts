@@ -12,6 +12,10 @@ import { argsLine, describe, short, Timeline, type Doing, type Moment, type Repl
 import { showSpend } from './replay/spend-view';
 import { showSwarms } from './replay/swarms-view';
 import { showAgents } from './replay/agents-view';
+import { installOutside } from './shared/outside';
+
+// In the desktop app, the office's pages and other sites open in the browser (shared/outside.ts).
+installOutside();
 
 interface ReplayWorker {
   id: string;
