@@ -82,7 +82,7 @@ body.harness svg { width: 16px; height: 16px; flex: none; fill: none; stroke: cu
 /* ---- The side ---------------------------------------------------------------------------------- */
 .hx-side { display: flex; flex-direction: column; min-height: 0; padding: 10px 8px; background: var(--side); border-right: 1px solid var(--line); }
 .hx-brand { display: flex; align-items: center; gap: 8px; padding: 4px 6px 10px 10px; }
-.hx-name { flex: 1; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.hx-name { margin-right: auto; height: auto; }
 .hx-icon { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 7px; background: none; color: var(--fg-2); cursor: pointer; }
 .hx-icon:hover { background: var(--hover); color: var(--fg); }
 .hx-item {

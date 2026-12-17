@@ -151,7 +151,7 @@ jobs:
         run: |
           case "${{ matrix.os }}" in
             linux) sudo apt-get update && sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev ;;
-            windows) sudo apt-get update && sudo apt-get install -y nsis zip ;;
+            windows) sudo apt-get update && sudo apt-get install -y nsis zip llvm ;;
           esac
 
       - name: Build the app with its office in it

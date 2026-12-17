@@ -5,11 +5,13 @@
 package main
 
 import (
+	_ "embed"
 	"fmt"
 	"html"
 	"log"
 	"os"
 	"path/filepath"
+	"runtime"
 	"time"
 
 	"github.com/kritnambutt/hive-deck/internal/desktop"
@@ -18,6 +20,9 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/events"
 	"github.com/wailsapp/wails/v3/pkg/updater"
 )
+
+//go:embed icons/HiveDeck.png
+var appIcon []byte
 
 // page is what the window shows while the office isn't there to show, in the harness's plain look.
 func page(title, body string) string {
@@ -50,12 +55,20 @@ func main() {
 	// A restart into an update runs this app again as the updater's helper, which swaps the files
 	// and relaunches: before anything else, so it doesn't wait on the login shell.
 	updater.HandleHelperMode()
+	if runtime.GOOS == "linux" && len(os.Args) == 2 && os.Args[1] == "--install-launcher" {
+		if err := installLauncher(); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 
 	env := desktop.LoginEnv()
 	bin := officeBinary(env)
 
 	app := application.New(application.Options{
 		Name:        "Hive Deck",
+		Icon:        appIcon,
+		Linux:       application.LinuxOptions{ApplicationID: linuxID},
 		Description: "Run and watch your coding agents",
 		Mac:         application.MacOptions{ApplicationShouldTerminateAfterLastWindowClosed: true},
 	})

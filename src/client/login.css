@@ -8,7 +8,7 @@ body {
   color: var(--ink); display: grid; place-items: center; padding: 16px;
 }
 .card { width: min(380px, 100%); background: var(--card); border: 3px solid var(--border); border-radius: 22px; padding: 28px; box-shadow: 0 8px 0 var(--border); text-align: center; }
-.logo { display: grid; place-items: center; }
+.logo { display: block; max-width: 100%; margin: 0 auto 18px; color-scheme: light; }
 h1 { margin: 8px 0 4px; font-size: 28px; }
 .sub { margin: 0 0 20px; color: var(--muted); }
 label { display: block; text-align: left; font-weight: 700; font-size: 14px; }
