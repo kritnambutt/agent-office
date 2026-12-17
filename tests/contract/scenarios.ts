@@ -104,6 +104,36 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
+    // ⚙️ Settings' worker limit: hiring past it is refused until it's taken off.
+    name: 'worker-limit',
+    go: true,
+    async run(s) {
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      await s.step('a limit that is not one', () => s.send('ada', { t: 'machine.limit', limit: 0 }));
+      await s.step('ada sets the worker limit to 1', () => s.send('ada', { t: 'machine.limit', limit: 1 }));
+      const drop = (m: Record<string, unknown>) => m.t === 'screen';
+      await s.step('ada hires a shell at desk 1', () => s.send('ada', { t: 'worker.spawn', deskId: 'desk-1', kind: 'shell' }), { until: () => !!s.last('ada', 'worker.update'), drop });
+      await s.step('another is over the limit', () => s.send('ada', { t: 'worker.spawn', deskId: 'desk-2', kind: 'shell' }), { until: () => !!s.last('ada', 'toast'), drop });
+      await s.step('ada takes the limit off', () => s.send('ada', { t: 'machine.limit', limit: null }), { drop });
+    },
+  },
+  {
+    // ⚙️ Settings' holiday theme and the sky's clock.
+    name: 'sky-theme',
+    go: true,
+    async run(s) {
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      await s.step('ada dresses the office up for Halloween', () => s.send('ada', { t: 'theme.set', pick: 'halloween' }));
+      await s.step('picking it again does nothing', () => s.send('ada', { t: 'theme.set', pick: 'halloween' }));
+      await s.step('a theme there is none of', () => s.send('ada', { t: 'theme.set', pick: 'easter' }));
+      await s.step('ada takes the decorations down', () => s.send('ada', { t: 'theme.set', pick: 'off' }));
+      await s.step('ada puts the sky on the real time of day', () => s.send('ada', { t: 'sky.clock', real: true }));
+      await s.step('and again', () => s.send('ada', { t: 'sky.clock', real: true }));
+      await s.step('ada sets it to a day every hour', () => s.send('ada', { t: 'sky.clock', real: false }));
+      await s.step('bob comes in and sees the sky and the theme as they are', () => s.enter('bob', at('alpha', 2, 2, 2)));
+    },
+  },
+  {
     // Adding a checkout already on the machine as a floor, looking through its folders, and taking it off.
     name: 'building',
     go: true,

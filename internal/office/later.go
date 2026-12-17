@@ -11,7 +11,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"time"
 
@@ -36,46 +35,18 @@ type officeLater struct {
 }
 
 func (o *Office) officeLater() officeLater {
-	now := time.Now()
-	_, offset := now.Zone()
-	utcOffset := float64(offset / 60)
 	return officeLater{
 		Invites:      o.cfg.Tailnet != "",
 		Upgrade:      protocol.UpgradeState{Current: o.current, Phase: "idle"},
 		Usage:        o.ledger.State(),
 		Limits:       protocol.PlanLimits{Windows: []protocol.PlanWindow{}},
-		Machine:      protocol.MachineState{Cores: float64(runtime.NumCPU()), History: [][]float64{}},
-		Sky:          o.sky(now, utcOffset),
-		Theme:        protocol.ThemeState{Pick: "auto", Active: calendarTheme(now, utcOffset)},
+		Machine:      o.machine.state(),
+		Sky:          o.sky.get(),
+		Theme:        o.themeState(),
 		Map:          protocol.MapState{Pick: "office", Custom: []protocol.CustomMap{}},
 		Prompts:      o.prompts.State(),
 		LeaveOnMerge: o.leaveOnMerge.State(),
 	}
-}
-
-// sky is the weather --weather pins, or a clear sky, over where the office's clock says it is.
-func (o *Office) sky(now time.Time, utcOffset float64) protocol.SkyState {
-	weather := o.cfg.Weather
-	if weather == "" {
-		weather = "clear"
-	}
-	intensity := 0.8
-	if weather == "clear" {
-		intensity = 0
-	}
-	// guessPlace (src/shared/sun.ts): the hemisphere from when the clocks change, the longitude from the zone.
-	y := now.Year()
-	_, jan := time.Date(y, 1, 1, 0, 0, 0, 0, time.Local).Zone()
-	_, jul := time.Date(y, 7, 1, 0, 0, 0, 0, time.Local).Zone()
-	s := protocol.SkyState{Lat: 40, Lon: float64(min(jan, jul)/60) / 60 * 15, UtcOffset: utcOffset, Weather: protocol.Weather(weather), Intensity: intensity}
-	if jan > jul {
-		s.Lat = -34
-	}
-	if o.cfg.RealTimeSky {
-		yes := true
-		s.RealTime = &yes
-	}
-	return s
 }
 
 // calendarTheme is the holiday it is on the office's calendar: Halloween all through October,

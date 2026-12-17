@@ -44,7 +44,7 @@ func (o *Office) openWorkers(f *Floor) {
 	f.workers = workers.New(workers.Options{
 		Dir: f.dir, DataDir: f.def.dataDir(), AgentCmd: o.cfg.AgentCmd, AgentArgs: o.cfg.AgentArgs,
 		DefaultProvider: string(f.project.DefaultProvider), Events: floorEvents{o, f}, DshProfile: o.cfg.DshProfile,
-		HookURL: o.hookURL, Ledger: o.ledger, Guard: o.guardFor(f), Prompts: o.prompts, Gh: o.ghRunner(), RunAs: o.signins, Wing: f.plan.wing,
+		HookURL: o.hookURL, Ledger: o.ledger, Guard: o.guardFor(f), Prompts: o.prompts, Gh: o.ghRunner(), RunAs: o.signins, Wing: f.plan.wing, Full: o.machine.Full,
 		Customize: func() custom.Set { return custom.Load(custom.Dir(o.cfg.DataDir), custom.Dir(f.def.dataDir())) },
 	})
 	// The queue watches the workers from the first update on, as they wake at their desks.
@@ -66,6 +66,7 @@ func (e floorEvents) Update(info protocol.WorkerInfo) {
 	e.o.toFloor(e.f, protocol.WorkerUpdateMsg{T: "worker.update", Worker: info}, false)
 	e.o.floorsChanged()
 	e.f.queue.OnWorker(info)
+	e.o.countWorkers()
 	// Its turn ended, or whoever had its terminal open closed it: it may be free to go now.
 	e.o.sendLandedHome(e.f)
 }
@@ -77,6 +78,7 @@ func (e floorEvents) Remove(id string, _ protocol.WorkerInfo) {
 	e.o.floorsChanged()
 	e.f.queue.OnWorkerGone(id)
 	e.f.changes.Forget(id)
+	e.o.countWorkers()
 }
 
 // Data is a terminal's output for the people who have it open. Anyone on a slow link skips it and

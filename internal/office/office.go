@@ -49,7 +49,11 @@ type Office struct {
 	clients  []*Client
 	building *Building
 	floors   []*Floor
-	chat     *chatLog
+	// The sky over the office, and its holiday theme (sky.go).
+	sky     *skyKeeper
+	themes  *themes
+	machine *machine
+	chat    *chatLog
 	// prompts are the office's prompts and default worker, as ⚙️ Settings has them (settings.go).
 	prompts *prompts.Store
 	// current is the commit the office was built from, for the upgrade state.
@@ -101,6 +105,7 @@ func New(h *httpapi.Office) *Office {
 	o.openPrompts()
 	o.leaveOnMerge = openLeaveOnMerge(cfg.DataDir)
 	o.openSignins()
+	o.machine = openMachine(cfg.DataDir, cfg.MaxWorkers)
 	// The hook server already answers the workers still running from the last office as the floors open.
 	o.hookURL = o.startHooks()
 	// Started in a project: it's a floor too (the one it has always been).
@@ -111,6 +116,7 @@ func New(h *httpapi.Office) *Office {
 		o.openFloor(def)
 	}
 	o.watchFloors()
+	o.countWorkers()
 	h.Journals = o.journals
 	h.GitHub = o.serveGitHub
 	h.Changes = o.serveChangedFile
@@ -120,6 +126,17 @@ func New(h *httpapi.Office) *Office {
 		o.accountsChanged()
 	}
 	h.Ledger = func() httpapi.LedgerView { return httpapi.LedgerView{State: o.ledger.State(), Days: o.ledger.Days()} }
+	o.sky = newSky(cfg.City, cfg.Weather, cfg.RealTimeSky, cfg.DataDir, func(state protocol.SkyState) {
+		o.mu.Lock()
+		defer o.mu.Unlock()
+		o.broadcast(skyMsg{"sky", state}, "", false)
+		// The office's clock may have moved the calendar's holiday.
+		o.themeNews()
+	})
+	o.themes = openThemes(cfg.DataDir)
+	o.themes.told = string(encode(o.themeState()))
+	o.sky.start()
+	go o.machineLoop(ctx.Done())
 	go o.heartbeat(ctx)
 	go o.resyncLoop(ctx)
 	return o
@@ -144,6 +161,7 @@ func (o *Office) journals() []httpapi.Journal {
 // their terminal host for the next office (a restart); else they stop with it.
 func (o *Office) Close(keep bool) {
 	o.stop()
+	o.sky.stop()
 	defer o.code.Close()
 	o.mu.Lock()
 	if o.floorsTimer != nil {
@@ -335,6 +353,8 @@ func (o *Office) heartbeat(ctx context.Context) {
 		case <-tick.C:
 		}
 		o.mu.Lock()
+		// Under "auto", October 1st puts the pumpkins up by itself.
+		o.themeNews()
 		moved := false
 		for _, c := range o.clients {
 			if !c.alive {

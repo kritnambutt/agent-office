@@ -37,6 +37,7 @@ func (o *Office) openProjects(f *Floor) {
 		Events:       projectEvents{o, f},
 		Boards:       teamboard.Root(o.cfg.DataDir),
 		HiringPaused: o.ledger.HiringPaused,
+		Room:         o.machine.Room,
 		Active: func(owner string) bool {
 			if owner == "" {
 				return o.http.Accounts.SharedPassword()

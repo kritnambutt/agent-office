@@ -80,6 +80,8 @@ type Options struct {
 	Events    Events
 	// How many rows the floor's back office is built out.
 	Wing func() int
+	// Full says why the office can't take another worker (it's at its worker limit), if it can't.
+	Full func() string
 	// Runs the terminals: nil for a new one on DataDir.
 	Host *pty.Client
 	// Exe is the office's own binary, which agents' hooks run: the running one when "".
@@ -446,6 +448,11 @@ func (m *Manager) Spawn(h Hire) (protocol.WorkerInfo, string) {
 	if kind == "agent" && m.o.Ledger != nil {
 		if paused := m.o.Ledger.HiringPaused(); paused != "" {
 			return protocol.WorkerInfo{}, paused
+		}
+	}
+	if m.o.Full != nil {
+		if full := m.o.Full(); full != "" {
+			return protocol.WorkerInfo{}, full
 		}
 	}
 	used := map[string]bool{}

@@ -51,6 +51,8 @@ type Options struct {
 	Events Events
 	// HiringPaused says why no workers may be hired right now, if so.
 	HiringPaused func() string
+	// Room is how many more workers the office has room for under its worker limit (nil: no limit).
+	Room func() int
 	// Active says whether the account that started a run can still hire ("" for the shared
 	// password, while it's on).
 	Active func(owner string) bool
@@ -129,7 +131,7 @@ func (p *Project) Start(request protocol.ProjectRequest, by, owner string) strin
 	if why := p.paused(); why != "" {
 		return why
 	}
-	if p.o.Workers.FreeSeats() < len(request.Roles) {
+	if p.room() < len(request.Roles) {
 		return "Not enough free desks or worker capacity for this team."
 	}
 	p.owner = owner
@@ -285,7 +287,7 @@ func (p *Project) hire(run *protocol.ProjectRun, waiting []int) error {
 	if why := p.paused(); why != "" {
 		return errors.New(why)
 	}
-	if p.o.Workers.FreeSeats() < len(waiting) {
+	if p.room() < len(waiting) {
 		return errors.New("Free up desks or increase the office worker limit.")
 	}
 	available := p.Installed()
@@ -506,4 +508,13 @@ func cutBytes(s string, n int) string {
 		n--
 	}
 	return s[:n]
+}
+
+// room is how many more workers the project can hire: free desks, as far as the worker limit goes.
+func (p *Project) room() int {
+	n := p.o.Workers.FreeSeats()
+	if p.o.Room != nil {
+		n = max(0, min(n, p.o.Room()))
+	}
+	return n
 }

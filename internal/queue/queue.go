@@ -75,6 +75,9 @@ type Options struct {
 	Events   Events
 	// HiringPaused says why no workers may be hired right now (today's budget is spent), if so.
 	HiringPaused func() string
+	// Room is how many more workers the office has room for under its worker limit (math.MaxInt
+	// without one). Nil for no limit.
+	Room func() int
 	// WorktreeNote is what's added after a task that runs in its own worktree ('queue.worktree'):
 	// "" for nothing. Nil for the default.
 	WorktreeNote func() string
@@ -568,7 +571,17 @@ func (q *Queue) seat() {
 		if q.o.HiringPaused != nil && q.o.HiringPaused() != "" {
 			break
 		}
+		// So does an office at its worker limit (--max-workers), unless one of the queue's own finished
+		// workers going home makes room. Over the limit (it was just lowered), it waits for people to send some home.
+		room := math.MaxInt
+		if q.o.Room != nil {
+			room = q.o.Room()
+		}
+		if room < 0 {
+			break
+		}
 		seat, free := q.o.Workers.FreeSeat()
+		free = free && room > 0
 		if !free {
 			if _, ok := q.recyclable(); !ok {
 				break

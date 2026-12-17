@@ -238,6 +238,8 @@ func (o *Office) closeFloor(f *Floor, who string) {
 	// Outside the lock: the workers' last events still take it on their way out.
 	go f.shutdown(false)
 	o.floorsChanged()
+	// Its workers made room under the worker limit.
+	o.countWorkers()
 }
 
 // shutdown stops what a floor keeps going; with keep (a restart), the workers' terminals keep
