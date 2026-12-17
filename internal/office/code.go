@@ -50,7 +50,7 @@ func (o *Office) serveCode(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Minute)
 	defer cancel()
-	text, err := code.Tools{Pool: o.code, Root: root}.Run(ctx, req)
+	text, err := code.Tools{Pool: o.code, Root: root, Cache: &code.Cache{Dir: filepath.Join(f.def.dataDir(), "code-cache")}}.Run(ctx, req)
 	switch {
 	case errors.Is(err, code.ErrUsage):
 		reply(http.StatusBadRequest, map[string]string{"error": err.Error()})

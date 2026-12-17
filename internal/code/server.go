@@ -515,23 +515,11 @@ func (s *Server) refresh() {
 	_ = s.conn.notifyServer("workspace/didChangeWatchedFiles", map[string]any{"changes": changes})
 }
 
-// scan is the modification times of root's files that l's server reads, as far as 50,000 entries.
+// scan is the modification times of root's files that l's server reads, as far as 50,000 entries:
+// not hidden folders, nor what the project's .gitignore files leave out.
 func scan(root string, l Lang) map[string]time.Time {
 	out := map[string]time.Time{}
-	n := 0
-	_ = filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
-		if n++; err != nil || n > 50000 {
-			if d != nil && d.IsDir() && p != root {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		if d.IsDir() {
-			if p != root && (skipDirs[d.Name()] || strings.HasPrefix(d.Name(), ".")) {
-				return filepath.SkipDir
-			}
-			return nil
-		}
+	walkProject(root, 50000, false, func(p string, d fs.DirEntry) error {
 		_, ok := l.Exts[strings.ToLower(filepath.Ext(p))]
 		if ok || slices.Contains(l.Markers, d.Name()) {
 			if info, err := d.Info(); err == nil {

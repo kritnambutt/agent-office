@@ -37,6 +37,8 @@ type Request struct {
 type Tools struct {
 	Pool *Pool
 	Root string
+	// Cache keeps files' symbols between calls and restarts; nil keeps none.
+	Cache *Cache
 }
 
 // ErrUsage is a request the tool can't take as it is: what's wrong goes back to the agent.
@@ -219,11 +221,7 @@ func (t Tools) find(ctx context.Context, r Request) ([]found, error) {
 	}
 	var out []found
 	for _, f := range files {
-		s, err := t.server(ctx, f)
-		if err != nil {
-			return nil, err
-		}
-		syms, err := s.Symbols(ctx, f)
+		syms, err := t.symbols(ctx, f)
 		if err != nil {
 			return nil, err
 		}
@@ -258,21 +256,10 @@ func (t Tools) workspaceSymbols(ctx context.Context, s *Server, name string) ([]
 	return syms, err
 }
 
-var skipDirs = map[string]bool{".git": true, "node_modules": true, "dist": true, "build": true, "vendor": true, ".venv": true, "venv": true, "__pycache__": true, ".agent-office": true}
-
 // firstFile is a file of l's under root, looking at no more than a few thousand entries.
 func firstFile(root string, l Lang) string {
-	found, n := "", 0
-	_ = filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
-		if n++; err != nil || n > 5000 {
-			return filepath.SkipAll
-		}
-		if d.IsDir() {
-			if skipDirs[d.Name()] && p != root {
-				return filepath.SkipDir
-			}
-			return nil
-		}
+	found := ""
+	walkProject(root, 5000, true, func(p string, d fs.DirEntry) error {
 		if _, ok := l.Exts[strings.ToLower(filepath.Ext(p))]; ok && !strings.HasSuffix(p, ".d.ts") {
 			found = p
 			return filepath.SkipAll
@@ -323,11 +310,7 @@ func (t Tools) outline(ctx context.Context, r Request) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	s, err := t.server(ctx, p)
-	if err != nil {
-		return "", err
-	}
-	syms, err := s.Symbols(ctx, p)
+	syms, err := t.symbols(ctx, p)
 	if err != nil {
 		return "", err
 	}

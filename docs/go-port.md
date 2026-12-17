@@ -916,6 +916,14 @@ it, and stops it after 10 idle minutes; before each question it tells the server
 changed on disk (agents change them with their own tools), and before a project-wide one it waits
 for the server to finish loading.
 
+A floor keeps the symbols of the files it has outlined in its data folder (`code-cache/`), keyed by
+the file's path and a hash of what it holds, so `outline` (and `symbol` with a `file`) on a file
+that hasn't changed needs no language server, not even after the office restarts; a changed file
+is a new key, and past 4,000 files the oldest half go. Looking through the project (for the files a
+server is told changed, or a first TypeScript file to open) leaves out `.git`, `node_modules`,
+`vendor`, virtualenvs, build output and whatever the project's `.gitignore` files leave out, the
+root's and each folder's own, with git's `*`, `**`, `?`, `[…]`, `!`, leading and trailing `/`.
+
 A worker reaches them through the hook server, as itself: `POST /office/code?worker=<id>` with its
 token, run on its own working folder (its worktree, when it has one). Claude Code, Codex and
 OpenCode get the `office-code` MCP server (`agent-office office-code mcp`) beside `agent-office`;
