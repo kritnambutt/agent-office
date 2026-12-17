@@ -8,14 +8,17 @@
 // 🧠 tab (?view=agents) each worker's context, tokens over time and tools (replay/agents-view.ts).
 
 import { $, clip, h, timeAgo, toast } from './ui/dom';
+import './shared/appearance';
 import { argsLine, describe, short, Timeline, type Doing, type Moment, type ReplayEvent } from './replay/timeline';
 import { showSpend } from './replay/spend-view';
 import { showSwarms } from './replay/swarms-view';
 import { showAgents } from './replay/agents-view';
 import { installOutside } from './shared/outside';
+import { plainLabels } from './ui/plain';
 
 // In the desktop app, the office's pages and other sites open in the browser (shared/outside.ts).
 installOutside();
+plainLabels(document.body);
 
 interface ReplayWorker {
   id: string;

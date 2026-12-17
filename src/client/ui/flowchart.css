@@ -5,12 +5,12 @@
 .fc-box .fc-shape { fill: color-mix(in srgb, #6d5dfc 14%, transparent); stroke: #6d5dfc; }
 .fc-decision .fc-shape { fill: color-mix(in srgb, currentColor 4%, transparent); }
 .fc-start .fc-shape, .fc-end .fc-shape { fill: color-mix(in srgb, #38bdf8 22%, transparent); stroke: #0ea5e9; }
-.fc-label { text-anchor: middle; font-size: 12.5px; font-weight: 600; fill: currentColor; }
+.fc-label { text-anchor: middle; font-size: 12.5px; font-weight: 500; fill: currentColor; }
 .fc-sub { text-anchor: middle; font-size: 10.5px; fill: currentColor; opacity: .65; }
 .fc-line { fill: none; stroke: color-mix(in srgb, currentColor 45%, transparent); stroke-width: 1.4; }
 .fc-head { fill: color-mix(in srgb, currentColor 60%, transparent); }
 .fc-no { stroke: #ea580c; stroke-dasharray: 4 3; }
-.fc-tag { font-size: 10px; font-weight: 700; }
+.fc-tag { font-size: 10px; font-weight: 500; }
 .fc-yes-tag { fill: #16a34a; }
 .fc-no-tag { fill: #ea580c; }
 .fc-node.done .fc-shape { stroke: #16a34a; fill: color-mix(in srgb, #16a34a 14%, transparent); }

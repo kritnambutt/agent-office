@@ -5,57 +5,7 @@
    The windows it shares with the office (terminal, boards, queue, prompts) come in with the
    office's styles, so the end of this sheet brings those into line too. */
 
-:root, :root[data-theme='light'] {
-  --bg: #ffffff;
-  --side: #f7f7f8;
-  --surface: #ffffff;
-  --surface-2: #f3f3f5;
-  --hover: rgba(0, 0, 0, .045);
-  --active: rgba(0, 0, 0, .075);
-  --fg: #1d1d1f;
-  --fg-2: #4a4a50;
-  --faint: #8a8a90;
-  --line: #e4e4e7;
-  --line-2: #d4d4d8;
-  --brand: #3b5bdb;
-  --brand-fg: #ffffff;
-  --ring: rgba(59, 91, 219, .35);
-  --red: #d92d3a;
-  --green: #1f9d55;
-  --amber: #c27c0e;
-  --pop: 0 8px 30px rgba(0, 0, 0, .12), 0 0 0 1px rgba(0, 0, 0, .06);
-  --term-bg: #ffffff;
-  color-scheme: light;
-}
-:root[data-theme='dark'] {
-  --bg: #171717;
-  --side: #121212;
-  --surface: #1e1e1e;
-  --surface-2: #262626;
-  --hover: rgba(255, 255, 255, .055);
-  --active: rgba(255, 255, 255, .09);
-  --fg: #ececec;
-  --fg-2: #b4b4b8;
-  --faint: #85858b;
-  --line: #2c2c2e;
-  --line-2: #3a3a3d;
-  --brand: #8ea2ff;
-  --brand-fg: #0f1222;
-  --ring: rgba(142, 162, 255, .4);
-  --red: #ff6b75;
-  --green: #4cc38a;
-  --amber: #e5a53a;
-  --pop: 0 10px 40px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 255, 255, .06);
-  --term-bg: #171717;
-  color-scheme: dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    --bg: #171717; --side: #121212; --surface: #1e1e1e; --surface-2: #262626; --hover: rgba(255, 255, 255, .055); --active: rgba(255, 255, 255, .09);
-    --fg: #ececec; --fg-2: #b4b4b8; --faint: #85858b; --line: #2c2c2e; --line-2: #3a3a3d; --brand: #8ea2ff; --brand-fg: #0f1222; --ring: rgba(142, 162, 255, .4);
-    --red: #ff6b75; --green: #4cc38a; --amber: #e5a53a; --pop: 0 10px 40px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 255, 255, .06); --term-bg: #171717; color-scheme: dark;
-  }
-}
+/* Its colors, light and dark, are the base's (styles/base.css), which the office's pages share. */
 
 /* The office's own variables, as the windows it shares read them. */
 body.harness {

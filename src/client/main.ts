@@ -1,4 +1,5 @@
 import './style.css';
+import './shared/appearance';
 import { Net } from './net';
 import { DesktopNotifier } from './notify';
 import { store, loadProfile, loadSettings } from './state';
@@ -71,9 +72,12 @@ import { installWhiteboard } from './features/whiteboard';
 import { installWorkerActions } from './features/workers/actions';
 import { installWorkerViews } from './features/workers/views';
 import { leaveDesktop } from './shared/outside';
+import { plainLabels } from './ui/plain';
 
 // In the desktop app's window the office opens in the browser instead (shared/outside.ts).
 if (leaveDesktop()) await new Promise(() => {});
+// Plain labels over the office: its HUD and windows are a work tool's, only the 3D scene is a cartoon.
+plainLabels($('hud'), $('modal-root'));
 
 // The loading screen stays up until there's an office to see (see boot and whoami at the end).
 const loading = loadingScreen(onModelsProgress);

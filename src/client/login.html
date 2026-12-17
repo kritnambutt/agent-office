@@ -10,12 +10,12 @@
   <body>
     <main class="card">
       <h1><img class="logo" src="./hive-deck.svg" alt="Hive Deck" width="218" /></h1>
-      <p class="sub" id="sub">Knock knock. What's the password?</p>
+      <p class="sub" id="sub">Enter the office password to sign in.</p>
       <form id="form">
         <label id="name-row" hidden>Your name<input id="name" type="text" maxlength="24" autocomplete="username" spellcheck="false" /></label>
         <label>Password<input id="password" type="password" autocomplete="current-password" autofocus required /></label>
         <p id="name-note" class="note" hidden>Came in with the shared office password? Leave your name blank.</p>
-        <button type="submit" id="submit">Come on in</button>
+        <button type="submit" id="submit">Sign in</button>
         <p id="error" class="error" role="alert"></p>
       </form>
       <!-- Pairing a phone: a 6-digit code made on a computer that's signed in (ui/pairphone.ts). -->

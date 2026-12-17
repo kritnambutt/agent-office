@@ -146,10 +146,10 @@ export function openElevator(opts: ElevatorOptions): void {
     const stats: (HTMLElement | string)[] = [];
     if (f.cloning) stats.push(h('span', { title: f.clone?.detail ?? 'Being cloned' }, cloneLabel(f.clone)));
     else {
-      if (f.busy) stats.push(h('span', { title: 'Working' }, `👷 ${f.busy}`));
-      if (f.waiting) stats.push(h('span.waiting', { title: 'Waiting on someone' }, `🙋 ${f.waiting}`));
-      stats.push(h('span', { title: 'Workers at desks' }, `💻 ${f.workers}`));
-      if (f.people) stats.push(h('span', { title: 'People on this floor' }, `🧑 ${f.people}`));
+      if (f.busy) stats.push(h('span', { title: 'Working' }, `${f.busy} working`));
+      if (f.waiting) stats.push(h('span.waiting', { title: 'Waiting on someone' }, `${f.waiting} waiting`));
+      stats.push(h('span', { title: 'Workers at desks' }, `${f.workers} at desks`));
+      if (f.people) stats.push(h('span', { title: 'People on this floor' }, `${f.people} here`));
     }
     const btn = h(
       'button.floor-btn',
@@ -205,7 +205,7 @@ export function openElevator(opts: ElevatorOptions): void {
       { type: 'button', class: here ? 'here' : '', disabled: here, title: here ? "You're up on the roof" : `Ride up to the ${ROOF_NAME.toLowerCase()}` },
       h('span.floor-no', { style: 'background:#2b2d42' }, '🍸'),
       h('span.floor-text', {}, h('span.floor-name', {}, ROOF_NAME, here ? h('span.here-tag', {}, 'you are here') : null), h('span.floor-sub', {}, 'The roof: a DJ playing drum and bass, a bar, and the city all around')),
-      h('span.floor-stats', {}, people ? h('span', { title: 'People up there' }, `🧑 ${people}`) : ''),
+      h('span.floor-stats', {}, people ? h('span', { title: 'People up there' }, `${people} here`) : ''),
     );
     btn.addEventListener('click', () => {
       if (here) return;
