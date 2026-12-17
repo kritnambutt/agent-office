@@ -599,7 +599,8 @@
    "args": {
     "file_path": "/src/login.ts"
    },
-   "ok": true
+   "ok": true,
+   "out": 15
   },
   {
    "seq": 0,
@@ -654,7 +655,8 @@
    "args": {
     "command": "npm test | tail"
    },
-   "ok": true
+   "ok": true,
+   "out": 25
   },
   {
    "seq": 0,
@@ -709,7 +711,8 @@
    "args": {
     "command": "go test ./..."
    },
-   "ok": true
+   "ok": true,
+   "out": 2
   },
   {
    "seq": 0,
@@ -736,7 +739,8 @@
    "args": {
     "command": "gh pr create --fill"
    },
-   "ok": true
+   "ok": true,
+   "out": 29
   },
   {
    "seq": 0,
