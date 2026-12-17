@@ -44,6 +44,35 @@ A download that takes longer than 45 seconds answers that it's still going and c
 
 A plain download is judged by its own first bytes, never by its name or what the server says: a picture gets the extension it really has, and an error page saved under a picture's name is refused.
 
+## The browser
+
+Some pages can't be read with `fetch`: ones you have to be signed in for, ones that draw themselves with JavaScript, Google's and YouTube's own search. For those the office has a browser of its own (`internal/chrome`): a real Chrome, Edge, Brave or Chromium found on the machine, running on a profile of its own in `.agent-office/browser/profile`, driven over the Chrome DevTools Protocol the way Antigravity drives its browser. Chrome 136 and later refuse to be driven on your everyday profile, so it never touches that one.
+
+```sh
+agent-office office-web browser on            # the owner's new workers get the browser_* tools
+agent-office office-web browser app chrome    # or edge, brave, chromium, a path to the program, or auto (the first installed)
+agent-office office-web browser window on     # show it in a window of its own (off: it runs out of sight)
+agent-office office-web browser status        # which program, whether it's running, where its profile is
+agent-office office-web browser quit          # close it; the next browser tool starts it again
+```
+
+The setting is `.agent-office/custom/browser.json`. One browser serves every worker: it starts the first time a worker needs it, keeps running after, and each worker gets a tab of its own, found again when the worker's session restarts (`.agent-office/browser/tabs.json` says whose each tab is). Sign in to sites in it once (`browser window on`, then sign in) and workers use those sign-ins. Only workers on the machine owner's own sign-ins get the browser, since it holds the owner's sign-ins.
+
+Out of sight it says it's a normal Chrome rather than HeadlessChrome, which sites answer with bot checks. Its DevTools port listens on 127.0.0.1 only.
+
+| Tool | What it does |
+| --- | --- |
+| `browser_open` | Opens a page and reads it. |
+| `browser_read` | The page's text, its links, buttons and fields numbered, and with `media: true` its pictures and videos (as they are now, lazy-loaded ones included once scrolled to). |
+| `browser_click` | Clicks a control by number (`ref`), or a point in a screenshot. |
+| `browser_type` | Types into a field by number, or where the cursor is; `clear` empties it first, `submit` presses Enter. |
+| `browser_key` | Keys and chords: `enter`, `tab`, `escape`, `down down enter`, `ctrl+a`. |
+| `browser_scroll` | Scrolls by screens; negative goes up. |
+| `browser_back` | Goes back a page. |
+| `browser_screenshot` | A JPEG of what the tab shows, in the same pixels `browser_click` takes. |
+
+The server's instructions tell the agent to act by number, read again after each step that changes the page, and stop and ask before anything that sends, posts, buys, pays, deletes or accepts terms.
+
 ## Trying it by hand
 
 ```sh
@@ -51,6 +80,10 @@ agent-office office-web do search '{"query":"electric cars 2026"}'
 agent-office office-web do fetch '{"url":"https://example.com","media":true}'
 agent-office office-web do download '{"url":"https://www.youtube.com/watch?v=…","quality":"720"}'
 agent-office office-web do download '{"url":"https://www.instagram.com/p/…","kind":"images"}'
+agent-office office-web do browser_open '{"url":"https://www.google.com/search?q=ev+2026&tbm=isch"}'
+agent-office office-web do browser_read '{"media":true}'
 ```
+
+`do browser_*` uses a tab of its own, kept between runs.
 
 Download only what you may use: a site's terms and the work's copyright still apply.

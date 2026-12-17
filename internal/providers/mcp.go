@@ -13,7 +13,7 @@ const MCPName = "agent-office"
 
 // mcpEnv is what the server needs from the worker's environment; Codex hands an MCP server only
 // what it's told to.
-var mcpEnv = []string{"AGENT_OFFICE_HOOK_URL", "AGENT_OFFICE_WORKER_ID", "AGENT_OFFICE_HOOK_TOKEN", "AGENT_OFFICE_CODE_TOOLS", "AGENT_OFFICE_HANDS", "AGENT_OFFICE_WEB", "AGENT_OFFICE_WEB_COOKIES"}
+var mcpEnv = []string{"AGENT_OFFICE_HOOK_URL", "AGENT_OFFICE_WORKER_ID", "AGENT_OFFICE_HOOK_TOKEN", "AGENT_OFFICE_CODE_TOOLS", "AGENT_OFFICE_HANDS", "AGENT_OFFICE_WEB", "AGENT_OFFICE_WEB_COOKIES", "AGENT_OFFICE_BROWSER"}
 
 func mcpArgs() []string { return []string{"office-workers", "mcp"} }
 

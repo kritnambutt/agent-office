@@ -60,6 +60,9 @@ type Tools struct {
 	// Wait is how long a download call waits before answering that it's still going.
 	Wait time.Duration
 
+	// Browser is the agent's tab in the office's browser, for the browser_* tools; nil leaves them out.
+	Browser *Browser
+
 	mu   sync.Mutex
 	jobs []*job
 }

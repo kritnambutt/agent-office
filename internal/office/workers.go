@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kritnambutt/hive-deck/internal/chrome"
 	"github.com/kritnambutt/hive-deck/internal/custom"
 	"github.com/kritnambutt/hive-deck/internal/guard"
 	"github.com/kritnambutt/hive-deck/internal/hands"
@@ -51,6 +52,7 @@ func (o *Office) openWorkers(f *Floor) {
 		Hands:      func() bool { return hands.Enabled(o.cfg.DataDir) },
 		Web:        func() bool { return webtools.Enabled(o.cfg.DataDir) },
 		WebCookies: func() string { return webtools.Cookies(o.cfg.DataDir) },
+		Browser:    func() bool { return chrome.Load(o.cfg.DataDir).On },
 	})
 	// The queue watches the workers from the first update on, as they wake at their desks.
 	o.openQueue(f)
