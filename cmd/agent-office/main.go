@@ -42,6 +42,7 @@ import (
 	"github.com/kritnambutt/hive-deck/internal/tunnel"
 	"github.com/kritnambutt/hive-deck/internal/version"
 	"github.com/kritnambutt/hive-deck/internal/web"
+	"github.com/kritnambutt/hive-deck/internal/webtools"
 )
 
 func main() {
@@ -83,6 +84,10 @@ func main() {
 			// Computer use: the screen, mouse and keyboard as an MCP server, and on/off/check for the
 			// machine (internal/hands).
 			os.Exit(hands.Main(args[1:], filepath.Join(config.OfficeHome(config.OSEnv), ".agent-office"), os.Stdin, os.Stdout, os.Stderr, os.Getenv))
+		case "office-web":
+			// Web search, reading pages and downloading pictures and videos, as an MCP server, and
+			// on/off/cookies for the machine (internal/webtools).
+			os.Exit(webtools.Main(args[1:], filepath.Join(config.OfficeHome(config.OSEnv), ".agent-office"), os.Stdin, os.Stdout, os.Stderr, os.Getenv))
 		case "office-workers":
 			// The office's workers, from a worker's terminal or as an MCP server (internal/officeworkers).
 			os.Exit(officeworkers.Main(args[1:], officeworkers.IO{}))
@@ -190,6 +195,8 @@ func run(args []string) int {
 		}
 	}()
 	banner(cfg, office)
+	// Back on Tailscale for phones if it was before, at this start's port (internal/phone).
+	go office.Phone.Resume(context.Background())
 
 	sig := make(chan os.Signal, 2)
 	signal.Notify(sig, os.Interrupt, syscall.SIGTERM)

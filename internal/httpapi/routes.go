@@ -32,6 +32,7 @@ var Routes = []Route{
 	// Signed in.
 	whoamiRoute,
 	pairRoute,
+	phoneRoute,
 	modelsRoute,
 	replayRoute,
 	profilesRoute,

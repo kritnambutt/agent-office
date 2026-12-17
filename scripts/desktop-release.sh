@@ -69,6 +69,8 @@ case "$os" in
   <key>CFBundleVersion</key><string>$version</string>
   <key>LSMinimumSystemVersion</key><string>11.0</string>
   <key>NSHighResolutionCapable</key><true/>
+  <key>NSMicrophoneUsageDescription</key><string>Hive Deck listens while you dictate a task with the microphone button.</string>
+  <key>NSSpeechRecognitionUsageDescription</key><string>Hive Deck turns what you dictate into text.</string>
 </dict>
 </plist>
 EOF

@@ -3,6 +3,7 @@ package httpapi
 
 import (
 	"context"
+	"github.com/kritnambutt/hive-deck/internal/phone"
 	"github.com/kritnambutt/hive-deck/internal/push"
 	"io/fs"
 	"net/http"
@@ -59,6 +60,8 @@ type Office struct {
 	AccountsChanged func()
 	// Push sends web push notifications to the browsers that turned them on in /lite.
 	Push *push.Push
+	// Phone puts the office on this computer's Tailscale network for a phone (internal/phone).
+	Phone *phone.Phone
 	// APIToken is the Office API's bearer token, from AGENT_OFFICE_API_TOKEN: "" turns the API
 	// (/api/v1/*) off. OfficeAPI answers it once the token checks out; the live office sets it.
 	APIToken  string
@@ -106,7 +109,7 @@ func New(cfg *config.Config, public fs.FS) *Office {
 	if cfg.DataDir != "" {
 		arts = artifacts.Open(filepath.Join(cfg.DataDir, "artifacts"))
 	}
-	return &Office{Artifacts: arts, Ready: providers.NewChecker(cli, cfg.Dir, os.Getenv, home, nil), Swarms: swarms, Cfg: cfg, Accounts: acc, Auth: auth.New(cfg.Verifier, cfg.Salt, cfg.Secret, acc), Public: public, OfficeName: name, Models: providers.Catalogues(cli, cfg.Dir), APIToken: strings.TrimSpace(os.Getenv(APITokenEnv)), done: done, stop: stop}
+	return &Office{Artifacts: arts, Phone: phone.New(cfg.DataDir, cfg.Host, cfg.Port, cfg.Tailnet), Ready: providers.NewChecker(cli, cfg.Dir, os.Getenv, home, nil), Swarms: swarms, Cfg: cfg, Accounts: acc, Auth: auth.New(cfg.Verifier, cfg.Salt, cfg.Secret, acc), Public: public, OfficeName: name, Models: providers.Catalogues(cli, cfg.Dir), APIToken: strings.TrimSpace(os.Getenv(APITokenEnv)), done: done, stop: stop}
 }
 
 // Close ends what the routes keep open (the replay streams), as the office closes.

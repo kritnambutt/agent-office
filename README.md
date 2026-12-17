@@ -128,12 +128,13 @@ The harness opens with your projects down the side. To add one, start with it (`
 - **Your rules, skills, MCP servers, hooks and plugins** for the whole machine or one project, in `custom/` (or **Settings** in the harness). Each worker gets them as its CLI takes them, for that session only, and nothing is written into your project. Settings › Plugins can import what Claude Code, Codex, Cursor and Gemini CLI already have on the machine.
 - **Squeeze.** Test, build, install, `git` and `grep` output is cut down to what the agent needs before it reaches its context, with the whole output kept for `agent-office recall <id>`.
 - **Code tools.** `office-code` gives agents a file's outline, one function, references, a project-wide rename and more through a language server, instead of reading whole files.
+- **Web tools (off by default).** `agent-office office-web on` gives new workers `search` (DuckDuckGo, no key), `fetch` (a page as text, a YouTube video as its captions) and `download` (videos through yt-dlp, picture posts through gallery-dl, files judged by their bytes), with cookies from one of your browsers if you choose. `office-web browser on` adds a real Chrome the office drives on a profile of its own, with your sign-ins there, a tab per worker ([docs/web-tools.md](docs/web-tools.md)).
 - **Computer use (macOS, off by default).** `agent-office office-hands on` gives new workers tools to look at the screen, click, type, press keys and open apps, through macOS's own input events and Accessibility with no helper app. `office-hands check` asks macOS for the access it needs ([docs/computer-use.md](docs/computer-use.md)).
 - **The guard.** Rules in `guard.json` allow, ask about, rewrite or deny a tool call before it runs (`rm -rf /` denied, `npm` rewritten to `pnpm`).
 
 ### Running it for a team
 
-- **Accounts.** Everyone can have their own account and run workers on their own Claude and GitHub sign-ins. Pair a phone with a 6-digit code.
+- **Accounts.** Everyone can have their own account and run workers on their own Claude and GitHub sign-ins. Pair a phone with a QR code.
 - **Office API and schedules.** With `AGENT_OFFICE_API_TOKEN` set, scripts list and hire workers over `/api/v1/`, and cron jobs hire a worker with a task when they come round ([docs/office-api.md](docs/office-api.md)).
 
 ## Extra: Agent Office (3D)
@@ -165,7 +166,9 @@ A 🧭 guided tour (English or Thai) runs the first time and from the ☰ menu. 
 
 ## Extra: the phone view
 
-`/lite` is the harness for a phone: your sessions and their terminals on a small screen. Open it on your phone, add it to the home screen and tap 🔔 for push notifications when an agent needs you. **Pair a phone** in the harness (or **☰ › 🔑 Pair a phone** in the 3D office) signs the phone in with a 6-digit code.
+`/lite` is the harness for a phone: your sessions and their terminals on a small screen, so you can leave the computer running and send its agents work from anywhere. **Pair a phone** in the harness (or **☰ › 🔑 Pair a phone** in the 3D office) shows a QR code: point the iPhone camera at it, tap the link, and the phone is signed in on the 2D view. Then Share → **Add to Home Screen** and tap 🔔 for push notifications when an agent needs you.
+
+The QR code needs an address the phone can reach. With [Tailscale](https://tailscale.com/download) (free) on the computer and the phone, signed in to the same account, **Put it on Tailscale** in the same window serves the office at `https://<computer>.<tailnet>.ts.net` with Tailscale Serve, which brings the https that the home-screen app and push need. The office itself still listens on this computer only, and the desktop app points Serve at its new port each time it starts. The first time, Tailscale may ask you to turn on HTTPS for your tailnet: the window links there. Details in [docs/features.md](docs/features.md).
 
 ## Agent support
 
@@ -195,7 +198,7 @@ More in [docs/agents.md](docs/agents.md).
 | `make doctor` | Versions of node, pnpm, go, git, gh, claude, codex and agy |
 | `make clean` | Remove `dist/` |
 
-The binary also has subcommands: `agent-office setup` (add floors from the terminal), `accounts`, `prune` (clear leftover worktrees), `tunnel` (open workers' dev servers on your own computer), `run -- <command>` and `recall <id>` (squeeze), and the helpers workers call (`office-workers`, `office-board`, `office-project`, `office-code`, `office-hands`, `office-artifact`).
+The binary also has subcommands: `agent-office setup` (add floors from the terminal), `accounts`, `prune` (clear leftover worktrees), `tunnel` (open workers' dev servers on your own computer), `run -- <command>` and `recall <id>` (squeeze), and the helpers workers call (`office-workers`, `office-board`, `office-project`, `office-code`, `office-hands`, `office-web`, `office-artifact`).
 
 ## Where things are kept
 
