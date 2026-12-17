@@ -42,6 +42,8 @@ export interface GhPull {
   additions: number;
   deletions: number;
   checks: 'pass' | 'fail' | 'pending' | 'none';
+  /** Whether it merges cleanly into its base, in GitHub's word: MERGEABLE, CONFLICTING or UNKNOWN. Unset when gh didn't say. */
+  mergeable?: string;
   body: string;
   /** Issues it closes ("closes #12" in its description), as GitHub links them. */
   closes: number[];

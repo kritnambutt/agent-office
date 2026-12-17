@@ -2785,6 +2785,10 @@
       "none"
      ]
     },
+    "mergeable": {
+     "type": "string",
+     "description": "Whether it merges cleanly into its base, in GitHub's word: MERGEABLE, CONFLICTING or UNKNOWN. Unset when gh didn't say."
+    },
     "body": {
      "type": "string"
     },

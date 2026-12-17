@@ -22,7 +22,7 @@ const (
 	labelsFor = time.Minute
 )
 
-var pullListFields = []string{"number", "title", "state", "isDraft", "url", "author", "labels", "reviewDecision", "headRefName", "headRefOid", "baseRefName", "createdAt", "updatedAt", "additions", "deletions", "statusCheckRollup", "body", "closingIssuesReferences"}
+var pullListFields = []string{"number", "title", "state", "isDraft", "url", "author", "labels", "reviewDecision", "headRefName", "headRefOid", "baseRefName", "createdAt", "updatedAt", "additions", "deletions", "statusCheckRollup", "mergeable", "body", "closingIssuesReferences"}
 
 var requiredPullFields = []string{"number", "title", "state"}
 

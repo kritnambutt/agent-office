@@ -71,8 +71,12 @@ func (e floorEvents) Update(info protocol.WorkerInfo) {
 	e.f.meetings.OnWorker(info)
 	e.f.dog.OnWorker(info)
 	e.o.countWorkers()
-	// Its turn ended, or whoever had its terminal open closed it: it may be free to go now.
+	// Its turn ended, or whoever had its terminal open closed it: it may be free to go now, or to
+	// hear what's wrong with its pull request.
 	e.o.sendLandedHome(e.f)
+	if info.Status != "working" && info.Status != "starting" {
+		e.o.loopPulls(e.f)
+	}
 }
 
 func (e floorEvents) Remove(id string, info protocol.WorkerInfo) {

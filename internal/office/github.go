@@ -113,6 +113,7 @@ func (o *Office) pullsChanged(f *Floor, s github.Pulls) {
 		o.merged(f, p.Number, "")
 	}
 	o.sendLandedHome(f)
+	o.loopPulls(f)
 }
 
 // merged: pull request n merged (by someone, from the PR window). The gong rings, once per PR.

@@ -1349,7 +1349,9 @@ type GhPull struct {
 	Additions   float64 `json:"additions"`
 	Deletions   float64 `json:"deletions"`
 	Checks      string  `json:"checks"`
-	Body        string  `json:"body"`
+	// Whether it merges cleanly into its base, in GitHub's word: MERGEABLE, CONFLICTING or UNKNOWN. Unset when gh didn't say.
+	Mergeable *string `json:"mergeable,omitzero"`
+	Body      string  `json:"body"`
 	// Issues it closes ("closes #12" in its description), as GitHub links them.
 	Closes []float64 `json:"closes"`
 }

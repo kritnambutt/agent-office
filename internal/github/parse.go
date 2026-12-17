@@ -260,6 +260,9 @@ func pullOf(o obj, repo string) protocol.GhPull {
 	if oid, ok := o["headRefOid"].(string); ok {
 		p.HeadRefOid = ptr(oid)
 	}
+	if m, ok := o["mergeable"].(string); ok && m != "" {
+		p.Mergeable = ptr(m)
+	}
 	for _, r := range asList(o["closingIssuesReferences"]) {
 		n := num(asObj(r)["number"])
 		if n > 0 && n == float64(int64(n)) {
