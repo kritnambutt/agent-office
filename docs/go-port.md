@@ -70,7 +70,8 @@ matches it.
 | Everyone's own Claude and GitHub sign-ins (below): signing in from the office (`claude auth login`, `gh auth login --web`), a pasted token, an admin on the office's own, and their workers, commits, pull requests and GitHub clicks running as them | Ported (`internal/signins`, `internal/office/signins.go`). Each account's Claude plan limits aren't yet: everyone sees the office's |
 | `agent-office prune`: worktrees and office/* branches no worker uses any more, keeping anything that holds work | Ported (`internal/prune`, `Trees.List`). Its output matches the Node office's line for line |
 | `agent-office setup`: the workspace folder, checkouts already on the machine, signing `gh` in, and picking repositories to clone as floors; or, given `--projects`, `--project` or `--local`, just that and nothing asked | Ported (`internal/office/setup.go`). Its scripted output, files and exit codes match the Node office's |
-| Everything else: workers across repositories, in-place upgrades (they build with pnpm; ported with the cut-over), team invites over SSH, `tunnel` and the services it forwards | Not yet. The Go office says so and exits for the subcommands |
+| Upgrading the office from its UI (`upgrade.check`, `upgrade.start`): looking upstream every 15 minutes, building the newest version beside the running one (`corepack pnpm install`, then `make build-go`), swapping it in and restarting into it | Ported (`internal/upgrade`) |
+| Everything else: workers across repositories, team invites over SSH, `tunnel` and the services it forwards | Not yet. The Go office says so and exits for the subcommands |
 
 ### Trying it
 

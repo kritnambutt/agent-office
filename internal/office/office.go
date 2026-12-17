@@ -30,6 +30,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/serial"
 	"github.com/kritnambutt/agent-office/internal/shared"
 	"github.com/kritnambutt/agent-office/internal/signins"
+	"github.com/kritnambutt/agent-office/internal/upgrade"
 	"github.com/kritnambutt/agent-office/internal/usage"
 	"github.com/kritnambutt/agent-office/internal/version"
 	"github.com/kritnambutt/agent-office/internal/webhook"
@@ -70,8 +71,8 @@ type Office struct {
 	chat          *chatLog
 	// prompts are the office's prompts and default worker, as ⚙️ Settings has them (settings.go).
 	prompts *prompts.Store
-	// current is the commit the office was built from, for the upgrade state.
-	current *protocol.VersionInfo
+	// upgrader upgrades the office from its UI, when it was installed by deploy/provision.sh (upgrade.go).
+	upgrader *upgrade.Upgrader
 
 	// code is the language servers behind the office's code tools (code.go), for every floor.
 	code *code.Pool
@@ -97,7 +98,7 @@ type Office struct {
 func New(h *httpapi.Office) *Office {
 	cfg := h.Cfg
 	ctx, stop := context.WithCancel(context.Background())
-	o := &Office{http: h, cfg: cfg, building: newBuilding(cfg.DataDir, cfg.ProjectsDir), chat: newChatLog(cfg.DataDir), current: appVersion(), stop: stop, done: ctx, code: code.NewPool()}
+	o := &Office{http: h, cfg: cfg, building: newBuilding(cfg.DataDir, cfg.ProjectsDir), chat: newChatLog(cfg.DataDir), stop: stop, done: ctx, code: code.NewPool()}
 	if cfg.Projects != "" {
 		if err := o.building.setProjectsDir(cfg.Projects, "the command line"); err != "" {
 			log.Printf("agent-office: --projects: %s", err)
@@ -149,6 +150,7 @@ func New(h *httpapi.Office) *Office {
 	h.Ledger = func() httpapi.LedgerView { return httpapi.LedgerView{State: o.ledger.State(), Days: o.ledger.Days()} }
 	o.maps = openMap(cfg.DataDir)
 	o.arcade = o.openArcade(cfg.DataDir)
+	o.upgrader = o.openUpgrader()
 	o.sky = newSky(cfg.City, cfg.Weather, cfg.RealTimeSky, cfg.DataDir, func(state protocol.SkyState) {
 		o.mu.Lock()
 		defer o.mu.Unlock()
@@ -184,6 +186,7 @@ func (o *Office) journals() []httpapi.Journal {
 // their terminal host for the next office (a restart); else they stop with it.
 func (o *Office) Close(keep bool) {
 	o.stop()
+	o.upgrader.Stop()
 	o.sky.stop()
 	defer o.code.Close()
 	o.mu.Lock()

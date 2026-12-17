@@ -6,11 +6,6 @@ package office
 // one place, GitHub, invites, the tunnel and upgrades with the accounts and GitHub part, and the 3D office's own things (the dog, the cars, the jukebox…) last.
 
 import (
-	"encoding/json"
-	"os"
-	"os/exec"
-	"path/filepath"
-	"strings"
 	"time"
 
 	"github.com/kritnambutt/agent-office/internal/prompts"
@@ -36,7 +31,7 @@ type officeLater struct {
 func (o *Office) officeLater() officeLater {
 	return officeLater{
 		Invites:      o.cfg.Tailnet != "",
-		Upgrade:      protocol.UpgradeState{Current: o.current, Phase: "idle"},
+		Upgrade:      o.upgrader.State(),
 		Usage:        o.ledger.State(),
 		Limits:       protocol.PlanLimits{Windows: []protocol.PlanWindow{}},
 		Notify:       o.webhook.State(),
@@ -62,32 +57,6 @@ func calendarTheme(now time.Time, utcOffset float64) *protocol.Theme {
 		return nil
 	}
 	return &t
-}
-
-// appVersion is the commit the office was built from, when it runs from the checkout it was built
-// in, as the Node office reads it from its install (src/server/upgrade.ts).
-func appVersion() *protocol.VersionInfo {
-	exe, err := os.Executable()
-	if err != nil {
-		return nil
-	}
-	dir := filepath.Dir(exe)
-	for range 5 {
-		var pkg struct{ Name string }
-		if b, err := os.ReadFile(filepath.Join(dir, "package.json")); err == nil && json.Unmarshal(b, &pkg) == nil && pkg.Name == "agent-office" {
-			if _, err := os.Stat(filepath.Join(dir, ".git")); err != nil {
-				return nil
-			}
-			out, err := exec.Command("git", "-C", dir, "log", "-1", "--format=%h%x00%s%x00%cI", "HEAD").Output()
-			parts := strings.Split(strings.TrimSpace(string(out)), "\x00")
-			if err != nil || len(parts) != 3 {
-				return nil
-			}
-			return &protocol.VersionInfo{Sha: parts[0], Subject: parts[1], Date: parts[2]}
-		}
-		dir = filepath.Dir(dir)
-	}
-	return nil
 }
 
 // floorLater is the parts of a floor's view that aren't ported yet, as a new floor has them.
