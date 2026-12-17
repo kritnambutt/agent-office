@@ -120,7 +120,7 @@ export async function showAgents(root: HTMLElement, floor: string, worker: strin
   if (timer) clearTimeout(timer);
   const list = await get<{ floors: Floor[] }>('/api/replay');
   if (!list) {
-    root.replaceChildren(h('p.rp-note', {}, 'The Agents tab reads the event log the Go office keeps. This office keeps none.'));
+    root.replaceChildren(h('p.rp-note', {}, 'The Agents tab reads the event log the office keeps of every worker, and this office keeps none.'));
     return;
   }
   const floors = list.floors;

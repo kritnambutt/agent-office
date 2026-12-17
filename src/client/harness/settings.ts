@@ -1,5 +1,5 @@
 // The harness's Settings: light or dark, the worker every session starts on, the office's own prompts, and the
-// rules, skills, MCP servers and plugins every session gets (CustomState, the Go office's), for the whole
+// rules, skills, MCP servers and plugins every session gets (CustomState), for the whole
 // machine or for the floor you're on. Admins change them; everyone else sees them.
 
 import type { Net } from '../net';

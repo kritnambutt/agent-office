@@ -1,5 +1,5 @@
-// Starts an office for the contract tests: the Node one, or the Go one (CONTRACT_OFFICE=go, or a
-// path to a binary), on a throwaway home with two floors (git checkouts) and a fake agent, so a run
+// Starts an office for the contract tests: dist/go/agent-office, or the binary CONTRACT_OFFICE names,
+// on a throwaway home with two floors (git checkouts) and a fake agent, so a run
 // needs no network, no GitHub and no real agent CLI.
 import { spawn } from 'node:child_process';
 import { execFileSync } from 'node:child_process';
@@ -20,7 +20,7 @@ export interface Office {
   port: number;
   /** The throwaway home everything lives in: normalized to <home> in the recordings. */
   home: string;
-  /** Which office this is: "node", or the Go binary's path. */
+  /** Which office this is: the binary's path. */
   target: string;
   /** What the office printed so far. */
   output(): string;

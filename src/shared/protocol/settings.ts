@@ -221,7 +221,7 @@ export interface CustomPluginInfo {
 }
 
 /**
- * What every session gets on top of the project (Go office): the machine's, then the floor's, on top
+ * What every session gets on top of the project: the machine's, then the floor's, on top
  * of the office's own skills. Each CLI gets them as it takes them when the session starts.
  */
 export interface CustomState {

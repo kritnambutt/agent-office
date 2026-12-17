@@ -1,4 +1,4 @@
-// A worker's timeline, off its event log (internal/events in the Go office): what it was doing at
+// A worker's timeline, off its event log (internal/events): what it was doing at
 // any one event, worked out by folding the events before it. Pure, with no DOM, so the replay page
 // and its tests share it. The log's events are in its own words whichever CLI the worker runs.
 

@@ -1,5 +1,5 @@
 // Takes out of a recording what changes from run to run (random ids, the clock, the throwaway home,
-// the machine's load), so two runs of a scenario, on the Node office or the Go one, can be compared.
+// the machine's load), so two runs of a scenario can be compared.
 // What's left keeps its JSON types, so the Go types can still decode every recorded message.
 
 /**

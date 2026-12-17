@@ -77,7 +77,7 @@ async function getJSON<T>(url: string): Promise<{ status: number; body?: T }> {
 async function loadFloors(): Promise<void> {
   const { status, body } = await getJSON<{ floors: ReplayFloor[] }>('/api/replay');
   if (status === 404) {
-    note('Replay reads the event log the Go office keeps of every worker. This office keeps none: start it with the Go build (make build-go).');
+    note('Replay reads the event log the office keeps of every worker, and this office keeps none.');
     return;
   }
   if (!body) {

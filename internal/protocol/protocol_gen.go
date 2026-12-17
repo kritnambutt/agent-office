@@ -3440,7 +3440,7 @@ type CustomScope struct {
 	CodeTools string `json:"codeTools"`
 }
 
-// What every session gets on top of the project (Go office): the machine's, then the floor's, on top of the office's own skills. Each CLI gets them as it takes them when the session starts.
+// What every session gets on top of the project: the machine's, then the floor's, on top of the office's own skills. Each CLI gets them as it takes them when the session starts.
 type CustomState struct {
 	Machine CustomScope `json:"machine"`
 	// The floor you're on; null on the roof.

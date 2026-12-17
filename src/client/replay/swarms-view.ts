@@ -109,7 +109,7 @@ async function openSwarm(root: HTMLElement, id: string): Promise<void> {
 export async function showSwarms(root: HTMLElement, pick: string | null, onPick: (id: string) => void): Promise<void> {
   const { status, body } = await get<{ swarms: Swarm[] }>('/api/agy-swarms');
   if (!body) {
-    root.replaceChildren(h('p.rp-note', {}, status === 404 ? "Antigravity's swarms are read by the Go office. This office can't read them." : `Couldn't load the swarms (${status}).`));
+    root.replaceChildren(h('p.rp-note', {}, status === 404 ? "This office can't read Antigravity's swarms." : `Couldn't load the swarms (${status}).`));
     return;
   }
   if (!body.swarms.length) {

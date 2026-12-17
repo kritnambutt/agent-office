@@ -57,7 +57,7 @@ export async function showSpend(root: HTMLElement, open: (floor: string, worker:
   const since = rangeSince(range, new Date());
   const res = await fetch(`/api/spend${since ? `?since=${since}` : ''}`, { credentials: 'same-origin' });
   if (!res.ok) {
-    root.replaceChildren(h('p.rp-note', {}, res.status === 404 ? 'The spend panel reads the event log the Go office keeps. This office keeps none.' : `Couldn't load the spend (${res.status}).`));
+    root.replaceChildren(h('p.rp-note', {}, res.status === 404 ? 'The spend panel reads the event log the office keeps of every worker, and this office keeps none.' : `Couldn't load the spend (${res.status}).`));
     return;
   }
   const data = (await res.json()) as Spend;

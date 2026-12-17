@@ -1,6 +1,6 @@
 // Plays a scenario against an office and records, step by step, what each person's browser sent
 // and was sent back, over the WebSocket and HTTP, normalized (normalize.ts) so recordings of two
-// runs, or of the Node and the Go office, can be compared.
+// runs can be compared.
 import WebSocket from 'ws';
 import { IGNORED, Normalizer } from './normalize.js';
 import { PASSWORD, type Office } from './office.js';
