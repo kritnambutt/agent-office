@@ -7,8 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import headless from '@xterm/headless';
-import { SCREENS, goPty, screen, type Case, type Check } from '../scripts/gen-go-pty.js';
-import { SCROLLBACK } from '../src/server/ptys.js';
+import { SCREENS, SCROLLBACK, goPty, screen, type Case, type Check } from '../scripts/gen-go-pty.js';
 
 test('internal/pty/vt/xterm_width.go and testdata/screens.json are up to date (node --import tsx scripts/gen-go-pty.ts)', async () => {
   for (const [file, want] of Object.entries(await goPty())) assert.equal(readFileSync(file, 'utf8'), want, path.basename(file));

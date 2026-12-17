@@ -11,7 +11,9 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import headless from '@xterm/headless';
-import { SCROLLBACK } from '../src/server/ptys.js';
+
+/** Lines of scrollback the office keeps for a worker's terminal (internal/pty's Scrollback). */
+export const SCROLLBACK = 3000;
 
 const root = path.join(import.meta.dirname, '..');
 export const XTERM_WIDTH = path.join(root, 'internal', 'pty', 'vt', 'xterm_width.go');
