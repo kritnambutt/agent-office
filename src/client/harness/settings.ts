@@ -14,6 +14,7 @@ import { closeLearning, learningPane, routeLearnMessage } from './learning';
 import { pluginsPane } from './plugins';
 import { closeImport, routeImportMessage } from './import';
 import { browserPane, closeBrowserSettings } from './browser-settings';
+import { dropdown } from './choice';
 
 type Pane = 'look' | 'worker' | 'rules' | 'skills' | 'mcp' | 'plugins' | 'workflows' | 'learning' | 'web';
 const PANES: { id: Pane; label: string }[] = [
@@ -101,9 +102,7 @@ export function openHarnessSettings(net: Net, first: Pane = 'look') {
   const scopeOf = (): CustomScope | null => (custom ? (scope === 'floor' ? custom.floor : custom.machine) : null);
   const scopePicker = () => {
     const floor = store.currentFloor();
-    const b = (id: 'machine' | 'floor', label: string, disabled = false) =>
-      h('button', { type: 'button', class: scope === id ? 'on' : '', 'aria-pressed': scope === id ? 'true' : 'false', disabled, onclick: () => ((scope = id), paint()) }, label);
-    return h('div.hx-seg', { role: 'group', 'aria-label': 'Applies to' }, b('machine', 'Every project'), b('floor', floor ? `Only ${floor.name}` : 'This project', !custom?.floor));
+    return dropdown('Applies to', [{ id: 'machine', label: 'For every project' }, { id: 'floor', label: floor ? `Only for ${floor.name}` : 'Only for this project', disabled: !custom?.floor }], scope, (id) => ((scope = id as 'machine' | 'floor'), paint()));
   };
   const problems = (s: CustomScope) => (s.problems.length ? h('ul.hx-set-problems', {}, ...s.problems.map((p) => h('li', {}, p))) : null);
   const fileEditor = (key: 'rules' | 'mcp', s: CustomScope, placeholder: string, note: string) => {
@@ -128,13 +127,7 @@ export function openHarnessSettings(net: Net, first: Pane = 'look') {
     return [
       h('h3', {}, 'The office’s code tools'),
       h('p.hx-set-note', {}, 'office-code: outline, symbol, refs, impls, rename and more through a language server, so agents read code by symbol instead of whole files. Off, new sessions don’t get them and aren’t nudged toward them.'),
-      h(
-        'div.hx-seg',
-        { role: 'group', 'aria-label': 'The office’s code tools' },
-        ...choices.map((c) =>
-          h('button', { type: 'button', class: now === c.id ? 'on' : '', 'aria-pressed': now === c.id ? 'true' : 'false', disabled: !store.me.admin, onclick: () => net.send({ t: 'custom.set', scope, codeTools: c.id }) }, c.label),
-        ),
-      ),
+      dropdown('The office’s code tools', choices, now, (id) => net.send({ t: 'custom.set', scope, codeTools: id as CustomScope['codeTools'] }), !store.me.admin),
     ];
   };
   const customPane = (): (HTMLElement | null)[] => {
