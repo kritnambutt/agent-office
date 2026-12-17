@@ -13,8 +13,9 @@ import { closeWorkflows, routeWorkflowMessage, workflowsPane } from './workflows
 import { closeLearning, learningPane, routeLearnMessage } from './learning';
 import { pluginsPane } from './plugins';
 import { closeImport, routeImportMessage } from './import';
+import { browserPane, closeBrowserSettings } from './browser-settings';
 
-type Pane = 'look' | 'worker' | 'rules' | 'skills' | 'mcp' | 'plugins' | 'workflows' | 'learning';
+type Pane = 'look' | 'worker' | 'rules' | 'skills' | 'mcp' | 'plugins' | 'workflows' | 'learning' | 'web';
 const PANES: { id: Pane; label: string }[] = [
   { id: 'look', label: 'Appearance' },
   { id: 'worker', label: 'Default worker' },
@@ -24,6 +25,7 @@ const PANES: { id: Pane; label: string }[] = [
   { id: 'plugins', label: 'Plugins' },
   { id: 'workflows', label: 'Workflows' },
   { id: 'learning', label: 'Learning' },
+  { id: 'web', label: 'Browser & web' },
 ];
 const LOOKS: { id: Appearance; label: string }[] = [
   { id: 'system', label: 'System' },
@@ -155,12 +157,12 @@ export function openHarnessSettings(net: Net, first: Pane = 'look') {
 
   const paint = () => {
     tabs();
-    body.replaceChildren(...(pane === 'look' ? lookPane() : pane === 'worker' ? workerPane() : pane === 'workflows' ? workflowsPane(net, paint) : pane === 'learning' ? learningPane(net, paint) : customPane()).filter((e): e is HTMLElement => !!e));
+    body.replaceChildren(...(pane === 'look' ? lookPane() : pane === 'worker' ? workerPane() : pane === 'workflows' ? workflowsPane(net, paint) : pane === 'learning' ? learningPane(net, paint) : pane === 'web' ? browserPane(paint) : customPane()).filter((e): e is HTMLElement => !!e));
   };
   onCustom = (state) => {
     custom = state;
     if (!state.floor) scope = 'machine';
-    if (pane !== 'worker' && pane !== 'look' && pane !== 'workflows' && pane !== 'learning') paint();
+    if (pane !== 'worker' && pane !== 'look' && pane !== 'workflows' && pane !== 'learning' && pane !== 'web') paint();
   };
   const offs = [store.on('prompts', () => pane === 'worker' && paint()), store.on('floor', () => (net.send({ t: 'custom.get' }), closeWorkflows(), closeLearning(), (pane === 'workflows' || pane === 'learning') && paint()))];
   openModal(el, {
@@ -169,6 +171,7 @@ export function openHarnessSettings(net: Net, first: Pane = 'look') {
       closeImport();
       closeWorkflows();
       closeLearning();
+      closeBrowserSettings();
       offs.forEach((off) => off());
     },
   });

@@ -1,0 +1,21 @@
+/* The Browser pane (browser.ts) and Settings › Browser & web (browser-settings.ts). */
+body.harness .modal.hx-browser { width: min(1320px, 100%); height: calc(100vh - 32px); }
+.hx-browser header .hx-bw-hint { color: var(--faint); font-size: 12px; margin-right: 40px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hx-bw-tabs { display: flex; gap: 4px; padding: 6px 10px 0; background: var(--side); border-bottom: 1px solid var(--line); overflow-x: auto; }
+.hx-bw-tab { display: flex; align-items: center; gap: 6px; max-width: 240px; min-width: 0; padding: 6px 6px 6px 10px; border: 1px solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0; color: var(--fg-2); font-size: 12.5px; cursor: pointer; }
+.hx-bw-tab:hover { background: var(--hover); }
+.hx-bw-tab.on { background: var(--surface); border-color: var(--line); color: var(--fg); }
+.hx-bw-tab b { flex: none; padding: 1px 6px; border-radius: 5px; background: var(--active); font-size: 11px; font-weight: 600; }
+.hx-bw-tab span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hx-bw-x, .hx-bw-new { flex: none; border: 0; background: none; color: var(--faint); font: inherit; font-size: 15px; line-height: 1; padding: 2px 6px; border-radius: 5px; cursor: pointer; }
+.hx-bw-x:hover, .hx-bw-new:hover { background: var(--hover); color: var(--fg); }
+.hx-bw-bar { display: flex; align-items: center; gap: 4px; padding: 6px 10px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.hx-bw-btn { flex: none; min-width: 30px; height: 30px; border: 0; border-radius: 7px; background: none; color: var(--fg-2); font: inherit; font-size: 15px; cursor: pointer; }
+.hx-bw-btn:hover { background: var(--hover); color: var(--fg); }
+body.harness .modal input.hx-bw-url { flex: 1; min-width: 0; height: 30px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface-2); color: var(--fg); font-size: 13px; }
+body.harness .modal input.hx-bw-url:focus { border-color: var(--brand); }
+.hx-bw-screen { position: relative; flex: 1; min-height: 0; display: flex; align-items: flex-start; justify-content: center; overflow: hidden; background: var(--bg); outline: none; }
+.hx-bw-screen:focus-visible { box-shadow: inset 0 0 0 2px var(--ring); }
+.hx-bw-frame { max-width: 100%; max-height: 100%; object-fit: contain; user-select: none; cursor: default; }
+.hx-bw-note { position: absolute; inset: 40% 0 auto; margin: 0; text-align: center; color: var(--faint); font-size: 13px; }
+.hx-set-body .hx-seg { flex-wrap: wrap; }

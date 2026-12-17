@@ -161,6 +161,11 @@ func run(args []string) int {
 			if office.Tunnel(w, r) {
 				return
 			}
+			// The harness's Browser pane is an HTTP route of its own (httpapi.browserLiveRoute).
+			if r.URL.Path == "/api/browser/live" {
+				pages.ServeHTTP(w, r)
+				return
+			}
 			live.ServeWS(w, r)
 			return
 		}

@@ -73,6 +73,14 @@ Out of sight it says it's a normal Chrome rather than HeadlessChrome, which site
 
 The server's instructions tell the agent to act by number, read again after each step that changes the page, and stop and ask before anything that sends, posts, buys, pays, deletes or accepts terms.
 
+## In the harness
+
+**Settings › Browser & web** has the same switches as the commands above: web tools on or off, whose browser's cookies to use, the office browser on or off, which program, and whether it shows a window. It also says which of yt-dlp, gallery-dl and ffmpeg the machine has, with the `brew install` line for the missing ones.
+
+The **Browser** button at the bottom of the harness opens the office browser right inside the app: every tab with whose it is (a worker's name, or yours), back, forward, reload, an address bar (an address opens, anything else searches Google), and the page itself, live. Click, scroll, type and paste in it as in any browser, to watch what a worker does, to help it past a sign-in or a captcha, or to browse yourself. The page comes as a stream of frames from Chrome's screencast over `/api/browser/live`, and your clicks and keys go back the same way. Esc or ✕ closes it; the browser keeps running.
+
+Both are for the machine owner only (the office password, not an invited account), as the browser holds the owner's sign-ins. `GET /api/browser` reads the settings and `POST /api/browser` changes them (`{"on":true}`, `{"app":"brave"}`, `{"window":true}`, `{"web":true}`, `{"cookies":"chrome"}`, `{"quit":true}`).
+
 ## Trying it by hand
 
 ```sh

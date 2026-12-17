@@ -93,6 +93,9 @@ func (t *Tools) look(name string) (string, error) {
 	return "", errors.New(name + " isn't installed")
 }
 
+// LookFor finds one of the downloaders the tools use, the way the tools do.
+func (t *Tools) LookFor(name string) (string, error) { return t.look(name) }
+
 // Enabled is whether new sessions on this machine get the tools.
 func Enabled(dataDir string) bool { return readSetting(dataDir, settingFile) == "on" }
 
