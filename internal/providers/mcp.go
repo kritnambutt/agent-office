@@ -13,7 +13,7 @@ const MCPName = "agent-office"
 
 // mcpEnv is what the server needs from the worker's environment; Codex hands an MCP server only
 // what it's told to.
-var mcpEnv = []string{"AGENT_OFFICE_HOOK_URL", "AGENT_OFFICE_WORKER_ID", "AGENT_OFFICE_HOOK_TOKEN", "AGENT_OFFICE_CODE_TOOLS", "AGENT_OFFICE_HANDS"}
+var mcpEnv = []string{"AGENT_OFFICE_HOOK_URL", "AGENT_OFFICE_WORKER_ID", "AGENT_OFFICE_HOOK_TOKEN", "AGENT_OFFICE_CODE_TOOLS", "AGENT_OFFICE_HANDS", "AGENT_OFFICE_WEB", "AGENT_OFFICE_WEB_COOKIES"}
 
 func mcpArgs() []string { return []string{"office-workers", "mcp"} }
 
@@ -38,6 +38,12 @@ const HandsMCPName = "office-hands"
 
 func handsMCPArgs() []string { return []string{"office-hands", "mcp"} }
 
+// WebMCPName is the fifth, the web (`<Exe> office-web mcp`, internal/webtools): search, read a page,
+// download pictures and videos. It lists its tools only for a worker with AGENT_OFFICE_WEB=on.
+const WebMCPName = "office-web"
+
+func webMCPArgs() []string { return []string{"office-web", "mcp"} }
+
 // writeClaudeMCPConfig writes Claude Code's --mcp-config file for the server and returns its path.
 // The same for every worker: each one's identity is in its environment, which Claude Code hands its
 // MCP servers.
@@ -46,7 +52,8 @@ func writeClaudeMCPConfig(f Floor) string {
 	config := obj("mcpServers", obj(MCPName, obj("type", "stdio", "command", f.Exe, "args", mcpArgs()),
 		CodeMCPName, obj("type", "stdio", "command", f.Exe, "args", codeMCPArgs("claude")),
 		BoardMCPName, obj("type", "stdio", "command", f.Exe, "args", boardMCPArgs()),
-		HandsMCPName, obj("type", "stdio", "command", f.Exe, "args", handsMCPArgs())))
+		HandsMCPName, obj("type", "stdio", "command", f.Exe, "args", handsMCPArgs()),
+		WebMCPName, obj("type", "stdio", "command", f.Exe, "args", webMCPArgs())))
 	if writePrivate(file, jsonText(config, "  ")) != nil {
 		return ""
 	}
@@ -60,7 +67,7 @@ func codexMCPArgs(exe string) []string {
 	for _, server := range []struct {
 		name string
 		args []string
-	}{{MCPName, mcpArgs()}, {CodeMCPName, codeMCPArgs("codex")}, {BoardMCPName, boardMCPArgs()}, {HandsMCPName, handsMCPArgs()}} {
+	}{{MCPName, mcpArgs()}, {CodeMCPName, codeMCPArgs("codex")}, {BoardMCPName, boardMCPArgs()}, {HandsMCPName, handsMCPArgs()}, {WebMCPName, webMCPArgs()}} {
 		key := "mcp_servers." + server.name
 		out = append(out, "-c", key+".command="+jsonText(exe, ""), "-c", key+".args="+jsonText(server.args, ""), "-c", key+".env_vars="+jsonText(mcpEnv, ""))
 	}
@@ -74,6 +81,7 @@ func openCodeMCP(exe string) map[string]any {
 		CodeMCPName:  obj("type", "local", "command", append([]string{exe}, codeMCPArgs("opencode")...), "enabled", true),
 		BoardMCPName: obj("type", "local", "command", append([]string{exe}, boardMCPArgs()...), "enabled", true),
 		HandsMCPName: obj("type", "local", "command", append([]string{exe}, handsMCPArgs()...), "enabled", true),
+		WebMCPName:   obj("type", "local", "command", append([]string{exe}, webMCPArgs()...), "enabled", true),
 	}
 }
 
