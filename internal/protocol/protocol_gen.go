@@ -317,12 +317,14 @@ type ProjectInspectMsg struct {
 	Floor string `json:"floor"`
 }
 
+// stages: the roles run one stage after another, in the order they're listed (see ProjectRole.stage).
 type ProjectMode string
 
 const (
-	ProjectModeSolo  ProjectMode = "solo"
-	ProjectModeTeam  ProjectMode = "team"
-	ProjectModeSwarm ProjectMode = "swarm"
+	ProjectModeSolo   ProjectMode = "solo"
+	ProjectModeTeam   ProjectMode = "team"
+	ProjectModeSwarm  ProjectMode = "swarm"
+	ProjectModeStages ProjectMode = "stages"
 )
 
 // What a role does in a run: plan first, build in parallel, the lead integrates, verifiers check. Left out, it comes from the role's place in the roster (first plans, last leads).
@@ -343,6 +345,14 @@ type ProjectRole struct {
 	Role   string       `json:"role"`
 	Focus  string       `json:"focus"`
 	Kind   *RoleKind    `json:"kind,omitzero"`
+	// In a stages run: the stage it belongs to. Roles next to each other with the same stage work at the same time; stages run in the order they're listed. A verify stage checks the stage of work before it and can send it back. Left out, the role is a stage of its own.
+	Stage *string `json:"stage,omitzero"`
+	// In a stages run: it talks with the person in its terminal (asks, waits for answers) before it hands off, as in a "grill me" interview.
+	Ask *bool `json:"ask,omitzero"`
+	// In a stages run: once its stage has handed off, the run waits for the person to approve it or send it back with notes.
+	Approve *bool `json:"approve,omitzero"`
+	// In a stages run: the earlier stage a NO goes back to (a check's FAIL, or the person sending an approval back). Left out, a check goes back to the stage of work before it and an approval to its own stage. Every stage from there on runs again.
+	Back *string `json:"back,omitzero"`
 }
 
 type ProjectRequest struct {
@@ -381,6 +391,14 @@ type ProjectReportMsg struct {
 	Id     string `json:"id"`
 	Worker string `json:"worker"`
 	Report string `json:"report"`
+}
+
+type ProjectApproveMsg struct {
+	T     string  `json:"t"`
+	Floor string  `json:"floor"`
+	Id    string  `json:"id"`
+	Stage string  `json:"stage"`
+	Notes *string `json:"notes,omitzero"`
 }
 
 type QueueAddMsg struct {
@@ -1011,10 +1029,11 @@ type ClientWorkflowListMsg struct {
 }
 
 type ClientWorkflowSuggestMsg struct {
-	T     string `json:"t"`
-	Floor string `json:"floor"`
-	Goal  string `json:"goal"`
-	Draft *bool  `json:"draft,omitzero"`
+	T        string  `json:"t"`
+	Floor    string  `json:"floor"`
+	Goal     string  `json:"goal"`
+	Draft    *bool   `json:"draft,omitzero"`
+	Workflow *string `json:"workflow,omitzero"`
 }
 
 type WorkflowScope string
@@ -1031,6 +1050,11 @@ type WorkflowRole struct {
 	Kind  RoleKind `json:"kind"`
 	// CLIs to try first, in order; the office's own agent when none of them is installed.
 	Prefer []AgentProvider `json:"prefer,omitzero"`
+	// For a stages workflow: the stage it belongs to, talks with the person, waits for their OK (see ProjectRole).
+	Stage   *string `json:"stage,omitzero"`
+	Ask     *bool   `json:"ask,omitzero"`
+	Approve *bool   `json:"approve,omitzero"`
+	Back    *string `json:"back,omitzero"`
 }
 
 // A way of working on one kind of job, as the user (or the office) wrote it down.
@@ -1041,7 +1065,7 @@ type Workflow struct {
 	About string `json:"about"`
 	// Words in a goal that point to this workflow, in any language.
 	Keywords []string `json:"keywords"`
-	// solo: one worker carries the whole job, so no context is lost between hands.
+	// solo: one worker carries the whole job, so no context is lost between hands. stages: the roles run stage by stage, in the order they're listed.
 	Shape ProjectMode    `json:"shape"`
 	Roles []WorkflowRole `json:"roles"`
 	// How many times a verifier can send the work back.
@@ -1064,6 +1088,13 @@ type WorkflowDeleteMsg struct {
 	Floor string        `json:"floor"`
 	Scope WorkflowScope `json:"scope"`
 	Name  string        `json:"name"`
+}
+
+type ClientWorkflowDesignMsg struct {
+	T        string    `json:"t"`
+	Floor    string    `json:"floor"`
+	Ask      string    `json:"ask"`
+	Workflow *Workflow `json:"workflow,omitzero"`
 }
 
 type LearnGetMsg struct {
@@ -2956,17 +2987,29 @@ const (
 type ProjectStep struct {
 	Provider AgentProvider `json:"provider"`
 	// A model id its provider takes (a Claude model alias, an OpenCode provider/model, a Codex model id…); unset for the provider's own default.
-	Model  *string            `json:"model,omitzero"`
-	Effort *AgentEffort       `json:"effort,omitzero"`
-	Role   string             `json:"role"`
-	Focus  string             `json:"focus"`
-	Kind   *RoleKind          `json:"kind,omitzero"`
+	Model  *string      `json:"model,omitzero"`
+	Effort *AgentEffort `json:"effort,omitzero"`
+	Role   string       `json:"role"`
+	Focus  string       `json:"focus"`
+	Kind   *RoleKind    `json:"kind,omitzero"`
+	// In a stages run: the stage it belongs to. Roles next to each other with the same stage work at the same time; stages run in the order they're listed. A verify stage checks the stage of work before it and can send it back. Left out, the role is a stage of its own.
+	Stage *string `json:"stage,omitzero"`
+	// In a stages run: it talks with the person in its terminal (asks, waits for answers) before it hands off, as in a "grill me" interview.
+	Ask *bool `json:"ask,omitzero"`
+	// In a stages run: once its stage has handed off, the run waits for the person to approve it or send it back with notes.
+	Approve *bool `json:"approve,omitzero"`
+	// In a stages run: the earlier stage a NO goes back to (a check's FAIL, or the person sending an approval back). Left out, a check goes back to the stage of work before it and an approval to its own stage. Every stage from there on runs again.
+	Back   *string            `json:"back,omitzero"`
 	Worker *ProjectStepWorker `json:"worker,omitzero"`
 	Report *string            `json:"report,omitzero"`
 	// How many times this role was sent back to fix or re-check.
 	Round *float64 `json:"round,omitzero"`
 	// A verifier's last verdict.
 	Verdict *string `json:"verdict,omitzero"`
+	// In a stages run: the person approved its stage's handoff.
+	Approved *bool `json:"approved,omitzero"`
+	// In a stages run: an earlier stage was sent back, so this one does its part again when its turn comes.
+	Again *bool `json:"again,omitzero"`
 	// What its worker is doing now, for a team or swarm on a board: working, waiting (for a mention), needs-you (its CLI asks a person), quiet (no event for a long while), stalled (its turn ended without a handoff) or done.
 	Lane *ProjectLane `json:"lane,omitzero"`
 	// How long its worker has been idle, in ms, as of the last look.
@@ -3028,6 +3071,8 @@ type ProjectRun struct {
 	Spent *float64 `json:"spent,omitzero"`
 	// Helpers its members hired for side tasks with the board's fork tool.
 	Forks []ProjectFork `json:"forks,omitzero"`
+	// In a stages run: the stage whose handoff waits for the person to approve it or send it back.
+	Waiting *string `json:"waiting,omitzero"`
 }
 
 type ProjectInfoMsg struct {
@@ -3715,6 +3760,13 @@ type WorkflowErrorMsg struct {
 	Error string `json:"error"`
 }
 
+type ServerWorkflowDesignMsg struct {
+	T        string   `json:"t"`
+	Floor    string   `json:"floor"`
+	Workflow Workflow `json:"workflow"`
+	Why      string   `json:"why"`
+}
+
 // A mistake the office keeps so it isn't made again: a checker's FAIL, a run that ended still failing, or a note someone wrote down. Its lesson goes into the briefs of later runs of the same workflow, and the cases are what a skill is rewritten from and judged against.
 type LearnCase struct {
 	Id   string  `json:"id"`
@@ -3825,6 +3877,7 @@ var ClientMsgs = map[string]func() any{
 	"project.stop":          func() any { return new(ProjectStopMsg) },
 	"project.retry":         func() any { return new(ProjectRetryMsg) },
 	"project.report":        func() any { return new(ProjectReportMsg) },
+	"project.approve":       func() any { return new(ProjectApproveMsg) },
 	"queue.add":             func() any { return new(QueueAddMsg) },
 	"queue.remove":          func() any { return new(QueueRemoveMsg) },
 	"queue.move":            func() any { return new(QueueMoveMsg) },
@@ -3911,6 +3964,7 @@ var ClientMsgs = map[string]func() any{
 	"workflow.suggest":      func() any { return new(ClientWorkflowSuggestMsg) },
 	"workflow.save":         func() any { return new(WorkflowSaveMsg) },
 	"workflow.delete":       func() any { return new(WorkflowDeleteMsg) },
+	"workflow.design":       func() any { return new(ClientWorkflowDesignMsg) },
 	"learn.get":             func() any { return new(LearnGetMsg) },
 	"learn.note":            func() any { return new(LearnNoteMsg) },
 	"learn.dismiss":         func() any { return new(LearnDismissMsg) },
@@ -3999,6 +4053,7 @@ var ServerMsgs = map[string]func() any{
 	"workflow.list":         func() any { return new(ServerWorkflowListMsg) },
 	"workflow.suggest":      func() any { return new(ServerWorkflowSuggestMsg) },
 	"workflow.error":        func() any { return new(WorkflowErrorMsg) },
+	"workflow.design":       func() any { return new(ServerWorkflowDesignMsg) },
 	"learn.state":           func() any { return new(LearnStateMsg) },
 	"learn.error":           func() any { return new(LearnErrorMsg) },
 }

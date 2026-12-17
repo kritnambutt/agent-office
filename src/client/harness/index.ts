@@ -25,6 +25,7 @@ import { renderSessions } from './sessions';
 import { composer } from './composer';
 import { openHarnessSettings, routeSettingsMessage } from './settings';
 import { routeTeamMessage } from './team';
+import { inspectRun, routeRunMessage, runCard } from './run';
 import { openPairPhone } from '../ui/pairphone';
 import { openGuide } from './guide';
 import { openBrowser } from './browser';
@@ -103,7 +104,7 @@ for (const root of [dock, $('modal-root')]) {
 }
 
 function render() {
-  renderSessions({ net, selected: () => selected, open });
+  renderSessions({ net, selected: () => selected, open, run: () => runCard(net, open) });
   renderTitle();
 }
 
@@ -116,8 +117,10 @@ net.onMessage((msg) => {
   routeWorktreeMessage(msg);
   routeSettingsMessage(msg);
   routeTeamMessage(net, msg);
+  routeRunMessage(msg, render);
   switch (msg.t) {
     case 'welcome': {
+      inspectRun(net);
       if (store.floor === ROOF) {
         const to = store.floors.find((f) => !f.cloning);
         if (to) net.send({ t: 'floor.go', floor: to.id });
@@ -142,6 +145,7 @@ store.on('floors', render);
 store.on('floor', () => {
   // Another floor: the session open was on the one you left.
   if (selected && !store.workers.has(selected)) closeTerminal();
+  inspectRun(net);
   compose.render();
   render();
 });

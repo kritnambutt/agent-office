@@ -1,11 +1,12 @@
 import { SEATS, deskBuilt } from '../../../shared/layout';
-import { GOAL_LIMIT, MAX_BUDGET, MIN_BUDGET, PLAN_JSON_LIMIT, PLAN_LIMIT, REPORT_LIMIT, budgetNote, forkLines, laneNote, projectCommand, roleStage, rolesFrom } from '../../../shared/project';
+import { GOAL_LIMIT, MAX_BUDGET, MIN_BUDGET, PLAN_JSON_LIMIT, PLAN_LIMIT, REPORT_LIMIT, budgetNote, forkLines, laneNote, projectCommand, roleStage, rolesFrom, stagesOf } from '../../../shared/project';
 import type { ProjectInfo, ProjectMode, ProjectRun, Workflow, WorkflowPick } from '../../../shared/protocol';
 import type { Ctx } from '../../core/context';
 import { store } from '../../state';
 import { dictateField } from '../../ui/dictate';
 import { h, openModal, STATUS_LABEL } from '../../ui/dom';
 import { choiceLabel, officeChoice, PROVIDER_LABEL } from '../../ui/provider';
+import { approvalBox, stagesTrack } from '../../ui/stages';
 import { projectRoster } from './roster';
 import './ui.css';
 
@@ -87,13 +88,16 @@ export function openProject(ctx: Ctx, floor: string, project: ProjectInfo, termi
 
   function update() {
     if (!roster) return;
-    const count = roster.roles().length;
+    const team = roster.roles();
+    const count = team.length;
+    // A stages run has one stage at work at a time.
+    const need = mode === 'stages' ? Math.max(0, ...stagesOf(team).map((s) => s.roles.length)) : count;
     const free = SEATS.filter((d) => deskBuilt(d, store.floorPlan.wing) && !store.workerAtDesk(d.id)).length;
     const { limit, workers } = store.machine;
     const room = Math.max(0, Math.min(free, limit === undefined ? Infinity : limit - workers));
-    const enough = count <= room;
+    const enough = need <= room;
     submit.disabled = pending || !count || !enough || !projectCommand(goal.value, mode).goal;
-    submit.textContent = pending ? 'Starting…' : mode === 'solo' ? 'Start worker' : 'Start ' + mode + ' · ' + count;
+    submit.textContent = pending ? 'Starting…' : mode === 'solo' ? 'Start worker' : mode === 'stages' ? `Start ${stagesOf(team).length} stages` : 'Start ' + mode + ' · ' + count;
     status.classList.toggle('pc-error', !enough);
     status.textContent = !enough ? 'Only ' + room + ' spaces free. Choose a smaller team or free up desks.' :
       (project.branch ? 'Separate Git worktrees' : 'Shared folder · no Git isolation') + ' · Ctrl/⌘ + Enter';
@@ -187,7 +191,8 @@ export function openProject(ctx: Ctx, floor: string, project: ProjectInfo, termi
         modal.close();
         terminal(worker.id);
       } }, worker?.name + ' ↗');
-      const row = h('div.pc-step', {}, h('div.pc-line', {}, h('span.pc-stage', { 'data-stage': stage }, stage),
+      const staged = current.mode === 'stages';
+      const row = h('div.pc-step', {}, h('div.pc-line', {}, h('span.pc-stage', { 'data-stage': stage, 'data-named': staged ? '' : undefined }, staged ? r.stage || r.role : stage),
         h('span.pc-what', {}, h('strong', {}, r.role), h('small', {}, choiceLabel(r))), worker && desk, state));
       statuses.push(() => {
         const w = worker && store.workers.get(worker.id);
@@ -220,10 +225,11 @@ export function openProject(ctx: Ctx, floor: string, project: ProjectInfo, termi
     const flow = current.workflow ? ' · ' + (workflows.find((w) => w.name === current.workflow)?.label ?? current.workflow) : '';
     body.replaceChildren(h('div.pc-line', {}, h('strong', {}, current.mode.toUpperCase() + flow + ' · ' + current.by),
       h('small', {}, [roles.filter((r) => r.report).length + ' / ' + roles.length + ' reports', budgetNote(current)].filter(Boolean).join(' · '))),
-      h('pre.pc-goal', {}, current.goal), ...(current.plan ? [planSign(current.plan)] : []), list,
+      h('pre.pc-goal', {}, current.goal), ...(current.plan ? [planSign(current.plan)] : []),
+      ...(current.mode === 'stages' ? [stagesTrack(current), approvalBox(net, floor, current) ?? ''] : []), list,
       ...(current.forks?.length ? [h('div.pc-forks', {}, h('strong', {}, '🧩 Helpers'), h('ul', {}, ...forkLines(current).map((l) => h('li', {}, l))))] : []));
     status.classList.toggle('pc-error', !!current.error);
-    status.textContent = current.error || (active ? 'Workers hand off with office-project. You can close this window.' :
+    status.textContent = current.error || (active ? (current.waiting ? `${current.waiting} waits for you: approve it or send it back.` : 'Workers hand off with office-project. You can close this window.') :
       current.status === 'done' ? (current.failed ? 'The checks still fail after the last round. Read the verdict before you use it.' : 'All reports received.') : 'Handoffs stopped. Existing workers stay at their desks.');
     const stop = h('button.btn', { type: 'button', title: 'Stop future hires. Workers already hired stay at their desks.',
       onclick: () => net.send({ t: 'project.stop', floor, id }) }, 'Stop handoffs');

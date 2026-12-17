@@ -12,8 +12,49 @@ team fits the work instead of being the same three roles every time.
   **Draft one with AI** asks a small model (`claude -p --model haiku`) to write roles for this goal
   instead; when it can't run, you get the best saved workflow. You can still edit every role, or choose a
   workflow from the list.
-- **Harness**: tick **Team** beside the CLI picker and start. The office picks the workflow and starts it
-  as a project on this floor without asking anything else.
+- **Harness**: tick **Team** beside the CLI picker and start. The office picks the workflow (or uses the one
+  you choose in the picker beside **Team**) and starts it as a project on this floor without asking
+  anything else.
+
+## Stages: one after another, like a flowchart
+
+A workflow with the shape `stages` runs its roles stage by stage, in the order they're listed, the way
+people draw a process: boxes for the work, diamonds for the decisions, and NO arrows that go back.
+
+- **Stages.** Each role names its `stage`. Roles next to each other with the same stage work at the same
+  time (up to 4); a role without one is a stage of its own. Each stage starts from the branches of the
+  stage before (it merges them into its own worktree) and reads every earlier stage's handoff, and it
+  keeps what it makes in files in the project (`docs/spec.md`, `storyboard/`, `assets/`…), so the next
+  stage can open them. A stages run has no board.
+- **Checks.** A stage of `verify` roles checks the stage of work before it and hands off PASS or FAIL. On
+  a FAIL the run goes back, with what failed, up to `rounds` times; after that it ends marked failed.
+- **Asks you.** `"ask": true` makes the role interview you in its session before it hands off: one
+  question at a time, until you both agree there's enough ("grill me"). The office tells you when it has
+  questions; open its session to answer.
+- **You approve.** `"approve": true` makes the run wait once that stage has handed off. The run's card
+  down the side of the harness (and the project window, **J**, in the 3D office) shows the handoff with
+  **Approve and go on** and **Send back with notes**. A run waiting on you is kept across a restart.
+- **Where NO goes.** A check goes back to the stage of work before it, and an approval to its own stage,
+  unless the role names another with `"back": "<an earlier stage>"`, like a flowchart's NO arrow
+  ("the client doesn't approve the concept" → back to brainstorming). The stage it goes back to is told
+  why; every stage after it, up to the one that said NO, does its part again when its turn comes, and
+  an approval on the way asks you again.
+
+Pick one beside **Team** in the harness's composer (or let the office pick from the goal's words), and
+watch it in the card under the project's name: where it stands, who has questions for you, each handoff,
+and the whole run as a flowchart.
+
+## Making your own
+
+**Settings › Workflows** shows every workflow as a form: its label, keywords, how it runs, and its roles
+in order, each with its stage, what it does (Plan, Build, Lead or Check), the CLIs it prefers, **Asks me**,
+**I approve** and, for a check or an approval, where NO goes back to. Add, move and remove roles; the
+flowchart above the roles follows as you edit. **Edit as JSON** is the same workflow as text.
+
+**Ask AI** writes one for you: say what kind of job it's for (*"editing YouTube videos: script, rough
+cut, captions, music"*) and press **Write a new one**, or say what to change in the one open (*"drop the
+code review stage and add a design stage after the spec"*) and press **Change this one**. A model
+(`claude -p --model sonnet`, no tools) writes it into the form; nothing is saved until you save it.
 
 ## One worker or a swarm
 
@@ -53,12 +94,21 @@ fails, the run ends marked as failed, and the project dialog says so beside the 
 
 ## The built-in workflows
 
-`general`, `web-app`, `mobile-app`, `bugfix`, `refactor`, `scope`, `film`, `animation`, `research` and
-`monitor`. Open **Settings › Workflows** in the harness to read them.
+`general`, `web-app`, `mobile-app`, `bugfix`, `refactor`, `scope`, `project`, `film`, `animation`, `research` and
+`monitor`. Open **Settings › Workflows** in the harness to read them. Three run in stages:
+
+- `web-app`: Grill me (asks you) → Spec (you approve) → Plan → Check the plan → Build → Check the build →
+  Code review (performance, security and practice side by side) → Enhance.
+- `animation`: Story (with you) → Storyboard (you approve) → Design (characters, props and environments
+  side by side) → Previz (you approve) → Previz review → Final (animation and sound side by side) → Edit →
+  Final check.
+- `project`: Brainstorm (with you) → Concept (you approve; NO goes back to Brainstorm) → Delegate tasks →
+  Do the work → Initial evaluation (FAIL for major problems goes back to Concept) → Revise → Final
+  evaluation → Deliver (you sign off; NO goes back to Revise).
 
 ## Writing your own
 
-Admins save workflows in **Settings › Workflows**, as JSON, for the whole machine (in the office's data
+Admins save workflows in **Settings › Workflows** (the form, or **Edit as JSON**), for the whole machine (in the office's data
 folder, `workflows.json`) or for one project (its `.agent-office/workflows.json`). A floor's workflow
 replaces the machine's with the same name, and either replaces a built-in. **Copy as new** starts from the
 one you're reading.
@@ -79,8 +129,10 @@ one you're reading.
 }
 ```
 
-- `name`: letters, digits and dashes. `shape`: `solo`, `team` or `swarm`.
-- `kind`: `plan`, `build`, `lead` or `verify`, in that order. `solo` has one doer, `team` two or three, `swarm`
+- `name`: letters, digits and dashes. `shape`: `solo`, `team`, `swarm` or `stages`.
+- `kind`: `plan`, `build`, `lead` or `verify`, in that order (any order for `stages`, where a stage is all
+  `verify` or none, and the first one does the work). `stage`, `ask`, `approve` and `back` only count in a
+  `stages` workflow; see [Stages](#stages-one-after-another-like-a-flowchart). `solo` has one doer, `team` two or three, `swarm`
   three or more, and there are at most two checkers.
 - `prefer`: CLIs to try first for that role; otherwise the office's own worker.
 - `guidance`: up to 2,000 characters.

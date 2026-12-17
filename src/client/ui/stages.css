@@ -1,0 +1,17 @@
+/* A stages run's track and the box for a stage that waits on the person (stages.ts). Colours come
+   from the page around it, so it reads in the office's window and the harness alike. */
+.st-track { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; margin: 6px 0; padding: 0; font-size: 12px; }
+.st-track li { display: flex; align-items: center; gap: 5px; padding: 3px 8px 3px 4px; border-radius: 999px; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); opacity: 0.7; }
+.st-track li small { opacity: 0.7; }
+.st-track .st-n { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: 11px; font-weight: 700; background: color-mix(in srgb, currentColor 12%, transparent); }
+.st-track li.done { opacity: 1; }
+.st-track li.done .st-n { background: #2f9e64; color: #fff; }
+.st-track li.now { opacity: 1; border-color: #3b82f6; }
+.st-track li.now .st-n { background: #3b82f6; color: #fff; }
+.st-track li.waiting { opacity: 1; border-color: #d97706; }
+.st-track li.waiting .st-n { background: #d97706; color: #fff; }
+.st-track li.failed .st-n { background: #dc2626; color: #fff; }
+.st-approve { display: grid; gap: 6px; margin: 8px 0; padding: 10px; border-radius: 8px; border: 1px solid #d97706; background: color-mix(in srgb, #d97706 8%, transparent); }
+.st-approve pre { white-space: pre-wrap; max-height: 220px; overflow: auto; margin: 4px 0 0; font-size: 12px; }
+.st-approve .st-notes { width: 100%; box-sizing: border-box; font: inherit; }
+.st-approve .st-actions { display: flex; gap: 6px; justify-content: flex-end; }

@@ -17,6 +17,8 @@ export interface SessionsDeps {
   /** The session open on the right, if any. */
   selected(): string | null;
   open(id: string): void;
+  /** The floor's project run, as a card under its name, if there's one to show. */
+  run?(): HTMLElement | null;
 }
 
 /** What it's asking, doing or did, in a line. */
@@ -85,6 +87,7 @@ function floorRow(f: FloorInfo, deps: SessionsDeps): HTMLElement {
     {},
     head,
     p ? h('p.hx-f-meta', {}, [p.branch, f.repo ?? p.dir].filter(Boolean).join('  ')) : null,
+    deps.run?.() ?? null,
     list.length ? h('div.hx-sessions', {}, ...list.map((w) => session(w, deps))) : h('p.hx-f-empty', {}, 'No sessions yet.'),
   );
 }

@@ -38,10 +38,13 @@ func sizeOK(mode string, roles []protocol.ProjectRole) bool {
 	for i, r := range roles {
 		steps[i] = protocol.ProjectStep{Kind: r.Kind}
 	}
-	if len(indexes(steps, protocol.RoleKindVerify)) > MaxVerifiers {
+	if len(indexes(steps, protocol.RoleKindVerify)) > MaxVerifiers && mode != "stages" {
 		return false
 	}
 	n := doers(steps)
+	if mode == "stages" {
+		return n >= 1
+	}
 	return mode == "solo" && n == 1 || mode == "team" && n >= 2 && n <= 3 || mode == "swarm" && n >= 3 && n <= MaxBuilders+2
 }
 
@@ -102,9 +105,36 @@ func Read(input any, installed []protocol.AgentProvider) (protocol.ProjectReques
 			}
 			step.Kind = &rk
 		}
+		if mode == "stages" {
+			if x, has := r["stage"]; has && x != nil {
+				name, ok := x.(string)
+				if !ok || !workflow.ValidStage(name) {
+					return protocol.ProjectRequest{}, "Name each stage with up to 40 characters."
+				}
+				name = jsTrim(name)
+				step.Stage = &name
+			}
+			for key, to := range map[string]**bool{"ask": &step.Ask, "approve": &step.Approve} {
+				if b, ok := r[key].(bool); ok && b {
+					*to = &b
+				}
+			}
+			if x, has := r["back"]; has && x != nil {
+				name, ok := x.(string)
+				if !ok || !workflow.ValidStage(name) {
+					return protocol.ProjectRequest{}, "Name the stage " + role + " goes back to with up to 40 characters."
+				}
+				name = jsTrim(name)
+				step.Back = &name
+			}
+		}
 		team = append(team, step)
 	}
-	if why := checkKinds(team); why != "" {
+	if mode == "stages" {
+		if why := checkStagesRoster(team); why != "" {
+			return protocol.ProjectRequest{}, why
+		}
+	} else if why := checkKinds(team); why != "" {
 		return protocol.ProjectRequest{}, why
 	}
 	if !sizeOK(mode, team) {
@@ -152,6 +182,9 @@ func optional(m map[string]any, key string) *string {
 // own terms, and each builder sees the same contracts; a verifier sees what was handed off and
 // checks it.
 func Brief(run *protocol.ProjectRun, index int, git bool) string {
+	if staged(run) {
+		return stageBrief(run, index, git)
+	}
 	roles, goal := run.Roles, run.Goal
 	stage := StageOf(roles, index)
 	role := roles[index]
@@ -244,16 +277,19 @@ func Brief(run *protocol.ProjectRun, index int, git bool) string {
 			" characters). A chat reply alone will not advance the project.\noffice-project < "+PlanFile)
 		return strings.Join(parts, "\n\n")
 	}
+	return strings.Join(append(parts, handoffNote(run, git, what, limit)), "\n\n")
+}
+
+// handoffNote is how a worker is told to hand off its what (report, plan or verdict).
+func handoffNote(run *protocol.ProjectRun, git bool, what string, limit int) string {
 	if git && run.Mode != "solo" {
-		parts = append(parts, "This brief is also in "+BriefingFile+" in your folder: read it again if you lose track. When ready, write your "+what+" (up to "+strconv.Itoa(limit)+
-			" characters) in "+HandoffFile+" and you MUST run the following shell command once to hand it off. A chat reply alone will not advance the project. Neither file is committed.\n"+
-			"office-project < "+HandoffFile)
-		return strings.Join(parts, "\n\n")
+		return "This brief is also in " + BriefingFile + " in your folder: read it again if you lose track. When ready, write your " + what + " (up to " + strconv.Itoa(limit) +
+			" characters) in " + HandoffFile + " and you MUST run the following shell command once to hand it off. A chat reply alone will not advance the project. Neither file is committed.\n" +
+			"office-project < " + HandoffFile
 	}
-	parts = append(parts, "When ready, you MUST run the following shell command once to hand off. Replace the example with your actual "+what+
-		" (up to "+strconv.Itoa(limit)+" characters). A chat reply alone will not advance the project.\n"+
-		"office-project <<'OFFICE_REPORT'\nYour handoff here\nOFFICE_REPORT")
-	return strings.Join(parts, "\n\n")
+	return "When ready, you MUST run the following shell command once to hand off. Replace the example with your actual " + what +
+		" (up to " + strconv.Itoa(limit) + " characters). A chat reply alone will not advance the project.\n" +
+		"office-project <<'OFFICE_REPORT'\nYour handoff here\nOFFICE_REPORT"
 }
 
 // orUndefined is a report as JavaScript puts one that isn't there into a string.

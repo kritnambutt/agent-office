@@ -25,6 +25,7 @@ func init() {
 		"project.stop":    projectMsg,
 		"project.retry":   projectMsg,
 		"project.report":  projectMsg,
+		"project.approve": projectMsg,
 	})
 }
 
@@ -126,6 +127,12 @@ func projectMsg(o *Office, c *Client, msg Msg) {
 		worker, _ := msg["worker"].(string)
 		report, _ := msg["report"].(string)
 		if why := runs.Report(worker, report); why != "" {
+			fail(why)
+		}
+	case "project.approve":
+		stage, _ := msg["stage"].(string)
+		notes, _ := msg["notes"].(string)
+		if why := runs.Approve(stage, notes); why != "" {
 			fail(why)
 		}
 	}

@@ -174,19 +174,24 @@ func (p *Project) Start(request protocol.ProjectRequest, by, owner, guidance str
 	if why := p.paused(); why != "" {
 		return why
 	}
-	if p.room() < len(request.Roles) {
+	need := len(request.Roles)
+	if request.Mode == "stages" {
+		need = biggestStage(request.Roles)
+	}
+	if p.room() < need {
 		return "Not enough free desks or worker capacity for this team."
 	}
 	p.owner, p.guidance = owner, guidance
 	steps := make([]protocol.ProjectStep, len(request.Roles))
 	for i, r := range request.Roles {
-		steps[i] = protocol.ProjectStep{Provider: r.Provider, Model: r.Model, Effort: r.Effort, Role: r.Role, Focus: r.Focus, Kind: r.Kind}
+		steps[i] = protocol.ProjectStep{Provider: r.Provider, Model: r.Model, Effort: r.Effort, Role: r.Role, Focus: r.Focus, Kind: r.Kind, Stage: r.Stage, Ask: r.Ask, Approve: r.Approve, Back: r.Back}
 	}
+	p.notes = nil
 	b := make([]byte, 8)
 	_, _ = rand.Read(b)
 	p.run = &protocol.ProjectRun{Mode: request.Mode, Goal: request.Goal, Roles: steps, Id: hex.EncodeToString(b), By: by, Status: "running", Workflow: request.Workflow, Rounds: request.Rounds, Budget: request.Budget}
 	p.board = nil
-	if request.Mode != "solo" && p.o.Boards != "" {
+	if request.Mode != "solo" && request.Mode != "stages" && p.o.Boards != "" {
 		if bd, err := board.Create(p.o.Boards, by+"'s "+string(request.Mode), request.Goal); err == nil {
 			p.board = bd
 			_, _ = bd.Post("office", "brief", boardBrief(p.run))
@@ -269,6 +274,12 @@ func (p *Project) Report(worker, text string) string {
 		step.Worker.Branch = &branch
 	}
 	switch {
+	case staged(run):
+		if verifying && step.Verdict != nil && *step.Verdict == "fail" && p.o.Failed != nil {
+			r, who := clone(*run), step.Role
+			p.out.Push(func() { p.o.Failed(r, who, report) })
+		}
+		p.stageHandedOff(run, i)
 	case verifying:
 		if step.Verdict != nil && *step.Verdict == "fail" && p.o.Failed != nil {
 			r, who := clone(*run), step.Role
@@ -278,7 +289,7 @@ func (p *Project) Report(worker, text string) string {
 	case len(indexes(run.Roles, protocol.RoleKindVerify)) > 0 && slices.Contains(fixers(run.Roles), i):
 		p.recheck(run)
 	}
-	if run.Status == "running" && !slices.ContainsFunc(run.Roles, func(r protocol.ProjectStep) bool { return r.Report == nil }) {
+	if run.Status == "running" && run.Waiting == nil && !slices.ContainsFunc(run.Roles, func(r protocol.ProjectStep) bool { return r.Report == nil }) {
 		run.Status = "done"
 		p.toast("All project reports received · J to review", "info")
 	}
@@ -311,6 +322,10 @@ func (p *Project) advance() {
 		return
 	}
 	todo, _ := next(run.Roles)
+	if staged(run) {
+		todo = nextStage(run)
+		p.prompts(run, todo)
+	}
 	var waiting []int
 	for _, i := range todo {
 		if run.Roles[i].Worker == nil {
@@ -404,6 +419,9 @@ func (p *Project) hire(run *protocol.ProjectRun, waiting []int) error {
 			}
 		}
 		names = append(names, w.Name+" as "+r.Role)
+		if staged(run) && r.Ask != nil && *r.Ask {
+			p.toast(w.Name+" ("+r.Role+") has questions for you: open its session to answer.", "info")
+		}
 		if p.board != nil {
 			p.board.Join(w.Name, r.Role, deref(r.Model), r.Focus)
 			_, _ = p.board.Post("office", "", w.Name+" joined as "+r.Role+".")
@@ -511,7 +529,7 @@ func (p *Project) load() (*protocol.ProjectRun, string, string, string) {
 	raw, _ := s.Run["roles"].([]any)
 	steps := make([]protocol.ProjectStep, len(request.Roles))
 	for i, r := range request.Roles {
-		steps[i] = protocol.ProjectStep{Provider: r.Provider, Model: r.Model, Effort: r.Effort, Role: r.Role, Focus: r.Focus, Kind: r.Kind}
+		steps[i] = protocol.ProjectStep{Provider: r.Provider, Model: r.Model, Effort: r.Effort, Role: r.Role, Focus: r.Focus, Kind: r.Kind, Stage: r.Stage, Ask: r.Ask, Approve: r.Approve, Back: r.Back}
 		m, _ := raw[i].(map[string]any)
 		if w, has := m["worker"]; has && w != nil {
 			wm, _ := w.(map[string]any)
@@ -538,15 +556,24 @@ func (p *Project) load() (*protocol.ProjectRun, string, string, string) {
 		if v, ok := m["verdict"].(string); ok && (v == "pass" || v == "fail") && KindOf(steps, i) == protocol.RoleKindVerify {
 			steps[i].Verdict = &v
 		}
+		if a, ok := m["approved"].(bool); ok && a && request.Mode == "stages" {
+			steps[i].Approved = &a
+		}
+		if a, ok := m["again"].(bool); ok && a && request.Mode == "stages" && steps[i].Worker != nil {
+			steps[i].Again = &a
+		}
 	}
 	run := &protocol.ProjectRun{Mode: request.Mode, Goal: request.Goal, Roles: steps, Id: id, By: by, Status: status, Workflow: request.Workflow, Rounds: request.Rounds, Budget: request.Budget}
 	loadSwarm(run, s.Run)
+	if w, ok := s.Run["waiting"].(string); ok && staged(run) && status == "running" && stageNamed(stagesOf(steps), w) >= 0 {
+		run.Waiting = &w
+	}
 	if f, ok := s.Run["failed"].(bool); ok && f && status == "done" {
 		run.Failed = &f
 	}
 	// If a hire was interrupted, the owner can retry it.
 	_, hadError := s.Run["error"].(string)
-	if status == "running" && (hadError || !slices.ContainsFunc(steps, func(r protocol.ProjectStep) bool { return r.Worker != nil && r.Report == nil })) {
+	if status == "running" && run.Waiting == nil && (hadError || !slices.ContainsFunc(steps, func(r protocol.ProjectStep) bool { return r.Worker != nil && r.Report == nil })) {
 		why := "The office restarted before the next hire. Retry to continue."
 		run.Error = &why
 	}

@@ -19,8 +19,10 @@ export function projectRoster(floor: string, project: ProjectInfo, installed: Ag
   element.append(h('div.pc-line', {}, h('strong', {}, 'Assignments'), sizes, add, check, again), list);
   let mode: ProjectMode = 'team';
   const drafts = new Map<ProjectMode, ProjectRole[]>();
-  const rows: { role: HTMLInputElement; focus: HTMLInputElement; fields: AgentFields; details: HTMLDetailsElement; kind?: RoleKind }[] = [];
-  const roles = (): ProjectRole[] => rows.map(({ role, focus, fields, kind }) => ({ role: role.value.trim(), focus: focus.value.trim(), ...fields.choice(), ...(kind ? { kind } : {}) }));
+  /** What a stages workflow gave a role besides its name, focus and CLI: kept as it came. */
+  type Extra = Pick<ProjectRole, 'stage' | 'ask' | 'approve' | 'back'>;
+  const rows: { role: HTMLInputElement; focus: HTMLInputElement; fields: AgentFields; details: HTMLDetailsElement; kind?: RoleKind; extra: Extra }[] = [];
+  const roles = (): ProjectRole[] => rows.map(({ role, focus, fields, kind, extra }) => ({ role: role.value.trim(), focus: focus.value.trim(), ...fields.choice(), ...(kind ? { kind } : {}), ...extra }));
   /** The roster with every role's part written out, so one can be added anywhere. */
   const explicit = () => roles().map((r, i, all) => ({ ...r, kind: kindOf(all, i) }));
   const count = (team: ProjectRole[], kind: RoleKind) => team.filter((_, i) => kindOf(team, i) === kind).length;
@@ -73,8 +75,9 @@ export function projectRoster(floor: string, project: ProjectInfo, installed: Ag
     rows.length = 0;
     add.hidden = mode !== 'swarm' || count(team, 'build') >= MAX_BUILDERS;
     sizes.hidden = mode !== 'swarm';
+    again.hidden = mode === 'stages';
     for (const b of sizes.querySelectorAll<HTMLButtonElement>('button')) b.classList.toggle('on', Number(b.dataset.size) === doers(team));
-    check.hidden = count(team, 'verify') >= MAX_VERIFIERS;
+    check.hidden = mode === 'stages' || count(team, 'verify') >= MAX_VERIFIERS;
     for (const [i, r] of team.entries()) {
       const id = 'pc-role-' + i;
       const stage = roleStage(team, i);
@@ -84,10 +87,11 @@ export function projectRoster(floor: string, project: ProjectInfo, installed: Ag
       const label = h('strong');
       const note = h('small');
       const engine = h('span.pc-choice');
-      const summary = h('summary', {}, h('span.pc-stage', { 'data-stage': stage }, stage), h('span.pc-what', {}, label, note), engine);
+      const named = mode === 'stages' ? (r.stage || r.role) + (r.ask ? ' · asks you' : '') + (r.approve ? ' · you approve' : '') : stage;
+      const summary = h('summary', {}, h('span.pc-stage', { 'data-stage': stage, 'data-named': mode === 'stages' ? '' : undefined }, named), h('span.pc-what', {}, label, note), engine);
       const edit = h('div.pc-edit', {}, h('div.pc-names', {}, h('label', {}, 'Role', role), h('label', {}, 'Focus', focus)), fields.element);
       const details = h('details.pc-row', {}, summary, edit);
-      rows.push({ role, focus, fields, details, kind: r.kind });
+      rows.push({ role, focus, fields, details, kind: r.kind, extra: mode === 'stages' ? { stage: r.stage, ask: r.ask, approve: r.approve, back: r.back } : {} });
       list.append(details);
       const paint = () => {
         label.textContent = role.value || 'Name this role';
@@ -120,7 +124,7 @@ export function projectRoster(floor: string, project: ProjectInfo, installed: Ag
         });
       }
       const left = explicit().filter((_, j) => j !== i);
-      if ((stage === 'Build' || stage === 'Verify') && fitsMode(mode, left)) {
+      if (mode !== 'stages' && (stage === 'Build' || stage === 'Verify') && fitsMode(mode, left)) {
         edit.append(h('button.pc-link', { type: 'button', onclick: () => draw(left) }, stage === 'Verify' ? 'Remove verifier' : 'Remove builder'));
       }
     }

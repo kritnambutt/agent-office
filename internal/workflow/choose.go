@@ -103,13 +103,38 @@ func Choose(goal string, list []protocol.Workflow) protocol.WorkflowPick {
 	} else {
 		w = Builtins()[0]
 	}
+	var why string
+	if len(words) > 0 {
+		why = "Matched " + w.Label + " (" + strings.Join(words, ", ") + ")."
+	} else {
+		why = "No saved workflow named this kind of job, so " + w.Label + "."
+	}
+	return staff(goal, w, best >= 0, why)
+}
+
+// Use staffs goal with the workflow w the person chose.
+func Use(goal string, w protocol.Workflow) protocol.WorkflowPick {
+	return staff(goal, w, true, "You chose "+w.Label+".")
+}
+
+// staff is how goal is staffed with w: matched says w fits the goal by name or by choice.
+func staff(goal string, w protocol.Workflow, matched bool, first string) protocol.WorkflowPick {
 	sig := Read(goal)
 	mode := w.Shape
-	var why []string
-	if len(words) > 0 {
-		why = append(why, "Matched "+w.Label+" ("+strings.Join(words, ", ")+").")
-	} else {
-		why = append(why, "No saved workflow named this kind of job, so "+w.Label+".")
+	why := []string{first}
+	rounds := 2
+	if w.Rounds != nil {
+		rounds = int(*w.Rounds)
+	}
+	if mode == "stages" {
+		var names []string
+		for _, r := range w.Roles {
+			if n := StageName(r.Role, r.Stage); len(names) == 0 || names[len(names)-1] != n {
+				names = append(names, n)
+			}
+		}
+		why = append(why, "It runs in "+strconv.Itoa(len(names))+" stages, one after another: "+strings.Join(names, " → ")+".")
+		return protocol.WorkflowPick{Workflow: w.Name, Mode: mode, Roles: slices.Clone(w.Roles), Rounds: float64(rounds), Why: strings.Join(why, " ")}
 	}
 	switch {
 	case mode == "solo":
@@ -117,7 +142,7 @@ func Choose(goal string, list []protocol.Workflow) protocol.WorkflowPick {
 	case sig.Carry && !sig.Split:
 		mode = "solo"
 		why = append(why, "It reads as one continuous thread, so one worker carries it instead of splitting it.")
-	case best < 0 && sig.Short && sig.Parts <= 1 && !sig.Split:
+	case !matched && sig.Short && sig.Parts <= 1 && !sig.Split:
 		mode = "solo"
 		why = append(why, "It's small and in one piece, so one worker is enough.")
 	case (sig.Parts >= 3 || sig.Split) && mode == "team":
@@ -130,10 +155,6 @@ func Choose(goal string, list []protocol.Workflow) protocol.WorkflowPick {
 	mode = Fit(mode, roles)
 	if slices.ContainsFunc(roles, func(r protocol.WorkflowRole) bool { return r.Kind == protocol.RoleKindVerify }) {
 		why = append(why, "A verifier checks the result and sends it back if it fails.")
-	}
-	rounds := 2
-	if w.Rounds != nil {
-		rounds = int(*w.Rounds)
 	}
 	return protocol.WorkflowPick{Workflow: w.Name, Mode: mode, Roles: roles, Rounds: float64(rounds), Why: strings.Join(why, " ")}
 }
@@ -192,8 +213,11 @@ func Reshape(roles []protocol.WorkflowRole, mode protocol.ProjectMode, parts int
 }
 
 // Fit is the mode a roster of roles can run as: solo for one doer, a team for two or three, a
-// swarm for more (or three that were meant to swarm).
+// swarm for more (or three that were meant to swarm). Stages stay stages.
 func Fit(mode protocol.ProjectMode, roles []protocol.WorkflowRole) protocol.ProjectMode {
+	if mode == "stages" {
+		return mode
+	}
 	doers := 0
 	for _, r := range roles {
 		if r.Kind != protocol.RoleKindVerify {

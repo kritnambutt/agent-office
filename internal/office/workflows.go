@@ -6,6 +6,8 @@ package office
 import (
 	"context"
 	"encoding/json"
+	"strings"
+	"time"
 
 	"github.com/kritnambutt/hive-deck/internal/protocol"
 	"github.com/kritnambutt/hive-deck/internal/smallmodel"
@@ -19,6 +21,7 @@ func init() {
 		"workflow.suggest": workflowMsg,
 		"workflow.save":    workflowMsg,
 		"workflow.delete":  workflowMsg,
+		"workflow.design":  workflowMsg,
 	})
 }
 
@@ -67,10 +70,19 @@ func workflowMsg(o *Office, c *Client, msg Msg) {
 		}
 		all := o.workflows(f)
 		pick := workflow.Choose(goal, all)
+		if name, _ := msg["workflow"].(string); name != "" {
+			w, ok := workflow.Find(all, name)
+			if !ok {
+				fail("No such workflow here.")
+				return
+			}
+			pick = workflow.Use(goal, w)
+		}
 		reply := func(p protocol.WorkflowPick) {
 			o.sendTo(c, protocol.ServerWorkflowSuggestMsg{T: "workflow.suggest", Floor: f.id, Goal: goal, Pick: p})
 		}
-		if draft, _ := msg["draft"].(bool); !draft {
+		// A stages workflow is kept as written: a drafted roster would lose its stages.
+		if draft, _ := msg["draft"].(bool); !draft || pick.Mode == "stages" {
 			reply(pick)
 			return
 		}
@@ -84,6 +96,39 @@ func workflowMsg(o *Office, c *Client, msg Msg) {
 				return
 			}
 			reply(drafted)
+		}()
+	case "workflow.design":
+		if !c.admin {
+			fail("Only admins can change the workflows.")
+			return
+		}
+		request, _ := msg["ask"].(string)
+		if strings.TrimSpace(request) == "" || len(request) > 4000 {
+			fail("Say what the workflow is for, or what to change.")
+			return
+		}
+		var current *protocol.Workflow
+		if raw, ok := msg["workflow"].(map[string]any); ok {
+			var w protocol.Workflow
+			data, _ := json.Marshal(raw)
+			if json.Unmarshal(data, &w) == nil {
+				current = &w
+			}
+		}
+		ask := askerOf(o)
+		ask.Model = "sonnet"
+		ask.Timeout = 3 * time.Minute
+		go func() {
+			w, why, err := workflow.Design(context.Background(), ask, request, current)
+			if err != nil {
+				if err == smallmodel.ErrUnavailable {
+					fail("Writing a workflow needs the claude CLI on the office machine.")
+				} else {
+					fail("Couldn't write the workflow just now: " + err.Error())
+				}
+				return
+			}
+			o.sendTo(c, protocol.ServerWorkflowDesignMsg{T: "workflow.design", Floor: f.id, Workflow: w, Why: why})
 		}()
 	case "workflow.save", "workflow.delete":
 		if !c.admin {

@@ -184,9 +184,10 @@ func Check(w *protocol.Workflow) string {
 	if w.Label == "" || !text(w.Label, 60, true) || !text(w.About, 300, false) {
 		return "Give the workflow a label of up to 60 characters and a description of up to 300."
 	}
-	if !slices.Contains([]protocol.ProjectMode{"solo", "team", "swarm"}, w.Shape) {
-		return "Choose solo, team or swarm."
+	if !slices.Contains([]protocol.ProjectMode{"solo", "team", "swarm", "stages"}, w.Shape) {
+		return "Choose solo, team, swarm or stages."
 	}
+	stages := w.Shape == "stages"
 	if len(w.Keywords) > MaxKeywords {
 		return "Use at most 40 keywords."
 	}
@@ -226,10 +227,23 @@ func Check(w *protocol.Workflow) string {
 		if !ok {
 			return "Choose plan, build, lead or verify for " + r.Role + "."
 		}
-		if p < last {
+		if !stages && p < last {
 			return "Put the roles in order: plan, build, lead, then verify."
 		}
 		last = p
+		if !stages {
+			r.Stage, r.Ask, r.Approve, r.Back = nil, nil, nil, nil
+		} else {
+			for _, f := range []**string{&r.Stage, &r.Back} {
+				if *f != nil {
+					s := strings.TrimSpace(**f)
+					*f = &s
+					if s == "" {
+						*f = nil
+					}
+				}
+			}
+		}
 		if r.Kind != protocol.RoleKindVerify {
 			doers++
 		}
@@ -241,6 +255,13 @@ func Check(w *protocol.Workflow) string {
 	}
 	if doers == 0 {
 		return "Someone has to do the work, not only check it."
+	}
+	if stages {
+		parts := make([]StagePart, len(w.Roles))
+		for i, r := range w.Roles {
+			parts[i] = StagePart{Role: r.Role, Stage: r.Stage, Kind: r.Kind, Approve: r.Approve != nil && *r.Approve, Back: r.Back}
+		}
+		return CheckStages(parts)
 	}
 	return ""
 }
