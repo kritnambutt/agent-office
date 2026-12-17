@@ -26,6 +26,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/browser"
 	"github.com/kritnambutt/agent-office/internal/code"
 	"github.com/kritnambutt/agent-office/internal/config"
+	"github.com/kritnambutt/agent-office/internal/desktop"
 	"github.com/kritnambutt/agent-office/internal/httpapi"
 	liveoffice "github.com/kritnambutt/agent-office/internal/office"
 	"github.com/kritnambutt/agent-office/internal/officeworkers"
@@ -216,6 +217,15 @@ func banner(cfg *config.Config, office *httpapi.Office) {
 		if cfg.Open {
 			opened = browser.Open(signIn)
 		}
+	}
+	// Started by the desktop app (internal/desktop): the one line it waits for, with where to open
+	// the harness, signed in once when there's a shared password.
+	if os.Getenv(desktop.Env) == "1" {
+		open := here + "/harness"
+		if office.Accounts.SharedPassword() && cfg.ClaimToken == "" {
+			open = here + "/login?next=%2Fharness#key=" + office.Auth.LinkKey()
+		}
+		fmt.Println(desktop.ReadyPrefix + open)
 	}
 	agent := resolveCommand(cfg.AgentCmd)
 	if agent == "" {

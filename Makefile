@@ -7,7 +7,7 @@ ARGS ?=
 IMAGE ?= agent-office
 
 .DEFAULT_GOAL := help
-.PHONY: help setup install start dev build typecheck test check doctor clean docker build-go start-go check-go contract
+.PHONY: help setup install start dev build typecheck test check doctor clean docker build-go start-go desktop check-go contract
 
 help: ## List the commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  \033[1mmake %-10s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -57,6 +57,9 @@ build-go: build ## Build the Go office into dist/go/agent-office, with the clien
 
 start-go: build-go ## Start the Go office (so far signing in and the client only)
 	$(GO_BIN) $(ARGS)
+
+desktop: build-go ## Build the desktop app (Wails) into dist/go/agent-office-desktop, beside the office it starts
+	cd desktop && $(GO) vet ./ && $(GO) build -trimpath -ldflags "-s -w" -o ../dist/go/agent-office-desktop .
 
 check-go: ## What a Go change has to pass: gofmt, go vet and the Go tests
 	@test -z "$$(gofmt -l cmd internal)" || { gofmt -l cmd internal; echo 'run gofmt -w cmd internal'; exit 1; }
