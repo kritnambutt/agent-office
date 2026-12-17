@@ -9,7 +9,7 @@ import (
 )
 
 // Snapshot is what a fresh xterm.js replays to show the same scrollback, screen, cursor and
-// modes, the way src/server/screen.ts makes one with xterm.js's serialize addon: scrollback and
+// modes, as xterm.js's serialize addon makes one: scrollback and
 // the main screen as lines, then the alternate screen if one is up, then the cursor and modes.
 // OSC 8 links and the scroll region are kept, which the serialize addon drops.
 func (s *Screen) Snapshot() string {
@@ -51,8 +51,7 @@ func (s *Screen) Snapshot() string {
 	return b.String()
 }
 
-// The modes xterm.js's serialize addon puts back, plus the mouse report encoding that
-// src/server/screen.ts adds (without it a browser sends OpenCode's wheel in the wrong encoding).
+// The modes xterm.js's serialize addon puts back, plus the mouse report encoding (without it a browser sends OpenCode's wheel in the wrong encoding).
 var snapModes = []struct {
 	m  ansi.Mode
 	on string

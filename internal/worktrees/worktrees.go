@@ -1,7 +1,6 @@
 // Package worktrees is the git plumbing for the worktrees the office makes for its workers:
 // hiring one in a worktree of its own, keeping it from going stale, putting one back that was
-// deleted from under a worker, and what becomes of it when the worker goes home
-// (src/server/worktrees.ts).
+// deleted from under a worker, and what becomes of it when the worker goes home.
 package worktrees
 
 import (

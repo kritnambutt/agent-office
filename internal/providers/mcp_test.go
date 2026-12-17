@@ -10,8 +10,8 @@ import (
 	"github.com/kritnambutt/agent-office/internal/protocol"
 )
 
-// The office's MCP server goes to Claude Code, Codex and OpenCode as src/server/office-workers.ts
-// hands it to them, with the Go binary's `office-workers mcp` in place of node and the script.
+// The office's MCP server goes to Claude Code, Codex and OpenCode as the binary's own
+// `office-workers mcp`.
 func TestMCPServerForAgents(t *testing.T) {
 	dir := t.TempDir()
 	f := Floor{DataDir: dir, Exe: "/opt/agent office/agent-office", MCP: true}

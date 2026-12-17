@@ -1,6 +1,6 @@
 package office
 
-// The whiteboard on every floor: who's drawing, and what they draw (src/server/ws/handlers/whiteboard.ts),
+// The whiteboard on every floor: who's drawing, and what they draw,
 // and the pictures on it (/api/whiteboard/file).
 
 import (

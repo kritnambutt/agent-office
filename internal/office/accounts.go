@@ -1,6 +1,6 @@
 package office
 
-// Inviting, listing and revoking people from ⚙️ Settings (src/server/ws/handlers/accounts.ts).
+// Inviting, listing and revoking people from ⚙️ Settings.
 // Admins only: an admin account, or the shared password.
 
 import (

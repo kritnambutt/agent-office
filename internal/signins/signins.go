@@ -1,4 +1,4 @@
-// Package signins is everyone's own Claude and GitHub (src/server/signins.ts).
+// Package signins is everyone's own Claude and GitHub.
 //
 // In an office with accounts, each person's workers run on that person's own Claude plan and
 // GitHub account. Every account gets a folder, .agent-office/homes/<id>/, holding its own Claude

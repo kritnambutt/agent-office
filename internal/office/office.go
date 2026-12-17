@@ -1,6 +1,6 @@
 // Package office is the office's live side: the browsers connected over the WebSocket, who they are
-// and where they stand, the building's floors and going between them, and chat
-// (src/server/ws/ and src/server/office/). It grows a part at a time as the server is ported.
+// and where they stand, the building's floors and going between them, and chat.
+// It grows a part at a time as the server is ported.
 package office
 
 import (
@@ -266,7 +266,7 @@ func (o *Office) ServeWS(w http.ResponseWriter, r *http.Request) {
 }
 
 // connect is someone coming in: where they arrive and who they are, the welcome with everything
-// they see, and everyone else hearing they're here (onConnection in src/server/ws/connection.ts).
+// they see, and everyone else hearing they're here.
 func (o *Office) connect(conn *websocket.Conn, q url.Values, session *auth.Session) *Client {
 	o.mu.Lock()
 	defer o.mu.Unlock()

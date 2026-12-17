@@ -18,7 +18,7 @@ import (
 
 // The models a provider's own CLI lists, for the hire dialog: what each is called and which
 // reasoning efforts it takes, where the CLI says. Each is asked without a shell, and only what
-// looks like a model gets through (src/server/models.ts).
+// looks like a model gets through.
 
 // ModelOption is one model a provider offers.
 type ModelOption struct {

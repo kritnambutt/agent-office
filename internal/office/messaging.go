@@ -1,7 +1,6 @@
 package office
 
-// Sending to the browsers in the office: one, everyone, a floor, or someone's neighbors
-// (src/server/office/messaging.ts).
+// Sending to the browsers in the office: one, everyone, a floor, or someone's neighbors.
 
 import "github.com/kritnambutt/agent-office/internal/protocol"
 

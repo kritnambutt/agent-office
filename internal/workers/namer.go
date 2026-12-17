@@ -17,8 +17,8 @@ import (
 )
 
 // Names what each worker is on: a few words and a one-line summary for the card above its head,
-// written by a small model through the `claude` CLI from its prompts and recent tool calls
-// (src/server/tasks.ts). Without it, the card shows the prompt itself (fallbackTask).
+// written by a small model through the `claude` CLI from its prompts and recent tool calls.
+// Without it, the card shows the prompt itself (fallbackTask).
 
 const (
 	nameMax          = 40
@@ -282,7 +282,7 @@ func clip(s string, n int) string {
 	return strings.TrimRightFunc(cutUnits(one, n-1), unicode.IsSpace) + "…"
 }
 
-// truncate is clip without trimming before the ellipsis (src/server/workers/util.ts).
+// truncate is clip without trimming before the ellipsis.
 func truncate(s string, n int) string {
 	one := strings.TrimSpace(spaces.ReplaceAllString(s, " "))
 	if units(one) <= n {

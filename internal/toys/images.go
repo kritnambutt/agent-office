@@ -2,7 +2,7 @@ package toys
 
 // The pictures on the walls, fetched by the office (/api/image): browsers only let WebGL draw an
 // image from another site when that site sends CORS headers, and most don't, so the office fetches
-// them itself and serves them from its own origin, to signed-in people only (src/server/decor.ts).
+// them itself and serves them from its own origin, to signed-in people only.
 
 import (
 	"container/list"

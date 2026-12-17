@@ -1,7 +1,7 @@
 package office
 
 // The 3D office's things to play with on every floor: the basketball by the hoop, the cars in the
-// garage and the lounge jukebox (src/server/ws/handlers/{ball,car,jukebox}.ts).
+// garage and the lounge jukebox.
 
 import (
 	"math"

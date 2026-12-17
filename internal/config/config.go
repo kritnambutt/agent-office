@@ -1,6 +1,5 @@
-// Package config reads the office's command line, environment and stored settings, as
-// src/server/config.ts does, so the Go office and the Node one start the same way from the same
-// data: the same flags, the same .agent-office/config.json, the same password and session secret.
+// Package config reads the office's command line, environment and stored settings: its flags,
+// .agent-office/config.json, the password and the session secret.
 package config
 
 import (
@@ -37,7 +36,7 @@ type TLS struct {
 	Cert, Key string
 }
 
-// Config is everything the office starts with. Fields follow src/server/config.ts.
+// Config is everything the office starts with.
 type Config struct {
 	// Dir is the office's own folder: its data lives in Dir/.agent-office.
 	Dir     string

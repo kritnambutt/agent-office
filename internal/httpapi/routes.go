@@ -2,8 +2,7 @@ package httpapi
 
 import "github.com/kritnambutt/agent-office/internal/relay"
 
-// Routes is every HTTP route the Go office answers so far, in the order they're tried, as in
-// src/server/http/routes/index.ts. The public ones are tried first, then the sign-in check, then
+// Routes is every HTTP route the Go office answers so far, in the order they're tried. The public ones are tried first, then the sign-in check, then
 // the rest; the last one answers every path left with the client bundle, or a 404.
 var Routes = []Route{
 	// Anyone.

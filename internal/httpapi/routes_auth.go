@@ -1,7 +1,7 @@
 package httpapi
 
 // Signing in and out: the office password, an account's own, an invite link, a claim link, and a
-// sign-in link printed in the office's terminal (src/server/http/routes/auth.ts).
+// sign-in link printed in the office's terminal.
 
 import (
 	"encoding/json"

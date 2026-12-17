@@ -1,4 +1,4 @@
-// Package browser opens a page in this computer's browser, as src/server/browser.ts does.
+// Package browser opens a page in this computer's browser.
 package browser
 
 import (

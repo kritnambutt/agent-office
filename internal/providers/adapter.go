@@ -62,7 +62,7 @@ type Plan struct {
 }
 
 // Adapter is what the office needs from one provider, so the worker manager never asks which
-// provider a worker runs (src/server/providers/types.ts).
+// provider a worker runs.
 type Adapter struct {
 	ID string
 	// Prepare runs once per floor, as its workers' manager starts: it writes its hook settings,

@@ -1,4 +1,4 @@
-// Package relay is service tunnels (src/server/relay.ts): `ssh -L 5173:localhost:4600 office@box`
+// Package relay is service tunnels: `ssh -L 5173:localhost:4600 office@box`
 // lands on the office's own port, and the browser's Host header (localhost:5173) says which worker
 // server it's for. So teammates reach every service through the one port their SSH key may already
 // forward to, and only while signed in to the office. On a Tailscale network it's

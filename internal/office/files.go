@@ -1,7 +1,7 @@
 package office
 
 // The 🔎 search, across chat and the terminals of a floor's workers, and files dropped or pasted
-// into a worker's terminal (src/server/http/routes/search.ts and files.ts).
+// into a worker's terminal (files.ts).
 
 import (
 	"errors"

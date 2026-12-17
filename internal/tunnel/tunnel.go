@@ -1,4 +1,4 @@
-// Package tunnel is `agent-office tunnel` (src/server/tunnel), run on your own computer: every web
+// Package tunnel is `agent-office tunnel`, run on your own computer: every web
 // server a worker starts in an office somewhere else opens on the same port here, by itself, and
 // closes when the worker stops it. It asks the office which servers there are every couple of
 // seconds, and listens on each one's port (forwarder.go). Given an SSH address it opens the tunnel

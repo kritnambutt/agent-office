@@ -37,8 +37,8 @@ func runColor(c any) float64 {
 	return -1
 }
 
-// Frame is the screen's rows that differ from last (every row when its size changed), as
-// src/server/workers/terminal.ts's snapshotScreen makes them, and remembers them in last. Nil when
+// Frame is the screen's rows that differ from last (every row when its size changed), and
+// remembers them in last. Nil when
 // nothing changed.
 func (s *Screen) Frame(last *[]string) *Frame {
 	s.mu.Lock()

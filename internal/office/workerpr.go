@@ -1,6 +1,6 @@
 package office
 
-// A worker's pull request from its desk ('worker.pr' in src/server/ws/handlers/workers.ts): its
+// A worker's pull request from its desk: its
 // branch pushed and a pull request opened for it, or the one it already has, as whoever asks
 // (withGitHub).
 

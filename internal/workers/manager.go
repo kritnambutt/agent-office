@@ -1,5 +1,5 @@
 // Package workers runs a floor's workers: agents and shells hired at its desks, each in a terminal
-// of its own that the office mirrors for everyone (src/server/workers/manager.ts).
+// of its own that the office mirrors for everyone.
 //
 // This is the core of it: hiring, the terminal and its screen, typing and prompting, sending home,
 // and keeping every worker across a restart of the office, through the PTY host. What each agent

@@ -1,6 +1,6 @@
 package office
 
-// The machine the office runs on (src/server/machine.ts): how busy its CPU and memory are, for the
+// The machine the office runs on: how busy its CPU and memory are, for the
 // monitor on the wall and a warning before hiring while it's under pressure, and the most workers
 // the office runs at once, across every floor. That limit comes from --max-workers, or from ⚙️
 // Settings (machine.limit, kept in machine.json), which can lower it but never raise it past

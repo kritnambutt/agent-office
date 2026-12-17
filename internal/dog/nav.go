@@ -1,4 +1,4 @@
-// Package dog is every floor's dog (src/server/dog.ts): it naps under busy workers' desks, trots
+// Package dog is every floor's dog: it naps under busy workers' desks, trots
 // after people, sniffs about, lies on the lounge rug, and runs to bark at a worker that needs input.
 // It gets round the furniture on the office floor's grid (src/shared/nav.ts), made in TypeScript and
 // shared as data (shared.OfficeNav).

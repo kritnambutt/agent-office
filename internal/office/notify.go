@@ -1,7 +1,7 @@
 package office
 
 // ⚙️ Settings' team notifications: the office's Slack / Discord webhook (internal/webhook), pinged
-// when a worker needs input or finishes (src/server/ws/handlers/settings.ts).
+// when a worker needs input or finishes.
 
 import (
 	"github.com/kritnambutt/agent-office/internal/push"

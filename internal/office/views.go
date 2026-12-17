@@ -1,7 +1,7 @@
 package office
 
 // What someone arriving is sent: the welcome when they come in, and floor.enter when they go to
-// another floor (src/server/office/views.ts and the view pieces in src/server/ws/handlers/index.ts).
+// another floor.
 
 import (
 	"github.com/kritnambutt/agent-office/internal/config"

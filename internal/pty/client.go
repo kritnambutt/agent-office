@@ -17,8 +17,7 @@ import (
 
 // Workers' terminals live in the host (Host), not in the office: when the office restarts (a
 // self-upgrade, a crash), Claude keeps working there and the next office picks every terminal
-// back up where it was. Without a host, terminals run in the office and end with it. This is
-// src/server/ptys.ts's PtyHost.
+// back up where it was. Without a host, terminals run in the office and end with it.
 
 // Exit is how a terminal's program ended.
 type Exit struct {

@@ -1,7 +1,6 @@
 package office
 
-// The floor's workers, for the agents working in it (src/server/hooks/office-workers.ts and
-// src/server/office-workers.ts): what `agent-office office-workers` and its MCP server
+// The floor's workers, for the agents working in it: what `agent-office office-workers` and its MCP server
 // (internal/officeworkers) get from /office/workers on the hook server. GET lists them, POST hires
 // one, POST /home sends some home, POST /tell types a prompt to one. The worker's own hook token says
 // who's asking, and the floor hears who did what, as from anyone.

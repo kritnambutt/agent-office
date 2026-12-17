@@ -14,8 +14,8 @@ import (
 	"github.com/kritnambutt/agent-office/internal/usage"
 )
 
-// workers.json is every worker as the office last saw it, in the Node office's format
-// (src/server/workers/persist.ts), so either office picks up the other's workers.
+// workers.json is every worker as the office last saw it, in the Node office's format,
+// so either office picks up the other's workers.
 
 // savedPty is a worker's terminal in the host as of the last save.
 type savedPty struct {

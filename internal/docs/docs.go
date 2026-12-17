@@ -1,5 +1,5 @@
-// Package docs is the bookshelf: every Markdown file in a floor's project, to read in the office
-// (src/server/docs.ts). Git says which files are the project's (tracked, or new and not ignored),
+// Package docs is the bookshelf: every Markdown file in a floor's project, to read in the office.
+// Git says which files are the project's (tracked, or new and not ignored),
 // so node_modules, build output and the office's own .agent-office stay off the shelf. A folder
 // that isn't a git checkout is walked instead, skipping the usual suspects.
 package docs

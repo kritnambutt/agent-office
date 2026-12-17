@@ -1,4 +1,4 @@
-// Package arcade is the office's side of the arcade cabinet on every floor (src/server/cabinet.ts):
+// Package arcade is the office's side of the arcade cabinet on every floor:
 // it starts every game, follows each one frame by frame and puts the scores on the building's
 // high-score table itself, so a browser can't post a score it didn't play for.
 package arcade

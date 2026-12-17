@@ -1,7 +1,7 @@
 package workers
 
 // Pull requests for a worker's branch: the one it opened itself, the one someone says is its own,
-// and opening one from its desk with a title and body drafted from its task (src/server/workers/pr.ts).
+// and opening one from its desk with a title and body drafted from its task.
 // A worker across repositories isn't ported: it opens none here.
 
 import (

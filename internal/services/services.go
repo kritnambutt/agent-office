@@ -1,5 +1,5 @@
 // Package services finds the web servers workers start (npm run dev, python -m http.server, ...)
-// so teammates can reach them through the office (src/server/services.ts): every few seconds, list
+// so teammates can reach them through the office: every few seconds, list
 // the TCP ports this user's processes listen on, and credit each one to the worker whose terminal
 // started it. Servers no worker started (yours, from your own terminal) aren't listed.
 package services

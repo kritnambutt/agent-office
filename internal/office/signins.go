@@ -1,7 +1,7 @@
 package office
 
-// Your own Claude and GitHub sign-ins (internal/signins, src/server/ws/handlers/signins.ts), and
-// what has to be true before something happens for someone (src/server/office/gates.ts). Accounts
+// Your own Claude and GitHub sign-ins (internal/signins), and
+// what has to be true before something happens for someone. Accounts
 // only: the shared password runs on the office's own.
 
 import (

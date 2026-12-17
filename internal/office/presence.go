@@ -1,7 +1,7 @@
 package office
 
 // People in the office: walking about, emotes, their name and look, what they have open, voice and
-// screen sharing, and chat (src/server/ws/handlers/presence.ts). Sitting down, carrying issue cards
+// screen sharing, and chat. Sitting down, carrying issue cards
 // and the rooftop's drinks and games come with the 3D office's own things.
 
 import (

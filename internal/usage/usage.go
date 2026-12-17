@@ -1,5 +1,4 @@
-// Package usage is where a worker's numbers come from (src/server/usage.ts and
-// src/server/codex-usage.ts).
+// Package usage is where a worker's numbers come from.
 //
 // Claude Code hooks carry no usage, but every hook payload names the session's transcript
 // (~/.claude/projects/<dir>/<session>.jsonl). Each assistant message in it records the API's usage

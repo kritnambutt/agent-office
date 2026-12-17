@@ -1,7 +1,6 @@
 package office
 
-// The floor's 📋 task queue in the office (src/server/ws/handlers/queue.ts, what src/server/floor.ts
-// passes on, and the board agents' /office/queue in src/server/hooks/office-queue.ts).
+// The floor's 📋 task queue in the office, and the board agents' /office/queue.
 
 import (
 	"encoding/json"

@@ -1,7 +1,7 @@
 package office
 
-// Who may SSH-tunnel into an office deployed with deploy/aws.sh or deploy/azure.sh
-// (src/server/ws/handlers/team.ts). internal/team runs the helper, which takes a moment: never
+// Who may SSH-tunnel into an office deployed with deploy/aws.sh or deploy/azure.sh.
+// internal/team runs the helper, which takes a moment: never
 // with the office locked.
 
 import "github.com/kritnambutt/agent-office/internal/protocol"

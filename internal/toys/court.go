@@ -1,5 +1,5 @@
 // Package toys is the 3D office's things to play with on each floor: the basketball, the cars in
-// the garage and the lounge jukebox (src/server/court.ts, garage.ts, jukebox.ts).
+// the garage and the lounge jukebox (garage.ts, jukebox.ts).
 package toys
 
 import (

@@ -1,4 +1,4 @@
-// Package webhook is the office's Slack / Discord webhook (src/server/webhook.ts). When an agent
+// Package webhook is the office's Slack / Discord webhook. When an agent
 // worker starts waiting on input or finishes its turn, and is still that way a few seconds later
 // with nobody at its terminal, the channel gets a line about it. Set from ⚙️ Settings (or
 // --webhook) and kept in webhook.json.

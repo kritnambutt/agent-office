@@ -1,8 +1,7 @@
 package office
 
 // A floor's own layout on top of the office everyone shares: the signs hung over its desks, and how
-// far its back office is built out (src/server/floorplan.ts, src/shared/floorplan.ts and
-// src/server/ws/handlers/plan.ts). Saved in the floor's data folder as floorplan.json.
+// far its back office is built out (src/shared/floorplan.ts). Saved in the floor's data folder as floorplan.json.
 
 import (
 	"encoding/json"

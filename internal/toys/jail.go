@@ -14,8 +14,8 @@ import (
 // count, bones on the heap.
 const MaxPrisoners = 200
 
-// Jail is a floor's dungeon: every worker sent home on a map that keeps them, first to last
-// (src/server/jail.ts). Saved in jail.json. The office's lock guards it.
+// Jail is a floor's dungeon: every worker sent home on a map that keeps them, first to last.
+// Saved in jail.json. The office's lock guards it.
 type Jail struct {
 	prisoners []protocol.Prisoner
 	bones     float64

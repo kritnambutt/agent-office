@@ -1,7 +1,7 @@
 package office
 
 // The building's map (the office, the castle or the space station), picked in ⚙️ Settings by anyone
-// and kept in map.json; everyone's on the same one (src/server/maps.ts). Where people can sit on
+// and kept in map.json; everyone's on the same one. Where people can sit on
 // it, and whether workers sent home on it are kept (the castle's dungeon, the station's airlock).
 
 import (

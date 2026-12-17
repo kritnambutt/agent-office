@@ -2,7 +2,7 @@
 // touched and their diff, against the branch the office was opened on. While anyone has the window
 // open, the office polls that worker's checkout (its worktree, or the project folder) every couple
 // of seconds and pushes the file list whenever it changes. Diffs of single files are fetched on
-// demand. A port of src/server/changes.ts.
+// demand.
 package changes
 
 import (

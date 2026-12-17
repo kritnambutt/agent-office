@@ -1,6 +1,6 @@
 package office
 
-// The dog on every floor (src/server/ws/handlers/dog.ts); internal/dog decides what it does.
+// The dog on every floor; internal/dog decides what it does.
 
 import (
 	"strings"

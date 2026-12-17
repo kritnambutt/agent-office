@@ -1,8 +1,7 @@
 package office
 
-// A floor's /solo, /team and /swarm projects in the office (src/server/ws/handlers/project.ts), and
-// the handoffs their workers send with office-project to /office/project on the hook server
-// (src/server/hooks/project.ts).
+// A floor's /solo, /team and /swarm projects in the office, and
+// the handoffs their workers send with office-project to /office/project on the hook server.
 
 import (
 	"context"

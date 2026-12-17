@@ -1,4 +1,4 @@
-// Package prompts is the office's prompts as ⚙️ Settings has them (src/server/prompts.ts): the ones
+// Package prompts is the office's prompts as ⚙️ Settings has them: the ones
 // it writes for workers by itself (shared.Prompts), rewritten or not, and the provider, model and
 // effort every worker starts on unless whoever starts it picks others. The same for the whole
 // building, kept in prompts.json in the office's data; admins change them.

@@ -1,4 +1,4 @@
-// Package dsh is DeepSeek Harness as a provider, over ACP (src/server/dsh.ts, and
+// Package dsh is DeepSeek Harness as a provider, over ACP (and
 // docs/dsh-acp-integration.md).
 //
 // dsh has no interactive terminal: its ACP profile speaks newline-delimited JSON-RPC over stdio

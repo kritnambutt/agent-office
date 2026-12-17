@@ -10,9 +10,8 @@ import (
 	"github.com/kritnambutt/agent-office/internal/usage"
 )
 
-// The hook routes of the providers whose hooks the office compacts itself (src/server/codex.ts,
-// cursor.ts, antigravity.ts, grok.ts, muse.ts, opencode.ts and pi.ts, with their adapters in
-// src/server/providers/): each payload is checked and cut down to the few fields the office uses,
+// The hook routes of the providers whose hooks the office compacts itself (Codex, Cursor,
+// Antigravity, Grok, Muse, OpenCode and Pi, with their adapters in internal/providers): each payload is checked and cut down to the few fields the office uses,
 // then run through reduceLifecycle or reduceStatus.
 
 const (

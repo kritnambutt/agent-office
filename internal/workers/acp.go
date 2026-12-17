@@ -13,7 +13,7 @@ import (
 
 // A worker that runs over ACP rather than in a terminal (DeepSeek Harness, see
 // providers.Adapter.Transport): the office holds the connection and draws what it says on the
-// worker's screen itself (src/server/workers/acp.ts).
+// worker's screen itself.
 
 // launchACP starts or resumes one; m.mu is held.
 func (m *Manager) launchACP(w *worker, file string, args []string, cwd string, env map[string]string, prompt, resume string) {
@@ -154,8 +154,7 @@ func (m *Manager) keepUsage(w *worker) {
 	w.extra["usage"] = raw
 }
 
-// reportedUsage is saved usage, if it's sound: never invalid data turned into zero
-// (src/server/reported-usage.ts).
+// reportedUsage is saved usage, if it's sound: never invalid data turned into zero.
 func reportedUsage(raw json.RawMessage) *protocol.Usage {
 	var v map[string]any
 	if json.Unmarshal(raw, &v) != nil || v == nil {

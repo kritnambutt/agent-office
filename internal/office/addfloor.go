@@ -1,6 +1,6 @@
 package office
 
-// Adding floors to the building and taking them off (src/server/building.ts and floordata.ts): a
+// Adding floors to the building and taking them off (floordata.ts): a
 // repository cloned with the office machine's gh login into <projects>/<owner>/<repo>, or a checkout
 // already on the machine, used as it is. A floor added since the office kept its data together keeps
 // it in the office's folder, at .agent-office/floors/<floor>/, so its project stays as it was.

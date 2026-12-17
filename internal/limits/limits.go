@@ -1,5 +1,5 @@
 // Package limits reads the Claude plan limits of the account the workers run on (the 5-hour
-// session and the week) for the meter under the workers in the sidebar (src/server/limits.ts).
+// session and the week) for the meter under the workers in the sidebar.
 // Claude Code answers a `get_usage` control request on its stream-json protocol with the numbers
 // its /usage screen shows. Asking starts no conversation and costs nothing, and Claude Code deals
 // with the sign-in (keychain, token refresh) itself.

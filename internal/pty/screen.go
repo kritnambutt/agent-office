@@ -15,7 +15,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/pty/vt"
 )
 
-// Scrollback is how many lines of history a screen keeps, as src/server/ptys.ts.
+// Scrollback is how many lines of history a screen keeps.
 const Scrollback = 3000
 
 // Screen is a headless terminal: what a program wrote, as a browser's xterm.js would show it.

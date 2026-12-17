@@ -1,7 +1,6 @@
 package office
 
-// Who the people in the office are signed in as, and telling them when that changes
-// (src/server/office/people.ts).
+// Who the people in the office are signed in as, and telling them when that changes.
 
 import (
 	"github.com/coder/websocket"

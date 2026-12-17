@@ -1,5 +1,5 @@
-// Package tailnet serves workers' web servers on the office's Tailscale network
-// (src/server/tailnet.ts). On an office set up with `deploy/provision.sh --tailscale`, Tailscale
+// Package tailnet serves workers' web servers on the office's Tailscale network.
+// On an office set up with `deploy/provision.sh --tailscale`, Tailscale
 // Serve puts the office on https://<office>.ts.net for everyone on the tailnet. Each worker's web
 // server gets its own port there too, https://<office>.ts.net:5173, which Serve also points at the
 // office's port: the office checks the visitor is signed in and relays it by that port, like a

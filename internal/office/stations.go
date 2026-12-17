@@ -1,6 +1,6 @@
 package office
 
-// The agents standing by the Issues board, the PR board and the task queue (src/server/stations.ts):
+// The agents standing by the Issues board, the PR board and the task queue:
 // whoever walks up types one a request, which hires it there if nobody is.
 
 func init() {

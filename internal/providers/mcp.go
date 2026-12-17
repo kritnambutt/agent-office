@@ -6,8 +6,7 @@ import (
 )
 
 // The office's MCP server, for the agents that take one: `<Exe> office-workers mcp`, which lists,
-// hires, sends home and tells the floor's workers (internal/officeworkers, and
-// src/server/office-workers.ts on the Node side, which runs bin/office-workers.js with node).
+// hires, sends home and tells the floor's workers (internal/officeworkers).
 
 // MCPName is the MCP server's name, which agents put before its tools (mcp__agent-office__send_home).
 const MCPName = "agent-office"

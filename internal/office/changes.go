@@ -1,8 +1,7 @@
 package office
 
 // The Changes window at a desk: what a worker changed, and committing, discarding or opening a pull
-// request for it (src/server/ws/handlers/changes.ts, and GET /api/changes/file from
-// src/server/http/routes/files.ts). A worker across repositories isn't ported, so only a worker's
+// request for it (and GET /api/changes/file). A worker across repositories isn't ported, so only a worker's
 // own floor's checkout is shown; commits and pull requests are made as the office's own git and gh
 // until everyone's own sign-ins are ported.
 

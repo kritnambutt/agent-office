@@ -16,8 +16,7 @@ import (
 )
 
 // HandleHook takes an event on the hook route /hooks/route (hooks_providers.go): only from a
-// running agent whose provider reports there, with its hook token. It says whether it was taken
-// (src/server/workers/manager.ts handleProviderHook).
+// running agent whose provider reports there, with its hook token. It says whether it was taken.
 func (m *Manager) HandleHook(route, workerID, token, event string, payload any) bool {
 	taken, _ := m.Hook(route, workerID, token, event, payload)
 	return taken
@@ -151,7 +150,7 @@ func (h workerHandle) NotePr(command any, output string) { h.m.notePr(h.w, comma
 func (h workerHandle) ScheduleScan() { h.m.scheduleScan(h.w) }
 
 // Authenticate is the worker a call to the office's routes comes from: a running one, with its
-// own hook token (src/server/workers/manager.ts authenticate).
+// own hook token.
 func (m *Manager) Authenticate(id, token string) (protocol.WorkerInfo, bool) {
 	m.mu.Lock()
 	defer m.mu.Unlock()

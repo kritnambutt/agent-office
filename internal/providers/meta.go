@@ -1,5 +1,5 @@
 // Package providers is what the office knows about each agent CLI a worker can run, and how it
-// starts one (src/shared/providers.ts and src/server/providers/): its command line and environment,
+// starts one (src/shared/providers.ts): its command line and environment,
 // the files it needs on a floor (hook helpers, homes, plugins), what its screen says when it can't be
 // used yet, and the models its own CLI lists. Its hooks' reports come with the hooks part.
 package providers
@@ -112,8 +112,7 @@ func names(has func(Meta) bool) string {
 	return strings.Join(out, "")
 }
 
-// ValidateModel is what's wrong with picking model (nil: none picked) for a worker, if anything
-// (validateWorkerModel in src/server/agents.ts).
+// ValidateModel is what's wrong with picking model (nil: none picked) for a worker, if anything.
 func ValidateModel(kind, provider string, model *string) string {
 	if model == nil {
 		return ""

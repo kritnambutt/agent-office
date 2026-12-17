@@ -1,6 +1,6 @@
 package office
 
-// ⚙️ Settings (src/server/ws/handlers/settings.ts): so far the office's prompts and the worker
+// ⚙️ Settings: so far the office's prompts and the worker
 // everyone starts on (internal/prompts). The rest of Settings answers as a new office has it
 // (later.go) until its part is ported.
 

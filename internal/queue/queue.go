@@ -1,4 +1,4 @@
-// Package queue is a floor's 📋 task queue (src/server/queue.ts): tasks (GitHub issues or free
+// Package queue is a floor's 📋 task queue: tasks (GitHub issues or free
 // text) wait in order, and whenever a desk is free and fewer than its limit are running, the next
 // one is seated as a worker in a worktree of its own. A running task finishes when its worker ends
 // its turn, stops, or is sent home. Finished workers stay at their desks to be looked at, until the

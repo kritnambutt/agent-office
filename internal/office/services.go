@@ -1,7 +1,7 @@
 package office
 
 // The web servers workers start, for the 🌐 Services board, service tunnels and `agent-office
-// tunnel` (createLateServices in src/server/office/services.ts): one scan covers every floor; each
+// tunnel`: one scan covers every floor; each
 // floor's board lists its own workers' servers.
 
 import (

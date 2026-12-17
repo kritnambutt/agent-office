@@ -1,6 +1,6 @@
 package office
 
-// `agent-office setup` (src/server/setup.ts): where projects are cloned, signing the GitHub CLI in,
+// `agent-office setup`: where projects are cloned, signing the GitHub CLI in,
 // and picking the first repositories to clone as floors. In a terminal it walks you through it;
 // given --projects / --project / --local it does just that and asks nothing.
 

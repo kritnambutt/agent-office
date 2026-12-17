@@ -17,7 +17,7 @@ import (
 //
 // and talks to it over a Unix socket that only its token opens. It keeps a copy of each screen so
 // the next office gets the scrollback back, and ends everything once no office has come back
-// for a while. It is src/server/ptyhost.ts, and speaks the same messages.
+// for a while.
 
 var (
 	// How long terminals keep running with no office connected before the host gives up on it.

@@ -1,6 +1,6 @@
 package office
 
-// Upgrading the office from its UI (src/server/ws/handlers/settings.ts): internal/upgrade builds the
+// Upgrading the office from its UI: internal/upgrade builds the
 // newest version beside this one and swaps it in, then the office restarts into it.
 
 import (

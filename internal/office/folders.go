@@ -1,8 +1,7 @@
 package office
 
 // The elevator's folder picker: the folders in one folder on the office's machine, so an admin can
-// pick the projects already checked out there and make them floors, without typing their paths
-// (src/server/folders.ts).
+// pick the projects already checked out there and make them floors, without typing their paths.
 
 import (
 	"fmt"

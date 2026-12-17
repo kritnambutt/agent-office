@@ -1,6 +1,6 @@
 // Package github is a floor's GitHub boards: its issues and pull requests, listed with the GitHub
 // CLI (gh) every 90 seconds and whenever the office changes one, and what the office does to them
-// (merge, comment, close, label, take an issue for a worker). A port of src/server/github.ts.
+// (merge, comment, close, label, take an issue for a worker).
 package github
 
 import (

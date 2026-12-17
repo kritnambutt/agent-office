@@ -1,4 +1,4 @@
-// Package meetings is the meeting room (src/server/meetings.ts). A meeting seats 2–5 agents round
+// Package meetings is the meeting room. A meeting seats 2–5 agents round
 // the table, each with a role, and runs them through the rounds of its pattern: in each step every
 // worker with a part gets it as a prompt, and the step is over when each of them has ended its turn
 // with its part written to the file it names. Checking the files, not the talk, is what moves a

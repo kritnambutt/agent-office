@@ -6,9 +6,7 @@ import (
 	"io"
 )
 
-// Protocol is the version of the host's messages, the same as PTY_PROTOCOL in
-// src/server/ptys.ts: the Go and Node offices and hosts talk to each other, so a terminal started
-// under one office carries on under the other. Bump both whenever the messages change; an office
+// Protocol is the version of the host's messages. Bump it whenever the messages change; an office
 // that finds an older host stops it and starts its own.
 const Protocol = 1
 
@@ -70,8 +68,7 @@ func frame(m any) []byte {
 	return append(b, '\n')
 }
 
-// readMessages calls on with each message on r until it ends. Lines that aren't JSON are skipped,
-// as src/server/ptys.ts's readMessages skips them.
+// readMessages calls on with each message on r until it ends. Lines that aren't JSON are skipped.
 func readMessages(r io.Reader, on func(Msg)) error {
 	br := bufio.NewReaderSize(r, 64<<10)
 	for {

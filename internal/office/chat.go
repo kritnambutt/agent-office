@@ -1,7 +1,7 @@
 package office
 
 // The office chat, kept in .agent-office/chat.jsonl (a line per message) so a restart doesn't wipe
-// it (ChatLog in src/server/history.ts).
+// it.
 
 import (
 	"bytes"

@@ -1,5 +1,5 @@
 // Package team is who may open the SSH tunnel to an office set up with deploy/provision.sh (or
-// deploy/aws.sh), as src/server/team.ts has it. On an office on a Tailscale network, Tailscale
+// deploy/aws.sh). On an office on a Tailscale network, Tailscale
 // decides who gets in instead: the panel then says how to share the machine there.
 //
 // The helper deploy/provision.sh installs edits the `office` user's authorized_keys (root-owned),

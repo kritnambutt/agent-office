@@ -1,7 +1,7 @@
-// Package accounts is everyone's own sign-in, in .agent-office/accounts.json, as src/server/accounts.ts
-// keeps it: named accounts made from single-use invite links, and whether the shared office password
-// still works alongside them. The Node office, the Go one and `agent-office accounts` all read and
-// write the same file, so it's read again whenever it changes.
+// Package accounts is everyone's own sign-in, in .agent-office/accounts.json:
+// named accounts made from single-use invite links, and whether the shared office password
+// still works alongside them. The office and `agent-office accounts` both read and write the same
+// file, so it's read again whenever it changes.
 package accounts
 
 import (

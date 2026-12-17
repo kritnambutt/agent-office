@@ -1,8 +1,7 @@
 package workers
 
 // What a worker's session uses: read off its transcript (Claude Code, a custom --agent) or its
-// rollout (Codex) a moment after its hooks fire, and booked in the office's ledger
-// (src/server/workers/manager.ts scheduleScan and scanUsage).
+// rollout (Codex) a moment after its hooks fire, and booked in the office's ledger.
 
 import (
 	"encoding/json"

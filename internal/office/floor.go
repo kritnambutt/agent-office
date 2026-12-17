@@ -1,6 +1,6 @@
 package office
 
-// One floor of the building: a project's checkout (src/server/floor.ts). Its workers, boards, queue
+// One floor of the building: a project's checkout. Its workers, boards, queue
 // and the rest of what a floor keeps come in later parts of the port; until then a floor shows what
 // a new one has (see later.go).
 

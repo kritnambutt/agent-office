@@ -8,7 +8,7 @@ import (
 )
 
 // The turn-by-turn life of an agent as its hooks tell it: its session starting, prompts, tool calls,
-// questions and permission prompts, and the end of each turn (src/server/workers/lifecycle.ts).
+// questions and permission prompts, and the end of each turn.
 // Grok, Muse, Cursor, Antigravity and Codex report theirs as compacted events that all run through
 // reduceLifecycle, Codex following its tool calls one by one; Claude Code's own hook is built from
 // the same steps (hooks_claude.go). OpenCode's plugin and Pi's extension report statuses instead

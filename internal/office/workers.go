@@ -1,7 +1,6 @@
 package office
 
-// A floor's workers in the office: hiring them, their terminals, sending them home
-// (src/server/ws/handlers/workers.ts, and what src/server/floor.ts passes on from its WorkerManager).
+// A floor's workers in the office: hiring them, their terminals, sending them home.
 // Pull requests and the board agents come with their parts.
 
 import (

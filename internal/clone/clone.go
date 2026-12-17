@@ -1,5 +1,5 @@
-// Package clone runs one `gh repo clone` so the office can see how it's getting on
-// (src/server/clone.ts). git's progress goes to a log file, which the office reads every second: that
+// Package clone runs one `gh repo clone` so the office can see how it's getting on.
+// git's progress goes to a log file, which the office reads every second: that
 // says how far along it is, and a log that stops growing is a clone that's stuck. The clone runs in
 // its own session with no terminal, so an ssh host-key question or a password prompt fails it
 // straight away instead of waiting, unseen, on the terminal the office was started in. Writing to a

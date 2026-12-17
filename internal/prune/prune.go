@@ -1,4 +1,4 @@
-// Package prune is `agent-office prune` (src/server/prune.ts): it removes the worktrees and
+// Package prune is `agent-office prune`: it removes the worktrees and
 // office/* branches that no worker of the office uses any more, keeping and listing anything that
 // holds work.
 package prune

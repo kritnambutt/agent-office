@@ -1,7 +1,6 @@
 package office
 
-// Coercing what a browser sends into what the office works with, as src/server/office/input.ts
-// does: a message's fields are whatever the page (or anyone else) put there, so every one is checked
+// Coercing what a browser sends into what the office works with: a message's fields are whatever the page (or anyone else) put there, so every one is checked
 // before it's used. A message is decoded as JSON.parse would, into a map of any.
 
 import (

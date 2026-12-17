@@ -1,6 +1,6 @@
 package workers
 
-// A worker's own worktree (src/server/workers/worktree.ts): making one as it's hired, keeping its
+// A worker's own worktree: making one as it's hired, keeping its
 // branch up to date, noticing one deleted from under it and putting it back, and what becomes of
 // it when the worker goes home. Workers across repositories (a workspace with a worktree of
 // several floors' projects) aren't in this office yet: one kept in workers.json is left as it is.

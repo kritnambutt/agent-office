@@ -1,6 +1,6 @@
 package office
 
-// The sky over the office and its holiday theme (src/server/sky.ts and theme.ts). With --city, where
+// The sky over the office and its holiday theme (theme.ts). With --city, where
 // the office is and its weather follow that city's live forecast from open-meteo.com (free, no key
 // needed). Without one, the office sits in the host's time zone and the weather wanders by itself,
 // one spell after another, with snow only in winter. --weather pins it either way. ⚙️ Settings picks

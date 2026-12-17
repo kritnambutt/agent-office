@@ -7,7 +7,7 @@ import (
 )
 
 // modelsRoute is GET /api/agents/<provider>/models: the models the hire dialog offers for the
-// providers whose CLI lists them (src/server/http/routes/agents.ts).
+// providers whose CLI lists them.
 var modelsRoute = Route{Method: "GET", Prefix: "/api/agents/", Handle: func(o *Office, r *Request) {
 	parts := strings.Split(strings.TrimPrefix(r.Path, "/api/agents/"), "/")
 	var catalogue *providers.Catalogue

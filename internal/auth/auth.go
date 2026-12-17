@@ -1,6 +1,5 @@
 // Package auth is signing in: the shared office password, people's own accounts, one-time sign-in
-// links and session cookies, as src/server/auth.ts does it. Cookies are made and checked exactly as
-// the Node office does, from the same secret, so a browser signed in to one is signed in to the other.
+// links and session cookies, made and checked from the office's session secret.
 package auth
 
 import (

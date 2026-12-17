@@ -1,7 +1,7 @@
 package office
 
-// The building's floors as floors.json keeps them, and where new ones are cloned to
-// (src/server/building.ts). Adding, cloning and taking floors off are in addfloor.go.
+// The building's floors as floors.json keeps them, and where new ones are cloned to.
+// Adding, cloning and taking floors off are in addfloor.go.
 
 import (
 	"encoding/json"

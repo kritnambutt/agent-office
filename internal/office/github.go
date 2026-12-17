@@ -1,7 +1,6 @@
 package office
 
-// A floor's GitHub boards in the office (src/server/ws/handlers/github.ts, what src/server/floor.ts
-// does with them, and the issue and PR windows' /api/gh/* in src/server/http/routes/github.ts).
+// A floor's GitHub boards in the office, and the issue and PR windows' /api/gh/*.
 // Everything runs as the office's own gh until everyone's own GitHub sign-ins are ported.
 
 import (

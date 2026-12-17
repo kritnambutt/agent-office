@@ -1,7 +1,6 @@
 package office
 
-// Workers whose work landed (src/server/leave-on-merge.ts, src/shared/status.ts's workerPr and what
-// src/server/floor.ts does with them): a pull request of theirs merged and none is open. With
+// Workers whose work landed (src/shared/status.ts's workerPr): a pull request of theirs merged and none is open. With
 // ⚙️ Settings' "go home once merged" on, they go home by themselves once they're at rest and nobody
 // has their terminal open, and their worktree goes unless it holds work that isn't on GitHub. A
 // worker across repositories isn't ported: it never lands here.

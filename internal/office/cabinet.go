@@ -1,7 +1,7 @@
 package office
 
 // The arcade cabinet on every floor: who's playing it, the game on its screen, and the building's
-// high scores (src/server/ws/handlers/cabinet.ts). The office follows every game itself (internal/arcade).
+// high scores. The office follows every game itself (internal/arcade).
 
 import (
 	"strconv"

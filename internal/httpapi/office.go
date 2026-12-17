@@ -1,5 +1,4 @@
-// Package httpapi is the office's web server: its HTTP routes, the client bundle and signing in,
-// as src/server/http/ does it.
+// Package httpapi is the office's web server: its HTTP routes, the client bundle and signing in.
 package httpapi
 
 import (

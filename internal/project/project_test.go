@@ -411,7 +411,7 @@ func TestCommand(t *testing.T) {
 	}
 }
 
-// The briefs are src/server/project/brief.ts's, word for word (scripts/go-project-vectors.ts).
+// The briefs are the ones the Node office wrote, word for word (scripts/go-project-vectors.ts).
 func TestBriefs(t *testing.T) {
 	data, err := os.ReadFile("testdata/briefs.json")
 	if err != nil {

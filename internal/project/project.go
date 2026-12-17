@@ -1,4 +1,4 @@
-// Package project runs a floor's /solo, /team and /swarm projects (src/server/project): a roster of
+// Package project runs a floor's /solo, /team and /swarm projects: a roster of
 // roles, each an ordinary worker at a desk. The planner goes first; its plan unlocks the builders
 // together, each in a worktree of its own; their last report unlocks the lead, who integrates and
 // verifies. Each worker hands off with office-project, which reaches Report through the hook

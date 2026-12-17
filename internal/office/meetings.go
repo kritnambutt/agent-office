@@ -1,7 +1,6 @@
 package office
 
-// The meeting room (internal/meetings): calling a meeting, stopping it, and clearing the table
-// (src/server/ws/handlers/meetings.ts).
+// The meeting room (internal/meetings): calling a meeting, stopping it, and clearing the table.
 
 import (
 	"errors"

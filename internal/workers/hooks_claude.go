@@ -10,8 +10,8 @@ import (
 	"github.com/kritnambutt/agent-office/internal/protocol"
 )
 
-// Claude Code's hook route, /hooks/claude: each hook event from the settings file the office writes
-// (src/server/providers/claude.ts). A custom --agent that speaks Claude Code's hooks reports here too.
+// Claude Code's hook route, /hooks/claude: each hook event from the settings file the office writes.
+// A custom --agent that speaks Claude Code's hooks reports here too.
 
 // spawns is the tool that spawns a subagent ("Agent"; "Task" before that).
 var spawns = regexp.MustCompile(`^(?:Agent|Task)$`)

@@ -1,7 +1,6 @@
 package office
 
-// The Claude plan limits under the workers (src/server/office/services.ts and
-// ws/handlers/usage.ts): the office's own sign-in's, or, for someone on an account with a Claude
+// The Claude plan limits under the workers: the office's own sign-in's, or, for someone on an account with a Claude
 // sign-in of its own, theirs.
 
 import (

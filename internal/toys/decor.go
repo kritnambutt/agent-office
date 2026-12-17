@@ -15,7 +15,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/shared"
 )
 
-// Decor is the pictures on a floor's walls, saved in decor.json (src/server/decor.ts). The
+// Decor is the pictures on a floor's walls, saved in decor.json. The
 // office's lock guards it.
 type Decor struct {
 	items []protocol.Decoration

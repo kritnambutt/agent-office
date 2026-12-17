@@ -1,7 +1,7 @@
 package office
 
 // The building's floors: the elevator's list of them, and riding it between them and up to the
-// roof (src/server/office/floors.ts, navigation.ts and src/server/ws/handlers/floors.ts).
+// roof (navigation.ts).
 
 import (
 	"log"

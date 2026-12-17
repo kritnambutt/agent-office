@@ -21,7 +21,7 @@ type Request struct {
 	Session *auth.Session
 }
 
-// Route is one of the office's HTTP routes, as in src/server/http/router.ts: it answers exactly
+// Route is one of the office's HTTP routes: it answers exactly
 // Path (or one of Paths), or every path under Prefix, for Method (any when ""). Public routes
 // answer anyone; the rest only a signed-in browser, after the sign-in check.
 type Route struct {
