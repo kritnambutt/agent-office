@@ -1,6 +1,6 @@
 # Coolify reference
 
-The full story behind `deploy/coolify.sh`. The short version is in the [README](../README.md#deploy-to-coolify).
+The full story behind `deploy/coolify.sh`. The short version is in the [README](../README.md#sharing-it-with-a-team).
 
 You need a **[Coolify](https://coolify.io) v4 server** with its API turned on, an **API token** for it, plus `ssh`, `curl`, `git`, Node.js and a clone of this repo:
 

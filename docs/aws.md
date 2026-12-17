@@ -1,6 +1,6 @@
 # AWS reference
 
-The full story behind `deploy/aws.sh`. The short version is in the [README](../README.md#deploy-to-aws-ec2).
+The full story behind `deploy/aws.sh`. The short version is in the [README](../README.md#sharing-it-with-a-team).
 
 If you have the AWS CLI logged in, one command gives you your own office on EC2. No Terraform needed:
 
@@ -98,7 +98,7 @@ Useful options for `up`:
 - Pass `--claude-token "$(claude setup-token)"`, which uses your Claude subscription, or `--anthropic-api-key <key>`.
 - Do nothing, and the first worker jumps with *"Claude isn't signed in — type /login"*. Open its terminal and run `/login`.
 
-That's the office's own sign-in, which workers use while you're in on the office password. Once teammates have [accounts](../README.md#add-users), each of them signs in to their own Claude in **☰ → 🔐 Your sign-ins**, and their workers run on their own plan. Admins can pick the office's own there instead.
+That's the office's own sign-in, which workers use while you're in on the office password. Once teammates have [accounts](../README.md#running-it-for-a-team), each of them signs in to their own Claude in **☰ → 🔐 Your sign-ins**, and their workers run on their own plan. Admins can pick the office's own there instead.
 
 **GitHub.** By default, your local `gh auth token` is used to sign in the GitHub CLI on the machine. The office uses it to list and clone your repos and to read the issue and PR boards, so it needs access to them. On the office password, commenting, merging, pushing and opening PRs use it too. People with accounts do those as themselves, with the GitHub account they sign in to in **🔐 Your sign-ins**. Every worker runs as the same user on the machine, so anyone who can use the office can get at that token: pass `--github-token <fine-grained token>` or `--no-github-token` if that's too much.
 

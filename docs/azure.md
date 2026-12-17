@@ -1,6 +1,6 @@
 # Azure reference
 
-The full story behind `deploy/azure.sh`. The short version is in the [README](../README.md#deploy-to-azure).
+The full story behind `deploy/azure.sh`. The short version is in the [README](../README.md#sharing-it-with-a-team).
 
 It's the Azure twin of [`deploy/aws.sh`](aws.md): the same commands, the same [`deploy/provision.sh`](../deploy/provision.sh) on the machine, and the same rule that the office is only ever reached through an SSH tunnel. If you have the Azure CLI signed in (`az login`), one command gives you your own office on an Azure VM:
 
@@ -67,7 +67,7 @@ deploy/azure.sh revoke 203.0.113.7    # take an IP back off the list
 
 The office knows it was deployed with `deploy/azure.sh`, so the commands it suggests in **👥 Invite teammates** and on the **🌐 Services** board are the Azure ones. To get every worker's web server on your own computer without a command for each, run [`agent-office tunnel`](tunnel.md) there.
 
-Accounts work as in the [README](../README.md#add-users). To make an invite link from your terminal:
+Accounts work as in the [README](../README.md#running-it-for-a-team). To make an invite link from your terminal:
 
 ```bash
 deploy/azure.sh ssh 'node /opt/agent-office/bin/agent-office.js accounts invite ada --dir "$(cat /etc/agent-office/home)"'

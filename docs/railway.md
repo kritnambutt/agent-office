@@ -1,6 +1,6 @@
 # Railway reference
 
-The full story behind `deploy/railway.sh`. The short version is in the [README](../README.md#deploy-to-railway).
+The full story behind `deploy/railway.sh`. The short version is in the [README](../README.md#sharing-it-with-a-team).
 
 You need the **Railway CLI 5 or newer, logged in** (`railway login`; update an older one with `railway upgrade` or `brew upgrade railway`), plus `ssh`, `curl`, Node.js and a clone of this repo:
 

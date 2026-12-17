@@ -1,48 +1,74 @@
-# 🏢 Agent Office
+# 🧰 agent-office
 
-**Run your coding agents from one place, and see what each of them is doing.**
+**A harness for your coding agents: run Claude Code, Codex, Antigravity and seven more CLIs from one window, and see what each of them is doing.**
 
-Agent Office is one Go binary that hires coding agents (Claude Code, Codex, Antigravity and seven more CLIs) into a shared office, keeps their terminals alive across restarts, and records everything they do. You drive it from three views of the same office:
+agent-office is an app you open on your computer. You pick your projects, say what to do and which CLI does it, and it starts the agent, keeps its terminal alive across restarts, tells you which one is waiting on you, and records everything it does. Underneath it is one Go binary, the office, so the same thing runs on a laptop or a server.
 
-- **The harness** (`/harness`, or the desktop app): a plain work tool. Every project down the side with its sessions, the ones waiting on you first, and a box to say what to do and which CLI does it.
-- **The 3D office** (`/`): a low-poly building with a floor per project. Each worker is a little person at a desk, typing while it edits, waving when it needs you, with its subagents standing behind its chair.
-- **The 2D view** (`/lite`): the office on a phone, installable as a home-screen app with push notifications when a worker needs you.
+The **harness** is the app itself: every project down the side with its sessions, the ones waiting on you first, a box to start a new session, teams and swarms from one goal, Settings for your rules, skills and MCP servers, and a Guide. It's the desktop app's window, and `/harness` in a browser.
 
-![Workers seated at their desks in the 3D office, with the workers list showing who needs you](docs/images/office-seated.jpg)
+On top of it come extras that show the same agents in other ways:
 
-> **New here?** The [user guide](docs/knowledge/README.md) (in Thai) explains what the office does, how to run it and how it works, swarms included. It's also in the harness under **Guide**, bottom left.
+- **Agent Office** (`/`): the 3D office. A low-poly building with a floor per project, where each agent is a little person at a desk, typing while it edits and waving when it needs you. See [Agent Office (3D)](#extra-agent-office-3d).
+- **The phone view** (`/lite`): your sessions on a phone, installable as a home-screen app with push notifications when an agent needs you.
+- **Replay** (`/replay`): scrub back through what any agent did, with its context, tokens and cost.
 
-> Agent Office is built on [AgentSystemLabs/agent-office](https://github.com/AgentSystemLabs/agent-office) (MIT). See [Credits](#credits-and-license).
+> **New here?** The [user guide](docs/knowledge/README.md) (in Thai) explains what the harness does, how to run it and how it works, swarms included. It's also in the harness under **Guide**, bottom left.
+
+> agent-office is built on [AgentSystemLabs/agent-office](https://github.com/AgentSystemLabs/agent-office) (MIT). See [Credits](#credits-and-license).
 
 ---
 
-## Quick start
+## Download the app
 
-You need **Go 1.26+**, **Node.js 20+** (22 in [`.nvmrc`](.nvmrc); it builds the page, it doesn't run the office), **make**, **git**, the **GitHub CLI** (`gh auth login`) and at least one agent CLI signed in as you (`claude`, `codex`, `agy`, `gemini`, `opencode`, `grok`, `muse`, `dsh`, `pi` or `cursor-agent`). pnpm comes with `make setup`.
+| | Download |
+| --- | --- |
+| **macOS** (Apple silicon and Intel) | Coming with the first release |
+| **Windows** | Coming with the first release |
+| **Linux** | Coming with the first release |
+
+Each release will build the app for all three and put the files here and on the [releases page](https://github.com/kritnambutt/agent-office/releases): download, open, and the harness starts, with no Go, Node or commands to install. The app will also update itself when a newer version comes out. Both are being built now. Until the first release, build it from source as below (Windows: inside WSL, in your browser).
+
+### Build from source
+
+You need **Go 1.26+**, **Node.js 20+** (22 in [`.nvmrc`](.nvmrc); it builds the page, it doesn't run anything), **make**, **git**, the **GitHub CLI** (`gh auth login`) and at least one agent CLI signed in as you (`claude`, `codex`, `agy`, `gemini`, `opencode`, `grok`, `muse`, `dsh`, `pi` or `cursor-agent`). pnpm comes with `make setup`.
 
 ```bash
 git clone https://github.com/kritnambutt/agent-office && cd agent-office
-make setup    # once: checks Node.js, Go, git, gh and the agent CLIs, gets pnpm, installs and builds
-make start    # starts dist/go/agent-office and opens it in your browser, signed in
+make setup      # once: checks Node.js, Go, git, gh and the agent CLIs, gets pnpm, installs and builds
+make desktop    # the app: dist/go/agent-office-desktop, a window on the harness
+dist/go/agent-office-desktop
 ```
 
-The office opens on its elevator. Press **📂 Choose folders** and tick projects already on your machine (each becomes a floor as it is, nothing cloned or moved), or pick a GitHub repository to clone. Then hire a worker: in the harness, type what to do and press start; in the 3D office, walk to an empty desk and press **E**.
+The app starts the office behind its window with your login shell's `PATH` (so it finds `claude`, `codex` and the rest), restarts it if it stops, and stops it when you quit. It isn't a signed `.app` yet, so build it on the Mac you use it on ([docs/desktop.md](docs/desktop.md)).
+
+Rather use a browser? `make start` runs the office and opens the harness in your browser, signed in:
 
 ```bash
-make start ARGS="~/code/my-project"     # that checkout is the first floor
-make start ARGS="--agent codex"         # default worker (claude, codex, agy, …)
+make start                              # rebuilds what changed, then starts
+make start ARGS="~/code/my-project"     # that checkout is the first project
+make start ARGS="--agent codex"         # default CLI (claude, codex, agy, …)
 make start ARGS="--port 4700 --no-open" # another port, print the sign-in link instead of opening a browser
 ```
 
-There is no release yet. Once a `v*` tag is pushed, `install.sh` installs the office as one binary for macOS or Linux, with nothing else to install:
+### One-line install (after the first release)
+
+There is no release yet. Once a version is tagged, `install.sh` installs the office as one binary for macOS or Linux, with nothing else to install:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/kritnambutt/agent-office/main/install.sh | bash
 ```
 
-Every option is in [docs/configuration.md](docs/configuration.md).
+### Updating
 
-## What it does
+- **From source:** `git pull`, then `make start` (or `make desktop` again) rebuilds what changed.
+- **From `install.sh`:** run the same line again.
+- **On a server** set up with `deploy/provision.sh` or `deploy/aws.sh`: the office looks upstream every 15 minutes and offers to upgrade itself from its UI, with agents carrying on through it.
+
+### First run
+
+The harness opens with your projects down the side. To add one, start with it (`make start ARGS="~/code/my-project"`), run `agent-office setup` in a terminal, or open **3D office** at the foot of the harness and press **📂 Choose folders** in its elevator: tick projects already on your machine (each one is used where it is, nothing cloned or moved) or pick a GitHub repository to clone. Then pick the project, type what to do, choose the CLI and press start. Every option is in [docs/configuration.md](docs/configuration.md).
+
+## What the harness does
 
 ### Running agents
 
@@ -62,7 +88,6 @@ Every option is in [docs/configuration.md](docs/configuration.md).
 
 - **An event log per worker.** Everything a worker does (prompts, tool calls, permissions, subagents, tokens) is appended to its own JSON-lines log in one vocabulary for every CLI, with secrets taken out.
 - **Replay, Agents and Spend.** `/replay` scrubs back through any worker's log. Its **🧠 Agents** tab shows each worker's context, tokens over time and tools; **💰 Spend** adds up cost per worker, model and CLI with the daily budget and what the token savers saved; **🐝 swarms** shows the boards of the office's runs and Antigravity's own swarms.
-- **The building overview.** Press **I** in the 3D office to see a floor from above, or every floor at once, and click an agent for its task, steps, tools, tokens and cost.
 
 ### Shaping the workers
 
@@ -75,9 +100,37 @@ Every option is in [docs/configuration.md](docs/configuration.md).
 
 - **Accounts.** Everyone can have their own account and run workers on their own Claude and GitHub sign-ins. Pair a phone with a 6-digit code.
 - **Office API and schedules.** With `AGENT_OFFICE_API_TOKEN` set, scripts list and hire workers over `/api/v1/`, and cron jobs hire a worker with a task when they come round ([docs/office-api.md](docs/office-api.md)).
-- **Everything from the base office.** A floor per repository, shared live terminals, issue and PR boards, the task queue, meetings, voice, chat, screen sharing, a whiteboard and the dog ([docs/features.md](docs/features.md)).
+
+## Extra: Agent Office (3D)
+
+Agent Office is the same harness drawn as a building, at `/` (or **3D office** at the foot of the harness). Each project is a floor and each agent is a person at a desk: typing while it edits, waving when it needs you, with its subagents standing behind its chair. Walk around with W A S D, sit at a desk to open its terminal, and press **I** for the building overview, a floor from above or every floor at once, where clicking an agent shows its task, steps, tools, tokens and cost.
+
+It also keeps everything from the base office it started as: shared live terminals, issue and PR boards, the task queue, meetings, voice, chat, screen sharing, a whiteboard and the dog ([docs/features.md](docs/features.md)).
+
+![Workers seated at their desks in the 3D office, with the workers list showing who needs you](docs/images/office-seated.jpg)
 
 ![A Claude Code worker coordinating a swarm: its subagents stand behind its desk and the feed lists their tool calls](docs/images/subagents.jpg)
+
+### Controls
+
+| Key | Action |
+| --- | --- |
+| W A S D | Walk (Shift to run) |
+| E | Interact: hire a worker, open its terminal, read a board, sit, ride the elevator |
+| P | Give a task to a new worker, or to the one at this desk |
+| C | A worker's changes: diff, commit, open a PR |
+| J | Project command: start a team or swarm from one goal |
+| I | Building overview |
+| N | Next worker waiting on you |
+| X | Send a worker home |
+| Ctrl + Space | Dictate (English or Thai) |
+| Esc | Close a window; the worker keeps running |
+
+A 🧭 guided tour (English or Thai) runs the first time and from the ☰ menu. All keys: [docs/controls.md](docs/controls.md).
+
+## Extra: the phone view
+
+`/lite` is the harness for a phone: your sessions and their terminals on a small screen. Open it on your phone, add it to the home screen and tap 🔔 for push notifications when an agent needs you. **Pair a phone** in the harness (or **☰ › 🔑 Pair a phone** in the 3D office) signs the phone in with a 6-digit code.
 
 ## Agent support
 
@@ -90,12 +143,6 @@ Every option is in [docs/configuration.md](docs/configuration.md).
 | OpenCode, Grok, Muse, DeepSeek Harness, Pi, Cursor | various | not shown | ✅ | not shown | not yet |
 
 More in [docs/agents.md](docs/agents.md).
-
-## The app on your computer and phone
-
-- **Desktop app.** `make desktop` builds `dist/go/agent-office-desktop`, a [Wails](https://wails.io) window on the harness that starts the office with your login shell's `PATH`, restarts it if it dies and stops it with the app. Build it on the machine you use it on: a signed macOS `.app` and a Windows installer aren't made yet, and it doesn't update itself ([docs/desktop.md](docs/desktop.md)).
-- **Phone.** Open `/lite`, add it to the home screen and tap 🔔 for push notifications. **☰ › 🔑 Pair a phone** signs the phone in with a one-time code.
-- **Updating.** From a checkout: `git pull`, then `make start` rebuilds what changed. From `install.sh`: run the same curl line again. On a server set up with `deploy/provision.sh` or `deploy/aws.sh`, the office looks upstream every 15 minutes and offers to upgrade itself from its UI, with workers carrying on through it.
 
 ## Commands
 
@@ -123,23 +170,6 @@ The binary also has subcommands: `agent-office setup` (add floors from the termi
 
 [docs/configuration.md](docs/configuration.md) has the full list, and [How it works](docs/knowledge/03-how-it-works.md) in the guide explains why it's laid out this way.
 
-## Controls (3D office)
-
-| Key | Action |
-| --- | --- |
-| W A S D | Walk (Shift to run) |
-| E | Interact: hire a worker, open its terminal, read a board, sit, ride the elevator |
-| P | Give a task to a new worker, or to the one at this desk |
-| C | A worker's changes: diff, commit, open a PR |
-| J | Project command: start a team or swarm from one goal |
-| I | Building overview |
-| N | Next worker waiting on you |
-| X | Send a worker home |
-| Ctrl + Space | Dictate (English or Thai) |
-| Esc | Close a window; the worker keeps running |
-
-A 🧭 guided tour (English or Thai) runs the first time and from the ☰ menu. All keys: [docs/controls.md](docs/controls.md).
-
 ## Sharing it with a team
 
 The office listens on `127.0.0.1` only. To share it, run it on a server and reach it over HTTPS, SSH or Tailscale:
@@ -166,7 +196,7 @@ make check    # before every change lands
 
 ## More docs
 
-- [User guide](docs/knowledge/README.md): what the office does, how to run it and how it works, also under **Guide** in the harness (Thai)
+- [User guide](docs/knowledge/README.md): what the harness does, how to run it and how it works, also under **Guide** in the harness (Thai)
 - [Features](docs/features.md): everything in the office, room by room
 - [Agents](docs/agents.md): providers, models and effort, and what shows inside a worker
 - [Workflows](docs/workflows.md) and [Learning](docs/learning.md): teams, swarms, checkers and the skill loop
