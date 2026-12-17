@@ -14,17 +14,22 @@
   {
     "name": "web-app",
     "label": "Web app",
-    "about": "A site or web app: an agreed API contract first, front and back end in parallel, then a reviewer who runs it.",
+    "about": "A site or web app, stage by stage: an interview for the requirements, a spec you approve, a plan that is checked, the build and its checks, a review for performance, security and practice, then polish.",
     "keywords": ["web", "website", "webapp", "frontend", "backend", "api", "react", "next.js", "vue", "dashboard", "landing", "เว็บ", "หน้าเว็บ", "เว็บไซต์", "แดชบอร์ด"],
-    "shape": "swarm",
+    "shape": "stages",
     "rounds": 2,
-    "guidance": "Agree the data shapes and routes before anyone builds. Every page has a loading, empty and error state. Run the app and click through the main path before you call it done.",
+    "guidance": "Requirements, spec and plan live in docs/, and every later stage reads them first. Agree the data shapes and routes before anyone builds. Every page has a loading, empty and error state. Run the app and click through the main path before you call it done.",
     "roles": [
-      { "role": "Planner", "focus": "Scope the pages, the API contract and the acceptance tests.", "kind": "plan", "prefer": ["claude"] },
-      { "role": "Backend", "focus": "The API, data model and server tests.", "kind": "build", "prefer": ["codex", "opencode"] },
-      { "role": "Frontend", "focus": "The pages, states and client tests against the contract.", "kind": "build", "prefer": ["gemini", "opencode", "claude"] },
-      { "role": "Lead", "focus": "Integrate both halves and run the whole app.", "kind": "lead", "prefer": ["claude", "codex"] },
-      { "role": "Verifier", "focus": "Run the app, walk the main flows and the acceptance tests.", "kind": "verify", "prefer": ["claude", "codex"] }
+      { "role": "Interviewer", "focus": "Interview the person until the requirements are clear: who it's for, the main flows, the data, the must-haves and what's out of scope. Write them to docs/requirements.md.", "kind": "plan", "prefer": ["claude"], "stage": "Grill me", "ask": true },
+      { "role": "Spec writer", "focus": "Turn the requirements into docs/spec.md: pages, routes and data shapes, every state, and acceptance criteria anyone can check.", "kind": "plan", "prefer": ["claude", "codex"], "stage": "Spec", "approve": true },
+      { "role": "Planner", "focus": "Break the spec into small ordered tasks in docs/plan.md, each with the files it touches and how to check it.", "kind": "plan", "prefer": ["claude", "codex"], "stage": "Plan" },
+      { "role": "Plan checker", "focus": "Check the plan covers every acceptance criterion, in an order that builds, with no vague task. PASS or FAIL.", "kind": "verify", "prefer": ["codex", "claude"], "stage": "Check the plan" },
+      { "role": "Developer", "focus": "Build the plan task by task with tests, committing as you go.", "kind": "build", "prefer": ["codex", "claude", "opencode"], "stage": "Build" },
+      { "role": "Tester", "focus": "Run the tests and the app, and walk every acceptance criterion in the spec.", "kind": "verify", "prefer": ["claude", "codex"], "stage": "Check the build" },
+      { "role": "Performance", "focus": "Review for performance: slow queries, N+1, extra renders, big bundles. FAIL only for what must be fixed; list the rest as suggestions.", "kind": "verify", "prefer": ["codex", "claude"], "stage": "Code review" },
+      { "role": "Security", "focus": "Review for security: input checks, auth, secrets, injection, XSS. FAIL only for what must be fixed; list the rest as suggestions.", "kind": "verify", "prefer": ["claude", "codex"], "stage": "Code review" },
+      { "role": "Practice", "focus": "Review for code practice: structure, naming, tests, fits the codebase. FAIL only for what must be fixed; list the rest as suggestions.", "kind": "verify", "prefer": ["codex", "claude"], "stage": "Code review" },
+      { "role": "Enhancer", "focus": "Make the reviewers' suggestions that are worth it and polish the details, keeping every check green.", "kind": "build", "prefer": ["claude", "codex"], "stage": "Enhance" }
     ]
   },
   {
@@ -84,6 +89,25 @@
     ]
   },
   {
+    "name": "project",
+    "label": "Project: concept to delivery",
+    "about": "A project the way a manager runs it: ideas and a concept you approve, tasks handed out, a first evaluation that sends major problems back to the concept, revisions, a final evaluation, and your sign-off on what comes out.",
+    "keywords": ["concept", "stakeholder", "stakeholders", "client approval", "โครงการ", "คอนเซ็ปต์", "ส่งมอบ"],
+    "shape": "stages",
+    "rounds": 2,
+    "guidance": "The concept, the task list and every evaluation live in docs/, and each stage reads them first. Separate what is decided from what is open. Every evaluation says what it checked and what it found.",
+    "roles": [
+      { "role": "Brainstormer", "focus": "Brainstorm ideas for the project with the person, then write the strongest few to docs/ideas.md.", "kind": "plan", "prefer": ["claude"], "stage": "Brainstorm", "ask": true },
+      { "role": "Concept writer", "focus": "Turn the chosen ideas into a project concept in docs/concept.md: goal, scope, who it's for, how we'll know it worked.", "kind": "plan", "prefer": ["claude", "gemini"], "stage": "Concept", "approve": true, "back": "Brainstorm" },
+      { "role": "Coordinator", "focus": "Break the concept into tasks in docs/tasks.md, each with an owner role, its output and how to check it.", "kind": "plan", "prefer": ["claude", "codex"], "stage": "Delegate tasks" },
+      { "role": "Maker", "focus": "Do the tasks and keep what they make in the project.", "kind": "build", "prefer": ["codex", "claude"], "stage": "Do the work" },
+      { "role": "Evaluator", "focus": "First evaluation against the concept. FAIL only for major problems that change the concept; list minor ones for the revision.", "kind": "verify", "prefer": ["claude", "codex"], "stage": "Initial evaluation", "back": "Concept" },
+      { "role": "Reviser", "focus": "Fix the minor problems the evaluation listed and update the documents.", "kind": "build", "prefer": ["codex", "claude"], "stage": "Revise" },
+      { "role": "Final evaluator", "focus": "Final evaluation of the whole output against the concept and the tasks. PASS or FAIL.", "kind": "verify", "prefer": ["codex", "claude"], "stage": "Final evaluation" },
+      { "role": "Presenter", "focus": "Put the output together for the person to sign off: what was made, where it is, what's left. NO sends it back to revise.", "kind": "plan", "prefer": ["claude"], "stage": "Deliver", "approve": true, "back": "Revise" }
+    ]
+  },
+  {
     "name": "film",
     "label": "Film",
     "about": "A film or video: one story spine, then script and shot list in parallel, an editor pulls them together, a continuity check at the end.",
@@ -102,17 +126,23 @@
   {
     "name": "animation",
     "label": "Animation",
-    "about": "A cartoon or animation: characters and scenes in parallel after a plan, an animator integrates, a reviewer watches the render.",
-    "keywords": ["animation", "animate", "cartoon", "rig", "character", "stickman", "keyframe", "การ์ตูน", "แอนิเมชัน", "แอนิเมชั่น", "ตัวละคร", "ขยับ"],
-    "shape": "swarm",
+    "about": "A cartoon or animated short, stage by stage: the story with you, a storyboard you approve, characters, assets and environments together, a previz you approve, then the full animation with sound.",
+    "keywords": ["animation", "animate", "cartoon", "rig", "character", "stickman", "keyframe", "การ์ตูน", "แอนิเมชัน", "แอนิเมชั่น", "ตัวละคร", "ขยับ", "short film", "previz", "storyboard", "หนังสั้น", "สตอรี่บอร์ด"],
+    "shape": "stages",
     "rounds": 2,
-    "guidance": "Lock the characters' look and the timing before animating. Render short previews early. Hand off with frames or a preview the next person can open.",
+    "guidance": "Lock the story and the look before anything moves. Everything a later stage needs lives in files: docs/story.md, storyboard/, assets/, audio/, renders/. Render short previews early and hand off with paths the next stage can open. Use what runs on this machine (Blender, ffmpeg, Remotion, HyperFrames, image or video models) and say which you used.",
     "roles": [
-      { "role": "Director", "focus": "The beats, the timing sheet and who does which scene.", "kind": "plan", "prefer": ["claude"] },
-      { "role": "Characters", "focus": "Character designs, rigs and poses.", "kind": "build", "prefer": ["codex", "claude"] },
-      { "role": "Scenes", "focus": "Backgrounds, layout and camera.", "kind": "build", "prefer": ["gemini", "codex"] },
-      { "role": "Animator", "focus": "Bring it together and render it.", "kind": "lead", "prefer": ["claude", "codex"] },
-      { "role": "Reviewer", "focus": "Watch the render against the timing sheet.", "kind": "verify", "prefer": ["claude"] }
+      { "role": "Story partner", "focus": "Work out the story with the person: the idea, the characters, the beats and the length. Write it to docs/story.md.", "kind": "plan", "prefer": ["claude"], "stage": "Story", "ask": true },
+      { "role": "Storyboard artist", "focus": "A storyboard for every scene in storyboard/: a sketch per shot with framing, action, dialogue and timing.", "kind": "plan", "prefer": ["claude", "gemini"], "stage": "Storyboard", "approve": true },
+      { "role": "Characters", "focus": "Character reference sheets: turnaround, expressions and colours, in assets/characters/.", "kind": "build", "prefer": ["claude", "gemini", "codex"], "stage": "Design" },
+      { "role": "Props", "focus": "The props and other assets the storyboard needs, in assets/props/.", "kind": "build", "prefer": ["codex", "gemini", "claude"], "stage": "Design" },
+      { "role": "Environments", "focus": "Backgrounds and environments for every scene, in assets/environments/.", "kind": "build", "prefer": ["gemini", "codex", "claude"], "stage": "Design" },
+      { "role": "Previz", "focus": "A rough previz video from the storyboard and assets: blocking, camera and timing, no polish, in renders/previz/.", "kind": "build", "prefer": ["claude", "codex"], "stage": "Previz", "approve": true },
+      { "role": "Previz review", "focus": "Watch the previz against the story and storyboard: clear story, timing, continuity. PASS or FAIL.", "kind": "verify", "prefer": ["claude", "codex"], "stage": "Previz review" },
+      { "role": "Animator", "focus": "Animate and render every shot from the previz: final motion, lighting and effects, in renders/shots/.", "kind": "build", "prefer": ["claude", "codex"], "stage": "Final" },
+      { "role": "Sound", "focus": "Voices, music and sound effects to the previz timing, in audio/.", "kind": "build", "prefer": ["gemini", "claude", "codex"], "stage": "Final" },
+      { "role": "Editor", "focus": "Put the shots and the sound together, mix the levels and render the film to renders/final/.", "kind": "build", "prefer": ["claude", "codex"], "stage": "Edit" },
+      { "role": "Reviewer", "focus": "Watch the final film against the story: sync, continuity, glitches, length. PASS or FAIL.", "kind": "verify", "prefer": ["claude"], "stage": "Final check" }
     ]
   },
   {

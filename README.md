@@ -111,7 +111,7 @@ The harness opens **Setup** first when something its features need is missing (W
 
 ### Teams, swarms and workflows
 
-- **One goal, the right team.** `/solo`, `/team` or `/swarm` (**J** in the 3D office, **Team** in the harness) starts a run from one goal. The office picks a [workflow](docs/workflows.md) from what the goal says: one worker who keeps the whole context, a planner + builder + lead team, or a swarm with one builder per part. Write your own in **Settings › Workflows**.
+- **One goal, the right team.** `/solo`, `/team` or `/swarm` (**J** in the 3D office, **Team** in the harness) starts a run from one goal. The office picks a [workflow](docs/workflows.md) from what the goal says: one worker who keeps the whole context, a planner + builder + lead team, a swarm with one builder per part, or **stages** that run one after another like a flowchart (grill me → spec you approve → plan → check the plan → build → check → review → enhance). Choose one beside **Team**, and write, change or ask AI for your own in **Settings › Workflows**.
 - **A board to talk on.** A team's workers post, read and wait for an `@mention` on a shared board (`office-board`), so waiting costs no tokens. A monitor nudges workers that go quiet, and a narrator sums the board up every few posts.
 - **Checkers that send work back.** A `verify` role ends its report with `PASS` or `FAIL`; on `FAIL` the work goes back for another round. A budget in dollars stops the run when it's spent.
 - **Learning from mistakes.** Every `FAIL` is kept as a lesson that goes into later briefs, and a skill can be rewritten from those mistakes, live at once or tested against the old one first ([docs/learning.md](docs/learning.md)).

@@ -1,6 +1,7 @@
 import type { AgentChoice, AgentProvider } from './agents.js';
 
-export type ProjectMode = 'solo' | 'team' | 'swarm';
+/** stages: the roles run one stage after another, in the order they're listed (see ProjectRole.stage). */
+export type ProjectMode = 'solo' | 'team' | 'swarm' | 'stages';
 /** What a role does in a run: plan first, build in parallel, the lead integrates, verifiers check.
  * Left out, it comes from the role's place in the roster (first plans, last leads). */
 export type RoleKind = 'plan' | 'build' | 'lead' | 'verify';
@@ -8,6 +9,20 @@ export interface ProjectRole extends AgentChoice {
   role: string;
   focus: string;
   kind?: RoleKind;
+  /** In a stages run: the stage it belongs to. Roles next to each other with the same stage work at
+   * the same time; stages run in the order they're listed. A verify stage checks the stage of work
+   * before it and can send it back. Left out, the role is a stage of its own. */
+  stage?: string;
+  /** In a stages run: it talks with the person in its terminal (asks, waits for answers) before it
+   * hands off, as in a "grill me" interview. */
+  ask?: boolean;
+  /** In a stages run: once its stage has handed off, the run waits for the person to approve it or
+   * send it back with notes. */
+  approve?: boolean;
+  /** In a stages run: the earlier stage a NO goes back to (a check's FAIL, or the person sending an
+   * approval back). Left out, a check goes back to the stage of work before it and an approval to
+   * its own stage. Every stage from there on runs again. */
+  back?: string;
 }
 
 export interface ProjectRequest {
@@ -48,6 +63,10 @@ export interface ProjectStep extends ProjectRole {
   round?: number;
   /** A verifier's last verdict. */
   verdict?: 'pass' | 'fail';
+  /** In a stages run: the person approved its stage's handoff. */
+  approved?: boolean;
+  /** In a stages run: an earlier stage was sent back, so this one does its part again when its turn comes. */
+  again?: boolean;
   /**
    * What its worker is doing now, for a team or swarm on a board: working, waiting (for a mention),
    * needs-you (its CLI asks a person), quiet (no event for a long while), stalled (its turn ended
@@ -74,6 +93,8 @@ export interface ProjectRun extends ProjectRequest {
   spent?: number;
   /** Helpers its members hired for side tasks with the board's fork tool. */
   forks?: ProjectFork[];
+  /** In a stages run: the stage whose handoff waits for the person to approve it or send it back. */
+  waiting?: string;
 }
 
 /** A helper a team's or swarm's member hired for a side task: its handoff goes on the board for
@@ -92,7 +113,9 @@ export type ProjectClientMsg =
   | { t: 'project.start'; floor: string; request: ProjectRequest }
   | { t: 'project.stop'; floor: string; id: string }
   | { t: 'project.retry'; floor: string; id: string }
-  | { t: 'project.report'; floor: string; id: string; worker: string; report: string };
+  | { t: 'project.report'; floor: string; id: string; worker: string; report: string }
+  /** The person's answer to a stage waiting on them: approve it, or send it back with notes. */
+  | { t: 'project.approve'; floor: string; id: string; stage: string; notes?: string };
 
 export type ProjectServerMsg =
   | { t: 'project.info'; floor: string; installed: AgentProvider[]; run?: ProjectRun }

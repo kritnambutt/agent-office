@@ -25,9 +25,9 @@ func TestChoose(t *testing.T) {
 	list := Builtins()
 	for _, c := range []struct{ goal, workflow, mode string }{
 		{"แก้บั๊กหน้า login ที่ค้างตอนกดปุ่ม", "bugfix", "solo"},
-		{"Build a booking website with a calendar page, an admin dashboard and a REST API", "web-app", "swarm"},
+		{"Build a booking website with a calendar page, an admin dashboard and a REST API", "web-app", "stages"},
 		{"ทำหนังสั้น 1 นาทีเรื่องแมวหาบ้าน", "film", "swarm"},
-		{"ทำการ์ตูน stickman 3 ฉาก", "animation", "swarm"},
+		{"ทำการ์ตูน stickman 3 ฉาก", "animation", "stages"},
 		{"Refactor the payments module into smaller packages", "refactor", "solo"},
 		{"Make the header blue", "general", "solo"},
 		{"Add a settings page and an export button and a dark theme to the app", "general", "swarm"},
@@ -43,7 +43,7 @@ func TestChoose(t *testing.T) {
 		}
 	}
 	// A swarm gets a builder per part, up to the limit.
-	p := Choose("Build a web app:\n- login\n- feed\n- profile\n- search\n- chat", list)
+	p := Choose("Build an app:\n- login\n- feed\n- profile\n- search\n- chat", list)
 	builders := 0
 	for _, r := range p.Roles {
 		if r.Kind == protocol.RoleKindBuild {
@@ -52,6 +52,46 @@ func TestChoose(t *testing.T) {
 	}
 	if p.Mode != "swarm" || builders != 5 {
 		t.Fatalf("%s with %d builders", p.Mode, builders)
+	}
+}
+
+// A stages workflow keeps its roles as written, in order, whatever the goal says.
+func TestStages(t *testing.T) {
+	w, _ := Find(Builtins(), "web-app")
+	p := Use("ทำเว็บจองห้อง แยกกัน frontend, backend, admin", w)
+	if p.Mode != "stages" || len(p.Roles) != len(w.Roles) || !strings.Contains(p.Why, "You chose Web app. It runs in 8 stages") ||
+		*p.Roles[0].Stage != "Grill me" || !*p.Roles[0].Ask || !*p.Roles[1].Approve {
+		t.Fatalf("%+v", p)
+	}
+	stage := func(s string) *string { return &s }
+	ok := protocol.Workflow{Name: "x", Label: "x", Shape: "stages", Roles: []protocol.WorkflowRole{
+		{Role: "A", Kind: "build", Stage: stage(" One ")}, {Role: "B", Kind: "verify", Stage: stage("Two")}, {Role: "C", Kind: "build"},
+	}}
+	yes := true
+	ok.Roles = append(ok.Roles, protocol.WorkflowRole{Role: "D", Kind: "plan", Approve: &yes, Back: stage(" one ")}, protocol.WorkflowRole{Role: "E", Kind: "verify", Back: stage("C")})
+	if why := Check(&ok); why != "" || *ok.Roles[0].Stage != "One" || *ok.Roles[3].Back != "one" {
+		t.Fatal(why)
+	}
+	for _, bad := range [][]protocol.WorkflowRole{
+		{{Role: "A", Kind: "verify"}, {Role: "B", Kind: "build"}},
+		{{Role: "A", Kind: "build", Stage: stage("S")}, {Role: "B", Kind: "build"}, {Role: "C", Kind: "build", Stage: stage("S")}},
+		{{Role: "A", Kind: "build", Stage: stage("S")}, {Role: "B", Kind: "verify", Stage: stage("S")}},
+		{{Role: "A", Kind: "build", Stage: stage(strings.Repeat("s", 41))}},
+		// Going back: only from a check or an approval, only to an earlier stage of work.
+		{{Role: "A", Kind: "build"}, {Role: "B", Kind: "build", Back: stage("A")}},
+		{{Role: "A", Kind: "build"}, {Role: "B", Kind: "verify", Back: stage("C")}, {Role: "C", Kind: "build"}},
+		{{Role: "A", Kind: "build"}, {Role: "B", Kind: "verify"}, {Role: "C", Kind: "verify", Back: stage("B")}},
+		{{Role: "A", Kind: "build"}, {Role: "B", Kind: "verify", Back: stage("B")}},
+	} {
+		w := protocol.Workflow{Name: "x", Label: "x", Shape: "stages", Roles: bad}
+		if Check(&w) == "" {
+			t.Errorf("took %+v", bad)
+		}
+	}
+	// Outside stages, a stage and its flags are dropped.
+	team := protocol.Workflow{Name: "x", Label: "x", Shape: "solo", Roles: []protocol.WorkflowRole{{Role: "A", Kind: "build", Stage: stage("S"), Ask: &yes}}}
+	if Check(&team) != "" || team.Roles[0].Stage != nil || team.Roles[0].Ask != nil {
+		t.Fatalf("%+v", team.Roles[0])
 	}
 }
 
@@ -127,5 +167,28 @@ func TestDraft(t *testing.T) {
 	}
 	if _, err := Draft(context.Background(), nil, "x", hint); err != smallmodel.ErrUnavailable {
 		t.Fatal(err)
+	}
+}
+
+func TestDesign(t *testing.T) {
+	current, _ := Find(Builtins(), "web-app")
+	ask := &smallmodel.Asker{Run: func(system, input, schema string) ([]byte, error) {
+		if !strings.Contains(input, "เอา code review ออก") || !strings.Contains(input, `"stage": "Grill me"`) || !json.Valid([]byte(schema)) || strings.Contains(input, "built-in") {
+			t.Fatalf("asked %q", input)
+		}
+		return []byte(`{"why":"เอาขั้น review ออกแล้ว","name":"renamed","label":"Web app","about":"x","keywords":["web"],"shape":"stages","roles":[
+{"stage":"Grill me","role":"Interviewer","focus":"Ask","kind":"plan","ask":true},
+{"stage":"Build","role":"Developer","focus":"Build","kind":"build","prefer":["codex"]},
+{"stage":"Check","role":"Tester","focus":"Test","kind":"verify"}]}`), nil
+	}}
+	w, why, err := Design(context.Background(), ask, "เอา code review ออก", &current)
+	if err != nil || w.Name != "web-app" || why == "" || len(w.Roles) != 3 || !*w.Roles[0].Ask || w.Source != nil {
+		t.Fatalf("%+v %q %v", w, why, err)
+	}
+	bad := &smallmodel.Asker{Run: func(string, string, string) ([]byte, error) {
+		return []byte(`{"why":"","name":"x","label":"x","about":"","keywords":[],"shape":"stages","roles":[{"role":"C","focus":"","kind":"verify"}]}`), nil
+	}}
+	if _, _, err := Design(context.Background(), bad, "x", nil); err == nil {
+		t.Fatal("took a workflow that starts with a check")
 	}
 }

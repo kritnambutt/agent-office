@@ -6779,6 +6779,34 @@
       "report"
      ],
      "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "t": {
+       "type": "string",
+       "const": "project.approve"
+      },
+      "floor": {
+       "type": "string"
+      },
+      "id": {
+       "type": "string"
+      },
+      "stage": {
+       "type": "string"
+      },
+      "notes": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "t",
+      "floor",
+      "id",
+      "stage"
+     ],
+     "additionalProperties": false
     }
    ]
   },
@@ -6880,8 +6908,10 @@
    "enum": [
     "solo",
     "team",
-    "swarm"
-   ]
+    "swarm",
+    "stages"
+   ],
+   "description": "stages: the roles run one stage after another, in the order they're listed (see ProjectRole.stage)."
   },
   "ProjectPlan": {
    "type": "object",
@@ -6967,6 +6997,22 @@
     },
     "kind": {
      "$ref": "#/definitions/RoleKind"
+    },
+    "stage": {
+     "type": "string",
+     "description": "In a stages run: the stage it belongs to. Roles next to each other with the same stage work at the same time; stages run in the order they're listed. A verify stage checks the stage of work before it and can send it back. Left out, the role is a stage of its own."
+    },
+    "ask": {
+     "type": "boolean",
+     "description": "In a stages run: it talks with the person in its terminal (asks, waits for answers) before it hands off, as in a \"grill me\" interview."
+    },
+    "approve": {
+     "type": "boolean",
+     "description": "In a stages run: once its stage has handed off, the run waits for the person to approve it or send it back with notes."
+    },
+    "back": {
+     "type": "string",
+     "description": "In a stages run: the earlier stage a NO goes back to (a check's FAIL, or the person sending an approval back). Left out, a check goes back to the stage of work before it and an approval to its own stage. Every stage from there on runs again."
     }
    },
    "required": [
@@ -7038,6 +7084,10 @@
       "$ref": "#/definitions/ProjectFork"
      },
      "description": "Helpers its members hired for side tasks with the board's fork tool."
+    },
+    "waiting": {
+     "type": "string",
+     "description": "In a stages run: the stage whose handoff waits for the person to approve it or send it back."
     }
    },
    "required": [
@@ -7145,6 +7195,22 @@
     "kind": {
      "$ref": "#/definitions/RoleKind"
     },
+    "stage": {
+     "type": "string",
+     "description": "In a stages run: the stage it belongs to. Roles next to each other with the same stage work at the same time; stages run in the order they're listed. A verify stage checks the stage of work before it and can send it back. Left out, the role is a stage of its own."
+    },
+    "ask": {
+     "type": "boolean",
+     "description": "In a stages run: it talks with the person in its terminal (asks, waits for answers) before it hands off, as in a \"grill me\" interview."
+    },
+    "approve": {
+     "type": "boolean",
+     "description": "In a stages run: once its stage has handed off, the run waits for the person to approve it or send it back with notes."
+    },
+    "back": {
+     "type": "string",
+     "description": "In a stages run: the earlier stage a NO goes back to (a check's FAIL, or the person sending an approval back). Left out, a check goes back to the stage of work before it and an approval to its own stage. Every stage from there on runs again."
+    },
     "worker": {
      "type": "object",
      "properties": {
@@ -7178,6 +7244,14 @@
       "fail"
      ],
      "description": "A verifier's last verdict."
+    },
+    "approved": {
+     "type": "boolean",
+     "description": "In a stages run: the person approved its stage's handoff."
+    },
+    "again": {
+     "type": "boolean",
+     "description": "In a stages run: an earlier stage was sent back, so this one does its part again when its turn comes."
     },
     "lane": {
      "$ref": "#/definitions/ProjectLane",
@@ -11034,7 +11108,7 @@
     },
     "shape": {
      "$ref": "#/definitions/ProjectMode",
-     "description": "solo: one worker carries the whole job, so no context is lost between hands."
+     "description": "solo: one worker carries the whole job, so no context is lost between hands. stages: the roles run stage by stage, in the order they're listed."
     },
     "roles": {
      "type": "array",
@@ -11105,6 +11179,9 @@
       },
       "draft": {
        "type": "boolean"
+      },
+      "workflow": {
+       "type": "string"
       }
      },
      "required": [
@@ -11161,6 +11238,30 @@
       "floor",
       "scope",
       "name"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "t": {
+       "type": "string",
+       "const": "workflow.design"
+      },
+      "floor": {
+       "type": "string"
+      },
+      "ask": {
+       "type": "string"
+      },
+      "workflow": {
+       "$ref": "#/definitions/Workflow"
+      }
+     },
+     "required": [
+      "t",
+      "floor",
+      "ask"
      ],
      "additionalProperties": false
     }
@@ -11220,6 +11321,19 @@
       "$ref": "#/definitions/AgentProvider"
      },
      "description": "CLIs to try first, in order; the office's own agent when none of them is installed."
+    },
+    "stage": {
+     "type": "string",
+     "description": "For a stages workflow: the stage it belongs to, talks with the person, waits for their OK (see ProjectRole)."
+    },
+    "ask": {
+     "type": "boolean"
+    },
+    "approve": {
+     "type": "boolean"
+    },
+    "back": {
+     "type": "string"
     }
    },
    "required": [
@@ -11306,6 +11420,31 @@
       "t",
       "floor",
       "error"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "t": {
+       "type": "string",
+       "const": "workflow.design"
+      },
+      "floor": {
+       "type": "string"
+      },
+      "workflow": {
+       "$ref": "#/definitions/Workflow"
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "t",
+      "floor",
+      "workflow",
+      "why"
      ],
      "additionalProperties": false
     }

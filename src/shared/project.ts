@@ -40,7 +40,52 @@ export function suggestedRoles(mode: ProjectMode, installed: AgentProvider[], pr
 /** A workflow's roles (or the office's pick for a goal) as a roster of installed CLIs. */
 export function rolesFrom(roles: WorkflowRole[], installed: AgentProvider[], preferred: AgentChoice): ProjectRole[] {
   if (!installed.length) return [];
-  return roles.map((r) => ({ role: r.role, focus: r.focus, kind: r.kind, ...choose(installed, preferred, r.prefer ?? []) }));
+  return roles.map((r) => ({
+    role: r.role,
+    focus: r.focus,
+    kind: r.kind,
+    ...(r.stage ? { stage: r.stage } : {}),
+    ...(r.ask ? { ask: true } : {}),
+    ...(r.approve ? { approve: true } : {}),
+    ...(r.back ? { back: r.back } : {}),
+    ...choose(installed, preferred, r.prefer ?? []),
+  }));
+}
+
+/** The most roles one stage of a stages run can have (the office's workflow.MaxStageRoles). */
+export const MAX_STAGE_ROLES = 4;
+
+/** One stage of a stages run: its name, its roles by index, and whether it checks the stage of work before it. */
+export interface Stage {
+  name: string;
+  roles: number[];
+  check: boolean;
+}
+
+/** Where a NO at stage j goes back to (the office's backTo): the stage its roles name, else the stage of work before a check, or the stage itself for an approval. -1 for none. */
+export function backOf(roles: { back?: string }[], stages: Stage[], j: number): number {
+  let to = -1;
+  for (const i of stages[j].roles) {
+    const back = roles[i].back?.trim().toLowerCase();
+    const k = back ? stages.findIndex((s) => s.name.toLowerCase() === back) : -1;
+    if (k >= 0 && k <= j && (to < 0 || k < to)) to = k;
+  }
+  if (to >= 0) return to;
+  if (!stages[j].check) return j;
+  for (let k = j - 1; k >= 0; k--) if (!stages[k].check) return k;
+  return -1;
+}
+
+/** A stages roster's stages in order: roles next to each other with the same stage work together; a role without one is a stage of its own. */
+export function stagesOf(roles: { role: string; stage?: string; kind?: RoleKind }[]): Stage[] {
+  const out: Stage[] = [];
+  roles.forEach((r, i) => {
+    const name = r.stage?.trim() || r.role;
+    const last = out.at(-1);
+    if (last && last.name.toLowerCase() === name.toLowerCase()) last.roles.push(i);
+    else out.push({ name, roles: [i], check: r.kind === 'verify' });
+  });
+  return out;
 }
 
 /** The part role i plays: the kind it was given, or its place (first plans, last leads, one alone builds). */
@@ -65,6 +110,7 @@ export function roleStage(roles: { kind?: RoleKind }[], i: number) {
 
 /** Whether a roster can run as mode (the office checks the same): one doer for solo, two or three for a team, more for a swarm. */
 export function fitsMode(mode: ProjectMode, roles: { kind?: RoleKind }[]) {
+  if (mode === 'stages') return roles.length > 0 && doers(roles) >= 1;
   if (!roles.length || roles.filter((_, i) => kindOf(roles, i) === 'verify').length > MAX_VERIFIERS) return false;
   const n = doers(roles);
   return mode === 'solo' ? n === 1 : mode === 'team' ? n >= 2 && n <= 3 : n >= 3 && n <= MAX_BUILDERS + 2;

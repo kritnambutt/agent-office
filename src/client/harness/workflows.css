@@ -1,0 +1,34 @@
+/* Settings › Workflows' editor (workflow-form.ts). */
+.hx-wf, .hx-flows, .hx-wf-ai { flex: none; }
+.hx-wf { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
+.hx-wf-line { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.hx-wf label.hx-wf-field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 120px; margin: 0; font-size: 12px; font-weight: 400; color: var(--faint); }
+.hx-wf-field > span { font-weight: 500; }
+.hx-wf-field .hx-set-input { color: var(--fg); }
+.hx-wf-field textarea.hx-set-input { resize: vertical; font: inherit; font-size: 13px; }
+.hx-wf-kind { flex: 0 0 110px; min-width: 110px; }
+.hx-wf-rounds { flex: 0 0 90px; min-width: 90px; }
+.hx-wf-roles { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.hx-wf-role { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.hx-wf-n { align-self: center; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; font-size: 11.5px; font-weight: 600; background: var(--surface-2); color: var(--faint); }
+.hx-wf-tools { display: flex; gap: 4px; }
+.hx-wf-icon { min-width: 30px; padding: 4px 8px; }
+.hx-wf label.hx-wf-tick { display: flex; align-items: center; gap: 6px; font-size: 12.5px; white-space: nowrap; margin: 0; padding-bottom: 8px; font-weight: 400; color: var(--fg); }
+.hx-wf-track { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; counter-reset: none; }
+.hx-wf-track li { display: flex; flex-direction: column; gap: 1px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px; max-width: 220px; }
+.hx-wf-track li.check { border-style: dashed; }
+.hx-wf-track li small { color: var(--faint); font-size: 11.5px; }
+.hx-wf-json summary { cursor: pointer; font-size: 13px; color: var(--faint); margin-bottom: 6px; }
+.hx-wf-json .hx-set-text { width: 100%; box-sizing: border-box; }
+.hx-wf-ai { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
+.hx-wf-ai b { font-size: 13px; font-weight: 600; }
+.hx-wf-ai .hx-wf-ask { resize: vertical; font: inherit; font-size: 13px; }
+.hx-wf-ai .hx-set-note { flex: 1; }
+.hx-wf-chart { padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow-x: auto; color: var(--fg); }
+/* The workflows as a grid of small cards, so the editor stays in view. */
+.hx-set-skills.hx-flows { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; padding: 0; border: 0; overflow: visible; }
+.hx-set-skills.hx-flows li { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.hx-set-skills.hx-flows li + li { border-top: 1px solid var(--line); }
+.hx-set-skills.hx-flows li.on { border-color: var(--brand); }
+.hx-set-skills.hx-flows b { font-family: inherit; font-size: 13px; }
+.hx-set-skills.hx-flows span { font-size: 11.5px; }
