@@ -81,6 +81,10 @@ func (o *Office) serveHook(w http.ResponseWriter, r *http.Request) {
 		o.serveOfficeProject(w, r)
 		return
 	}
+	if r.URL.Path == "/office/artifacts" || strings.HasPrefix(r.URL.Path, "/office/artifacts/") {
+		o.serveArtifacts(w, r)
+		return
+	}
 	if r.URL.Path == "/office/code" {
 		o.serveCode(w, r)
 		return

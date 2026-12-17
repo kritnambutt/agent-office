@@ -7,6 +7,7 @@ import (
 	"crypto/tls"
 	"errors"
 	"fmt"
+	"github.com/kritnambutt/hive-deck/internal/artifacts"
 	"log"
 	"net"
 	"net/http"
@@ -93,6 +94,9 @@ func main() {
 		case "office-queue":
 			// The task queue, from the terminal of an agent standing by a board (internal/officequeue).
 			os.Exit(officequeue.Main(args[1:], officequeue.IO{}))
+		case "office-artifact":
+			// A page made for people (a plan, a report, a demo), from a worker's terminal (internal/artifacts).
+			os.Exit(artifacts.Main(artifacts.Command{Args: args[1:], Stdin: os.Stdin, Stdout: os.Stdout, Stderr: os.Stderr, Getenv: os.Getenv}))
 		case "office-board":
 			// A /team or /swarm worker's board: read, post, wait for a mention (internal/board).
 			os.Exit(board.RunCommand(args[1:]))
