@@ -163,13 +163,20 @@ func (d *Office) run(ctx context.Context) error {
 // Stop ends the office for good, as Ctrl+C in its terminal would: its workers stop too (a plain
 // SIGTERM would leave them running for the next office to take back). Past `grace` it's killed,
 // with whatever it started. It doesn't start again.
-func (d *Office) Stop(grace time.Duration) {
+func (d *Office) Stop(grace time.Duration) { d.end(interrupt, grace) }
+
+// Handover ends the office for a newer one to take over, as a plain kill would: its workers keep
+// running in their terminal host, and the next office picks them back up. The app does this when
+// it quits to restart into an update. Past `grace` it's killed, with whatever it started.
+func (d *Office) Handover(grace time.Duration) { d.end(terminate, grace) }
+
+func (d *Office) end(signal func(*exec.Cmd), grace time.Duration) {
 	d.stop()
 	d.mu.Lock()
 	cmd, waited := d.cmd, d.waited
 	d.mu.Unlock()
 	if cmd != nil && cmd.Process != nil {
-		interrupt(cmd)
+		signal(cmd)
 		select {
 		case <-waited:
 		case <-time.After(grace):
@@ -258,13 +265,25 @@ func mergeEnv(base, over []string) []string {
 	return out
 }
 
-// Binary finds agent-office for the app: beside the app's own executable (in a .app, in
-// Contents/MacOS or Contents/Resources), else on PATH in env.
+// Binary finds agent-office for the app: Beside it, else on PATH in env.
 func Binary(env []string) string {
-	name := "agent-office"
-	if runtime.GOOS == "windows" {
-		name += ".exe"
+	if p := Beside(); p != "" {
+		return p
 	}
+	return OnPath(env)
+}
+
+func exeName() string {
+	if runtime.GOOS == "windows" {
+		return "agent-office.exe"
+	}
+	return "agent-office"
+}
+
+// Beside is the agent-office beside the app's own executable (in a .app, in Contents/MacOS or
+// Contents/Resources), or "".
+func Beside() string {
+	name := exeName()
 	if self, err := os.Executable(); err == nil {
 		dir := filepath.Dir(self)
 		for _, p := range []string{filepath.Join(dir, name), filepath.Join(dir, "..", "Resources", name)} {
@@ -273,6 +292,12 @@ func Binary(env []string) string {
 			}
 		}
 	}
+	return ""
+}
+
+// OnPath is the agent-office on PATH in env, or "".
+func OnPath(env []string) string {
+	name := exeName()
 	for _, kv := range env {
 		if path, ok := strings.CutPrefix(kv, "PATH="); ok {
 			for _, dir := range filepath.SplitList(path) {

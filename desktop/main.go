@@ -9,11 +9,14 @@ import (
 	"html"
 	"log"
 	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/kritnambutt/agent-office/internal/desktop"
+	"github.com/kritnambutt/agent-office/internal/version"
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
+	"github.com/wailsapp/wails/v3/pkg/updater"
 )
 
 // page is what the window shows while the office isn't there to show, in the harness's plain look.
@@ -25,9 +28,31 @@ h1{font-size:20px;font-weight:600;margin:0 0 6px}p{margin:0;color:#8a8a90;max-wi
 </style><div><h1>%s</h1><p>%s</p></div>`, html.EscapeString(title), html.EscapeString(body))
 }
 
+// officeBinary is the office the app runs: the one beside it (a build from a checkout), else the
+// one a release build carries, unpacked into the user's cache, else the one on PATH.
+func officeBinary(env []string) string {
+	if p := desktop.Beside(); p != "" {
+		return p
+	}
+	if len(office) > 0 {
+		if cache, err := os.UserCacheDir(); err == nil {
+			p, err := desktop.Unpack(office, version.Version, filepath.Join(cache, "agent-office", "desktop"))
+			if err == nil {
+				return p
+			}
+			log.Printf("unpacking the office: %v", err)
+		}
+	}
+	return desktop.OnPath(env)
+}
+
 func main() {
+	// A restart into an update runs this app again as the updater's helper, which swaps the files
+	// and relaunches: before anything else, so it doesn't wait on the login shell.
+	updater.HandleHelperMode()
+
 	env := desktop.LoginEnv()
-	bin := desktop.Binary(env)
+	bin := officeBinary(env)
 
 	app := application.New(application.Options{
 		Name:        "Agent Office",
@@ -43,15 +68,16 @@ func main() {
 		HTML:      page("Starting the office…", "Your sessions open here in a moment."),
 	})
 	show := func(fn func()) { application.InvokeAsync(fn) }
+	app.Menu.Set(menu(app, updates(app)))
 
 	if bin == "" {
 		win.SetHTML(page("agent-office isn't installed", "Put the agent-office binary next to this app, or on your PATH, and open the app again."))
 	} else {
 		// Once the app (and so the window) is up, so the first SetURL has a page to go to.
-		var office *desktop.Office
+		var running *desktop.Office
 		app.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
 			var err error
-			office, err = desktop.Start(desktop.Options{
+			running, err = desktop.Start(desktop.Options{
 				Binary: bin,
 				Args:   os.Args[1:],
 				Env:    env,
@@ -65,10 +91,15 @@ func main() {
 				show(func() { win.SetHTML(page("The office didn't start", err.Error())) })
 			}
 		})
-		// Quitting the app ends the office, as Ctrl+C in its terminal would.
+		// Quitting the app ends the office, as Ctrl+C in its terminal would; quitting to restart
+		// into an update hands its workers over to the new office instead.
 		app.OnShutdown(func() {
-			if office != nil {
-				office.Stop(15 * time.Second)
+			switch {
+			case running == nil:
+			case restartingForUpdate(app):
+				running.Handover(15 * time.Second)
+			default:
+				running.Stop(15 * time.Second)
 			}
 		})
 	}

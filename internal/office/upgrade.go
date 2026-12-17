@@ -5,7 +5,6 @@ package office
 
 import (
 	"os"
-	"syscall"
 
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/upgrade"
@@ -31,7 +30,7 @@ func (o *Office) openUpgrader() *upgrade.Upgrader {
 		o.broadcast(protocol.UpgradeMsg{T: "upgrade", State: s}, "", false)
 	}, func() {
 		// As a plain kill would: workers keep running for the new version to pick back up.
-		_ = syscall.Kill(os.Getpid(), syscall.SIGTERM)
+		terminateSelf()
 	})
 }
 

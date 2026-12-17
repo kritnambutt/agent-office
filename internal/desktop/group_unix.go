@@ -13,3 +13,6 @@ func setGroup(cmd *exec.Cmd) { cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: t
 func signalGroup(cmd *exec.Cmd, sig syscall.Signal) { _ = syscall.Kill(-cmd.Process.Pid, sig) }
 
 func interrupt(cmd *exec.Cmd) { _ = cmd.Process.Signal(syscall.SIGINT) }
+
+// terminate is a plain kill of the office alone: its workers live on in their terminal host.
+func terminate(cmd *exec.Cmd) { _ = cmd.Process.Signal(syscall.SIGTERM) }

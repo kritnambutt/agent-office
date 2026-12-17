@@ -6,8 +6,10 @@ the Go office running behind it. It is built with [Wails](https://wails.io) v3 a
 ## What it does
 
 - **Finds the office.** It runs the `agent-office` binary that sits beside it (or in
-  `../Resources` inside a macOS `.app`), else the one on the `PATH`. Without one it says so in the
-  window.
+  `../Resources` inside a macOS `.app`); else, in a release build, the office built into it, which it
+  unpacks into your cache folder (`~/Library/Caches/agent-office/desktop/<version>` on macOS,
+  `~/.cache/…` on Linux, `%LocalAppData%\agent-office\desktop\…` on Windows); else the one on the
+  `PATH`. Without one it says so in the window.
 - **Starts it like your terminal would.** An app opened from the Dock or Finder doesn't get your
   shell's `PATH` and variables, so it asks your login shell for them once (`$SHELL -l -i -c 'env
   -0'`, 10 seconds at most) and starts the office with them. That is how the office finds
@@ -24,6 +26,45 @@ the Go office running behind it. It is built with [Wails](https://wails.io) v3 a
 
 Anything you pass the app goes to the office (`agent-office-desktop --password secret` or
 `--data ~/office`). The office's output goes to the app's log.
+
+## Install it
+
+Each release has the app for every platform, the office built in
+([README](../README.md#download-the-app) has the links):
+
+- **macOS:** `Agent-Office-darwin-<arch>.dmg`. Drag Agent Office to Applications. It is ad-hoc
+  signed, not notarized, so the first open goes through **System Settings › Privacy & Security ›
+  Open Anyway**.
+- **Windows:** `Agent-Office-Setup-windows-<arch>.exe`, an installer (NSIS, `desktop/installer.nsi`)
+  for the current user only: `%LocalAppData%\Programs\Agent Office`, a Start menu and desktop
+  shortcut, and an uninstaller under Settings › Apps. It isn't signed, so SmartScreen asks first.
+  The office on Windows is new: it runs its terminals with ConPTY, and is less tested than on macOS
+  and Linux.
+- **Linux:** `agent-office-desktop-linux-<arch>.tar.gz`, one binary. It needs GTK 4 and WebKitGTK 6
+  at run time (`libgtk-4-1 libwebkitgtk-6.0-4`).
+
+## Updates
+
+A release build updates itself from this repository's GitHub releases with Wails' updater
+(`desktop/update.go`). A minute after it opens, and every six hours, it asks GitHub for the latest
+release; when that's newer, the update window opens with the release notes, downloads the app's own
+archive (`agent-office-desktop-<os>-<arch>.zip` or `.tar.gz`), checks its SHA-256 against the
+release's `SHA256SUMS`, and offers to restart into it. **Check for Updates…** in the app's menu does
+the same at any time. The restart swaps the app in place (the whole `.app` on macOS, the one file
+elsewhere), so it needs to be somewhere you can write: Applications, the installer's folder, or
+wherever you unpacked it on Linux. Quitting to restart hands the office's workers over to the new
+office (a plain kill, not Ctrl+C), so they keep running.
+
+Versions are `0.0.x` for now; `0.1` comes once it's ready. A build from a checkout (`make desktop`)
+has no office built in and doesn't update itself: `git pull` and `make desktop` again.
+
+How a release is made: pushing a `v*` tag runs [`release.yml`](../.github/workflows/release.yml).
+It builds the office (`make release`), then the app on each platform with
+`scripts/desktop-release.sh <os> <arch> <office>` (`make desktop-release` does it for the machine
+you're on, or `DESKTOP_OS=windows` from anywhere): macOS and Linux on their own runners, since they
+need cgo, Windows cross-built with `makensis` for the installer. Then it publishes everything with
+one `SHA256SUMS`. The file names carry no version, so
+`releases/latest/download/<name>` always gets the newest.
 
 ## Build it
 
@@ -43,5 +84,10 @@ so the office itself never pulls in Wails.
 
 ## Not yet
 
-A signed and notarized macOS `.app` (and a Windows installer) come later. Until then, build it on
-the machine you use it on, and put `agent-office` beside it or on your `PATH`.
+- **Notarized and signed builds.** macOS is ad-hoc signed and Windows unsigned, so each warns on
+  first open. Notarizing needs an Apple Developer ID and signing on Windows a code-signing
+  certificate, both set up as repository secrets.
+- **Signed updates.** An update is checked against the release's `SHA256SUMS`, which proves it
+  arrived whole from the release, not who built it. Wails' updater can also check an Ed25519
+  signature against a key built into the app.
+- **A Linux package** (`.deb`, AppImage). The tarball is the one the app can update in place.

@@ -1,0 +1,3 @@
+# make desktop-release puts the office binary here for a release build of the app (-tags bundled).
+*
+!.gitignore

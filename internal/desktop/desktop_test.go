@@ -90,6 +90,18 @@ func TestStartAndStop(t *testing.T) {
 	}
 }
 
+func TestHandover(t *testing.T) {
+	bin := fake(t)
+	s := &seen{}
+	d := start(t, bin, s)
+	waitFor(t, "ready", func() bool { return len(s.urls()) == 1 })
+	d.Handover(5 * time.Second)
+	b, _ := os.ReadFile(filepath.Join(filepath.Dir(bin), "how"))
+	if strings.TrimSpace(string(b)) != "terminated" {
+		t.Fatalf("handed over by %q, not a plain kill", b)
+	}
+}
+
 func TestRestartsAfterACrash(t *testing.T) {
 	bin := fake(t)
 	if err := os.WriteFile(filepath.Join(filepath.Dir(bin), "crash"), nil, 0o644); err != nil {

@@ -1,8 +1,15 @@
 name: Release
 
-# Pushing a v* tag (v0.1.0, say) checks the office, builds it for macOS and Linux (make release) and
-# publishes a GitHub release with the tarballs install.sh downloads. Nothing else publishes one, so
-# a release only exists once someone tags a version. The tag has to match package.json's version.
+# Pushing a v* tag (v0.0.1, say) checks the office, builds it and the desktop app for every
+# platform, and publishes a GitHub release with:
+#   - the office tarballs install.sh downloads (agent-office-<os>-<arch>.tar.gz, macOS and Linux)
+#   - the desktop app, ready to install: Agent-Office-darwin-<arch>.dmg, Agent-Office-Setup-windows-
+#     <arch>.exe, and agent-office-desktop-linux-<arch>.tar.gz
+#   - the archives the desktop app updates itself from (agent-office-desktop-<os>-<arch>.zip/.tar.gz)
+#   - SHA256SUMS over all of them, which the app checks an update against
+# Nothing else publishes one, so a release only exists once someone tags a version. The tag has to
+# match package.json's version. The names have no version in them, so
+# https://github.com/kritnambutt/agent-office/releases/latest/download/<name> is always the newest.
 
 on:
   push:
@@ -12,7 +19,7 @@ permissions:
   contents: write
 
 jobs:
-  release:
+  office:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -44,7 +51,97 @@ jobs:
 
       - run: make release
 
+      # The office for Windows only ships inside the desktop app, so no tarball: just the binary.
+      - name: The office for Windows
+        run: |
+          v="$(node -p "require('./package.json').version")"
+          for arch in amd64 arm64; do
+            CGO_ENABLED=0 GOOS=windows GOARCH=$arch go build -trimpath \
+              -ldflags "-s -w -X github.com/kritnambutt/agent-office/internal/version.Version=$v" \
+              -o "dist/windows/agent-office-windows-$arch.exe" ./cmd/agent-office
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: office
+          path: |
+            dist/release/*.tar.gz
+            dist/windows/*.exe
+
+  desktop:
+    needs: office
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: darwin, arch: arm64, runner: macos-latest }
+          - { os: darwin, arch: amd64, runner: macos-latest }
+          - { os: linux, arch: amd64, runner: ubuntu-24.04 }
+          - { os: linux, arch: arm64, runner: ubuntu-24.04-arm }
+          - { os: windows, arch: amd64, runner: ubuntu-24.04 }
+          - { os: windows, arch: arm64, runner: ubuntu-24.04 }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: desktop/go.mod
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: office
+          path: office
+
+      - name: What the app builds with
+        run: |
+          case "${{ matrix.os }}" in
+            linux) sudo apt-get update && sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev ;;
+            windows) sudo apt-get update && sudo apt-get install -y nsis zip ;;
+          esac
+
+      - name: Build the app with its office in it
+        run: |
+          os=${{ matrix.os }} arch=${{ matrix.arch }}
+          if [ "$os" = windows ]; then
+            office="office/windows/agent-office-windows-$arch.exe"
+          else
+            mkdir -p "office/bin" && tar -xzf "office/release/agent-office-$os-$arch.tar.gz" -C office/bin
+            office=office/bin/agent-office
+          fi
+          bash scripts/desktop-release.sh "$os" "$arch" "$office"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.os }}-${{ matrix.arch }}
+          path: dist/release/*
+
+  publish:
+    needs: [office, desktop]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/release/*.tar.gz dist/release/SHA256SUMS --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+        run: |
+          mkdir out
+          find artifacts -type f \( -name '*.tar.gz' -o -name '*.zip' -o -name '*.dmg' -o -name '*.exe' \) \
+            ! -path 'artifacts/office/windows/*' -exec cp {} out/ \;
+          (cd out && sha256sum * > SHA256SUMS)
+          d="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
+          cat > notes.md <<EOF
+          ## Download the desktop app
+
+          - **macOS** (Apple silicon): [Agent-Office-darwin-arm64.dmg]($d/Agent-Office-darwin-arm64.dmg) · Intel: [Agent-Office-darwin-amd64.dmg]($d/Agent-Office-darwin-amd64.dmg)
+          - **Windows** (x64): [Agent-Office-Setup-windows-amd64.exe]($d/Agent-Office-Setup-windows-amd64.exe) · Arm: [Agent-Office-Setup-windows-arm64.exe]($d/Agent-Office-Setup-windows-arm64.exe)
+          - **Linux** (x64): [agent-office-desktop-linux-amd64.tar.gz]($d/agent-office-desktop-linux-amd64.tar.gz) · Arm: [agent-office-desktop-linux-arm64.tar.gz]($d/agent-office-desktop-linux-arm64.tar.gz)
+
+          The app updates itself from here. How to install: [docs/desktop.md](https://github.com/$GITHUB_REPOSITORY/blob/main/docs/desktop.md).
+          EOF
+          gh release create "$GITHUB_REF_NAME" out/* --title "$GITHUB_REF_NAME" --notes-file notes.md --generate-notes --verify-tag

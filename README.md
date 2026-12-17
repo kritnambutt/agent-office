@@ -22,11 +22,17 @@ On top of it come extras that show the same agents in other ways:
 
 | | Download |
 | --- | --- |
-| **macOS** (Apple silicon and Intel) | Coming with the first release |
-| **Windows** | Coming with the first release |
-| **Linux** | Coming with the first release |
+| **macOS** | [Apple silicon (.dmg)](https://github.com/kritnambutt/agent-office/releases/latest/download/Agent-Office-darwin-arm64.dmg) · [Intel (.dmg)](https://github.com/kritnambutt/agent-office/releases/latest/download/Agent-Office-darwin-amd64.dmg) |
+| **Windows** | [x64 installer (.exe)](https://github.com/kritnambutt/agent-office/releases/latest/download/Agent-Office-Setup-windows-amd64.exe) · [Arm installer (.exe)](https://github.com/kritnambutt/agent-office/releases/latest/download/Agent-Office-Setup-windows-arm64.exe) |
+| **Linux** | [x64 (.tar.gz)](https://github.com/kritnambutt/agent-office/releases/latest/download/agent-office-desktop-linux-amd64.tar.gz) · [Arm (.tar.gz)](https://github.com/kritnambutt/agent-office/releases/latest/download/agent-office-desktop-linux-arm64.tar.gz) |
 
-Each release will build the app for all three and put the files here and on the [releases page](https://github.com/kritnambutt/agent-office/releases): download, open, and the harness starts, with no Go, Node or commands to install. The app will also update itself when a newer version comes out. Both are being built now. Until the first release, build it from source as below (Windows: inside WSL, in your browser).
+These links always fetch the newest release (all versions are on the [releases page](https://github.com/kritnambutt/agent-office/releases)). Each one is the whole app, the office built in: download, install, open, and the harness starts, with no Go, Node or commands. The app checks for a newer release when it opens and every few hours (or **Check for Updates…** in its menu), downloads it, checks it against the release's `SHA256SUMS`, and restarts into it; your workers keep running through the restart.
+
+- **macOS:** open the `.dmg` and drag **Agent Office** to Applications. It isn't notarized yet, so the first time macOS says it can't check it: open it from **System Settings › Privacy & Security › Open Anyway**.
+- **Windows:** run the installer (no admin rights needed). It isn't signed yet, so SmartScreen may ask first: **More info › Run anyway**. The Windows build is new and less tested than macOS and Linux.
+- **Linux:** unpack it and run `agent-office-desktop`. It needs GTK 4 and WebKitGTK 6 (`sudo apt install libgtk-4-1 libwebkitgtk-6.0-4` on Ubuntu 24.04).
+
+You still need **git**, the **GitHub CLI** (`gh auth login`) and at least one agent CLI signed in as you (`claude`, `codex`, `agy`, …); the app finds them through your login shell's `PATH`. More in [docs/desktop.md](docs/desktop.md).
 
 ### Build from source
 
@@ -39,7 +45,7 @@ make desktop    # the app: dist/go/agent-office-desktop, a window on the harness
 dist/go/agent-office-desktop
 ```
 
-The app starts the office behind its window with your login shell's `PATH` (so it finds `claude`, `codex` and the rest), restarts it if it stops, and stops it when you quit. It isn't a signed `.app` yet, so build it on the Mac you use it on ([docs/desktop.md](docs/desktop.md)).
+The app starts the office behind its window with your login shell's `PATH` (so it finds `claude`, `codex` and the rest), restarts it if it stops, and stops it when you quit. A build from source doesn't update itself: `git pull` and `make desktop` again ([docs/desktop.md](docs/desktop.md)).
 
 Rather use a browser? `make start` runs the office and opens the harness in your browser, signed in:
 
@@ -50,9 +56,9 @@ make start ARGS="--agent codex"         # default CLI (claude, codex, agy, …)
 make start ARGS="--port 4700 --no-open" # another port, print the sign-in link instead of opening a browser
 ```
 
-### One-line install (after the first release)
+### One-line install (the office alone)
 
-There is no release yet. Once a version is tagged, `install.sh` installs the office as one binary for macOS or Linux, with nothing else to install:
+For a server or a terminal without the app, `install.sh` installs the newest release of the office as one binary for macOS or Linux, with nothing else to install:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/kritnambutt/agent-office/main/install.sh | bash
@@ -60,6 +66,7 @@ curl -fsSL https://raw.githubusercontent.com/kritnambutt/agent-office/main/insta
 
 ### Updating
 
+- **The desktop app:** updates itself (above), or **Check for Updates…** in its menu.
 - **From source:** `git pull`, then `make start` (or `make desktop` again) rebuilds what changed.
 - **From `install.sh`:** run the same line again.
 - **On a server** set up with `deploy/provision.sh` or `deploy/aws.sh`: the office looks upstream every 15 minutes and offers to upgrade itself from its UI, with agents carrying on through it.
@@ -191,7 +198,7 @@ make check    # before every change lands
 - **New features** plug in through the registries as modules of their own, never in the middle of `main.ts`, `internal/office/office.go`, the store or `protocol.ts`; `tests/size.test.ts` keeps big files from growing back. See [docs/code-layout.md](docs/code-layout.md).
 - **pnpm only.** `pnpm add <pkg>` and commit `pnpm-lock.yaml`.
 - **Blender models** (the cubicles) are built by scripts in `blender/`, never by hand. The people are built in code in `src/client/world/character/`.
-- **Releases.** Pushing a `v*` tag that matches `package.json`'s version runs the checks and publishes the `make release` tarballs as a GitHub release ([`.github/workflows/release.yml`](.github/workflows/release.yml)), which is what `install.sh` downloads.
+- **Releases.** Pushing a `v*` tag that matches `package.json`'s version (`0.0.x` for now) runs the checks, builds the office tarballs (`make release`, what `install.sh` downloads) and the desktop app for macOS, Windows and Linux (`make desktop-release` on each), and publishes them all with a `SHA256SUMS` as a GitHub release ([`.github/workflows/release.yml`](.github/workflows/release.yml)).
 - Rules for coding agents working on this repo are in [`AGENTS.md`](AGENTS.md).
 
 ## More docs

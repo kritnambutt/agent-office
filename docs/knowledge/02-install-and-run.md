@@ -9,14 +9,34 @@
 - ถ้ารันจาก source: **Go 1.26+**, **Node.js 20+** (ใช้แค่ build หน้าเว็บ ไม่ได้ใช้รัน office) และ **make**
   ส่วน pnpm นั้น `make setup` ติดตั้งให้เอง
 
-Office รันบน **macOS และ Linux** บน Windows ให้ใช้ผ่าน WSL
+แอปเดสก์ท็อปมีทั้ง **macOS, Windows และ Linux** ส่วน office แบบรันใน terminal (`install.sh`) มีบน macOS และ Linux
 
-## ทางที่ 1: รันจาก source (ทางหลักตอนนี้)
+## ทางที่ 1: ดาวน์โหลดแอปเดสก์ท็อป (ง่ายที่สุด)
+
+| | ดาวน์โหลด |
+| --- | --- |
+| **macOS** | [Apple silicon (.dmg)](https://github.com/kritnambutt/agent-office/releases/latest/download/Agent-Office-darwin-arm64.dmg) · [Intel (.dmg)](https://github.com/kritnambutt/agent-office/releases/latest/download/Agent-Office-darwin-amd64.dmg) |
+| **Windows** | [x64 ตัวติดตั้ง (.exe)](https://github.com/kritnambutt/agent-office/releases/latest/download/Agent-Office-Setup-windows-amd64.exe) · [Arm ตัวติดตั้ง (.exe)](https://github.com/kritnambutt/agent-office/releases/latest/download/Agent-Office-Setup-windows-arm64.exe) |
+| **Linux** | [x64 (.tar.gz)](https://github.com/kritnambutt/agent-office/releases/latest/download/agent-office-desktop-linux-amd64.tar.gz) · [Arm (.tar.gz)](https://github.com/kritnambutt/agent-office/releases/latest/download/agent-office-desktop-linux-arm64.tar.gz) |
+
+ลิงก์พวกนี้ชี้ไปที่ release ล่าสุดเสมอ แต่ละไฟล์คือแอปทั้งตัวที่มี office อยู่ข้างใน ไม่ต้องลง Go, Node หรือพิมพ์คำสั่งอะไร
+
+- **macOS:** เปิดไฟล์ `.dmg` แล้วลาก **Agent Office** ไปที่ Applications ยังไม่ได้ notarize เลยครั้งแรก macOS จะบอกว่าตรวจไม่ได้
+  ให้เปิดจาก **System Settings › Privacy & Security › Open Anyway**
+- **Windows:** ดับเบิลคลิกตัวติดตั้ง (ไม่ต้องใช้สิทธิ์ admin) ยังไม่ได้ sign เลย SmartScreen อาจถามก่อน ให้กด **More info › Run anyway**
+  ตัว Windows เพิ่งทำใหม่ ทดสอบน้อยกว่า macOS กับ Linux
+- **Linux:** แตกไฟล์แล้วรัน `agent-office-desktop` ต้องมี GTK 4 และ WebKitGTK 6 (`sudo apt install libgtk-4-1 libwebkitgtk-6.0-4` บน Ubuntu 24.04)
+
+แอปเปิด harness ในหน้าต่างและรัน office ให้ข้างหลัง มันอ่าน `PATH` จาก shell ของคุณ (จึงหา `claude`, `gh` ฯลฯ เจอ
+แม้เปิดจาก Dock) ถ้า office ล้มมันเปิดใหม่ให้ และปิดแอปคือหยุด office ด้วย
+
+## ทางที่ 2: รันจาก source
 
 ```bash
 git clone https://github.com/kritnambutt/agent-office && cd agent-office
 make setup    # ครั้งแรก: เช็ก Node, Go, git, gh และ agent CLI แล้วติดตั้งและ build
 make start    # เปิด office และเปิดเบราว์เซอร์ให้ sign in อัตโนมัติ
+make desktop  # หรือ build แอปเดสก์ท็อปเอง: dist/go/agent-office-desktop
 ```
 
 ตัวเลือกที่ใช้บ่อย
@@ -28,11 +48,11 @@ make start ARGS="--port 4700 --no-open" # เปลี่ยน port และ�
 ```
 
 `make start` build ใหม่ให้เองเมื่อโค้ดเปลี่ยน ดังนั้นการอัปเดตคือ `git pull` แล้ว `make start`
+แอปที่ build เองจาก source ไม่อัปเดตตัวเอง ให้ `git pull` แล้ว `make desktop` ใหม่
 
-## ทางที่ 2: install.sh (เมื่อมี release แล้ว)
+## ทางที่ 3: install.sh (office อย่างเดียว สำหรับ server หรือ terminal)
 
-ยังไม่มี release ในตอนนี้ เมื่อมีการติด tag เวอร์ชัน (เช่น `v0.1.0`) ระบบ CI จะ build ไฟล์ binary ตัวเดียวให้
-macOS และ Linux แล้วติดตั้งได้ด้วยบรรทัดเดียว ไม่ต้องลง Go หรือ Node
+ติดตั้ง office เป็น binary ตัวเดียวบน macOS หรือ Linux ด้วยบรรทัดเดียว ไม่ต้องลง Go หรือ Node
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/kritnambutt/agent-office/main/install.sh | bash
@@ -40,22 +60,6 @@ curl -fsSL https://raw.githubusercontent.com/kritnambutt/agent-office/main/insta
 
 มันวาง binary ไว้ใน `~/.local/share/agent-office` และคำสั่ง `agent-office` ใน `~/.local/bin`
 อัปเดตด้วยการรันบรรทัดเดิมอีกครั้ง
-
-## ทางที่ 3: แอปเดสก์ท็อป
-
-```bash
-make desktop
-dist/go/agent-office-desktop
-```
-
-แอปคือหน้าต่างที่เปิด harness และรัน office ให้ข้างหลัง มันอ่าน `PATH` จาก shell ของคุณ (จึงหา `claude`,
-`gh` ฯลฯ เจอ แม้เปิดจาก Dock) ถ้า office ล้มมันเปิดใหม่ให้ และปิดแอปคือหยุด office ด้วย
-
-ตอนนี้ต้อง build บนเครื่องที่จะใช้เอง ยังไม่มีไฟล์ `.app` ที่ sign แล้ว ไม่มีตัวติดตั้งบน Windows
-และแอปยังไม่อัปเดตตัวเอง (ดูหัวข้ออัปเดตด้านล่าง) บน Linux ต้องมี GTK 4 และ WebKitGTK 6
-
-ตัวติดตั้งสำเร็จรูปสำหรับ **macOS และ Windows** (ไฟล์ `.dmg` และตัวติดตั้งที่ดับเบิลคลิกได้) ที่อัปเดตตัวเองได้
-กำลังทำอยู่ เมื่อเสร็จหน้านี้จะบอกวิธีติดตั้งแบบนั้นแทน ระหว่างนี้บน Windows ให้รันจาก source ใน WSL แล้วเปิดในเบราว์เซอร์
 
 ## เริ่มใช้งานครั้งแรก
 
@@ -79,16 +83,19 @@ terminal ที่รัน office พิมพ์รหัสผ่านไว
 | clone จาก source | `git pull` แล้ว `make start` (build ใหม่ให้เองเมื่อโค้ดเปลี่ยน) |
 | `install.sh` | รันบรรทัด curl เดิมอีกครั้ง มันดึง release ล่าสุดมาวางคู่กับเวอร์ชันเก่า |
 | server ที่ตั้งด้วย `deploy/provision.sh` หรือ `deploy/aws.sh` | office เช็ก upstream ทุก 15 นาที ถ้ามี commit ใหม่จะขึ้นปุ่มอัปเกรดใน UI กดแล้วมัน build เวอร์ชันใหม่ข้างๆ ตัวที่รันอยู่ สลับเข้าไป แล้ว restart โดย worker ทำงานต่อได้ |
-| แอปเดสก์ท็อป | ยังไม่มีอัปเดตอัตโนมัติ build ใหม่เองด้วย `make desktop` |
+| แอปเดสก์ท็อปที่ดาวน์โหลดมา | อัปเดตตัวเอง: เช็ก release ใหม่ตอนเปิดแอปและทุก 6 ชั่วโมง (หรือกด **Check for Updates…** ในเมนู) ถ้ามี จะขึ้นหน้าต่างอัปเดต ดาวน์โหลด ตรวจกับ `SHA256SUMS` แล้วให้กด restart เข้ารุ่นใหม่ worker ทำงานต่อได้ |
+| แอปเดสก์ท็อปที่ build เอง | `git pull` แล้ว `make desktop` ใหม่ |
 
 **release เกิดขึ้นเมื่อไร** การ push ขึ้น `main` ไม่ได้สร้าง release สิ่งเดียวที่สร้าง release คือการ push tag
-`v*` ที่ตรงกับเวอร์ชันใน `package.json` แล้ว GitHub Actions รัน check ทั้งหมด build ไฟล์ 4 ไฟล์ (macOS/Linux,
-arm64/x86-64) พร้อม `SHA256SUMS` และเผยแพร่เป็น GitHub release ซึ่งเป็นสิ่งที่ `install.sh` ดาวน์โหลด
+`v*` ที่ตรงกับเวอร์ชันใน `package.json` (ตอนนี้ใช้เลข `0.0.x` แล้วค่อยเป็น `0.1` เมื่อพร้อม) แล้ว GitHub Actions
+รัน check ทั้งหมด build office สำหรับ macOS/Linux และ build แอปเดสก์ท็อปทั้ง macOS, Windows, Linux
+บนเครื่องของแต่ละระบบ แล้วเผยแพร่ทุกไฟล์พร้อม `SHA256SUMS` เป็น GitHub release
 
 ```
-push tag v0.1.0 ──▶ GitHub Actions: typecheck, test, build, Go checks
-                        └─▶ make release ──▶ GitHub Release (4 tarballs + SHA256SUMS)
-                                                  └─▶ install.sh ดาวน์โหลดตัวที่ตรงกับเครื่อง
+push tag v0.0.1 ──▶ GitHub Actions: typecheck, test, Go checks, make release
+                        ├─▶ office tarballs (macOS/Linux) ──▶ install.sh
+                        ├─▶ แอปเดสก์ท็อป: .dmg (macOS), Setup.exe (Windows), .tar.gz (Linux) ──▶ ลิงก์ดาวน์โหลด
+                        └─▶ SHA256SUMS ──▶ แอปที่ติดตั้งแล้วใช้ตรวจตอนอัปเดตตัวเอง
 ```
 
 ต่อไป: [หลักการทำงานภาพรวม](03-how-it-works.md)
