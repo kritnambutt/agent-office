@@ -12,9 +12,29 @@
 .modal .dictate-field textarea, .modal .dictate-field.line input[type=text] { padding-right: 142px; }
 .dictate-controls { position: absolute; top: 8px; right: 8px; display: flex; align-items: center; gap: 5px; }
 .dictate-field.line .dictate-controls { top: 5px; right: 6px; }
-.dictate-field .btn.dictate-mic, .dictate-language { border: 2px solid var(--ink); border-radius: 9px; box-shadow: 0 2px 0 var(--ink); }
+.dictate-field .btn.dictate-mic, .dictate-field .btn.dictate-more { border: 2px solid var(--ink); border-radius: 9px; box-shadow: 0 2px 0 var(--ink); }
 .dictate-field .btn.dictate-mic { padding: 2px 6px; font-size: 15px; }
-.dictate-language { width: 90px; padding: 3px; background: var(--paper-2); color: var(--ink); font: inherit; font-size: 12px; }
+.dictate-field .btn.dictate-more { padding: 2px 5px; font-size: 12px; line-height: 1; }
+
+/* The ⌄ beside a 🎤: which microphone, which language. */
+.dictate-menu-wrap { position: relative; display: inline-flex; }
+.dictate-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; display: grid; gap: 8px; width: 240px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: 0 3px 0 var(--ink); text-align: left; }
+.dictate-menu.up { top: auto; bottom: calc(100% + 6px); }
+.dictate-menu label { display: grid; gap: 3px; font-size: 12px; font-weight: 800; }
+.dictate-pick { width: 100%; padding: 4px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper-2); color: var(--ink); font: inherit; font-size: 13px; font-weight: 500; }
+.dictate-menu-note { margin: 0; font-size: 12px; color: var(--muted); }
+.dictate-menu-note:empty { display: none; }
+
+/* What the mic hears while it listens: a waveform, so you can see it's really hearing you. */
+.mic-wave { display: none; flex: 0 0 auto; }
+.mic-wave.on { display: block; }
+.mic-wave-bars { display: block; width: 72px; height: 18px; color: var(--bad); }
+.dictate-live:not(.hidden) { display: flex; align-items: center; gap: 8px; }
+.dictate-words { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Under the box instead of over it (a composer whose 🎤 sits beside its Send). */
+.dictate-under .dictate-live { position: static; max-width: none; margin: 0 12px 2px; padding: 4px 2px; border: 0; border-radius: 0; background: none; font-weight: 500; }
+.dictate-under .mic-wave-bars { width: 180px; height: 22px; }
 
 /* What it hears, over the bottom of the box (above a one-line box) or of the terminal. */
 .dictate-live { position: absolute; left: 10px; bottom: 10px; z-index: 11; max-width: calc(100% - 20px); padding: 4px 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper-2); color: var(--ink); font-size: 13px; font-weight: 800; pointer-events: none; }

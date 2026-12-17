@@ -8,7 +8,7 @@ import { DESK_BY_ID, nextFreeSeat } from '../../shared/layout';
 import { $, h, toast } from '../ui/dom';
 import { providerPicker } from '../ui/provider';
 import { repoPicker, worktreePref } from '../ui/prompt';
-import { dictateField } from '../ui/dictate';
+import { dictateParts } from '../ui/dictate';
 import { repoChoices } from '../shared/hiring';
 import { startTeam } from './team';
 
@@ -47,6 +47,8 @@ export function composer(net: Net, started: (deskId: string) => void): Composer 
     const also = repos.element?.querySelector('span');
     if (also) also.textContent = 'Also work in';
     const free = nextFreeSeat((id) => !!store.workerAtDesk(id), store.floorPlan.wing);
+    // The 🎤 goes left of Send, and what it hears shows under the box.
+    const dictate = dictateParts(ta);
     const go = h('button.hx-c-go', { type: 'submit', disabled: !free, title: 'Start session (⌘/Ctrl + Enter)', 'aria-label': 'Start session' });
     go.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5"/></svg>';
     const form = h(
@@ -54,7 +56,7 @@ export function composer(net: Net, started: (deskId: string) => void): Composer 
       {},
       h('h1.hx-c-title', {}, 'What should we work on?'),
       h('p.hx-c-where', {}, free ? `In ${floor.name}, at ${DESK_BY_ID.get(free.id)?.label ?? 'a free desk'}` : `Every desk in ${floor.name} is taken. End a session first.`),
-      h('div.hx-c-box', {}, dictateField(ta), h('div.hx-c-bar', {}, picker.element, teamRow, wtRow, go)),
+      h('div.hx-c-box', {}, dictate.field, h('div.hx-c-bar', {}, picker.element, teamRow, wtRow, dictate.controls, go)),
       h('div.hx-c-under', {}, h('span', {}, '⌘/Ctrl + Enter to start'), repos.element),
     );
     const submit = () => {

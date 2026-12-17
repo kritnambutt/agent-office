@@ -22,7 +22,10 @@ export interface Recognizer {
   onresult: ((e: { results: RecResults }) => void) | null;
   onerror: ((e: { error: string }) => void) | null;
   onend: (() => void) | null;
-  start(): void;
+  /** It has the microphone and is listening (left out of the fakes the tests make). */
+  onstart?: (() => void) | null;
+  /** Listens to this track (one microphone of several) where the browser takes one: Chrome does, Safari ignores it. */
+  start(track?: MediaStreamTrack): void;
   stop(): void;
   abort(): void;
 }
@@ -166,15 +169,36 @@ export interface ListenHandlers {
 export const QUIET_MS = 60_000;
 /** A recognizer that ends this soon after starting isn't started again: it would only end again. */
 const TOO_SOON_MS = 1000;
+/** A recognizer that hasn't started listening this long after it was asked never will (a prompt it can't show, a speech service that isn't there). */
+export const START_MS = 6000;
+/** After stop, a recognizer has this long to hand over its last words and end; then it's ended for it. */
+export const STOP_MS = 1500;
+
+/** Timers, which the tests drive by hand. */
+export interface Timers {
+  set(fn: () => void, ms: number): unknown;
+  clear(id: unknown): void;
+}
+const realTimers: Timers = {
+  set: (fn, ms) => setTimeout(fn, ms),
+  clear: (id) => clearTimeout(id as ReturnType<typeof setTimeout>),
+};
+
+const NEVER_STARTED =
+  "Dictation couldn't reach the microphone. In the Hive Deck app, allow Microphone and Speech Recognition for Hive Deck in System Settings → Privacy & Security, then quit and reopen it; in a browser, allow the microphone for this page.";
 
 /**
  * Listens until told to stop, handing over each phrase as the recognizer settles on it. `end` is
  * called once, whoever ends it.
  */
-export function listen(on: ListenHandlers, opts: { Ctor?: RecognizerCtor; lang?: string; local?: boolean; now?: () => number; phone?: boolean } = {}): Listening {
+export function listen(
+  on: ListenHandlers,
+  opts: { Ctor?: RecognizerCtor; lang?: string; local?: boolean; now?: () => number; phone?: boolean; timers?: Timers; track?: MediaStreamTrack } = {},
+): Listening {
   const Ctor = opts.Ctor ?? recognizer();
   const lang = opts.lang ?? speechLang();
   const now = opts.now ?? Date.now;
+  const timers = opts.timers ?? realTimers;
   if (!Ctor) {
     on.end('This browser has no speech recognition built in. Chrome, Edge and Safari do.');
     return { stop() {}, abort() {} };
@@ -197,15 +221,49 @@ export function listen(on: ListenHandlers, opts: { Ctor?: RecognizerCtor; lang?:
   let heardAt = startedAt;
   /** The words it was still working out when last heard from. */
   let pending = '';
+  /** It has said it's listening. A recognizer without onstart is taken at its word. */
+  let started = !('onstart' in rec);
+  let startTimer: unknown;
+  let stopTimer: unknown;
   const finish = () => {
     if (over) return;
     over = true;
+    timers.clear(startTimer);
+    timers.clear(stopTimer);
     rec.onresult = rec.onerror = rec.onend = null;
+    rec.onstart = null;
     on.end(problem);
+  };
+  /** Ends it without waiting on the recognizer any more, keeping what it had heard unless `drop`. */
+  const cut = (drop = false) => {
+    if (over) return;
+    rec.onresult = null;
+    if (pending && !drop) on.said(pending);
+    pending = '';
+    on.interim('');
+    try {
+      rec.abort();
+    } catch {
+      // already stopped
+    }
+    finish();
+  };
+  rec.onstart = () => {
+    started = true;
+    timers.clear(startTimer);
   };
   const begin = (): boolean => {
     try {
-      rec.start();
+      if (opts.track) rec.start(opts.track);
+      else rec.start();
+      if (!started) {
+        timers.clear(startTimer);
+        startTimer = timers.set(() => {
+          if (started || over) return;
+          problem ??= NEVER_STARTED;
+          cut(true);
+        }, START_MS);
+      }
       return true;
     } catch (err) {
       problem ??= `Dictation couldn't start: ${(err as Error).message}`;
@@ -226,6 +284,9 @@ export function listen(on: ListenHandlers, opts: { Ctor?: RecognizerCtor; lang?:
     if (e.error === 'no-speech') return;
     problem ??= speechProblem(e.error, lang);
     stopping = true;
+    // It ends after an error; if it doesn't, it's ended for it.
+    timers.clear(stopTimer);
+    stopTimer = timers.set(() => cut(), STOP_MS);
   };
   rec.onend = () => {
     if (over) return;
@@ -247,13 +308,18 @@ export function listen(on: ListenHandlers, opts: { Ctor?: RecognizerCtor; lang?:
   if (!begin()) finish();
   return {
     stop() {
-      if (over || stopping) return;
+      if (over) return;
+      // Nothing to wait for from a recognizer that never started listening.
+      if (!started) return cut(true);
+      if (stopping) return;
       stopping = true;
       try {
         rec.stop();
       } catch {
-        finish();
+        return finish();
       }
+      // A recognizer that doesn't end when told to (WebKit's, now and then) is ended for it.
+      stopTimer = timers.set(() => cut(), STOP_MS);
     },
     abort() {
       if (over) return;
