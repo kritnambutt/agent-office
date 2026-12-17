@@ -152,6 +152,31 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
+    // The building's map: sitting down on it, picking another, and the castle keeping a worker sent home.
+    name: 'maps',
+    go: true,
+    async run(s) {
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      await s.step('bob comes in too', () => s.enter('bob', at('alpha', 2, 2, 2)));
+      await s.step('ada sits on the couch', () => s.send('ada', { t: 'sit', seat: 'couch:0' }));
+      await s.step('bob cannot sit on her', () => s.send('bob', { t: 'sit', seat: 'couch:0' }));
+      await s.step('bob takes the next place', () => s.send('bob', { t: 'sit', seat: 'couch:1' }));
+      await s.step('a place the couch does not have', () => s.send('ada', { t: 'sit', seat: 'couch:9' }));
+      await s.step('a roof stool is not on a floor', () => s.send('bob', { t: 'sit', seat: 'roof-stool-1:0' }));
+      await s.step('a map that is not there', () => s.send('ada', { t: 'map.set', map: 'atlantis' }));
+      await s.step('ada picks the castle, and everyone is off their seats', () => s.send('ada', { t: 'map.set', map: 'castle' }));
+      await s.step('picking it again changes nothing', () => s.send('ada', { t: 'map.set', map: 'castle' }));
+      await s.step('ada sits on the throne', () => s.send('ada', { t: 'sit', seat: 'throne:0' }));
+      await s.step('the couch is not in the castle', () => s.send('bob', { t: 'sit', seat: 'couch:0' }));
+      const drop = (m: Record<string, unknown>) => m.t === 'screen' || m.t === 'term.data';
+      await s.step('ada hires a shell at desk 1', () => s.send('ada', { t: 'worker.spawn', deskId: 'desk-1', kind: 'shell' }), { until: () => !!s.last('ada', 'worker.update'), drop });
+      const id = (s.last('ada', 'worker.update')?.worker as { id: string }).id;
+      await s.step('ada sends it home, and the castle locks it up', () => s.send('ada', { t: 'worker.kill', workerId: id }), { until: () => !!s.last('ada', 'worker.remove'), mask: ['at'], drop });
+      await s.step('carol comes in and finds it in the dungeon', () => s.enter('carol', at('alpha', 4, 4, 3)), { mask: ['at'] });
+      await s.step('ada puts the office back', () => s.send('ada', { t: 'map.set', map: 'office' }));
+    },
+  },
+  {
     // ⚙️ Settings' team notifications: pointing the office at a webhook, and off again.
     name: 'notify',
     go: true,

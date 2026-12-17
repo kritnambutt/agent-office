@@ -74,10 +74,17 @@ func (e floorEvents) Update(info protocol.WorkerInfo) {
 	e.o.sendLandedHome(e.f)
 }
 
-func (e floorEvents) Remove(id string, _ protocol.WorkerInfo) {
+func (e floorEvents) Remove(id string, info protocol.WorkerInfo) {
 	e.o.mu.Lock()
 	defer e.o.mu.Unlock()
-	e.o.toFloor(e.f, protocol.WorkerRemoveMsg{T: "worker.remove", WorkerId: id}, false)
+	// Sent home on a map that keeps workers (the castle locks them up, the station puts them out of
+	// its airlock): it's kept, for good (a meeting's workers aren't sent home when it's over, just let go).
+	gone := protocol.WorkerRemoveMsg{T: "worker.remove", WorkerId: id}
+	if info.Id != "" && info.Meeting == nil && e.o.locksUp() {
+		jail := e.f.toys.jail.Add(info, workers.WorkedMs(info, float64(time.Now().UnixMilli())))
+		gone.Jail = &jail
+	}
+	e.o.toFloor(e.f, gone, false)
 	e.o.floorsChanged()
 	e.f.queue.OnWorkerGone(id)
 	e.f.changes.Forget(id)

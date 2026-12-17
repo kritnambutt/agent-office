@@ -18,6 +18,8 @@ import { DEALT, DEALT_COATS, DOG_NAMES } from '../src/shared/dog.js';
 import { LOUNGE } from '../src/server/dog.js';
 import { DRIVE, PAVEMENT, parked } from '../src/shared/garage.js';
 import { LOOP_PAVED, PATH } from '../src/shared/scenic.js';
+import { BUILTIN_MAPS, OFFICE_PLAN, planOf } from '../src/shared/maps/index.js';
+import { SEATING } from '../src/shared/layout.js';
 import { BALL } from '../src/shared/hoop.js';
 import { BALCONY, FLOOR, WALL_HEIGHT } from '../src/shared/layout.js';
 import { JUKEBOX_TUNES, STREAM } from '../src/shared/jukebox.js';
@@ -129,6 +131,14 @@ const ParkedCars = ${q(JSON.stringify(parked()))}
 
 // FirstTune is the jukebox's first tune (src/shared/jukebox.ts), which a floor's starts on.
 const FirstTune = ${q(JUKEBOX_TUNES[0].id)}
+
+// OfficeSeating is the office's seats as JSON {id: [places, on the roof]} (SEATING in
+// src/shared/layout.ts), and Maps the maps there are to pick, the office first (src/shared/maps), as
+// JSON: each one's id, name, icon, style, whether it keeps workers sent home, and its seats as
+// {id: places}.
+const OfficeSeating = ${q(JSON.stringify(Object.fromEntries(SEATING.map((s) => [s.id, [s.places.length, !!s.roof]]))))}
+
+const Maps = ${q(JSON.stringify([OFFICE_PLAN, ...BUILTIN_MAPS.map((m) => planOf(m.id))].map((p) => ({ id: p.id, name: p.name, icon: p.icon, style: p.style, keeps: !!p.sendHome?.keeps, seats: Object.fromEntries([...p.seatingById.values()].map((s) => [s.id, s.places.length])) }))))}
 
 // JukeboxTunes are the jukebox's tunes as [id, title], in order, and JukeboxStream the track of a
 // stream someone pasted (src/shared/jukebox.ts).

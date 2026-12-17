@@ -92,6 +92,14 @@ const ParkedCars = "[{\"x\":-14.4,\"z\":-10.3,\"rotY\":3.141592653589793,\"speed
 // FirstTune is the jukebox's first tune (src/shared/jukebox.ts), which a floor's starts on.
 const FirstTune = "rainy-window"
 
+// OfficeSeating is the office's seats as JSON {id: [places, on the roof]} (SEATING in
+// src/shared/layout.ts), and Maps the maps there are to pick, the office first (src/shared/maps), as
+// JSON: each one's id, name, icon, style, whether it keeps workers sent home, and its seats as
+// {id: places}.
+const OfficeSeating = "{\"couch\":[3,false],\"lounge-beanbag-1\":[1,false],\"lounge-beanbag-2\":[1,false],\"loft-couch\":[2,false],\"boss-chair\":[1,false],\"bench\":[2,false],\"stool-1\":[1,false],\"stool-2\":[1,false],\"roof-stool-1\":[1,true],\"roof-stool-2\":[1,true],\"roof-stool-3\":[1,true],\"roof-stool-4\":[1,true],\"roof-stool-5\":[1,true],\"roof-stool-6\":[1,true],\"roof-sofa-1\":[3,true],\"roof-sofa-2\":[2,true],\"roof-sofa-3\":[2,true],\"roof-lounger-1\":[1,true],\"roof-lounger-2\":[1,true],\"roof-lounger-3\":[1,true]}"
+
+const Maps = "[{\"id\":\"office\",\"name\":\"Office\",\"icon\":\"🏢\",\"style\":\"office\",\"keeps\":false,\"seats\":{\"couch\":3,\"lounge-beanbag-1\":1,\"lounge-beanbag-2\":1,\"loft-couch\":2,\"boss-chair\":1,\"bench\":2,\"stool-1\":1,\"stool-2\":1,\"roof-stool-1\":1,\"roof-stool-2\":1,\"roof-stool-3\":1,\"roof-stool-4\":1,\"roof-stool-5\":1,\"roof-stool-6\":1,\"roof-sofa-1\":3,\"roof-sofa-2\":2,\"roof-sofa-3\":2,\"roof-lounger-1\":1,\"roof-lounger-2\":1,\"roof-lounger-3\":1}},{\"id\":\"castle\",\"name\":\"Castle\",\"icon\":\"🏰\",\"style\":\"castle\",\"keeps\":true,\"seats\":{\"throne\":1}},{\"id\":\"station\",\"name\":\"Space station\",\"icon\":\"🚀\",\"style\":\"station\",\"keeps\":true,\"seats\":{\"throne\":1}}]"
+
 // JukeboxTunes are the jukebox's tunes as [id, title], in order, and JukeboxStream the track of a
 // stream someone pasted (src/shared/jukebox.ts).
 var JukeboxTunes = [][2]string{{"rainy-window", "Rainy Window"}, {"coffee-break", "Coffee Break"}, {"late-commit", "Late Commit"}, {"green-build", "Green Build"}}

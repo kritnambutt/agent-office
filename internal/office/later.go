@@ -44,7 +44,7 @@ func (o *Office) officeLater() officeLater {
 		Machine:      o.machine.state(),
 		Sky:          o.sky.get(),
 		Theme:        o.themeState(),
-		Map:          protocol.MapState{Pick: "office", Custom: []protocol.CustomMap{}},
+		Map:          o.maps.state(),
 		Prompts:      o.prompts.State(),
 		LeaveOnMerge: o.leaveOnMerge.State(),
 	}

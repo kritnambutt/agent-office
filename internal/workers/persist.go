@@ -135,6 +135,9 @@ func indent(raw json.RawMessage, prefix string) []byte {
 	return b
 }
 
+// WorkedMs is how long a worker has worked, counting the stretch it's in; nil for none.
+func WorkedMs(in protocol.WorkerInfo, now float64) *float64 { return workedTotal(in, now) }
+
 // workedTotal is how long a worker has worked, counting the stretch it's in (clock.ts workedMs).
 func workedTotal(in protocol.WorkerInfo, now float64) *float64 {
 	ms := deref(in.WorkedMs)

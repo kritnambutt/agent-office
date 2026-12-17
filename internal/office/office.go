@@ -53,7 +53,9 @@ type Office struct {
 	building *Building
 	floors   []*Floor
 	// The sky over the office, and its holiday theme (sky.go).
-	sky     *skyKeeper
+	sky *skyKeeper
+	// The building's map (maps.go).
+	maps    *buildingMap
 	themes  *themes
 	machine *machine
 	// The Claude plan limits: the office's, and each account's with a Claude sign-in of its own (limits.go).
@@ -140,6 +142,7 @@ func New(h *httpapi.Office) *Office {
 		o.accountsChanged()
 	}
 	h.Ledger = func() httpapi.LedgerView { return httpapi.LedgerView{State: o.ledger.State(), Days: o.ledger.Days()} }
+	o.maps = openMap(cfg.DataDir)
 	o.sky = newSky(cfg.City, cfg.Weather, cfg.RealTimeSky, cfg.DataDir, func(state protocol.SkyState) {
 		o.mu.Lock()
 		defer o.mu.Unlock()

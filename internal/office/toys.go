@@ -31,10 +31,12 @@ type floorToys struct {
 	court   *toys.Court
 	garage  *toys.Garage
 	jukebox *toys.Jukebox
+	// Everyone sent home on a map that keeps them (maps.go).
+	jail *toys.Jail
 }
 
 func openToys(f *Floor) {
-	f.toys = floorToys{court: toys.NewCourt(nil), garage: toys.NewGarage(nil), jukebox: toys.OpenJukebox(f.def.dataDir(), nil)}
+	f.toys = floorToys{court: toys.NewCourt(nil), garage: toys.NewGarage(nil), jukebox: toys.OpenJukebox(f.def.dataDir(), nil), jail: toys.OpenJail(f.def.dataDir(), nil)}
 }
 
 func (o *Office) ballChanged(f *Floor) {
