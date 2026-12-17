@@ -80,6 +80,12 @@ Pull requests and pushes to `main` run CI. A merge, a version edit or a tag push
 
 The [planner](../scripts/release-plan.mjs) compares the entire diff since the last published version in that channel. The first web run uses the last desktop version. The plan skips packaging for outside docs, tests and version-only changes. The in-app guide is part of the harness. A 3D-only change skips desktop packaging. Shared code and backend changes count towards the desktop because it embeds the server and client. A mixed change can be released on each channel independently. Check that the web client and deployed server agree on the protocol before approving a web update.
 
+### macOS release runner
+
+One job builds both Apple silicon and Intel packages. With the repository variable `HIVE_MAC_RUNNER` set to `enabled`, a desktop release dispatched by the repository owner on `main` uses the release Mac. Keep the Mac awake and logged in. Select **Use GitHub-hosted macOS** when dispatching to bypass it. With the variable unset, or when a different maintainer starts the run, GitHub hosts the build. A queued job keeps its original runner selection.
+
+The Mac needs Go (see `desktop/go.mod`), Xcode Command Line Tools and a local service that registers a one-job runner with the label `hive-deck-mac-<run_id>-<run_attempt>`. Check the repository, release workflow, main branch, event, owner and run attempt before accepting work. Labels route jobs but cannot authorize them. Keep the worker isolated from personal files and credentials. Never send fork or PR jobs to it. CI, Linux, Windows and publication stay on GitHub-hosted runners.
+
 The desktop job builds the Go binaries and bundles them for macOS, Windows and Linux. All 14 files must be present before publishing the installers, archives and `SHA256SUMS`. Temporary Actions artifacts expire after three days. Release downloads remain available. The next desktop build always includes the full current web client.
 
 ## Agent Office web
