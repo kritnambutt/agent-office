@@ -1,10 +1,10 @@
 package httpapi
 
+import "github.com/kritnambutt/agent-office/internal/relay"
+
 // Routes is every HTTP route the Go office answers so far, in the order they're tried, as in
 // src/server/http/routes/index.ts. The public ones are tried first, then the sign-in check, then
 // the rest; the last one answers every path left with the client bundle, or a 404.
-// Still to come with the parts they belong to: the 3D office's files (wall pictures, the
-// whiteboard, the bookshelf) with step 17, and service forwards and tunnels with the tunnel.
 var Routes = []Route{
 	// Anyone.
 	loginRoute,
@@ -29,6 +29,7 @@ var Routes = []Route{
 	githubRoute,
 	changedFileRoute,
 	searchRoute,
+	forwardsRoute,
 	imageRoute,
 	whiteboardFileRoute,
 	docsRoute,
@@ -42,3 +43,13 @@ var Routes = []Route{
 	page([]string{"/replay", "/replay.html"}, "replay.html", false),
 	bundleRoute,
 }
+
+// forwardsRoute is the web servers the workers are running, for `agent-office tunnel`, which opens
+// each one on the computer it runs on.
+var forwardsRoute = Route{Method: "GET", Paths: []string{relay.ForwardsPath}, Handle: func(o *Office, r *Request) {
+	if o.Forwards == nil {
+		Send(r.W, 200, map[string]any{"port": o.Cfg.Port, "items": []any{}})
+		return
+	}
+	Send(r.W, 200, o.Forwards())
+}}

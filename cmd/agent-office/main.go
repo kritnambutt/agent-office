@@ -37,14 +37,10 @@ import (
 	"github.com/kritnambutt/agent-office/internal/prune"
 	"github.com/kritnambutt/agent-office/internal/pty"
 	"github.com/kritnambutt/agent-office/internal/squeeze"
+	"github.com/kritnambutt/agent-office/internal/tunnel"
 	"github.com/kritnambutt/agent-office/internal/version"
 	"github.com/kritnambutt/agent-office/internal/web"
 )
-
-// notYet are the Node office's commands the Go one doesn't have yet.
-var notYet = map[string]string{
-	"tunnel": "PR 12",
-}
 
 func main() {
 	log.SetFlags(0)
@@ -54,6 +50,9 @@ func main() {
 		case "version", "--version":
 			fmt.Println("agent-office", version.Version)
 			return
+		case "tunnel":
+			// On your own computer: every worker's web server opens here (internal/tunnel).
+			os.Exit(tunnel.Main(args[1:]))
 		case "ptyhost":
 			// The workers' terminal host, which the office starts (internal/pty): not for people.
 			os.Exit(pty.RunHost(args[1:]))
@@ -90,10 +89,6 @@ func main() {
 		case "office-project":
 			// A /solo, /team or /swarm worker's plan or report, piped to the office (internal/project).
 			os.Exit(project.RunCommand())
-		}
-		if pr, ok := notYet[args[0]]; ok {
-			fmt.Fprintf(os.Stderr, "agent-office: `%s` isn't in the Go office yet (it comes in %s); run it with the Node office: node bin/agent-office.js %s\n", args[0], pr, strings.Join(args, " "))
-			os.Exit(2)
 		}
 	}
 	os.Exit(run(args))
@@ -134,6 +129,10 @@ func run(args []string) int {
 	// WebSocket upgrades go to the live office (which refuses any but its own /ws); the rest is HTTP.
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.EqualFold(r.Header.Get("Upgrade"), "websocket") {
+			// A worker's server's own (hot reload), through a service tunnel, is relayed to it.
+			if office.Tunnel(w, r) {
+				return
+			}
 			live.ServeWS(w, r)
 			return
 		}

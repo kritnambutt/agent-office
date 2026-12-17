@@ -71,7 +71,10 @@ matches it.
 | `agent-office prune`: worktrees and office/* branches no worker uses any more, keeping anything that holds work | Ported (`internal/prune`, `Trees.List`). Its output matches the Node office's line for line |
 | `agent-office setup`: the workspace folder, checkouts already on the machine, signing `gh` in, and picking repositories to clone as floors; or, given `--projects`, `--project` or `--local`, just that and nothing asked | Ported (`internal/office/setup.go`). Its scripted output, files and exit codes match the Node office's |
 | Upgrading the office from its UI (`upgrade.check`, `upgrade.start`): looking upstream every 15 minutes, building the newest version beside the running one (`corepack pnpm install`, then `make build-go`), swapping it in and restarting into it | Ported (`internal/upgrade`) |
-| Everything else: workers across repositories, team invites over SSH, `tunnel` and the services it forwards | Not yet. The Go office says so and exits for the subcommands |
+| Team invites over SSH (`team.get`, `team.invite`, `team.remove`): GitHub users' keys installed by the helper `deploy/provision.sh` puts in place, and the SSH address teammates tunnel to | Ported (`internal/team`, `internal/office/team.go`) |
+| The 🌐 Services board: the web servers workers start, found every 4 seconds and credited to the worker whose terminal started them; service tunnels (`localhost:5173` through the office's port, or the tailnet's `:5173`) relayed to them, WebSockets too, behind the sign-in; on a tailnet, Tailscale Serve kept pointing their ports at the office | Ported (`internal/services`, `internal/relay`, `internal/tailnet`, `internal/office/services.go`) |
+| `agent-office tunnel`: every worker's web server opened on your own computer, over SSH or at the office's address, signed in like a browser with the session kept in `~/.config/agent-office/tunnel.json` | Ported (`internal/tunnel`) |
+| Workers across repositories | Not yet: the Go office says so when one is asked for |
 
 ### Trying it
 

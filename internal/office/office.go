@@ -28,8 +28,11 @@ import (
 	"github.com/kritnambutt/agent-office/internal/prompts"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/serial"
+	"github.com/kritnambutt/agent-office/internal/services"
 	"github.com/kritnambutt/agent-office/internal/shared"
 	"github.com/kritnambutt/agent-office/internal/signins"
+	"github.com/kritnambutt/agent-office/internal/tailnet"
+	"github.com/kritnambutt/agent-office/internal/team"
 	"github.com/kritnambutt/agent-office/internal/upgrade"
 	"github.com/kritnambutt/agent-office/internal/usage"
 	"github.com/kritnambutt/agent-office/internal/version"
@@ -73,6 +76,11 @@ type Office struct {
 	prompts *prompts.Store
 	// upgrader upgrades the office from its UI, when it was installed by deploy/provision.sh (upgrade.go).
 	upgrader *upgrade.Upgrader
+	// team is who may SSH-tunnel in, and tailnet serves workers' servers on Tailscale (team.go).
+	team    *team.Team
+	tailnet *tailnet.Tailnet
+	// services finds the web servers workers start (services.go).
+	services *services.Services
 
 	// code is the language servers behind the office's code tools (code.go), for every floor.
 	code *code.Pool
@@ -151,6 +159,9 @@ func New(h *httpapi.Office) *Office {
 	o.maps = openMap(cfg.DataDir)
 	o.arcade = o.openArcade(cfg.DataDir)
 	o.upgrader = o.openUpgrader()
+	o.team = team.New(cfg.PublicHost, cfg.Port, cfg.Tailnet)
+	o.tailnet = tailnet.New(cfg.Tailnet)
+	o.openServices()
 	o.sky = newSky(cfg.City, cfg.Weather, cfg.RealTimeSky, cfg.DataDir, func(state protocol.SkyState) {
 		o.mu.Lock()
 		defer o.mu.Unlock()
@@ -187,6 +198,8 @@ func (o *Office) journals() []httpapi.Journal {
 func (o *Office) Close(keep bool) {
 	o.stop()
 	o.upgrader.Stop()
+	o.services.Stop()
+	o.tailnet.Stop()
 	o.sky.stop()
 	defer o.code.Close()
 	o.mu.Lock()

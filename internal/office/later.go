@@ -30,7 +30,7 @@ type officeLater struct {
 
 func (o *Office) officeLater() officeLater {
 	return officeLater{
-		Invites:      o.cfg.Tailnet != "",
+		Invites:      o.team.Available() || o.cfg.Tailnet != "",
 		Upgrade:      o.upgrader.State(),
 		Usage:        o.ledger.State(),
 		Limits:       protocol.PlanLimits{Windows: []protocol.PlanWindow{}},
@@ -95,19 +95,13 @@ func (o *Office) floorLater(f *Floor) floorLater {
 		Queue:      protocol.QueueState{Tasks: []protocol.QueueTask{}},
 		Decor:      []protocol.Decoration{},
 		Plan:       protocol.FloorPlan{Labels: map[string]protocol.DeskLabel{}},
-		Services:   protocol.ServicesState{Items: []protocol.ServiceInfo{}, Port: float64(o.cfg.Port)},
+		Services:   o.servicesState(f, o.services.List()),
 		Cars:       []protocol.CarState{},
 		Jail:       protocol.JailState{Prisoners: []protocol.Prisoner{}},
 		Jukebox:    lobbyJukebox(),
 		Whiteboard: wbView{Elements: []toys.Element{}, People: []string{}},
 		Meeting:    protocol.MeetingState{Past: []protocol.MeetingRecord{}},
 		Cabinet:    protocol.CabinetView{Scores: []protocol.HighScore{}},
-	}
-	if o.cfg.DeployScript != "" {
-		l.Services.Deploy = &o.cfg.DeployScript
-	}
-	if o.cfg.Tailnet != "" {
-		l.Services.Tailnet = &o.cfg.Tailnet
 	}
 	if f != nil {
 		d := f.dog.View()

@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/kritnambutt/agent-office/internal/auth"
+	"github.com/kritnambutt/agent-office/internal/relay"
 )
 
 // Request is a request a route answers. Path is the URL's path, decoded; Session is set for
@@ -51,6 +52,9 @@ func (o *Office) handler(routes []Route) http.Handler {
 				Send(w, 500, map[string]string{"error": "Internal error"})
 			}
 		}()
+		if o.Tunnel(w, r) {
+			return
+		}
 		p, err := url.PathUnescape(r.URL.EscapedPath())
 		if err != nil {
 			Send(w, 400, map[string]string{"error": "Bad request"})
@@ -89,4 +93,37 @@ func (o *Office) handler(routes []Route) http.Handler {
 			}
 		}
 	})
+}
+
+// Tunnel answers a request that came through a service tunnel (localhost:5173 -> the office), a
+// WebSocket's too, by relaying it to that worker's server; false when it's for the office itself.
+func (o *Office) Tunnel(w http.ResponseWriter, r *http.Request) bool {
+	if o.Services == nil {
+		return false
+	}
+	port, svc, ok, tunneled := relay.Tunneled(r, o.Cfg.Port, o.Cfg.Tailnet, o.Services)
+	if !tunneled {
+		return false
+	}
+	if strings.EqualFold(r.Header.Get("Upgrade"), "websocket") {
+		if ok && o.Auth.FromAnyCookie(r) {
+			relay.Relay(w, r, svc)
+		} else {
+			w.Header().Set("Connection", "close")
+			w.WriteHeader(http.StatusUnauthorized)
+		}
+		return true
+	}
+	switch {
+	case r.Method == "POST" && r.URL.RequestURI() == relay.Login:
+		login(o, &Request{W: w, R: r, URL: r.URL, Path: relay.Login})
+	case !o.Auth.FromAnyCookie(r):
+		opts := o.LoginOptions()
+		relay.SignInPage(w, port, opts["accounts"], opts["shared"])
+	case !ok:
+		relay.StoppedPage(w, port)
+	default:
+		relay.Relay(w, r, svc)
+	}
+	return true
 }

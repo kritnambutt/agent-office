@@ -16,6 +16,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/board"
 	"github.com/kritnambutt/agent-office/internal/config"
 	"github.com/kritnambutt/agent-office/internal/providers"
+	"github.com/kritnambutt/agent-office/internal/relay"
 )
 
 // Office is what the routes share. It grows a part at a time as the server is ported.
@@ -47,6 +48,10 @@ type Office struct {
 	Docs http.HandlerFunc
 	// Swarms reads the swarms Antigravity runs on this machine (~/.gemini).
 	Swarms *agyswarm.Reader
+	// Services is the workers' web servers by port, for service tunnels, and Forwards their list
+	// for `agent-office tunnel`; the live office sets them.
+	Services relay.Lookup
+	Forwards func() any
 	// AccountsChanged tells the office someone joined with an invite; the live office sets it.
 	AccountsChanged func()
 

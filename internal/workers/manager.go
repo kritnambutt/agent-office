@@ -335,6 +335,32 @@ func (m *Manager) List() []protocol.WorkerInfo {
 	return out
 }
 
+// Owner is a worker as the Services board finds the web servers it starts (internal/services).
+type Owner struct {
+	WorkerID string
+	// Pid is its terminal's process, while it runs.
+	Pid int
+	// Agent says it's an agent itself, not a shell: its own ports (IDE, OAuth callbacks) aren't services.
+	Agent bool
+	// Cwd is where it works: the project, or its own worktree; Root is the floor's checkout.
+	Cwd, Root string
+}
+
+// Owners is every worker, for the Services board.
+func (m *Manager) Owners() []Owner {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var out []Owner
+	for _, w := range m.list() {
+		o := Owner{WorkerID: w.info.Id, Agent: w.info.Kind == "agent", Cwd: m.cwd(&w.info), Root: m.o.Dir}
+		if w.proc != nil {
+			o.Pid = w.proc.Pid()
+		}
+		out = append(out, o)
+	}
+	return out
+}
+
 // Get is a worker, if it's on this floor.
 func (m *Manager) Get(id string) (protocol.WorkerInfo, bool) {
 	m.mu.Lock()
