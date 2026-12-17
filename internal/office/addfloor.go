@@ -389,6 +389,9 @@ func (b *Building) cloneInto(p *pendingFloor) string {
 	if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
 		return fmt.Sprintf("Couldn't make %s: %v", filepath.Dir(dest), err)
 	}
+	if b.terminal {
+		return cloneHere(repo, dest)
+	}
 	if err := os.MkdirAll(b.logsDir, 0o700); err != nil {
 		return fmt.Sprintf("Couldn't make %s: %v", b.logsDir, err)
 	}

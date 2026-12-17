@@ -42,7 +42,6 @@ import (
 
 // notYet are the Node office's commands the Go one doesn't have yet.
 var notYet = map[string]string{
-	"setup":  "PR 4",
 	"tunnel": "PR 12",
 }
 
@@ -80,6 +79,10 @@ func main() {
 			// Worktrees and branches no worker uses any more (internal/prune).
 			cwd, _ := os.Getwd()
 			os.Exit(prune.Run(args[1:], cwd, config.OfficeHome(config.OSEnv), os.Stdout, os.Stderr))
+		case "setup":
+			// Picks where projects are cloned and which become floors, before the office starts.
+			cwd, _ := os.Getwd()
+			os.Exit(liveoffice.SetupCommand(args[1:], cwd, config.OSEnv, os.Stdout, os.Stderr))
 		case "office-project":
 			// A /solo, /team or /swarm worker's plan or report, piped to the office (internal/project).
 			os.Exit(project.RunCommand())

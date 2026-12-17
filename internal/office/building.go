@@ -73,6 +73,8 @@ type Building struct {
 	repos        *repoCache
 	// gh runs the GitHub CLI as the office's own login.
 	gh github.Runner
+	// terminal is set by `agent-office setup`: clones run in the foreground, with gh's progress shown.
+	terminal bool
 }
 
 type localCheckout struct{ dir, repo string }
