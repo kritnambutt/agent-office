@@ -1,4 +1,4 @@
-# Hive Deck
+<h1><img src="src/client/hive-deck.svg" alt="Hive Deck" width="320"></h1>
 
 **A harness for coding agents. Run Claude Code, Codex, Gemini CLI and other agents from one window.**
 
@@ -34,7 +34,7 @@ These links always fetch the newest release (all versions are on the [releases p
 
 - **macOS:** open the `.dmg` and drag **Hive Deck** to Applications. It isn't notarized yet, so the first time macOS says it can't check it: open it from **System Settings › Privacy & Security › Open Anyway**.
 - **Windows:** run the installer (no admin rights needed). It isn't signed yet, so SmartScreen may ask first: **More info › Run anyway**. The Windows build is new and less tested than macOS and Linux.
-- **Linux:** unpack it and run `hive-deck-desktop`. It needs GTK 4 and WebKitGTK 6 (`sudo apt install libgtk-4-1 libwebkitgtk-6.0-4` on Ubuntu 24.04).
+- **Linux:** unpack it and run `hive-deck-desktop`. It needs GTK 4 and WebKitGTK 6 (`sudo apt install libgtk-4-1 libwebkitgtk-6.0-4` on Ubuntu 24.04). Builds after v0.0.1 include an optional menu icon. Run `./hive-deck-desktop --install-launcher` once from the folder where you keep the app.
 
 You still need **git**, the **GitHub CLI** (`gh auth login`) and at least one agent CLI signed in as you (`claude`, `codex`, `agy`, …); the app finds them through your login shell's `PATH`. More in [docs/desktop.md](docs/desktop.md).
 

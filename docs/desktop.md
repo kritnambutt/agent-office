@@ -41,7 +41,9 @@ Each release has the app for every platform, the office built in
   The office on Windows is new: it runs its terminals with ConPTY, and is less tested than on macOS
   and Linux.
 - **Linux:** `hive-deck-desktop-linux-<arch>.tar.gz`, one binary. It needs GTK 4 and WebKitGTK 6
-  at run time (`libgtk-4-1 libwebkitgtk-6.0-4`).
+  at run time (`libgtk-4-1 libwebkitgtk-6.0-4`). On builds after v0.0.1, first put the binary
+  where you will keep it. Run `./hive-deck-desktop --install-launcher` once to add Hive Deck and
+  its icon to the applications menu for your user. Run it again if you move the binary.
 
 ## Updates
 
@@ -100,6 +102,15 @@ window won't repaint after its first page.
 The supervising part (`internal/desktop`) is plain Go with its own tests (`go test
 ./internal/desktop`); `desktop/main.go` is only the window. `desktop/` is a Go module of its own,
 so the office itself never pulls in Wails.
+
+## App icons
+
+The [Hive Deck artwork](../src/client/hive-deck.svg) contains both the wordmark and the H.
+After changing the H, run `node scripts/build-icons.mjs` on macOS with Chrome installed and
+commit the generated files in `desktop/icons` and `src/client/public`. Normal builds use those
+files directly. `make desktop-release` embeds the ICNS in the signed Mac bundle. Windows builds
+require `llvm-rc` and `llvm-cvtres` on PATH (the `llvm` package) to link the ICO into the EXE.
+Install NSIS for the setup executable. Linux uses the embedded PNG for its launcher.
 
 ## Not yet
 

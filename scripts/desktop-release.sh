@@ -29,7 +29,20 @@ ldflags="-s -w -X github.com/kritnambutt/hive-deck/internal/version.Version=$ver
 exe=hive-deck-desktop
 cgo=1
 case "$os" in
-  windows) ldflags="$ldflags -H windowsgui"; exe=hive-deck-desktop.exe; cgo=0 ;;
+  windows)
+    ldflags="$ldflags -H windowsgui"; exe=hive-deck-desktop.exe; cgo=0
+    case "$arch" in
+      amd64) machine=x64 ;;
+      arm64) machine=arm64 ;;
+      *) echo "unsupported Windows architecture: $arch" >&2; exit 1 ;;
+    esac
+    # Go links the architecture-specific COFF resource into the executable (Explorer and shortcuts).
+    resource="$root/desktop/hivedeck_windows_$arch.syso"
+    trap 'rm -rf "$work"; rm -f "$root/desktop/bundle/agent-office" "$resource"' EXIT
+    echo '1 ICON "icons/HiveDeck.ico"' >"$work/icon.rc"
+    (cd "$root/desktop" && llvm-rc /no-preprocess /fo "$work/icon.res" "$work/icon.rc")
+    llvm-cvtres /machine:"$machine" /timestamp:0 /out:"$resource" "$work/icon.res"
+    ;;
 esac
 echo "  desktop $os/$arch $version"
 (cd "$root/desktop" && CGO_ENABLED=$cgo GOOS=$os GOARCH=$arch go build -tags bundled -trimpath -ldflags "$ldflags" -o "$work/$exe" .)
@@ -40,6 +53,7 @@ case "$os" in
     app="$work/Hive Deck.app"
     mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
     mv "$work/$exe" "$app/Contents/MacOS/$exe"
+    cp "$root/desktop/icons/HiveDeck.icns" "$app/Contents/Resources/"
     cat >"$app/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -49,6 +63,7 @@ case "$os" in
   <key>CFBundleDisplayName</key><string>Hive Deck</string>
   <key>CFBundleIdentifier</key><string>com.github.kritnambutt.hive-deck</string>
   <key>CFBundleExecutable</key><string>$exe</string>
+  <key>CFBundleIconFile</key><string>HiveDeck.icns</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$version</string>
   <key>CFBundleVersion</key><string>$version</string>

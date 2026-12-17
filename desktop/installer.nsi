@@ -17,6 +17,8 @@ InstallDir "$LOCALAPPDATA\Programs\${APP}"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 
+!define MUI_ICON "icons\HiveDeck.ico"
+!define MUI_UNICON "icons\HiveDeck.ico"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\hive-deck-desktop.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Open ${APP}"
 !insertmacro MUI_PAGE_DIRECTORY
