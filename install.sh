@@ -1,34 +1,36 @@
 #!/usr/bin/env bash
 # Install the latest Agent Office release and start it, no clone needed:
 #
-#   curl -fsSL https://raw.githubusercontent.com/AgentSystemLabs/agent-office/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/kritnambutt/agent-office/main/install.sh | bash
 #
 # Anything after `bash -s --` goes to the office, e.g. a port:
 #
-#   curl -fsSL https://raw.githubusercontent.com/AgentSystemLabs/agent-office/main/install.sh | bash -s -- --port 4700
+#   curl -fsSL https://raw.githubusercontent.com/kritnambutt/agent-office/main/install.sh | bash -s -- --port 4700
 #
-# The first time the office starts in a terminal it asks where to clone your projects, signs the
-# GitHub CLI in if it isn't, and lets you pick your first repository to clone as a floor.
+# A release is one binary with everything built in, for macOS or Linux (arm64 or x86-64), so nothing
+# else needs installing for the office itself. The first time it starts in a terminal it asks where
+# to clone your projects, signs the GitHub CLI in if it isn't, and lets you pick your first
+# repository to clone as a floor.
 #
 # Releases go in ~/.local/share/agent-office and an `agent-office` command in ~/.local/bin, so
 # afterwards `agent-office` starts it too. Run the curl line again to update to the newest release.
 #
 # Environment:
-#   AGENT_OFFICE_VERSION       install this release (a tag like v0.1.68) instead of the newest
+#   AGENT_OFFICE_VERSION       install this release (a tag like v0.1.0) instead of the newest
 #   AGENT_OFFICE_INSTALL_DIR   where releases go (default ~/.local/share/agent-office)
 #   AGENT_OFFICE_BIN_DIR       where the `agent-office` command goes (default ~/.local/bin; empty: none)
 #   AGENT_OFFICE_INSTALL_ONLY  1: install, but don't start the office
 #   AGENT_OFFICE_TARBALL       install this release tarball (a local file) instead of downloading one
 set -euo pipefail
 
-REPO="AgentSystemLabs/agent-office"
+REPO="kritnambutt/agent-office"
 MARKER="agent-office launcher, written by install.sh"
 INSTALL_DIR="${AGENT_OFFICE_INSTALL_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/agent-office}"
 VERSIONS="$INSTALL_DIR/versions"
 BIN_DIR="${AGENT_OFFICE_BIN_DIR-$HOME/.local/bin}"
 STAGE=""
 TAG=""
-PNPM=()
+TARGET=""
 LAUNCHER=""
 
 if [ -t 2 ]; then BOLD=$'\033[1m' CYAN=$'\033[1;36m' YELLOW=$'\033[1;33m' RED=$'\033[1;31m' RESET=$'\033[0m'
@@ -45,19 +47,18 @@ cleanup() {
 }
 
 check_requirements() {
+  local os arch
   case "$(uname -s)" in
-    Darwin | Linux) ;;
+    Darwin) os=darwin ;;
+    Linux) os=linux ;;
     *) die "Agent Office runs on macOS and Linux. On Windows, run this inside WSL." ;;
   esac
-  have node || die "Agent Office needs Node.js 20 or newer. Get it from https://nodejs.org (or nvm), then run this again."
-  local major
-  major="$(node -p 'process.versions.node.split(".")[0]')"
-  [ "$major" -ge 20 ] || die "Agent Office needs Node.js 20 or newer, and this is $(node -v). Update it, then run this again."
-  if have pnpm; then PNPM=(pnpm)
-  # Node 20 to 24 come with corepack, which fetches the pnpm the release names.
-  elif have corepack; then PNPM=(env COREPACK_ENABLE_DOWNLOAD_PROMPT=0 corepack pnpm)
-  else die "Agent Office needs pnpm. Install it (https://pnpm.io/installation), then run this again."
-  fi
+  case "$(uname -m)" in
+    arm64 | aarch64) arch=arm64 ;;
+    x86_64 | amd64) arch=amd64 ;;
+    *) die "there's no Agent Office release for $(uname -m) yet (only arm64 and x86-64)." ;;
+  esac
+  TARGET="$os-$arch"
   have curl || die "this needs curl."
   have tar || die "this needs tar."
   have git || warn "git isn't installed. The office needs it for projects and worker worktrees."
@@ -80,9 +81,9 @@ valid_tag() {
   [[ "$1" =~ ^v[0-9][0-9A-Za-z._+-]*$ ]]
 }
 
-# Unpacks a release tarball into $VERSIONS/<tag> and installs its dependencies. Everything happens in
-# a scratch directory first, so a failed or interrupted install never leaves a broken version behind.
-# Sets TAG (read from the tarball when it isn't known yet).
+# Unpacks a release tarball into $VERSIONS/<tag>. Everything happens in a scratch directory first,
+# so a failed or interrupted install never leaves a broken version behind. Sets TAG (asked of the
+# binary itself when it isn't known yet).
 install_release() {
   local tag="$1" tarball="$2" dest
   mkdir -p "$VERSIONS"
@@ -90,22 +91,19 @@ install_release() {
   if [ -n "$tarball" ]; then
     cp "$tarball" "$STAGE/agent-office.tgz"
   else
-    step "Downloading Agent Office $tag"
-    curl -fSL --progress-bar -o "$STAGE/agent-office.tgz" "https://github.com/$REPO/releases/download/$tag/agent-office.tgz" ||
+    step "Downloading Agent Office $tag for $TARGET"
+    curl -fSL --progress-bar -o "$STAGE/agent-office.tgz" "https://github.com/$REPO/releases/download/$tag/agent-office-$TARGET.tar.gz" ||
       die "couldn't download release $tag (is that a release of https://github.com/$REPO/releases ?)"
   fi
-  tar -xzf "$STAGE/agent-office.tgz" -C "$STAGE" || die "that isn't a release tarball"
-  [ -f "$STAGE/package/bin/agent-office.js" ] || die "that release tarball doesn't contain Agent Office"
-  if [ -z "$tag" ]; then tag="v$(node -p 'require(process.argv[1]).version' "$STAGE/package/package.json")"; fi
+  mkdir -p "$STAGE/package"
+  tar -xzf "$STAGE/agent-office.tgz" -C "$STAGE/package" || die "that isn't a release tarball"
+  [ -x "$STAGE/package/agent-office" ] || die "that release tarball doesn't contain Agent Office"
+  "$STAGE/package/agent-office" --version >/dev/null 2>&1 || die "that release doesn't run on this computer (is it the one for $TARGET?)"
+  if [ -z "$tag" ]; then tag="v$("$STAGE/package/agent-office" --version | awk '{print $2}')"; fi
   valid_tag "$tag" || die "not a release version: $tag"
   dest="$VERSIONS/$tag"
   if [ ! -f "$dest/.installed" ]; then
     step "Installing Agent Office $tag"
-    # Exactly the dependency versions the release was tested with (its pnpm-lock.yaml). It's built
-    # already, so no package's install scripts run.
-    [ -f "$STAGE/package/pnpm-lock.yaml" ] || die "that release tarball has no pnpm-lock.yaml"
-    (cd "$STAGE/package" && "${PNPM[@]}" install --prod --frozen-lockfile --ignore-scripts --reporter=append-only >&2) ||
-      die "pnpm couldn't install Agent Office's dependencies (see above)"
     touch "$STAGE/package/.installed"
     # Another run may have installed the same version meanwhile; either copy will do.
     if [ ! -e "$dest" ]; then mv "$STAGE/package" "$dest"
@@ -150,7 +148,7 @@ write_launcher() {
 # $MARKER (https://github.com/$REPO).
 # Starts Agent Office $tag. To update, run the install command again:
 #   curl -fsSL https://raw.githubusercontent.com/$REPO/main/install.sh | bash
-exec node $(sq "$entry") "\$@"
+exec $(sq "$entry") "\$@"
 EOF
   chmod 755 "$tmp"
   mv -f "$tmp" "$target"
@@ -193,19 +191,19 @@ main() {
   printf '%s\n' "$tag" >"$INSTALL_DIR/current"
   prune_versions "$tag"
 
-  local entry="$VERSIONS/$tag/bin/agent-office.js"
+  local entry="$VERSIONS/$tag/agent-office"
   write_launcher "$tag" "$entry"
 
   if [ "${AGENT_OFFICE_INSTALL_ONLY:-}" = 1 ]; then
-    step "Agent Office $tag is installed. Start it with: ${LAUNCHER:-node $entry}"
+    step "Agent Office $tag is installed. Start it with: ${LAUNCHER:-$entry}"
     return 0
   fi
   step "Starting Agent Office $tag"
   # Piped into bash (curl … | bash), stdin is the rest of this script: give the office the terminal
   # instead, so its first-run walkthrough can ask where projects go and which one to start with, and
   # it can open itself in your browser, signed in.
-  if [ ! -t 0 ] && [ -t 1 ] && (: </dev/tty) 2>/dev/null; then exec node "$entry" "$@" </dev/tty; fi
-  exec node "$entry" "$@"
+  if [ ! -t 0 ] && [ -t 1 ] && (: </dev/tty) 2>/dev/null; then exec "$entry" "$@" </dev/tty; fi
+  exec "$entry" "$@"
 }
 
 main "$@"

@@ -104,7 +104,7 @@ generated from `src/shared` and `src/server/config.ts` into `internal/shared/sha
 | Question | Decision | Why |
 | --- | --- | --- |
 | Terminal emulator for the PTY host's screen copies | [`github.com/charmbracelet/x/vt`](https://github.com/charmbracelet/x/tree/main/vt) (MIT), our own copy with small patches (`internal/pty/vt`), and our own snapshot writer | With the patches it holds exactly the screen xterm.js holds on every trace tried (below) |
-| PTY | [`github.com/aymanbagabas/go-pty`](https://github.com/aymanbagabas/go-pty) (MIT) | `creack/pty` underneath on macOS and Linux, ConPTY on Windows. `creack/pty` alone has no Windows, and the office installs on Windows (`install.ps1`) |
+| PTY | [`github.com/aymanbagabas/go-pty`](https://github.com/aymanbagabas/go-pty) (MIT) | `creack/pty` underneath on macOS and Linux, ConPTY on Windows. `creack/pty` alone has no Windows. The office itself doesn't build for Windows (WSL works), so releases are macOS and Linux only |
 | WebSocket | [`github.com/coder/websocket`](https://github.com/coder/websocket) (ISC) | Small, context-based, maintained |
 | MCP servers (`office-workers`, queue, project, and later `office-code`) | Our own JSON-RPC on stdio for `office-workers`, as `bin/office-workers.js` has it; [`github.com/modelcontextprotocol/go-sdk`](https://github.com/modelcontextprotocol/go-sdk) (MIT, moving to Apache-2.0) still the pick for new ones | `office-workers` answers byte for byte as the Node one does (its tools, its instructions, its errors), which a test checks; it's small enough not to need the SDK |
 | Go version | 1.26 | `coder/websocket` and the current `x/vt` need it |

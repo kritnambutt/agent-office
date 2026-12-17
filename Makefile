@@ -7,7 +7,7 @@ ARGS ?=
 IMAGE ?= agent-office
 
 .DEFAULT_GOAL := help
-.PHONY: help setup install start dev build typecheck test check doctor clean docker build-go go-binary desktop check-go contract
+.PHONY: help setup install start dev build typecheck test check doctor clean docker build-go go-binary desktop check-go contract release
 
 help: ## List the commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  \033[1mmake %-10s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -56,6 +56,20 @@ go-binary: ## Just the office binary, around the client already in dist/public (
 	find internal/web/public -mindepth 1 ! -name README.md ! -name .gitignore -delete
 	cp -R dist/public/. internal/web/public/
 	$(GO) build -trimpath -ldflags "-s -w -X github.com/kritnambutt/agent-office/internal/version.Version=$(GO_VERSION)" -o $(GO_BIN) ./cmd/agent-office
+
+# What a release carries: the office for each of these, a tarball each (install.sh picks one).
+# Windows isn't one: the office needs a Unix terminal host.
+RELEASE_TARGETS ?= darwin/arm64 darwin/amd64 linux/amd64 linux/arm64
+
+release: build ## The release tarballs in dist/release (CI runs this for a v* tag)
+	@mkdir -p dist/release
+	@for t in $(RELEASE_TARGETS); do \
+		os=$${t%/*}; arch=$${t#*/}; dir=dist/release/agent-office-$$os-$$arch; mkdir -p $$dir; \
+		echo "  $$os/$$arch"; \
+		CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch $(GO) build -trimpath -ldflags "-s -w -X github.com/kritnambutt/agent-office/internal/version.Version=$(GO_VERSION)" -o $$dir/agent-office ./cmd/agent-office || exit 1; \
+		cp LICENSE $$dir/ && tar -czf $$dir.tar.gz -C $$dir agent-office LICENSE || exit 1; \
+	done
+	@cd dist/release && sha256sum agent-office-*.tar.gz > SHA256SUMS
 
 desktop: build-go ## Build the desktop app (Wails) into dist/go/agent-office-desktop, beside the office it starts
 	cd desktop && $(GO) vet ./ && $(GO) build -trimpath -ldflags "-s -w" -o ../dist/go/agent-office-desktop .

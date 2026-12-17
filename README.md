@@ -69,7 +69,13 @@ The architecture and security notes are in [docs/how-it-works.md](docs/how-it-wo
 
 ## Run it
 
-This repository isn't published as a release, so run it from your checkout. The upstream `install.sh` one-liner installs the upstream release, which doesn't include anything in this fork.
+Nothing is released yet, so run it from your checkout. Once there's a release (a `v*` tag builds one for macOS and Linux, see below), `install.sh` installs the office as one binary, with nothing else to install for it:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/kritnambutt/agent-office/main/install.sh | bash
+```
+
+From your checkout:
 
 ```bash
 make setup    # once: checks Node.js and Go, gets pnpm, checks git/gh and the agent CLIs, installs and builds
@@ -174,6 +180,7 @@ Where this fork's pieces live:
 - Models made in Blender are built by scripts and never edited by hand. See [blender/README.md](blender/README.md).
 - The people are built in code, in `src/client/world/character/figure-*.ts`: `figure-look.ts` (who each one is), `figure-body.ts` and `figure-head.ts` (their shapes), `figure-pose.ts` (how they move). Look at them in the people lab (`pnpm exec vite`, then `http://localhost:5173/lab/people.html`; its params are at the top of `src/client/lab/people.ts`).
 - Rules for coding agents working on this repo are in [`AGENTS.md`](AGENTS.md). `CLAUDE.md` just imports it.
+- **Releases.** `make release` builds the office for macOS and Linux (arm64 and x86-64) into `dist/release`, one tarball each with a `SHA256SUMS`. Pushing a `v*` tag that matches `package.json`'s version runs the checks and publishes those as a GitHub release ([`.github/workflows/release.yml`](.github/workflows/release.yml)), which is what `install.sh` downloads. Nothing else publishes one.
 
 ## More docs
 
