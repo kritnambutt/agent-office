@@ -40,12 +40,17 @@ type Need struct {
 	Optional bool
 	// OS is the systems it's for (runtime.GOOS); empty is every one.
 	OS []string
+	// Pack is the topic preset it comes in (presets.go), when it's only for one: Setup's list leaves
+	// those out, and the Presets pane shows them.
+	Pack string
 	// After are needs installed first, when they're missing.
 	After []string
 	// Check says whether it's there.
 	Check func(*Env) Found
 	// Install puts it there; nil when the person has to do it (Open says where).
 	Install func(context.Context, *Env, *Job) error
+	// Remove takes it away again, for what the marketplace puts in a plugin (skills, MCP servers).
+	Remove func(*Env) error
 	// Open takes the person to where they do it themselves: a settings pane, a download page.
 	Open      func(*Env) error
 	OpenLabel string
@@ -71,6 +76,7 @@ type Item struct {
 	Optional   bool     `json:"optional,omitempty"`
 	Found      Found    `json:"found"`
 	CanInstall bool     `json:"canInstall"`
+	CanRemove  bool     `json:"canRemove,omitempty"`
 	OpenLabel  string   `json:"openLabel,omitempty"`
 	Job        *JobView `json:"job,omitempty"`
 }
@@ -169,7 +175,14 @@ type Manager struct {
 	GOOS string
 	// OnLog hears every line an install prints (agent-office deps shows them as they come).
 	OnLog func(id, line string)
+	// Catalog is the marketplace's presets (the built-in one when nil).
+	Catalog *Catalog
+	// CatalogURL is where a newer catalog comes from (remote.go, CatalogSource); none when "" or "off".
+	CatalogURL string
 
+	// cat guards Needs and Catalog, which a newer catalog replaces while the office runs.
+	cat     sync.RWMutex
+	fetched time.Time
 	mu      sync.Mutex
 	jobs    map[string]*Job
 	queue   []string
@@ -185,8 +198,12 @@ type checked struct {
 // checkFor is how long a check is believed: some run a command.
 const checkFor = 3 * time.Second
 
-// New is the setup of an office whose data is in dataDir.
-func New(env *Env) *Manager { return &Manager{Env: env, Needs: All()} }
+// New is the setup of an office whose data is in dataDir, with the marketplace's catalog.
+func New(env *Env) *Manager {
+	m := &Manager{Env: env}
+	m.UseCatalog(m.cached())
+	return m
+}
 
 func (m *Manager) goos() string {
 	if m.GOOS != "" {
@@ -197,6 +214,8 @@ func (m *Manager) goos() string {
 
 // mine is the needs for this system.
 func (m *Manager) mine() []Need {
+	m.cat.RLock()
+	defer m.cat.RUnlock()
 	var out []Need
 	for _, n := range m.Needs {
 		if len(n.OS) == 0 || slices.Contains(n.OS, m.goos()) {
@@ -233,15 +252,26 @@ func (m *Manager) found(n Need, fresh bool) Found {
 	return f
 }
 
-// List is every need on this computer and where it stands.
+// List is every need on this computer and where it stands, but for the ones only a preset has.
 func (m *Manager) List() []Item {
+	var out []Item
+	for _, it := range m.items() {
+		if n, _ := m.need(it.ID); n.Pack == "" {
+			out = append(out, it)
+		}
+	}
+	return out
+}
+
+// items is every need on this computer, the presets' too, and where each stands.
+func (m *Manager) items() []Item {
 	needs := m.mine()
 	out := make([]Item, 0, len(needs))
 	ok := map[string]bool{}
 	for _, n := range needs {
 		f := m.found(n, false)
 		ok[n.ID] = f.OK
-		it := Item{ID: n.ID, Title: n.Title, Feature: n.Feature, Why: n.Why, Size: n.Size, Kind: n.Kind, Optional: n.Optional, Found: f, CanInstall: n.Install != nil, OpenLabel: n.OpenLabel}
+		it := Item{ID: n.ID, Title: n.Title, Feature: n.Feature, Why: n.Why, Size: n.Size, Kind: n.Kind, Optional: n.Optional, Found: f, CanInstall: n.Install != nil, CanRemove: n.Remove != nil && f.OK, OpenLabel: n.OpenLabel}
 		m.mu.Lock()
 		if j := m.jobs[n.ID]; j != nil {
 			it.Job = j.view()
@@ -276,8 +306,10 @@ func (m *Manager) Missing(optional bool) []Item {
 var ErrUnknown = errors.New("there's no such thing to set up here")
 
 // Install queues the needs, and what each needs first, and starts on them. "all" is every missing
-// need that isn't optional and isn't waiting on something the person has to do.
+// need that isn't optional and isn't waiting on something the person has to do. A preset's id is
+// what it installs when nothing is unticked.
 func (m *Manager) Install(ids ...string) error {
+	ids = m.expand(ids)
 	if slices.Contains(ids, "all") {
 		ids = nil
 		for _, it := range m.Missing(false) {

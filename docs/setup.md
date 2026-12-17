@@ -32,6 +32,26 @@ Anyone signed in can look; only whoever runs the office installs.
 
 Optional ones never open the window by themselves and aren't in **Install everything missing**. Installs run one at a time (Homebrew can't run twice at once); **Cancel** stops one, and **Details** shows the last of what it printed. Homebrew runs with `HOMEBREW_NO_AUTO_UPDATE=1` so an install doesn't wait on an update first.
 
+## Marketplace
+
+**Settings › Marketplace** installs what a kind of work needs in one go. It keeps one line per entry so it stays short as the catalog grows: hover an entry (or the ⓘ by the title) for what it does, type in the search box to narrow it down, and use the tabs to see only presets, skills or MCP servers. Press **Install** on a preset for what it ticks to start with, or open it with › to see its tools, agent skills and MCP servers and untick what you don't want. Below the presets, every skill and MCP server can be installed (or removed) on its own.
+
+![Settings › Marketplace](images/marketplace.png)
+
+| Preset | What it installs |
+| --- | --- |
+| Video editing and short films (`video-editing`) | ffmpeg, Node.js 22+, [HyperFrames](https://github.com/heygen-com/hyperframes)' skills (HTML to video, Apache-2.0), [Remotion](https://github.com/remotion-dev/skills)'s skills (React to video; free for one person or a company of up to three); yt-dlp unticked |
+| Video generation (`video-generation`, Mac with Apple silicon) | uv, [mlx-video](https://github.com/Blaizzy/mlx-video) (MIT) at a fixed commit, [Wan 2.2 TI2V-5B](https://github.com/Wan-Video/Wan2.2) (Apache-2.0) converted to MLX at 8 bits ([Anes1032/Wan2.2-TI2V-5B-mlx-q8](https://huggingface.co/Anes1032/Wan2.2-TI2V-5B-mlx-q8), 19.6 GB, checked against its SHA-256 sums), ffmpeg, and the catalog repository's video generation skill. Agents make clips with `office-video` ([docs/video.md](video.md)) |
+| 3D modelling (`3d-modelling`) | Blender (Homebrew cask), uv, Blender's MCP add-on (turned on with Blender closed; Blender has to have been opened once), and the [Blender MCP server](https://github.com/ahujasid/blender-mcp) with its usage data turned off |
+
+- **Tools** install the way Setup's do, and need Homebrew on a Mac. They stay when a preset is removed, since other things may use them.
+- **Skills** come from the newest commit of their GitHub repository, as a shallow, sparse clone of only their folders (git, from Apple's command line tools on a Mac), and **MCP servers** are written with their command's full path. Both go into a plugin per topic, `<office data>/custom/plugins/<preset>/`, so every new session gets them, and **Settings › Plugins** turns them off. **Remove** takes them out again, and the plugin once it's empty.
+- From a terminal, `agent-office deps install video-editing` installs a preset as it's ticked to start with, and `agent-office deps install skills-remotion` one item.
+
+The catalog comes with the app (`internal/deps/catalog.json`), and a newer one comes from the [hive-deck-catalog](https://github.com/kritnambutt/hive-deck-catalog) repository, so presets, skills and MCP servers can be added without a new release. While the Marketplace is open the office fetches that repository's `catalog.json` in the background, at most once an hour, checks it like its own, keeps it as `~/agent-office/.agent-office/catalog.json` for the next start and uses it straight away. A catalog that can't be had, doesn't check out or has a lower `version` than the one in use is ignored. Set `AGENT_OFFICE_CATALOG` to another URL to take it from elsewhere, or to `off` for the app's own only. A preset that names a tool this app doesn't know yet (tools take code to install) leaves it out.
+
+The catalog's format: `version` (a whole number that goes up with every change), `presets` (an id, a title, why, and its items, each a need's id and `"off": true` for unticked), `skills` (a GitHub repository and the skill folders in it) and `servers` (a command and its args and env, or an https url). Tools that take code to install (Blender, Node, uv) are needs in `internal/deps/presets.go`. `GET /api/setup/market` is the marketplace; `/api/setup/install` takes a preset's or an item's id, and `POST /api/setup/remove` (`{"ids": [...]}`) takes skills and servers away.
+
 ## Adding a need
 
 A feature that needs something new adds a `Need` to `All()` in `internal/deps/needs.go`: its id, the feature it's for, why, how big, a `Check`, and an `Install` (or an `Open` with its label, for what the person does themselves). The window shows whatever the office lists, and opens by itself the first time someone sees the new one missing. `internal/deps/env.go` has the pieces an install is made of: `Run` (a command, its output and the percentages it prints as progress), `BrewInstall`, `Download` (resumable, SHA-256 checked), `Untar` and `Place`.

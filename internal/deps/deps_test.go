@@ -249,7 +249,8 @@ func TestUntarRefusesFilesOutsideItself(t *testing.T) {
 
 func TestEveryNeedIsWholeAndInAFeature(t *testing.T) {
 	ids := map[string]bool{}
-	for _, n := range All() {
+	every := New(&Env{}).Needs
+	for _, n := range every {
 		if n.ID == "" || n.Title == "" || n.Feature == "" || n.Why == "" || n.Check == nil {
 			t.Errorf("%q is missing something", n.ID)
 		}
@@ -264,7 +265,7 @@ func TestEveryNeedIsWholeAndInAFeature(t *testing.T) {
 			t.Errorf("%q opens something with no label", n.ID)
 		}
 	}
-	for _, n := range All() {
+	for _, n := range every {
 		for _, a := range n.After {
 			if !ids[a] {
 				t.Errorf("%q waits on %q, which isn't a need", n.ID, a)

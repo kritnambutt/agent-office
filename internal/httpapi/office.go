@@ -118,6 +118,7 @@ func New(cfg *config.Config, public fs.FS) *Office {
 		ears = voice.New(cfg.DataDir)
 	}
 	setup := deps.New(deps.NewEnv(cfg.DataDir, ears))
+	setup.CatalogURL = deps.CatalogSource(os.Getenv)
 	return &Office{Artifacts: arts, Voice: ears, Deps: setup, Phone: phone.New(cfg.DataDir, cfg.Host, cfg.Port, cfg.Tailnet), Ready: providers.NewChecker(cli, cfg.Dir, os.Getenv, home, nil), Swarms: swarms, Cfg: cfg, Accounts: acc, Auth: auth.New(cfg.Verifier, cfg.Salt, cfg.Secret, acc), Public: public, OfficeName: name, Models: providers.Catalogues(cli, cfg.Dir), APIToken: strings.TrimSpace(os.Getenv(APITokenEnv)), done: done, stop: stop}
 }
 

@@ -100,6 +100,7 @@ func WriteOfficeCommands(dataDir, exe string) string {
 		"office-board":    "# A team's or swarm's shared board: read, post, wait for a mention (agent-office office-board).\nexec " + shellJoin(exe, "office-board"),
 		"office-artifact": "# A page for the people watching: a plan, a report, a demo (agent-office office-artifact).\nexec " + shellJoin(exe, "office-artifact"),
 		"office-code":     "# The office's code tools: a file's outline, a symbol, its uses (agent-office office-code).\nexec " + shellJoin(exe, "office-code"),
+		"office-video":    "# A video clip from words or a picture, with the generator the person picked (agent-office office-video).\nexec " + shellJoin(exe, "office-video"),
 		// The office's hooks run some commands through it to cut their output down (internal/squeeze).
 		"squeeze": "# A command with its output cut down to what an agent needs (agent-office squeeze).\nexec " + shellJoin(exe, "squeeze", "--store", filepath.Join(dataDir, "squeeze")),
 	}

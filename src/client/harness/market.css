@@ -1,0 +1,41 @@
+/* Settings › Marketplace (market.ts): a search box and tabs, then one line per preset, skill and MCP server.
+   Descriptions live in tooltips so the list stays short with a hundred entries. */
+.mk { display: flex; flex-direction: column; gap: 12px; }
+.mk-head { display: flex; align-items: center; gap: 6px; }
+.mk-info { font-size: 13px; font-weight: 400; color: var(--faint, var(--muted)); cursor: help; }
+.mk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 1; padding-bottom: 4px; background: inherit; }
+.mk-search { flex: 1 1 200px; min-width: 0; padding: 6px 10px; font: inherit; font-size: 13px; color: inherit; background: transparent; border: 1px solid var(--line, rgba(43, 45, 66, .18)); border-radius: 8px; }
+.mk-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.mk-tab { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; font: inherit; font-size: 12.5px; color: var(--fg-2, var(--muted)); background: none; border: 1px solid transparent; border-radius: 999px; cursor: pointer; }
+.mk-tab small { font-size: 11px; color: var(--faint, var(--muted)); }
+.mk-tab.on { color: var(--fg, var(--ink)); border-color: var(--line, rgba(43, 45, 66, .18)); background: var(--line-soft, rgba(43, 45, 66, .06)); }
+.mk-list { display: flex; flex-direction: column; gap: 14px; }
+.mk-group h4 { display: flex; align-items: baseline; gap: 6px; margin: 0 0 4px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--fg-2, var(--muted)); }
+.mk-group h4 small { font-weight: 400; color: var(--faint, var(--muted)); }
+.mk-rows { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line, rgba(43, 45, 66, .18)); border-radius: 10px; }
+.mk-row { padding: 6px 10px; font-size: 13px; }
+.mk-row + .mk-row { border-top: 1px solid var(--line, rgba(43, 45, 66, .18)); }
+.mk-line { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+.mk-row .setup-mark { flex: none; width: 16px; height: 16px; margin: 0; font-size: 10px; }
+.mk-label { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; overflow: hidden; white-space: nowrap; }
+.mk-label b { font-weight: 600; color: var(--fg, var(--ink)); overflow: hidden; text-overflow: ellipsis; }
+.mk-label small { flex: none; font-size: 11px; color: var(--faint, var(--muted)); }
+.mk-act { flex: none; display: flex; gap: 6px; }
+.mk-act:empty { display: none; }
+.mk-fold { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 0; font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+.mk-fold b { font-weight: 600; color: var(--fg, var(--ink)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-chev { display: inline-block; width: 12px; color: var(--faint, var(--muted)); transition: transform .12s; }
+.mk-preset.open .mk-chev { transform: rotate(90deg); }
+.mk-count { flex: none; font-size: 11.5px; color: var(--faint, var(--muted)); }
+.mk-count.ok { color: var(--green, var(--good)); }
+.mk-count.bad { color: var(--amber, #a86b00); }
+.mk-body { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 4px 0 6px 18px; }
+.mk-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.mk-item { display: grid; grid-template-columns: 18px 1fr; gap: 6px; align-items: center; font-size: 12.5px; }
+.mk-item input[type='checkbox'] { width: 14px; height: 14px; margin: 0; }
+.mk-item .setup-mark { width: 14px; height: 14px; font-size: 9px; }
+.mk-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 2px 24px; font-size: 11.5px; color: var(--fg-2, var(--muted)); }
+.mk-item .mk-status { margin-left: 0; }
+.mk-status .setup-bar { flex: 0 0 120px; }
+.mk-status.failed small { color: var(--amber, #a86b00); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.mk-status .setup-log { flex-basis: 100%; }

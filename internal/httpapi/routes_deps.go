@@ -15,7 +15,10 @@ import (
 //	POST /api/setup/install   {"ids": ["whisper-server", …]} or {"ids": ["all"]}: queues them
 //	POST /api/setup/cancel    {"id": "…"}: stops one
 //	POST /api/setup/open      {"id": "…"}: opens where the person does it (System Settings, Terminal)
+//	GET  /api/setup/market    the marketplace: topic presets, skills and MCP servers, and where each stands
+//	POST /api/setup/remove    {"ids": ["skills-remotion" or a preset's id, …]}: takes skills and servers away
 //
+// A preset's id installs (or removes) all of it; the pane sends the ids of what's ticked instead.
 // Anyone signed in can look; only whoever runs the office installs or opens.
 var depsRoute = Route{Prefix: "/api/setup", Handle: func(o *Office, r *Request) {
 	if o.Deps == nil {
@@ -24,6 +27,10 @@ var depsRoute = Route{Prefix: "/api/setup", Handle: func(o *Office, r *Request) 
 	}
 	if r.R.Method == "GET" && r.Path == "/api/setup" {
 		Send(r.W, 200, map[string]any{"items": o.Deps.List(), "busy": o.Deps.Busy()})
+		return
+	}
+	if r.R.Method == "GET" && r.Path == "/api/setup/market" {
+		Send(r.W, 200, map[string]any{"market": o.Deps.Market(), "busy": o.Deps.Busy()})
 		return
 	}
 	if r.R.Method != "POST" {
@@ -55,6 +62,8 @@ var depsRoute = Route{Prefix: "/api/setup", Handle: func(o *Office, r *Request) 
 		o.Deps.Cancel(body.ID)
 	case "/api/setup/open":
 		err = o.Deps.Open(body.ID)
+	case "/api/setup/remove":
+		err = o.Deps.Remove(body.IDs...)
 	default:
 		Send(r.W, 404, map[string]string{"error": "Not found"})
 		return
@@ -67,5 +76,5 @@ var depsRoute = Route{Prefix: "/api/setup", Handle: func(o *Office, r *Request) 
 		Send(r.W, code, map[string]string{"error": err.Error()})
 		return
 	}
-	Send(r.W, 200, map[string]any{"items": o.Deps.List(), "busy": o.Deps.Busy()})
+	Send(r.W, 200, map[string]any{"items": o.Deps.List(), "market": o.Deps.Market(), "busy": o.Deps.Busy()})
 }}

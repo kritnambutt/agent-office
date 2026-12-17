@@ -42,6 +42,7 @@ import (
 	"github.com/kritnambutt/hive-deck/internal/squeeze"
 	"github.com/kritnambutt/hive-deck/internal/tunnel"
 	"github.com/kritnambutt/hive-deck/internal/version"
+	"github.com/kritnambutt/hive-deck/internal/videogen"
 	"github.com/kritnambutt/hive-deck/internal/web"
 	"github.com/kritnambutt/hive-deck/internal/webtools"
 )
@@ -89,6 +90,10 @@ func main() {
 			// Web search, reading pages and downloading pictures and videos, as an MCP server, and
 			// on/off/cookies for the machine (internal/webtools).
 			os.Exit(webtools.Main(args[1:], filepath.Join(config.OfficeHome(config.OSEnv), ".agent-office"), os.Stdin, os.Stdout, os.Stderr, os.Getenv))
+		case "office-video":
+			// A video clip from words or a picture, with Wan 2.2 on the Mac or another generator
+			// plugged in (internal/videogen).
+			os.Exit(videogen.Main(args[1:], filepath.Join(config.OfficeHome(config.OSEnv), ".agent-office"), os.Stdout, os.Stderr))
 		case "deps":
 			// What the office's features need on this computer, and installing it (internal/deps):
 			// the same list as Settings › Setup.

@@ -1,0 +1,138 @@
+{
+  "version": 2,
+  "presets": [
+    {
+      "id": "video-editing",
+      "title": "Video editing and short films",
+      "why": "Cut, caption and animate video by writing code: HyperFrames (HTML to video) and Remotion (React to video), with ffmpeg and yt-dlp underneath.",
+      "items": [
+        {
+          "need": "ffmpeg"
+        },
+        {
+          "need": "node"
+        },
+        {
+          "need": "skills-hyperframes"
+        },
+        {
+          "need": "skills-remotion"
+        },
+        {
+          "need": "yt-dlp",
+          "off": true
+        }
+      ]
+    },
+    {
+      "id": "video-generation",
+      "title": "Video generation",
+      "why": "Agents make short clips from words or a first frame with Wan 2.2 5B on this Mac, free and offline, then join and finish them with ffmpeg. Another generator can be plugged in later (office-video).",
+      "items": [
+        {
+          "need": "uv"
+        },
+        {
+          "need": "mlx-video"
+        },
+        {
+          "need": "wan22-5b"
+        },
+        {
+          "need": "ffmpeg"
+        },
+        {
+          "need": "skills-video-generation"
+        }
+      ]
+    },
+    {
+      "id": "3d-modelling",
+      "title": "3D modelling",
+      "why": "Agents model, light and render in Blender through its MCP server: they build the scene and look at it while you watch.",
+      "items": [
+        {
+          "need": "blender"
+        },
+        {
+          "need": "uv"
+        },
+        {
+          "need": "blender-addon"
+        },
+        {
+          "need": "mcp-blender"
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "id": "skills-hyperframes",
+      "title": "HyperFrames skills",
+      "why": "HeyGen's skills for making video from HTML: scenes, captions, about 450 ready-made transitions and titles, and rendering on this computer. Apache-2.0.",
+      "size": "about 5 MB",
+      "plugin": "video-editing",
+      "repo": "https://github.com/heygen-com/hyperframes",
+      "paths": [
+        "skills/hyperframes",
+        "skills/hyperframes-cli",
+        "skills/hyperframes-registry",
+        "skills/media-use"
+      ]
+    },
+    {
+      "id": "skills-remotion",
+      "title": "Remotion skills",
+      "why": "Remotion's own skills for making video with React. Remotion is free for one person or a company of up to three.",
+      "size": "about 2 MB",
+      "plugin": "video-editing",
+      "repo": "https://github.com/remotion-dev/skills",
+      "paths": [
+        "skills/remotion-best-practices",
+        "skills/remotion-create",
+        "skills/remotion-markup",
+        "skills/remotion-studio",
+        "skills/remotion-render",
+        "skills/remotion-captions",
+        "skills/remotion-elements",
+        "skills/remotion-interactivity",
+        "skills/remotion-multimedia",
+        "skills/remotion-maps",
+        "skills/remotion-docs",
+        "skills/remotion-upgrade"
+      ]
+    },
+    {
+      "id": "skills-video-generation",
+      "title": "Video generation skill",
+      "why": "Teaches agents to plan shots, write prompts Wan understands, make clips with office-video and put them together with ffmpeg.",
+      "size": "under 1 MB",
+      "plugin": "video-generation",
+      "repo": "https://github.com/kritnambutt/hive-deck-catalog",
+      "paths": [
+        "skills/video-generation"
+      ]
+    }
+  ],
+  "servers": [
+    {
+      "id": "mcp-blender",
+      "name": "blender",
+      "title": "Blender MCP server",
+      "why": "Gives agents Blender's tools: make and change objects, materials and lights, run Blender Python, and look at the viewport. GPL-3.0; usage data turned off.",
+      "plugin": "3d-modelling",
+      "after": [
+        "uv",
+        "blender-addon"
+      ],
+      "command": "uvx",
+      "args": [
+        "mcp-for-blender"
+      ],
+      "env": {
+        "DISABLE_TELEMETRY": "true"
+      }
+    }
+  ]
+}
