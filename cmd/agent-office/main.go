@@ -186,6 +186,8 @@ func run(args []string) int {
 		}
 	}()
 	banner(cfg, office)
+	// Back on Tailscale for phones if it was before, at this start's port (internal/phone).
+	go office.Phone.Resume(context.Background())
 
 	sig := make(chan os.Signal, 2)
 	signal.Notify(sig, os.Interrupt, syscall.SIGTERM)
