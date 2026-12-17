@@ -134,6 +134,13 @@ func run(args []string) int {
 		fmt.Fprintln(os.Stderr, "agent-office: client bundle not found (dist/public). Run `pnpm run build`, or build with `make build-go`.")
 		return 1
 	}
+	if os.Getenv(desktop.Env) != "1" {
+		public, err = web.OfficeView(public, os.Getenv("HIVE_DECK_OFFICE_WEB_DIR"))
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "Hive Deck:", err)
+			return 1
+		}
+	}
 	office := httpapi.New(cfg, public)
 	live := liveoffice.New(office)
 	pages := office.Handler()

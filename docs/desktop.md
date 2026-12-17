@@ -58,13 +58,32 @@ office (a plain kill, not Ctrl+C), so they keep running.
 Versions are `0.0.x` for now; `0.1` comes once it's ready. A build from a checkout (`make desktop`)
 has no office built in and doesn't update itself: `git pull` and `make desktop` again.
 
-A push to `main` runs CI only. Pushing a tag matching `v` plus the version in `package.json` (for example `v0.0.1`) runs [`release.yml`](../.github/workflows/release.yml).
-It builds the office (`make release`), then the app on each platform with
-`scripts/desktop-release.sh <os> <arch> <office>` (`make desktop-release` does it for the machine
-you're on, or `DESKTOP_OS=windows` from anywhere): macOS and Linux on their own runners, since they
-need cgo, Windows cross-built with `makensis` for the installer. The publish job checks that both architectures have all installers and update archives before publishing them with
-one `SHA256SUMS`. The file names carry no version, so
-`releases/latest/download/<name>` always gets the newest.
+## Release approval
+
+Pull requests and pushes to `main` run CI. A merge, a version edit or a tag push alone never publishes a release.
+
+1. Open **Actions → Release → Run workflow** on `main`. Enter the next tag. Leave the approval box unchecked to see the changed components in the run summary without packaging anything.
+2. For a desktop release, first bump `package.json` in a PR. Enter the matching tag, for example `v0.0.2`. For a 3D web release, enter an independent tag such as `office-v0.0.1`. Leave the desktop version alone.
+3. Review the changes on main and rerun with approval checked to publish that version. The workflow takes the commit selected at dispatch, verifies the version and creates the tag when publishing. Do not push the tag first.
+
+The [planner](../scripts/release-plan.mjs) compares the entire diff since the last published version in that channel. The first web run uses the last desktop version. The plan skips packaging for outside docs, tests and version-only changes. The in-app guide is part of the harness. A 3D-only change skips desktop packaging. Shared code and backend changes count towards the desktop because it embeds the server and client. A mixed change can be released on each channel independently. Check that the web client and deployed server agree on the protocol before approving a web update.
+
+The desktop job builds the Go binaries and bundles them for macOS, Windows and Linux. All 14 files must be present before publishing the installers, archives and `SHA256SUMS`. Temporary Actions artifacts expire after three days. Release downloads remain available. The next desktop build always includes the full current web client.
+
+## Agent Office web
+
+A web release builds just the 3D entry point and its dependencies (`pnpm run build:office-web`). It publishes `agent-office-web.tar.gz` and `SHA256SUMS` as a GitHub prerelease so it cannot replace the desktop download or trigger desktop updates.
+
+On a self-hosted server with web bundle support (from this change onward, not v0.0.1), download both files from the same trusted release into an empty directory. These scripts run on your signed-in origin. Verify the checksum before installing.
+
+```sh
+shasum -a 256 -c SHA256SUMS
+mkdir office-view
+tar -xzf agent-office-web.tar.gz -C office-view
+HIVE_DECK_OFFICE_WEB_DIR="$PWD/office-view" hive-deck
+```
+
+For an existing service, set the variable to the absolute directory and restart that service instead of starting another server. The same server serves the signed-in 3D page and its own `/assets/office-3d/` files. The harness, other pages, login and WebSocket API stay on their original paths. Unset the variable and restart to restore the bundled view. The desktop app ignores this setting. No extra server, watcher or polling process is required.
 
 ## Build it
 

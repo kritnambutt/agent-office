@@ -12,6 +12,7 @@ import { AGENT_PROVIDERS, PROVIDER_META } from '../../src/shared/providers.js';
 
 const root = path.join(import.meta.dirname, '..', '..');
 
+export const OFFLINE_GH = 'offline contract board';
 export const PASSWORD = 'contract-password';
 
 export interface Office {
@@ -90,7 +91,7 @@ function makeHome(): { home: string; office: string; agent: string } {
   mkdirSync(bin, { recursive: true });
   // Keep background board refreshes offline too. A real gh may finish its auth
   // check after the first player joins and inject errors into unrelated scenarios.
-  writeFileSync(path.join(bin, 'gh'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+  writeFileSync(path.join(bin, 'gh'), `#!/bin/sh\necho '${OFFLINE_GH}' >&2\nexit 1\n`, { mode: 0o755 });
   const fake = `#!/bin/sh
 if [ "$1" = "-p" ]; then
   cat >/dev/null

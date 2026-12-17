@@ -3,7 +3,7 @@
 // runs can be compared.
 import WebSocket from 'ws';
 import { IGNORED, Normalizer } from './normalize.js';
-import { PASSWORD, type Office } from './office.js';
+import { OFFLINE_GH, PASSWORD, type Office } from './office.js';
 
 type Msg = Record<string, unknown>;
 
@@ -162,6 +162,9 @@ export class Session {
     ws.on('message', (raw) => {
       const msg = JSON.parse(raw.toString()) as Msg;
       if (IGNORED.has(msg.t as string)) return;
+      // A background refresh can finish after the first join under load. Only
+      // discard the test double's own offline notification, never real errors.
+      if ((msg.t === 'gh.issues' || msg.t === 'gh.pulls') && (msg.state as { error?: string })?.error === OFFLINE_GH) return;
       p.got.push(msg);
       this.lastAt = Date.now();
     });

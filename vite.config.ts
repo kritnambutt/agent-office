@@ -10,7 +10,7 @@ const excalidrawDir = resolve(import.meta.dirname, 'node_modules/@excalidraw/exc
 const excalidrawVersion = (JSON.parse(readFileSync(join(excalidrawDir, 'package.json'), 'utf8')) as { version: string }).version;
 const EXCALIDRAW_ASSETS = `/assets/excalidraw-${excalidrawVersion}/`;
 
-function excalidrawFonts(): Plugin {
+function excalidrawFonts(prefix: string): Plugin {
   const fonts = join(excalidrawDir, 'dist/prod/fonts');
   const files = (dir: string, rel = ''): string[] =>
     readdirSync(join(dir, rel), { withFileTypes: true }).flatMap((d) => {
@@ -29,46 +29,51 @@ function excalidrawFonts(): Plugin {
       });
     },
     generateBundle() {
-      for (const f of files(fonts)) this.emitFile({ type: 'asset', fileName: `${EXCALIDRAW_ASSETS.slice(1)}fonts/${f}`, source: readFileSync(join(fonts, f)) });
+      for (const f of files(fonts)) this.emitFile({ type: 'asset', fileName: `${prefix.slice(1)}fonts/${f}`, source: readFileSync(join(fonts, f)) });
     },
   };
 }
 
-export default defineConfig({
-  root: resolve(import.meta.dirname, 'src/client'),
-  publicDir: resolve(import.meta.dirname, 'src/client/public'),
-  plugins: [excalidrawFonts()],
-  define: {
-    __EXCALIDRAW_ASSETS__: JSON.stringify(EXCALIDRAW_ASSETS),
-  },
-  build: {
-    outDir: resolve(import.meta.dirname, 'dist/public'),
-    emptyOutDir: true,
-    chunkSizeWarningLimit: 2000,
-    rollupOptions: {
-      onwarn(warning, warn) {
-        // Excalidraw's Radix UI parts start with "use client", which means nothing outside React Server Components.
-        if (warning.code === 'MODULE_LEVEL_DIRECTIVE') return;
-        warn(warning);
-      },
-      input: {
-        main: resolve(import.meta.dirname, 'src/client/index.html'),
-        lite: resolve(import.meta.dirname, 'src/client/lite.html'),
-        harness: resolve(import.meta.dirname, 'src/client/harness.html'),
-        replay: resolve(import.meta.dirname, 'src/client/replay.html'),
-        login: resolve(import.meta.dirname, 'src/client/login.html'),
-        claim: resolve(import.meta.dirname, 'src/client/claim.html'),
-        join: resolve(import.meta.dirname, 'src/client/join.html'),
+export default defineConfig(({ mode }) => {
+  const web = mode === 'office-web';
+  const fonts = web ? EXCALIDRAW_ASSETS.replace('/assets/', '/assets/office-3d/') : EXCALIDRAW_ASSETS;
+  return {
+    root: resolve(import.meta.dirname, 'src/client'),
+    publicDir: web ? false : resolve(import.meta.dirname, 'src/client/public'),
+    plugins: [excalidrawFonts(fonts)],
+    define: {
+      __EXCALIDRAW_ASSETS__: JSON.stringify(fonts),
+    },
+    build: {
+      outDir: resolve(import.meta.dirname, web ? 'dist/office-web' : 'dist/public'),
+      assetsDir: web ? 'assets/office-3d' : 'assets',
+      emptyOutDir: true,
+      chunkSizeWarningLimit: 2000,
+      rollupOptions: {
+        onwarn(warning, warn) {
+          // Excalidraw's Radix UI parts start with "use client", which means nothing outside React Server Components.
+          if (warning.code === 'MODULE_LEVEL_DIRECTIVE') return;
+          warn(warning);
+        },
+        input: web ? { main: resolve(import.meta.dirname, 'src/client/index.html') } : {
+          main: resolve(import.meta.dirname, 'src/client/index.html'),
+          lite: resolve(import.meta.dirname, 'src/client/lite.html'),
+          harness: resolve(import.meta.dirname, 'src/client/harness.html'),
+          replay: resolve(import.meta.dirname, 'src/client/replay.html'),
+          login: resolve(import.meta.dirname, 'src/client/login.html'),
+          claim: resolve(import.meta.dirname, 'src/client/claim.html'),
+          join: resolve(import.meta.dirname, 'src/client/join.html'),
+        },
       },
     },
-  },
-  server: {
-    port: 5173,
-    proxy: {
-      // Not the string shorthand: that sets changeOrigin, so /api would see Host :4600 while /ws sees
-      // Vite's port, and the session cookie (named per port, see auth.ts) would never reach the socket.
-      '/api': { target: 'http://localhost:4600', changeOrigin: false },
-      '/ws': { target: 'ws://localhost:4600', ws: true },
+    server: {
+      port: 5173,
+      proxy: {
+        // Not the string shorthand: that sets changeOrigin, so /api would see Host :4600 while /ws sees
+        // Vite's port, and the session cookie (named per port, see auth.ts) would never reach the socket.
+        '/api': { target: 'http://localhost:4600', changeOrigin: false },
+        '/ws': { target: 'ws://localhost:4600', ws: true },
+      },
     },
-  },
+  };
 });
