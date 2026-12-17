@@ -41,6 +41,7 @@ Optional ones never open the window by themselves and aren't in **Install everyt
 | Preset | What it installs |
 | --- | --- |
 | Video editing and short films (`video-editing`) | ffmpeg, Node.js 22+, [HyperFrames](https://github.com/heygen-com/hyperframes)' skills (HTML to video, Apache-2.0), [Remotion](https://github.com/remotion-dev/skills)'s skills (React to video; free for one person or a company of up to three); yt-dlp unticked |
+| Video generation (`video-generation`, Mac with Apple silicon) | uv, [mlx-video](https://github.com/Blaizzy/mlx-video) (MIT) at a fixed commit, [Wan 2.2 TI2V-5B](https://github.com/Wan-Video/Wan2.2) (Apache-2.0) converted to MLX at 8 bits ([Anes1032/Wan2.2-TI2V-5B-mlx-q8](https://huggingface.co/Anes1032/Wan2.2-TI2V-5B-mlx-q8), 19.6 GB, checked against its SHA-256 sums), ffmpeg, and the catalog repository's video generation skill. Agents make clips with `office-video` ([docs/video.md](video.md)) |
 | 3D modelling (`3d-modelling`) | Blender (Homebrew cask), uv, Blender's MCP add-on (turned on with Blender closed; Blender has to have been opened once), and the [Blender MCP server](https://github.com/ahujasid/blender-mcp) with its usage data turned off |
 
 - **Tools** install the way Setup's do, and need Homebrew on a Mac. They stay when a preset is removed, since other things may use them.

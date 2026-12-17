@@ -24,7 +24,7 @@ import (
 
 // The presets' own tools, which Setup's list doesn't show.
 func presetNeeds() []Need {
-	return []Need{
+	return append([]Need{
 		{
 			ID: "node", Title: "Node.js", Feature: "Tools", Kind: KindTool, Pack: "video-editing", After: []string{"homebrew"},
 			Why:   "Runs HyperFrames and Remotion (npx), which want Node 22 or newer.",
@@ -49,7 +49,7 @@ func presetNeeds() []Need {
 			Size:  "under 1 MB",
 			Check: checkBlenderAddon, Install: installBlenderAddon,
 		},
-	}
+	}, videoNeeds()...)
 }
 
 // More kinds of need, for presets.
@@ -94,9 +94,22 @@ func (m *Manager) Market() Market {
 			out.Servers = append(out.Servers, it)
 		}
 	}
+	// A preset that needs something only another system has (Wan on a Mac) isn't offered here.
+	m.cat.RLock()
+	other := map[string]bool{}
+	for _, n := range m.Needs {
+		if len(n.OS) > 0 && !slices.Contains(n.OS, m.goos()) {
+			other[n.ID] = true
+		}
+	}
+	m.cat.RUnlock()
+presets:
 	for _, p := range m.presets() {
 		v := PresetView{ID: p.ID, Title: p.Title, Why: p.Why, Items: []PresetItemView{}}
 		for _, pi := range p.Items {
+			if other[pi.Need] && !pi.Off {
+				continue presets
+			}
 			if it, ok := byID[pi.Need]; ok {
 				v.Items = append(v.Items, PresetItemView{Item: it, Picked: !pi.Off})
 			}

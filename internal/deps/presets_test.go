@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -169,5 +170,16 @@ func TestSkillsComeFromTheirFoldersOnly(t *testing.T) {
 	}
 	if f := checkSkills("pack", []string{"skills/a"})(e); f.OK {
 		t.Error("still there")
+	}
+}
+
+func TestAPresetForAnotherSystemIsntOffered(t *testing.T) {
+	for goos, want := range map[string]bool{"darwin": true, "linux": false} {
+		m := New(&Env{LookPath: func(string) (string, error) { return "", errors.New("no") }})
+		m.GOOS = goos
+		has := slices.ContainsFunc(m.Market().Presets, func(p PresetView) bool { return p.ID == "video-generation" })
+		if has != want {
+			t.Errorf("on %s video generation is offered: %v", goos, has)
+		}
 	}
 }

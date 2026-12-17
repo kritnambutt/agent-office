@@ -159,7 +159,7 @@ export function marketPane(): HTMLElement[] {
             'div.mk-body',
             {},
             h('ul.mk-items', {}, ...items),
-            admin && removable.length && !busy ? h('button.setup-more', { type: 'button', onclick: () => void act('/api/setup/remove', [p.id]) }, 'Remove its skills and servers') : null,
+            admin && removable.length && !busy ? h('button.setup-more', { type: 'button', title: `Takes away ${removable.map((it) => it.title).join(', ')}`, onclick: () => void act('/api/setup/remove', [p.id]) }, 'Remove what it installed') : null,
           )
         : null,
     );
