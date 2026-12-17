@@ -160,9 +160,7 @@ export function openSettings(net: Net, settings: Settings, onChange: (s: Setting
   };
   paintTheme();
 
-  // The building's map, for everyone: the office, the castle, the space station, or one of your own. Opening Settings
-  // has the office read its folder of maps again, so one you just added or fixed shows up.
-  net.send({ t: 'map.set' });
+  // The building's map, for everyone: the office, the castle or the space station.
   const mapRow = h('div.seg', { role: 'radiogroup', 'aria-label': 'Map' });
   const mapNote = h('p.setting-note');
   const mapBad = h('p.setting-note.bad', { style: 'white-space: pre-line' });
@@ -189,7 +187,7 @@ export function openSettings(net: Net, settings: Settings, onChange: (s: Setting
       ),
     );
     const now = choices.find((m) => m.id === pick) ?? choices[0];
-    mapNote.textContent = `${now.description} It’s the same on every floor, for everyone in the building${by ? `, picked by ${by}${at ? ` ${timeAgo(at)}` : ''}` : ''}. Maps of your own go in the office’s .agent-office/maps/ folder as JSON (see docs/maps.md).`;
+    mapNote.textContent = `${now.description} It’s the same on every floor, for everyone in the building${by ? `, picked by ${by}${at ? ` ${timeAgo(at)}` : ''}` : ''}.`;
     const broken = choices.filter((m) => m.error);
     mapBad.textContent = broken.map((m) => `⚠️ ${m.id} won't load: ${m.error}`).join('\n');
     mapBad.hidden = !broken.length;

@@ -167,11 +167,3 @@ for (const [map, id, name] of [
     for (const d of plan.desks) assert.ok(Math.abs(d.x - builtin.byId.get(d.id)!.x) < 1e-3 && Math.abs(d.z - builtin.byId.get(d.id)!.z) < 1e-3, `${d.id} is where the ${map.id} has it`);
   });
 }
-
-test('every map in docs/maps.md loads', () => {
-  const doc = readFileSync(path.join(import.meta.dirname, '..', 'docs', 'maps.md'), 'utf8');
-  const maps = [...doc.matchAll(/```json\n([\s\S]*?)\n```/g)].map((m) => JSON.parse(m[1]) as { id: string });
-  assert.ok(maps.length >= 2);
-  const checked = checkCustomMaps(maps.map((json) => ({ file: `${json.id}.json`, json })));
-  for (const m of checked) assert.equal(m.error, undefined, `${m.file}: ${m.error}`);
-});

@@ -1,14 +1,15 @@
 # Moving the server to Go
 
-The office's server is going to move from Node.js (TypeScript) to Go: one `agent-office` binary that
-does everything the Node server does today, hooks and MCP servers included, and serves the same
-browser client, which stays TypeScript. This page says how far the port has got and how to try it,
-then records what the first step (PR 1, a spike) tried and decided before any of the server was
-ported. The spike's code has since gone; what it checked is now the Go tests of the part it was
-for (the terminal emulator's are in `internal/pty`).
+The office's server moved from Node.js (TypeScript) to Go: one `agent-office` binary that does
+everything the Node server did, hooks and MCP servers included, and serves the same browser client,
+which stays TypeScript. The port is done and the Node server is gone (December 2026): `make start`,
+the container and every deploy script run the Go binary. This page is the record of the port: what
+each part became, what changed on the way, and what the first step (PR 1, a spike) tried and
+decided before any of the server was ported. The spike's code has since gone; what it checked is
+now the Go tests of the part it was for (the terminal emulator's are in `internal/pty`).
 
-Nothing here changes how the office runs today. The Node server stays the office until the Go one
-matches it.
+Where the tables below say "the Node office", they mean the server as it was before it was
+deleted; its code is in the git history. The `testdata` it recorded for the Go tests stays.
 
 ## Where the port is
 
@@ -20,7 +21,7 @@ matches it.
 | Serving the client: pages, hashed assets, built into the binary with `go:embed` | Ported (`internal/web`) |
 | `--self-signed` TLS | Ported (same certificate files) |
 | Message types: every message a browser and the office send, as Go types | Generated from `src/shared` (`internal/protocol`, below) |
-| Contract tests: scenarios played on a running office, recorded and compared | On the Node office; the Go one plays each as the part it covers is ported (below) |
+| Contract tests: scenarios played on a running office, recorded and compared | Every scenario plays on the Go office (`make contract`); the fixtures were recorded from the Node office and are recorded again from the Go one after a deliberate change (`--update`) |
 | The WebSocket (`/ws`): coming in, the welcome, the heartbeat, signing out anyone revoked, telling admins about accounts | Ported (`internal/office`) |
 | People: walking about, emotes, name and look, what they have open, voice, WebRTC signalling, chat (kept in `chat.jsonl`) | Ported. Sitting, carrying issue cards and the rooftop's drinks and games wait for the 3D office's part |
 | The building: `floors.json`, the checkout the office was started in as a floor, the elevator's list, going between floors and up to the roof, the workspace folder | Ported |
@@ -751,12 +752,8 @@ message's keys are compared in order of name, since the page doesn't care which 
 (an HTTP reply's keep the order they came in, which both offices write the same). A scenario fails
 too if the office crashed, or, on a Go build with `-race`, raced.
 
-Each scenario the Go office plays is marked `go: true` in `scenarios.ts`; the others are skipped on it
-until their part is ported.
-
 ```sh
-make contract                    # the Node office against the fixtures (also part of pnpm test)
-make build-go contract OFFICE=go # the Go office, on the scenarios it has ported
+make build contract              # the office against the fixtures (also part of pnpm test)
 node --import tsx tests/contract/run.ts --update   # record the fixtures again, after a deliberate change
 ```
 

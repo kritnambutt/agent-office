@@ -47,7 +47,6 @@ clean: ## Remove the build output (dist/)
 GO ?= go
 GO_BIN ?= dist/go/agent-office
 GO_PKGS := ./cmd/... ./internal/...
-OFFICE ?= node
 GO_VERSION := $(shell node -p "require('./package.json').version" 2>/dev/null || echo dev)
 
 build-go: build ## The same as make build (the self-upgrade runs this)
@@ -66,8 +65,8 @@ check-go: ## What a Go change has to pass: gofmt, go vet and the Go tests
 	$(GO) vet $(GO_PKGS)
 	$(GO) test $(GO_PKGS)
 
-contract: ## Play the contract scenarios on the office and compare them with the fixtures (OFFICE=go for the Go one)
-	CONTRACT_OFFICE=$(OFFICE) node --import tsx tests/contract/run.ts
+contract: ## Play the contract scenarios on the office (dist/go/agent-office) and compare them with the fixtures
+	node --import tsx tests/contract/run.ts
 
 docker: ## Build the container image the cloud deploys use (IMAGE=agent-office)
 	docker build -f deploy/container/Dockerfile -t $(IMAGE) .

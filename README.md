@@ -18,11 +18,11 @@ Every agent you run sits at a desk as a little person. You can see it typing whi
 - **Start a project with one prompt.** Press **J** on a project floor and type or dictate a goal. Pick **Solo**, **Team** or **Swarm**. The office finds installed agents, suggests roles and hires at free desks as each stage starts. Pick a different model per role, including GitHub Copilot through OpenCode. [Project command](docs/features.md#project-command) explains the handoffs.
 - **A person at every desk.** Each worker, board agent and subagent is a low-poly person, built in code and different for each one: its own face, hair, build and clothes, with one thing it wears (a tie, a jumper, a lanyard) in the worker's colour. The same worker is always the same person. It walks in and out, and at its desk it acts out what the worker is doing: typing while it edits, chin in hand while it reads, sat back with its arms folded while its tests run, its head in its hands when they keep failing, an arm up and waving when it needs you, and slumped asleep when its session has ended.
 - **Subagents and swarms behind the chair.** When a worker spawns subagents, they stand behind its chair for as long as they run. Each one is smaller than the worker and shows its type (`Explore`, `Plan`, `code-reviewer`…) and whether it's working or done over its head. A finished one stays for 20 seconds so you see it go. Up to nine stand at a desk, and the workers list shows all of them (up to 24).
-- **Replay a worker** (Go office). `/replay` (⏪ on the 2D view) goes back over what any worker did, event by event, off the office's event log: scrub, step or play it back, or follow it live, with what it was doing, the tools it had running and what it had spent at each point. Its **💰 Spend** tab adds up what every worker spent, per worker and per model, beside the daily ledger and budget, and its **🐝 swarms** tab shows the boards of the office's own `/team` and `/swarm` runs and the swarms Antigravity runs on the same machine (their agents, plan and message board). See [docs/go-port.md](docs/go-port.md#replay).
-- **The harness, at `/harness`.** The office as a desktop app for running agents, without the 3D: every project down the side with its sessions (the ones waiting on you first), the one you pick open in its terminal on the right, and with none open, a box to say what to do and which CLI does it. Light, dark, or as your computer is (**Settings**, **Appearance**). `make desktop` builds it as an app that starts the Go office for you ([docs/desktop.md](docs/desktop.md)). **Settings** there has the default worker, the office's prompts, and (Go office) the rules, skills and MCP servers below. See [docs/features.md](docs/features.md).
-- **Your rules, skills and MCP servers for every worker** (Go office). Put them in `.agent-office/custom/` (for the machine, in the office's data) or in a floor's `.agent-office/custom/`: `rules.md`, `skills/<name>/SKILL.md` and `mcp.json`, or edit the rules and MCP servers in the harness's **Settings**. Each worker gets them as its CLI takes them for that session, with the office's own skills (`agent-office`, `team-board`), and nothing is written into your project. See [docs/go-port.md](docs/go-port.md#customization).
-- **Shorter tool output** (Go office). A Claude Code worker's plain test, build or install command runs through `squeeze`, which cuts its output down to what the agent needs (a passing `go test` is one line) with RTK's filters, keeps the exit code, and keeps the whole output for `squeeze --full <id>`. Turn it off with `AGENT_OFFICE_SQUEEZE=off`. See [docs/go-port.md](docs/go-port.md#squeeze).
-- **Code tools for agents** (Go office). Every worker can ask for a file's outline, one function's code, where a symbol is used, a file's errors, or a project-wide rename, through a language server (gopls, TypeScript, pyright), instead of reading whole files: as the `office-code` MCP server for Claude Code, Codex and OpenCode, and an `office-code` command for any worker. See [docs/go-port.md](docs/go-port.md#the-code-tools).
+- **Replay a worker**. `/replay` (⏪ on the 2D view) goes back over what any worker did, event by event, off the office's event log: scrub, step or play it back, or follow it live, with what it was doing, the tools it had running and what it had spent at each point. Its **💰 Spend** tab adds up what every worker spent, per worker and per model, beside the daily ledger and budget, and its **🐝 swarms** tab shows the boards of the office's own `/team` and `/swarm` runs and the swarms Antigravity runs on the same machine (their agents, plan and message board). See [docs/go-port.md](docs/go-port.md#replay).
+- **The harness, at `/harness`.** The office as a desktop app for running agents, without the 3D: every project down the side with its sessions (the ones waiting on you first), the one you pick open in its terminal on the right, and with none open, a box to say what to do and which CLI does it. Light, dark, or as your computer is (**Settings**, **Appearance**). `make desktop` builds it as an app that starts the Go office for you ([docs/desktop.md](docs/desktop.md)). **Settings** there has the default worker, the office's prompts, and the rules, skills and MCP servers below. See [docs/features.md](docs/features.md).
+- **Your rules, skills and MCP servers for every worker**. Put them in `.agent-office/custom/` (for the machine, in the office's data) or in a floor's `.agent-office/custom/`: `rules.md`, `skills/<name>/SKILL.md` and `mcp.json`, or edit the rules and MCP servers in the harness's **Settings**. Each worker gets them as its CLI takes them for that session, with the office's own skills (`agent-office`, `team-board`), and nothing is written into your project. See [docs/go-port.md](docs/go-port.md#customization).
+- **Shorter tool output**. A Claude Code worker's plain test, build or install command runs through `squeeze`, which cuts its output down to what the agent needs (a passing `go test` is one line) with RTK's filters, keeps the exit code, and keeps the whole output for `squeeze --full <id>`. Turn it off with `AGENT_OFFICE_SQUEEZE=off`. See [docs/go-port.md](docs/go-port.md#squeeze).
+- **Code tools for agents**. Every worker can ask for a file's outline, one function's code, where a symbol is used, a file's errors, or a project-wide rename, through a language server (gopls, TypeScript, pyright), instead of reading whole files: as the `office-code` MCP server for Claude Code, Codex and OpenCode, and an `office-code` command for any worker. See [docs/go-port.md](docs/go-port.md#the-code-tools).
 - **A live feed for each worker.** Under each worker in the workers list (and on its card in the 2D view at `/lite`) you see its latest tool calls 🔧, the hooks that ran in its session 🪝, and subagents coming and going 🤖. A failed tool call or hook shows in red.
 - **The whole building at a glance.** Press **I** for the building overview, full screen: the floor you're on seen from high above, as it really is (the same room, furniture and people as walking round it, with the walls cut low so you look into every corner). Drag or WASD to move over it, the wheel to come down close to a desk, right-drag or **Q**/**E** to turn round it. **🏢 All floors** shows every floor at once as a model, with each worker and the subagents it spawns standing where they sit, so you see what each floor is on without walking into it; going to a floor from there lands you over it from above. Click a floor or an agent and the panel on the right says what it's doing: its task, where it is in its work step by step, the tools it called and how many times, the tokens it read and wrote, what it cost (and who has spent the most), and its engine and model. A subagent pops in when it's spawned and fades out once it's done and you've looked at the work, like temporary staff. See [docs/features.md](docs/features.md).
 - **Who needs you.** A worker waiting on you lights a red beacon over its desk, puts a banner on screen and sounds an alarm. One that's finished jumps and dings. Press **N** to go to the next one waiting.
@@ -47,8 +47,8 @@ None of this is stored. When the office restarts, every feed starts empty. More 
 
 ```
 agent CLI ──hooks──▶ loopback endpoint (127.0.0.1, per-worker token)
-                       └─ provider adapter (src/server/providers/<id>.ts)
-                            └─ src/server/workers/inside.ts  →  WorkerInfo.subagents, WorkerInfo.feed
+                       └─ provider adapter (internal/providers/<id>.go)
+                            └─ internal/workers (inside.go)  →  WorkerInfo.subagents, WorkerInfo.feed
                                  └─ WebSocket ──▶ browser: figures behind the desk + workers-list feed
 ```
 
@@ -60,7 +60,8 @@ The architecture and security notes are in [docs/how-it-works.md](docs/how-it-wo
 
 ## Requirements
 
-- **Node.js 20+** (22 recommended, pinned in [`.nvmrc`](.nvmrc))
+- **Go 1.26+** to build the office, which is one Go binary
+- **Node.js 20+** (22 recommended, pinned in [`.nvmrc`](.nvmrc)) to build the page with Vite
 - **pnpm**, at the version `packageManager` in `package.json` names. You don't need it installed first: `make setup` gets it for you.
 - **make** (built into macOS with the Xcode command line tools, and into most Linux distributions)
 - At least one agent CLI, signed in as the user that runs the office: `claude`, `codex`, `agy`, `gemini`, or any of `opencode` (including GitHub Copilot), `grok`, `muse`, `dsh`, `pi` (0.87.1+) or `cursor-agent`
@@ -71,16 +72,17 @@ The architecture and security notes are in [docs/how-it-works.md](docs/how-it-wo
 This repository isn't published as a release, so run it from your checkout. The upstream `install.sh` one-liner installs the upstream release, which doesn't include anything in this fork.
 
 ```bash
-make setup    # once: checks Node.js, gets pnpm, checks git/gh and the agent CLIs, installs and builds
-make start    # start the office
+make setup    # once: checks Node.js and Go, gets pnpm, checks git/gh and the agent CLIs, installs and builds
+make start    # start the office (dist/go/agent-office)
 ```
 
 `make setup` does the following, telling you as it goes:
 
 1. **Node.js.** It checks for Node.js 20 or newer. If it's missing or too old and you have [nvm](https://github.com/nvm-sh/nvm), it installs the version in `.nvmrc`. Otherwise it tells you how to install it.
 2. **pnpm.** It turns pnpm on through Node's own corepack. On Node 25 and newer, which come without corepack, it uses pnpm's standalone installer. Either way, pnpm then runs the exact version `package.json` pins.
-3. **Tools.** It checks for git, the GitHub CLI (and whether it's signed in), and the Claude Code, Codex and Antigravity CLIs. It tells you what's missing and how to get it.
-4. **Dependencies.** It runs `pnpm install --frozen-lockfile`, which also builds the client and the server.
+3. **Go.** It checks for the Go that `go.mod` names, and tells you how to install it if it's missing.
+4. **Tools.** It checks for git, the GitHub CLI (and whether it's signed in), and the Claude Code, Codex and Antigravity CLIs. It tells you what's missing and how to get it.
+5. **Dependencies.** It runs `pnpm install --frozen-lockfile`, which also builds the page and the office binary (`dist/go/agent-office`, with the page built in).
 
 Run `make` on its own to list every command:
 
@@ -97,7 +99,7 @@ Run `make` on its own to list every command:
 | `make docker` | Build the container image the cloud deploys use |
 | `make desktop` | Build the desktop app (needs Go 1.26, and GTK 4 and WebKitGTK 6 on Linux): a window on the harness that runs the Go office behind it. See [docs/desktop.md](docs/desktop.md) |
 | `make check-go` | The Go checks: gofmt, go vet and the Go tests. The office is one Go binary (Go 1.26), `dist/go/agent-office`, that `make build` builds with the client inside. See [docs/go-port.md](docs/go-port.md) |
-| `make contract` | Play the contract scenarios (sign-in, people, floors, desk signs, workers) on a real office and compare them with the recorded fixtures. `OFFICE=go` for the Go one, on the scenarios it has ported |
+| `make contract` | Play the contract scenarios (sign-in, people, floors, workers, the toys and the rest) on the built office and compare them with the recorded fixtures |
 
 The same commands work without make as `pnpm install`, `pnpm start`, `pnpm dev`, `pnpm test` and so on.
 
@@ -161,10 +163,10 @@ Where this fork's pieces live:
 
 | Area | Files |
 | --- | --- |
-| Subagents and feed (server) | `src/server/workers/inside.ts`, `src/shared/protocol/workers.ts`, tests in `tests/inside.test.ts` |
+| Subagents and feed (office) | `internal/workers`, `src/shared/protocol/workers.ts` (the Go types come from it) |
 | Subagents and feed (client) | `src/client/features/inside/`, `src/client/ui/inside.ts`, `src/client/ui/workers-panel.ts` |
-| Antigravity provider | `src/server/providers/antigravity.ts`, `src/server/antigravity.ts`, `tests/antigravity.test.ts` |
-| Claude Code / Codex subagent hooks | `src/server/providers/claude.ts`, `src/server/providers/codex.ts`, `src/server/codex.ts` |
+| Antigravity provider | `internal/providers/antigravity.go`, `internal/agyswarm` |
+| Claude Code / Codex subagent hooks | `internal/providers/claude.go`, `internal/providers/codex.go`, `internal/providers/hook.go` |
 | Low-poly people | `src/client/world/character/figure*.ts`, `src/client/features/figures/`, `tests/figures.test.ts` |
 | Cubicles | `blender/scripts/build_cubicle.py` → `src/client/models/cubicle.glb`, `src/client/world/office/cubicles.ts` |
 
@@ -179,7 +181,7 @@ Where this fork's pieces live:
 - [Agents](docs/agents.md): providers, models and effort, Antigravity, and what shows inside a worker
 - [How it works](docs/how-it-works.md): the architecture and security notes
 - [Configuration](docs/configuration.md): every command-line option, and where the office keeps its data
-- [Maps](docs/maps.md): the castle, the space station, and making your own map
+- [Maps](docs/maps.md): the castle and the space station
 - [Code layout](docs/code-layout.md): where the code lives, and how to add a feature or an agent provider
 - [Moving the server to Go](docs/go-port.md): what is ported so far and how to try it
 

@@ -48,7 +48,7 @@ three work. Something has to change; the only question is what.
 DSH ships `@deepseek-ai/dsh-hooks-claude-code` and `@deepseek-ai/dsh-hooks-codex`. Each mounts a
 bridge that runs an existing Claude Code `hooks.json` or Codex hook config on DSH's interception
 seams. Pointing one at the office's own generated config (`claude-hooks.json`, written in
-`src/server/providers/claude.ts`) looks almost free: the hooks are shell commands that `curl` the
+`internal/providers/claude.go`) looks almost free: the hooks are shell commands that `curl` the
 office's loopback endpoint carrying `$AGENT_OFFICE_HOOK_URL`, `$AGENT_OFFICE_HOOK_TOKEN` and
 `$AGENT_OFFICE_WORKER_ID`, all of which the office already sets on the child environment.
 
@@ -58,7 +58,7 @@ Two documented gaps rule it out as a foundation:
   `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Stop`, `SubagentStart` and
   `SubagentStop`; the Codex bridge supports five events and no permission event at all. The office
   derives `needs_input` from exactly those missing events (`claudeHook`, `codexHook` in
-  `src/server/providers/`), so a DSH worker could never signal that it is waiting on a human — the
+  `internal/providers/`), so a DSH worker could never signal that it is waiting on a human — the
   jump, the ding and the antenna bulb would not fire.
 - **`transcript_path` is never populated** — empty string in the Claude bridge, `null` in the Codex
   bridge, because DSH's session log is Zstandard-compressed and not readable by hook scripts. That
@@ -109,30 +109,30 @@ and the adapters are both keyed by `AgentProvider`):
 | Piece | File |
 |---|---|
 | Its id in `AGENT_PROVIDERS`, and its row in `PROVIDER_META`: its label, its executable, which models and efforts it takes, how the hire dialog asks for its model (`models`), and how its spend shows | `src/shared/providers.ts` (the wire types re-export it from `src/shared/protocol/agents.ts`) |
-| Its adapter, a `ProviderAdapter`: how it's launched, its hook route, what its screen says, how its usage is read | a new `src/server/providers/<id>.ts` |
-| Its entry in `PROVIDERS` | `src/server/providers/index.ts` |
+| Its adapter, a `ProviderAdapter`: how it's launched, its hook route, what its screen says, how its usage is read | a new `internal/providers/<id>.ts` |
+| Its entry in `PROVIDERS` | `internal/providers/adapter.go` |
 
 Everything else reads those, and needs no change of its own:
 
 - The `AgentProvider` union and `isAgentProvider` are `AGENT_PROVIDERS`.
-- The persistence allowlist (`src/server/workers/persist.ts`), the executable, model and effort
+- The persistence allowlist (`internal/workers/persist.go`), the executable, model and effort
   checks (`configuredProvider`, `validateWorkerModel` and `validateWorkerEffort` in
-  `src/server/agents.ts`, which the queue and meetings use too) and which providers a floor offers
+  `internal/providers`, which the queue and meetings use too) and which providers a floor offers
   (`agentProviders`, in the same file) go by the table.
 - So do the client's labels, badges, usage states and notes (`src/client/ui/provider.ts`, which
   `terminal.ts`, `workers-panel.ts`, `queue.ts` and `usage.ts` beside it use), and the hire
   dialog's model and effort fields (`agentFields` there): a provider's `models` says whether its
   model is picked from a list or typed, and `takesEffort` gives it an effort.
 - A provider whose CLI lists its models (`models.catalog`) also gets a lister in `MODEL_LISTERS`
-  (`src/server/models.ts`), which `GET /api/agents/<id>/models` serves; a test checks the two agree.
+  (`internal/providers/models.go`), which `GET /api/agents/<id>/models` serves; a test checks the two agree.
 - An adapter with a `hook` gets its route, `/hooks/<id>`, on the loopback hook server
-  (`src/server/hooks/server.ts`).
+  (`internal/office/hooks.go`).
 - An adapter whose CLI only reads its settings from the folder it runs in (Cursor's
   `.cursor/hooks.json`) is handed that folder at `launch`, and is told by `exited` when the run is
   over (the process ended, the worker was sent home, or the office stopped), to take them out again.
 
 Hook helpers longer than a few lines (a settings file, a plugin, a payload parser) go in a module
-of their own that the adapter imports, as `src/server/codex.ts` and `src/server/grok.ts` do. One
+of their own that the adapter imports, as `internal/providers/codex.go` and `internal/providers/grok.go` do. One
 place still names providers one by one: the wording of `usageLabel` and `usageTitle` in
 `src/client/ui/usage.ts`.
 
@@ -193,7 +193,7 @@ Two options, decided by the Phase 0 spike:
    unavailable, the way Codex already reports cost as unavailable.
 2. **Otherwise**, set the profile's `session-persistence-jsonl` row to `compression: 'none'` with an
    office-owned `root`, then fold token records out of the plain JSONL log — the same shape of work
-   as `src/server/usage.ts` does for Claude transcripts.
+   as `internal/usage` does for Claude transcripts.
 
 The office's `--budget` is deliberately Claude-only today. Whether DSH spend joins it is a product
 decision, not a technical one; the doc defaults to **not** joining it, matching OpenCode and Codex.
@@ -220,15 +220,15 @@ The key design choice: **a DSH worker still has a headless terminal.** ACP updat
 into it as ANSI lines. Everything downstream — `screenSnapshot`, `SCROLLBACK`, scrollback
 persistence, `worker.attach` broadcasting, search, reconnection — keeps working with no changes.
 
-### New module: `src/server/dsh.ts`
+### New module: `internal/dsh`
 
-Mirrors the role of `src/server/opencode.ts` and `src/server/codex.ts`:
+Mirrors the role of `internal/providers/opencode.go` and `internal/providers/codex.go`:
 
 - Locate the `dsh` executable and the profile name (`--dsh-profile`, env
   `AGENT_OFFICE_DSH_PROFILE`, default `acp`).
 - Spawn the child with the worker's `cwd`, the shared `AGENT_OFFICE_*` environment and, for board
   agents, `office-queue` first on `PATH` — the existing environment block in
-  `src/server/workers/manager.ts` already does both, so it carries over unchanged.
+  `internal/workers/manager.go` already does both, so it carries over unchanged.
 - Own the ACP connection: `initialize`, `session/new`, `session/prompt`, `session/cancel`,
   `session/set_config_option`, `session/list`, `session/resume`, `session/close`.
 - Translate `session/update` and `session/request_permission` into the office's status, action and
@@ -239,10 +239,10 @@ Mirrors the role of `src/server/opencode.ts` and `src/server/codex.ts`:
 
 | Behaviour | Today | For DSH |
 |---|---|---|
-| Spawn | each provider's adapter builds argv (`launch`, `src/server/providers/`), and `src/server/workers/manager.ts` hands it to `host.spawn` | Build no argv; start a `DshSession` instead |
+| Spawn | each provider's adapter builds argv (`launch`, `internal/providers/`), and `internal/workers/manager.go` hands it to `host.spawn` | Build no argv; start a `DshSession` instead |
 | Terminal input | `term.input` → `workers.write` → PTY | Branch in `write`: buffer bytes to a line, submit on Enter via `session/prompt`; Esc/Ctrl+C → `session/cancel` |
 | Resize | `workers.resize` → PTY | ACP has no terminal size; only the office's headless terminal is resized, so the transcript fills the window |
-| Status | `claudeHook` / `codexHook` / `openCodeHook` (`src/server/providers/`) | New `DshSession` event handler calling the same `setStatus` |
+| Status | `claudeHook` / `codexHook` / `openCodeHook` (`internal/providers/`) | New `DshSession` event handler calling the same `setStatus` |
 | Resume (R) | `--resume` / `--session` / `codex resume` argv | `session/resume` with the worker's stored session id; a fresh `session/new` if the harness no longer has it (never another desk's newest session: desks without a worktree share the checkout) |
 | Send home / stop | Kill the PTY | `session/cancel`, then `session/close`, then end the child |
 | Restart survival | `ptyhost` keeps the PTY alive out of process | **Different.** The ACP child dies with the server; mark the worker `offline` on boot and resume via `session/resume` against the on-disk persistence root |
@@ -282,7 +282,7 @@ Output: a short findings note appended to this document, and a decision on usage
 - [x] Add `'dsh'` to `AgentProvider` and `isAgentProvider`; update the persistence allowlists.
 - [x] Map the `dsh` executable in `configuredProvider`; add `validateWorkerModel` and
       `validateWorkerEffort` rules.
-- [x] Add `'dsh'` to `agentProviders` in `src/server/agents.ts`.
+- [x] Add `'dsh'` to `agentProviders` in `internal/providers`.
 - [x] Add `PROVIDER_LABEL.dsh = 'DeepSeek Harness'` and cover `supportedProviders`, `modelBadge`,
       `providerUsageTracked`, `providerUsageState`, `providerUsageNote`.
 - [x] Cover the usage-label branches in `terminal.ts`, `workers-panel.ts`, `queue.ts`, `usage.ts`
@@ -293,7 +293,7 @@ Output: a short findings note appended to this document, and a decision on usage
 
 ### Phase 2 — the ACP worker runtime
 
-- [x] `src/server/dsh.ts`: locate `dsh`, spawn the child, own the ACP connection.
+- [x] `internal/dsh`: locate `dsh`, spawn the child, own the ACP connection.
 - [x] Status derivation from `session/new`, `session/prompt` settlement and `session/request_permission`.
 - [x] Action mapping from `ToolKind`, alongside the existing name-based mapper.
 - [x] Render transcript into the headless terminal; keep scrollback, sharing and search working.
@@ -381,7 +381,7 @@ payload normalisation, not the upstream CLI. DSH should follow that convention:
 | Claude bridge supports no `PermissionRequest`/`Notification`; `transcript_path` always empty | `@deepseek-ai/dsh-hooks-claude-code/README.md` |
 | Codex bridge supports five events; `transcript_path` always `null` | `@deepseek-ai/dsh-hooks-codex/README.md` |
 | Session logs can be uncompressed JSONL with a configurable root | `@deepseek-ai/dsh-session-persistence-jsonl/README.md` |
-| Office hook env vars and endpoint shape | `src/server/workers/manager.ts`, `src/server/codex.ts`, `src/server/opencode.ts` |
+| Office hook env vars and endpoint shape | `internal/workers/manager.go`, `internal/providers/codex.go`, `internal/providers/opencode.go` |
 
 ## Phase 0 findings (measured 2026-xx, DSH 0.1.7-rc.2, Node 24)
 

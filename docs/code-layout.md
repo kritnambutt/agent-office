@@ -2,9 +2,9 @@
 
 Back to the [README](../README.md).
 
-Where the code lives, and where a new feature's pieces go. The office used to grow by adding to the middle of a few big files: the server's message switch, the page's key handler, its frame loop and its store. Each of those is a registry now, and a feature is a folder of its own plus one line in each list it joins. If a change has you editing the middle of `main.ts`, `server.ts`, the store or `protocol.ts`, it probably belongs somewhere else.
+Where the code lives, and where a new feature's pieces go. The office used to grow by adding to the middle of a few big files: the server's message switch, the page's key handler, its frame loop and its store. Each of those is a registry now, and a feature is a folder of its own plus one line in each list it joins. If a change has you editing the middle of `main.ts`, `office.go`, the store or `protocol.ts`, it probably belongs somewhere else.
 
-There are three parts: `src/client` (the page, built by Vite, with three.js), `src/server` (Node) and `src/shared` (types and pure code both use, with no Node imports).
+There are three parts: `src/client` (the page, built by Vite, with three.js), the office (Go, in `cmd/` and `internal/`) and `src/shared` (the protocol's types and the data and pure code the page uses, which the Go side generates its own copies of).
 
 ## Client
 
@@ -48,16 +48,19 @@ They're in `core/registry.ts`, and each is a field of `ctx`. Every registration 
 
 ## Server
 
-- **`server.ts`** is the composition root: `startServer` builds the office's context a stage at a time, starts the hook server, opens the floors, and hands the context to the HTTP handler and the WebSocket.
-- **`office/`** is that context (`Ctx` in `office/context.ts`: the building-wide services, sending to browsers, the floors, the people in the office, going between floors, and the checks before something happens) and the pieces that make it.
-- **`ws/`** takes the sockets. Each domain's messages are handled in `ws/handlers/<domain>.ts`, a map from message type to handler that `satisfies HandlerMap<ItsClientMsg>`, and `ws/handlers/index.ts` puts them all in one `HandlerMap<ClientMsg>`: a message type with no handler, or a handler for a type that doesn't exist, fails the typecheck. The same file lists the features that keep something per person on a floor (`features`: what each lets go of when someone is `leaving` a floor, and once their socket has `closed`) and the pieces of what someone arriving on a floor is sent (`views`, one for each field of `FloorView`, put together by `office/views.ts`).
-- **`http/`** answers HTTP from a route table. Each file in `http/routes/` exports its routes, and `http/routes/index.ts` lists them in the order they're tried. Every route says its `auth` (`public`, or `session` for a signed-in browser), and the `Route` type won't let you leave it out.
-- **`hooks/`** is the loopback-only hook server the workers call: their agents' hook events (`/hooks/<provider>`), the board agents' queue (`/office/queue`) and `office-workers` (`/office/workers`).
-- **`workers/`** is the worker manager (`WorkerManager` in `workers/manager.ts`) and its pieces: worktrees, pull requests, tasks, terminals, ACP workers, and saving to `workers.json`. `src/server/workers.ts` re-exports it for the modules that imported it from there.
-- **`providers/`** holds one adapter per agent CLI (see [Adding an agent provider](#adding-an-agent-provider)).
-- **`tunnel/`** is `agent-office tunnel`, the one part that runs on someone's own computer instead of the office's: it asks the office for the workers' web servers (`/api/services`, in `http/routes/services.ts`) and listens on each one's port there. It imports nothing from the office but what the two say to each other (`tunnel/wire.ts`) and the cookie's name.
+The office is one Go binary, `cmd/agent-office` (`main.go` reads the command line and starts the
+office, or runs a subcommand such as `tunnel`, `setup` or `office-workers`), with the client built
+in (`internal/web`). The rest is packages under `internal/`:
 
-The rest of `src/server/` is a module per service or per thing a floor keeps (`dog.ts`, `jukebox.ts`, `queue.ts`, `meetings.ts`), made by the office or by each `Floor` (`floor.ts`).
+- **`internal/office`** is the live office: `Office` (`office.go`) opens the floors, keeps the people in the building and sends to their browsers. Each domain's WebSocket messages are handled in a file of their own that registers its handlers in `init` with `handle(map[string]handler{…})` (`dog.go`, `team.go`, `upgrade.go`), and what someone arriving on a floor is sent is put together in `views.go`. Handlers run with `o.mu` held; anything slow (a helper, a network call) runs in a goroutine and takes `o.mu` again to answer.
+- **`internal/httpapi`** answers HTTP from a route table (`Routes` in `routes.go`, in the order they're tried). Every `Route` says whether it's `Public`; the rest need a signed-in browser.
+- **`internal/office/hooks.go`** is the loopback-only hook server the workers call: their agents' hook events (`/hooks/<provider>`), the board agents' queue (`/office/queue`), `office-workers` (`/office/workers`) and the rest of `/office/*`.
+- **`internal/workers`** is the worker manager (`Manager`) and its pieces: worktrees, pull requests, terminals (through the PTY host, `internal/pty`), ACP workers (`internal/dsh`), and saving to `workers.json`.
+- **`internal/providers`** holds one adapter per agent CLI (see [Adding an agent provider](#adding-an-agent-provider)).
+- **`internal/tunnel`** is `agent-office tunnel`, the one part that runs on someone's own computer instead of the office's: it asks the office for the workers' web servers (`/api/services`) and listens on each one's port there. `internal/relay` is the office's end.
+- **`internal/protocol`** is the wire protocol's Go types, generated from the TypeScript (below), and **`internal/shared`** the values both sides must agree on (`shared_gen.go`, generated, and `server.go`, the office's own).
+
+The rest of `internal/` is a package per service or per thing a floor keeps (`dog`, `toys`, `queue`, `meetings`), made by the office or by each floor.
 
 ## Shared
 
@@ -71,7 +74,7 @@ The rest is data and pure code both sides use: the floor's layout, maps (`shared
 A new feature adds files of its own and one line in each list it joins. For something on the floor that everyone there sees and uses, that's:
 
 1. **Its messages** in a protocol domain file (`src/shared/protocol/toys.ts`, say). A new domain file also goes in `protocol.ts`: its `import type`, its `export *` and its members of the unions.
-2. **A server handler file**, `src/server/ws/handlers/<name>.ts`, and its line in `handlers` in `ws/handlers/index.ts`. If it keeps something per person, its `FeatureHooks` go in `features` there; if people arriving on a floor need its state, that's a field of `FloorView` (`protocol/floors.ts`) and its piece in `views`. What a floor keeps is a module of its own in `src/server/`, which `Floor` makes.
+2. **Its Go side**: `node --import tsx scripts/gen-go-protocol.ts` and `go generate ./internal/protocol` for the new messages' Go types, a handler file in `internal/office/<name>.go` that registers them in `init`, and, if people arriving on a floor need its state, its field in `views.go`. What a floor keeps is a package of its own in `internal/`, which the floor opens.
 3. **A state slice**, `src/client/state/slices/<name>.ts`, and its line at the end of `SLICES` in `state/slices/index.ts`.
 4. **`src/client/features/<name>/`** with its `install<Name>(ctx, deps)`, and its line in `main.ts`. If another part needs what it returns, a line in `Parts` (`core/parts.ts`) too.
 5. **What you can use.** The file that calls `ctx.interactions.define('<kind>', …)` also adds the kind, by augmenting `InteractKinds` in `world/types.ts` (`declare module '../../world/types'`); `tests/client-registry.test.ts` checks every kind is defined once, in the file that adds it. Something that stands in the office is a fixture: `export const <name>: Fixture<'<field>'>` in its `world.ts`, which adds the field it gives `Office` to `OfficeHandles` the same way, and a line in `floorPlan()` in `world/office/build.ts` (which won't typecheck while a field in `OfficeHandles` has no fixture giving it). `features/gong/` does both.
@@ -79,11 +82,11 @@ A new feature adds files of its own and one line in each list it joins. For some
 7. **A sound recipe** in its `sound.ts` (a function or class that takes the `AudioCore`), and the method on `OfficeSound` that plays it.
 8. **Its CSS** next to its ui module, imported from there.
 
-Its HTTP routes, if it has any, go in `http/routes/`, and its tests in `tests/`.
+Its HTTP routes, if it has any, go in `Routes` (`internal/httpapi/routes.go`); its Go tests beside its package, its client tests in `tests/`, and a contract scenario (`tests/contract/scenarios.ts`) for what it sends.
 
 ## Adding an agent provider
 
-One adapter file in `src/server/providers/`, one entry in `PROVIDERS` in `src/server/providers/index.ts`, and one row in `src/shared/providers.ts` (its id in `AGENT_PROVIDERS`, its entry in `PROVIDER_META`). The typecheck fails until all three are there. Its row says which models and efforts it takes and how the hire dialog asks for them; one whose CLI lists its models gets a lister in `src/server/models.ts` too. What reads them, and the one place that still names providers one by one, are in [Provider seams](dsh-acp-integration.md#provider-seams).
+One adapter file in `internal/providers/` that `register`s itself (and its place in `Order` in `adapter.go`), and one row in `src/shared/providers.ts` (its id in `AGENT_PROVIDERS`, its entry in `PROVIDER_META`), which `scripts/gen-go-shared.ts` carries over to the Go side. Its row says which models and efforts it takes and how the hire dialog asks for them; one whose CLI lists its models gets a lister in `internal/providers/models.go` too. What reads them, and the one place that still names providers one by one, are in [Provider seams](dsh-acp-integration.md#provider-seams).
 
 ## The size guard
 
