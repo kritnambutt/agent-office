@@ -28,7 +28,8 @@ export function guidePages(files: Record<string, string>): GuidePage[] {
  */
 export function guideLink(href: string, ids: ReadonlySet<string>): { page: string; hash: string } | { url: string } {
   if (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith('//')) return { url: href };
-  const [path, hash = ''] = href.split('#');
+  const [raw, hash = ''] = href.split('#');
+  const path = raw.replace(/^\.\//, '');
   if (!path) return { url: href };
   if (!path.includes('/') && ids.has(path)) return { page: path, hash };
   return { url: new URL(href, GUIDE_ON_GITHUB).href };
