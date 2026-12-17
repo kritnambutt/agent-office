@@ -28,6 +28,7 @@ import (
 	"github.com/kritnambutt/hive-deck/internal/browser"
 	"github.com/kritnambutt/hive-deck/internal/code"
 	"github.com/kritnambutt/hive-deck/internal/config"
+	"github.com/kritnambutt/hive-deck/internal/deps"
 	"github.com/kritnambutt/hive-deck/internal/desktop"
 	"github.com/kritnambutt/hive-deck/internal/hands"
 	"github.com/kritnambutt/hive-deck/internal/httpapi"
@@ -88,6 +89,10 @@ func main() {
 			// Web search, reading pages and downloading pictures and videos, as an MCP server, and
 			// on/off/cookies for the machine (internal/webtools).
 			os.Exit(webtools.Main(args[1:], filepath.Join(config.OfficeHome(config.OSEnv), ".agent-office"), os.Stdin, os.Stdout, os.Stderr, os.Getenv))
+		case "deps":
+			// What the office's features need on this computer, and installing it (internal/deps):
+			// the same list as Settings › Setup.
+			os.Exit(deps.Main(args[1:], filepath.Join(config.OfficeHome(config.OSEnv), ".agent-office"), os.Stdout, os.Stderr))
 		case "office-workers":
 			// The office's workers, from a worker's terminal or as an MCP server (internal/officeworkers).
 			os.Exit(officeworkers.Main(args[1:], officeworkers.IO{}))

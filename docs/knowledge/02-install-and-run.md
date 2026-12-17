@@ -78,6 +78,10 @@ curl -fsSL https://raw.githubusercontent.com/kritnambutt/hive-deck/main/install.
 
 ## เริ่มใช้งานครั้งแรก
 
+ถ้ายังขาดของที่ฟีเจอร์ต้องใช้ (Whisper สำหรับพูดแทนพิมพ์, yt-dlp, gallery-dl, ffmpeg สำหรับดาวน์โหลด, สิทธิ์ของ macOS)
+harness จะเปิดหน้า **Setup** ให้เอง กด **Install everything missing** แล้วรอดูแถบ progress ได้เลย ไม่ต้องเปิด terminal
+เปิดดูทีหลังได้ที่ **Settings › Setup** หรือใช้ `agent-office deps` จาก terminal ก็ได้
+
 1. ครั้งแรกที่ยังไม่มีโปรเจกต์ office เปิดในออฟฟิศ 3D ที่ลิฟต์ (ใน harness กดลิงก์ **Agent Office (3D)** ด้านล่างซ้าย) กด **📂 Choose folders** แล้วติ๊กโปรเจกต์ที่มีอยู่ในเครื่อง (กี่อันก็ได้)
    แต่ละอันกลายเป็นหนึ่งชั้นโดยไม่ย้ายหรือ clone อะไร หรือเลือก repo จาก GitHub ให้ office clone ให้
 2. ใน harness: พิมพ์งานในช่อง เลือก CLI แล้วกดเริ่ม

@@ -4,14 +4,12 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/kritnambutt/hive-deck/internal/accounts"
 	"github.com/kritnambutt/hive-deck/internal/voice"
 )
 
 // voiceRoute is the ears (internal/voice): dictation turned into text on this computer.
 //
-//	GET  /api/voice/status   whether it can hear, and how far the model's download is
-//	POST /api/voice/setup    downloads the model (whoever runs the office)
+//	GET  /api/voice/status   whether it can hear (Settings › Setup installs what it needs: routes_deps.go)
 //	POST /api/voice/warm     starts whisper-server ahead of the first phrase
 //	POST /api/voice/hear     one phrase, as a 16 kHz mono WAV, back as text
 var voiceRoute = Route{Prefix: "/api/voice/", Handle: func(o *Office, r *Request) {
@@ -22,12 +20,6 @@ var voiceRoute = Route{Prefix: "/api/voice/", Handle: func(o *Office, r *Request
 	switch r.R.Method + " " + r.Path {
 	case "GET /api/voice/status":
 		Send(r.W, 200, o.Voice.Status())
-	case "POST /api/voice/setup":
-		if a := r.Session; a != nil && a.Account != nil && a.Account.Role != accounts.RoleAdmin {
-			Send(r.W, 403, map[string]string{"error": "Only whoever runs the office can download the speech model"})
-			return
-		}
-		Send(r.W, 200, o.Voice.Setup())
 	case "POST /api/voice/warm":
 		o.Voice.Warm()
 		Send(r.W, 200, map[string]bool{"ok": true})

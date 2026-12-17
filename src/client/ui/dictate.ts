@@ -6,7 +6,8 @@
 import './dictate.css';
 import { h, onModalChange, toast } from './dom';
 import { chooseMic, chosenMic, mics, wave } from './micwave';
-import { earsReady, earsStatus, hearWithWhisper, setUpEars, warmEars, type EarsStatus } from './ears';
+import { earsReady, earsStatus, hearWithWhisper, warmEars, type EarsStatus } from './ears';
+import { openSetup } from './setup';
 import { checkOnDevice, listen, onDeviceReady, prepareOnDevice, PushToTalk, speechLang, speechSupport, spliceSpoken, type ListenHandlers, type Listening } from './speech';
 
 export interface DictateTarget {
@@ -81,35 +82,25 @@ function micMenu(): HTMLElement {
     earsLine,
     note,
   );
-  let poll: ReturnType<typeof setTimeout> | undefined;
-  /** Whisper on the office's computer: ready, downloading, or what it takes to set up. */
+  /** Whisper on the office's computer: ready, or a way to the Setup window, which installs it. */
   const showEars = (st: EarsStatus | undefined) => {
-    clearTimeout(poll);
     if (!st) {
       earsLine.classList.add('hidden');
       return;
     }
     earsLine.classList.remove('hidden');
     langLabel.classList.toggle('hidden', st.ready);
-    earsBtn.classList.toggle('hidden', st.ready || st.downloading || !st.server);
+    earsBtn.classList.toggle('hidden', st.ready);
     if (st.ready) earsText.textContent = 'Language: detected by itself, with Whisper on this computer.';
-    else if (st.downloading) earsText.textContent = `Downloading Whisper's speech model… ${Math.round(st.progress * 100)}%`;
-    else if (!st.server) earsText.textContent = `To detect the language by itself, run \`${st.install ?? 'brew install whisper-cpp'}\` on the office's computer, then open this again.`;
-    else earsText.textContent = `Detect the language by itself with Whisper on this computer (a 550 MB download, once).${st.error ? ` ${st.error}` : ''}`;
-    if (st.downloading && !pop.classList.contains('hidden')) poll = setTimeout(() => void earsStatus().then(showEars), 1000);
+    else earsText.textContent = `To detect the language by itself, set up Whisper on this computer.${st.error ? ` ${st.error}` : ''}`;
   };
   earsBtn.addEventListener('click', () => {
-    earsBtn.disabled = true;
-    void setUpEars().then((r) => {
-      earsBtn.disabled = false;
-      if (typeof r === 'string') toast(r, 'warn');
-      else showEars(r);
-    });
+    close();
+    openSetup('Dictation');
   });
   const toggle = h('button.btn.dictate-more', { type: 'button', title: 'Pick the microphone and language', 'aria-label': 'Dictation settings', 'aria-expanded': 'false' }, '⌄');
   const wrap = h('span.dictate-menu-wrap', {}, toggle, pop);
   const close = () => {
-    clearTimeout(poll);
     pop.classList.add('hidden');
     toggle.setAttribute('aria-expanded', 'false');
     document.removeEventListener('pointerdown', outside, true);

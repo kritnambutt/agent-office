@@ -124,7 +124,7 @@ func isPageURL(u *url.URL) bool {
 var (
 	errIsPage      = errors.New("that's a web page, not a file")
 	errUnsupported = errors.New("unsupported site")
-	errNoGallery   = errors.New("gallery-dl isn't installed: `brew install gallery-dl` (or `pipx install gallery-dl`) downloads pictures from Instagram, Pinterest, X, Reddit and many more")
+	errNoGallery   = errors.New("gallery-dl isn't installed: the person can install it in Hive Deck's Settings › Setup (or run `agent-office deps install gallery-dl`); it downloads pictures from Instagram, Pinterest, X, Reddit and many more")
 )
 
 // file downloads one file, judging it by its first bytes rather than its name or what the server
@@ -259,7 +259,7 @@ func create(dir, name string) (*os.File, error) {
 func (t *Tools) ytdlp(ctx context.Context, link, dir string, req Request) ([]string, error) {
 	bin, err := t.look("yt-dlp")
 	if err != nil {
-		return nil, fmt.Errorf("%w: `brew install yt-dlp` (and `brew install ffmpeg` to join video and sound)", errNoYtDlp)
+		return nil, fmt.Errorf("%w: the person can install it, and ffmpeg to join video and sound, in Hive Deck's Settings › Setup (or run `agent-office deps install yt-dlp ffmpeg`)", errNoYtDlp)
 	}
 	args := []string{"-P", dir, "-o", "%(title).90B [%(id)s].%(ext)s", "--print", "after_move:filepath", "--no-simulate", "--no-progress", "--no-warnings", "--no-mtime"}
 	if req.Playlist {

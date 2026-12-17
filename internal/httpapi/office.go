@@ -17,6 +17,7 @@ import (
 	"github.com/kritnambutt/hive-deck/internal/auth"
 	"github.com/kritnambutt/hive-deck/internal/board"
 	"github.com/kritnambutt/hive-deck/internal/config"
+	"github.com/kritnambutt/hive-deck/internal/deps"
 	"github.com/kritnambutt/hive-deck/internal/providers"
 	"github.com/kritnambutt/hive-deck/internal/relay"
 	"github.com/kritnambutt/hive-deck/internal/voice"
@@ -73,6 +74,8 @@ type Office struct {
 	ArtifactsFunnel *artifacts.Funnel
 	// Voice is the ears: dictation as text on this computer, with whisper.cpp (internal/voice).
 	Voice *voice.Ears
+	// Deps is Settings › Setup: what the features need on this computer, and installing it (internal/deps).
+	Deps *deps.Manager
 
 	done context.Context
 	stop context.CancelFunc
@@ -114,7 +117,8 @@ func New(cfg *config.Config, public fs.FS) *Office {
 		arts = artifacts.Open(filepath.Join(cfg.DataDir, "artifacts"))
 		ears = voice.New(cfg.DataDir)
 	}
-	return &Office{Artifacts: arts, Voice: ears, Phone: phone.New(cfg.DataDir, cfg.Host, cfg.Port, cfg.Tailnet), Ready: providers.NewChecker(cli, cfg.Dir, os.Getenv, home, nil), Swarms: swarms, Cfg: cfg, Accounts: acc, Auth: auth.New(cfg.Verifier, cfg.Salt, cfg.Secret, acc), Public: public, OfficeName: name, Models: providers.Catalogues(cli, cfg.Dir), APIToken: strings.TrimSpace(os.Getenv(APITokenEnv)), done: done, stop: stop}
+	setup := deps.New(deps.NewEnv(cfg.DataDir, ears))
+	return &Office{Artifacts: arts, Voice: ears, Deps: setup, Phone: phone.New(cfg.DataDir, cfg.Host, cfg.Port, cfg.Tailnet), Ready: providers.NewChecker(cli, cfg.Dir, os.Getenv, home, nil), Swarms: swarms, Cfg: cfg, Accounts: acc, Auth: auth.New(cfg.Verifier, cfg.Salt, cfg.Secret, acc), Public: public, OfficeName: name, Models: providers.Catalogues(cli, cfg.Dir), APIToken: strings.TrimSpace(os.Getenv(APITokenEnv)), done: done, stop: stop}
 }
 
 // Close ends what the routes keep open (the replay streams), as the office closes.

@@ -98,7 +98,7 @@ The installer adds both `hive-deck` and `agent-office` to the same bin directory
 
 ### First run
 
-The harness opens with your projects down the side. To add one, start with it (`make start ARGS="~/code/my-project"`), run `agent-office setup` in a terminal, or open **Agent Office (3D)** at the foot of the harness and press **📂 Choose folders** in its elevator: tick projects already on your machine (each one is used where it is, nothing cloned or moved) or pick a GitHub repository to clone. Then pick the project, type what to do, choose the CLI and press start. Every option is in [docs/configuration.md](docs/configuration.md).
+The harness opens **Setup** first when something its features need is missing (Whisper for dictation, yt-dlp, gallery-dl and ffmpeg for downloads, macOS's permissions): **Install everything missing** installs it for you with its progress, no terminal needed, and **Settings › Setup** has it later ([docs/setup.md](docs/setup.md)). The harness opens with your projects down the side. To add one, start with it (`make start ARGS="~/code/my-project"`), run `agent-office setup` in a terminal, or open **Agent Office (3D)** at the foot of the harness and press **📂 Choose folders** in its elevator: tick projects already on your machine (each one is used where it is, nothing cloned or moved) or pick a GitHub repository to clone. Then pick the project, type what to do, choose the CLI and press start. Every option is in [docs/configuration.md](docs/configuration.md).
 
 ## What the harness does
 
@@ -198,7 +198,7 @@ More in [docs/agents.md](docs/agents.md).
 | `make doctor` | Versions of node, pnpm, go, git, gh, claude, codex and agy |
 | `make clean` | Remove `dist/` |
 
-The binary also has subcommands: `agent-office setup` (add floors from the terminal), `accounts`, `prune` (clear leftover worktrees), `tunnel` (open workers' dev servers on your own computer), `run -- <command>` and `recall <id>` (squeeze), and the helpers workers call (`office-workers`, `office-board`, `office-project`, `office-code`, `office-hands`, `office-web`, `office-artifact`).
+The binary also has subcommands: `agent-office setup` (add floors from the terminal), `deps` (what features need on this computer, and `deps install all`), `accounts`, `prune` (clear leftover worktrees), `tunnel` (open workers' dev servers on your own computer), `run -- <command>` and `recall <id>` (squeeze), and the helpers workers call (`office-workers`, `office-board`, `office-project`, `office-code`, `office-hands`, `office-web`, `office-artifact`).
 
 ## Where things are kept
 
@@ -243,6 +243,7 @@ make check    # before every change lands
 - [Configuration](docs/configuration.md): every option, and where the data is kept
 - [Office API](docs/office-api.md): HTTP API and scheduled jobs
 - [Desktop app](docs/desktop.md)
+- [Setup](docs/setup.md): what features need on the computer, installed for you
 - [Code layout](docs/code-layout.md): where code lives and how to add a feature or provider
 - [Moving the server to Go](docs/go-port.md): the record of the port, with the detail of each Go part
 - [Maps](docs/maps.md), [Controls](docs/controls.md), [Tunnel](docs/tunnel.md)

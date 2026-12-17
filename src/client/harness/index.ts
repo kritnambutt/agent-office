@@ -29,6 +29,7 @@ import { openPairPhone } from '../ui/pairphone';
 import { openGuide } from './guide';
 import { openBrowser } from './browser';
 import { artifactCount, artifactsView } from './artifacts';
+import { checkSetup } from '../ui/setup';
 
 const saved = loadProfile();
 store.profile = { name: saved?.name ?? 'Guest', color: saved?.color ?? AVATAR_COLORS[1], look: saved?.look ?? randomLook() };
@@ -242,6 +243,8 @@ void (async () => {
   }
   if (store.me.account) store.profile.name = store.me.account.name;
   net.connect();
+  // The first run, or a feature that needs something new: the Setup window installs it.
+  void checkSetup();
   // The session the address names, once its floor's workers are in.
   const want = location.hash.slice(1);
   if (want.startsWith('artifacts')) arts.show(want.split('/')[1]);

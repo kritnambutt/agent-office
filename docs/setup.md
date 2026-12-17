@@ -1,0 +1,39 @@
+# Setup
+
+Back to the [README](../README.md).
+
+Some features need things that don't come with the app: Whisper for dictation, the downloaders for the web tools, Tailscale for the phone, and macOS's permissions for computer use. **Setup** checks for each one and installs what's missing for you, with its progress, so you never have to open a terminal for it.
+
+![Setup installing Whisper and ffmpeg](images/setup-installing.png)
+
+## Where it is
+
+- **On the first run** the harness opens it by itself when something a feature needs is missing.
+- **When a new version needs something new**, it opens again, once, for the new thing. (The browser remembers what it has shown you.)
+- **Settings › Setup** has it any time.
+- **From the feature itself**: the 🎤's **⌄** menu has **Set up**, which opens it at Dictation.
+- **From a terminal**: `agent-office deps` lists the same things, and `agent-office deps install all` (or `install <id>…`) installs them, printing what each install prints.
+
+Anyone signed in can look; only whoever runs the office installs.
+
+## What it installs
+
+| Feature | Need (id) | How it's installed |
+| --- | --- | --- |
+| Installing tools (Mac) | Homebrew (`homebrew`) | Its own installer, opened in Terminal, because it asks for your password |
+| Dictation | Whisper (`whisper-server`) | Built from whisper.cpp 1.9.6's source (its SHA-256 checked) with cmake, about 1–2 minutes, into `~/.local/bin/whisper-server`. Homebrew's `whisper-cpp` leaves the server out, and whisper.cpp has no ready-made Mac build. cmake comes from Homebrew (or uv); a Mac without Apple's command line tools gets their installer opened |
+| Dictation | Whisper's speech model (`whisper-model`) | large-v3-turbo, 550 MB from Hugging Face, into `.agent-office/voice/`; a stopped download picks up where it left off |
+| Dictation | Microphone | The window asks for it; when it's blocked, it says where to turn it on |
+| Downloads | yt-dlp (`yt-dlp`) | Homebrew, or yt-dlp's own build from its GitHub release (checked against its `SHA2-256SUMS`) into `~/.local/bin` |
+| Downloads | ffmpeg (`ffmpeg`) | Homebrew (elsewhere: your system's packages) |
+| Downloads | gallery-dl (`gallery-dl`) | Homebrew, else `uv tool install`, else `pipx install` |
+| Phone and public links (optional) | Tailscale (`tailscale`) | Opens its download page, or the app to sign in |
+| Computer use (Mac, optional) | Accessibility, Screen Recording | **Allow** shows macOS's request and opens the right pane of System Settings |
+
+Optional ones never open the window by themselves and aren't in **Install everything missing**. Installs run one at a time (Homebrew can't run twice at once); **Cancel** stops one, and **Details** shows the last of what it printed. Homebrew runs with `HOMEBREW_NO_AUTO_UPDATE=1` so an install doesn't wait on an update first.
+
+## Adding a need
+
+A feature that needs something new adds a `Need` to `All()` in `internal/deps/needs.go`: its id, the feature it's for, why, how big, a `Check`, and an `Install` (or an `Open` with its label, for what the person does themselves). The window shows whatever the office lists, and opens by itself the first time someone sees the new one missing. `internal/deps/env.go` has the pieces an install is made of: `Run` (a command, its output and the percentages it prints as progress), `BrewInstall`, `Download` (resumable, SHA-256 checked), `Untar` and `Place`.
+
+The routes are `GET /api/setup`, and `POST /api/setup/install` (`{"ids": [...]}` or `["all"]`), `/api/setup/cancel` and `/api/setup/open` (`{"id": "..."}`).

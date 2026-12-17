@@ -11,11 +11,8 @@ export interface EarsStatus {
   ready: boolean;
   server: string;
   model: string;
-  downloading: boolean;
-  progress: number;
   running: boolean;
   error?: string;
-  install?: string;
 }
 
 let known: EarsStatus | undefined;
@@ -33,19 +30,6 @@ export async function earsStatus(): Promise<EarsStatus | undefined> {
     return known;
   } catch {
     return undefined;
-  }
-}
-
-/** Downloads the speech model on the office's computer. */
-export async function setUpEars(): Promise<EarsStatus | string> {
-  try {
-    const r = await fetch('/api/voice/setup', { method: 'POST', credentials: 'same-origin' });
-    const body = (await r.json()) as EarsStatus & { error?: string };
-    if (!r.ok) return body.error ?? `The office answered ${r.status}`;
-    known = body;
-    return body;
-  } catch (err) {
-    return (err as Error).message;
   }
 }
 
