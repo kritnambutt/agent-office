@@ -40,6 +40,9 @@ type Proc interface {
 	OnData(func(data string))
 	// OnExit is called once, when it ends (at once if it has).
 	OnExit(func(Exit))
+	// Subscribe installs both callbacks and returns any output and exit that were already
+	// buffered. The caller can apply them while holding its own lock before live delivery.
+	Subscribe(onData func(string), onExit func(Exit)) (buffered []string, exited *Exit)
 }
 
 // Adopted is a terminal the host was still running when the office came back.
@@ -60,6 +63,16 @@ type events struct {
 	exits  []func(Exit)
 	held   []string
 	exited *Exit
+}
+
+func (e *events) Subscribe(onData func(string), onExit func(Exit)) ([]string, *Exit) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.data = append(e.data, onData)
+	e.exits = append(e.exits, onExit)
+	held := e.held
+	e.held = nil
+	return held, e.exited
 }
 
 func (e *events) OnData(cb func(string)) {

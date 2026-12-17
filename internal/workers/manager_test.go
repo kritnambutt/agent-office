@@ -228,6 +228,70 @@ func TestHireTypeAndSendHome(t *testing.T) {
 	}
 }
 
+type terminalWithBufferedOutput struct{ pty.Proc }
+
+func (terminalWithBufferedOutput) OnData(receive func(string)) { receive("ready") }
+func (terminalWithBufferedOutput) OnExit(func(pty.Exit))       {}
+func (terminalWithBufferedOutput) Subscribe(func(string), func(pty.Exit)) ([]string, *pty.Exit) {
+	return []string{"ready"}, nil
+}
+
+func TestFollowReplaysBufferedTerminalOutput(t *testing.T) {
+	m := &Manager{}
+	screen := pty.NewScreen(20, 5)
+	defer screen.Close()
+	w := &worker{screen: screen}
+	followed := make(chan struct{})
+	go func() {
+		m.mu.Lock()
+		m.follow(w, terminalWithBufferedOutput{}, "")
+		m.mu.Unlock()
+		close(followed)
+	}()
+
+	select {
+	case <-followed:
+	case <-time.After(time.Second):
+		t.Fatal("following a terminal with buffered output blocked")
+	}
+	if got := screen.Snapshot(); !strings.Contains(got, "ready") {
+		t.Fatalf("buffered output did not reach the screen: %q", got)
+	}
+}
+
+func TestShutdownIgnoresLocalTerminalExit(t *testing.T) {
+	e := setup(t)
+	m := New(Options{Dir: e.dir, DataDir: e.data, AgentCmd: "claude"})
+	shutdown := sync.OnceFunc(func() { m.Shutdown(false) })
+	t.Cleanup(shutdown)
+
+	info, err := m.Spawn(Hire{DeskID: "desk-1", By: "ada", Kind: "agent"})
+	if err != "" {
+		t.Fatal(err)
+	}
+	m.mu.Lock()
+	proc := m.workers[info.Id].proc
+	m.mu.Unlock()
+	if proc == nil {
+		t.Fatal("worker terminal did not start")
+	}
+	exited := make(chan struct{})
+	proc.OnExit(func(pty.Exit) { close(exited) })
+
+	shutdown()
+	// Terminal callbacks run in registration order, so the manager has handled the exit by now.
+	select {
+	case <-exited:
+	case <-time.After(5 * time.Second):
+		t.Fatal("worker terminal did not exit")
+	}
+	for _, event := range m.Journal().Tail(info.Id, 10) {
+		if event.Kind == events.Exit {
+			t.Fatal("terminal killed by shutdown wrote an exit event")
+		}
+	}
+}
+
 func TestShellExits(t *testing.T) {
 	e := setup(t)
 	rec := &recorder{}

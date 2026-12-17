@@ -322,9 +322,10 @@ func (m *Manager) Shutdown(keep bool) {
 		if keep && midTurn(w) {
 			w.interrupted = true
 		}
-		if w.proc != nil {
-			w.proc.Kill()
-			m.exited(w) // its exit won't be heard
+		if proc := w.proc; proc != nil {
+			w.proc = nil // ignore the exit callback after shutdown kills this terminal
+			proc.Kill()
+			m.exited(w)
 		}
 	}
 	m.persist()
@@ -1140,9 +1141,7 @@ func (m *Manager) follow(w *worker, proc pty.Proc, resumeSession string) {
 	info := &w.info
 	w.proc = proc
 	screen := w.screen
-	proc.OnData(func(data string) {
-		m.mu.Lock()
-		defer m.mu.Unlock()
+	onData := func(data string) {
 		screen.Write([]byte(data))
 		if w.proc != proc {
 			return
@@ -1153,10 +1152,8 @@ func (m *Manager) follow(w *worker, proc pty.Proc, resumeSession string) {
 			id := info.Id
 			m.emit(func(e Events) { e.Data(id, data, ids) })
 		}
-	})
-	proc.OnExit(func(x pty.Exit) {
-		m.mu.Lock()
-		defer m.mu.Unlock()
+	}
+	onExit := func(x pty.Exit) {
 		// Not for a run it has since replaced; one sent home has had its say already.
 		if w.proc == proc {
 			m.exited(w)
@@ -1204,7 +1201,24 @@ func (m *Manager) follow(w *worker, proc pty.Proc, resumeSession string) {
 		m.update(w)
 		m.persist()
 		m.syncBranch(w)
+	}
+	// Replay early events under the lock already held by follow. Live callbacks take that
+	// same lock, so their events cannot overtake the replay.
+	buffered, exited := proc.Subscribe(func(data string) {
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		onData(data)
+	}, func(exit pty.Exit) {
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		onExit(exit)
 	})
+	for _, data := range buffered {
+		onData(data)
+	}
+	if exited != nil {
+		onExit(*exited)
+	}
 	// Still quiet a while after starting: blocked on a person (folder trust, login, first run).
 	time.AfterFunc(bootWait, func() {
 		m.mu.Lock()

@@ -15,6 +15,9 @@ const at = (floor: string, x: number, z: number, look: number) => ({ floor, x, y
 /** Stepping out of the elevator, people spread out at random a little, so where they stand is masked. */
 const elevator = { mask: ['x', 'z'] };
 
+// A worker starts with a title from its prompt before the fake agent names the task.
+const taskNamed = (s: Session) => (s.last('ada', 'worker.update')?.worker as { task?: { name: string } } | undefined)?.task?.name === 'Greeter';
+
 export const SCENARIOS: Scenario[] = [
   {
     name: 'sign-in',
@@ -589,7 +592,7 @@ export const SCENARIOS: Scenario[] = [
       const drop = (m: Record<string, unknown>) => m.t === 'screen' || String(m.t).startsWith('gh.');
       const ready = () => !!s.last('ada', 'screen', (m) => JSON.stringify(m.lines).includes('fake agent ready'));
       await s.step('ada lets one worker at a time take tasks, and one sits down for it', () => s.send('ada', { t: 'queue.limit', maxWorkers: 1 }), {
-        until: () => task('The second one')?.status === 'running' && ready() && !!s.last('ada', 'worker.update', (m) => (m.worker as { task?: unknown }).task !== undefined),
+        until: () => task('The second one')?.status === 'running' && ready() && taskNamed(s),
         drop,
       });
       const id = task('The second one')!.workerId!;
@@ -663,7 +666,7 @@ export const SCENARIOS: Scenario[] = [
       });
       const request = { mode: 'solo', goal: 'Add a health check', roles: [{ role: 'Developer', focus: 'Plan, implement and verify the goal.', provider: 'claude' }] };
       await s.step('ada starts a solo project, and its worker sits down', () => s.send('ada', { t: 'project.start', floor: 'alpha', request }), {
-        until: () => !!seen()?.roles[0].worker && !!s.last('ada', 'toast', (m) => String(m.text).startsWith('Project · ')) && !!s.last('ada', 'worker.update'),
+        until: () => !!seen()?.roles[0].worker && !!s.last('ada', 'toast', (m) => String(m.text).startsWith('Project · ')) && taskNamed(s),
         drop,
       });
       await s.step('ada asks for a second one', () => s.send('ada', { t: 'project.start', floor: 'alpha', request }), { until: () => !!s.last('ada', 'project.error'), drop });
