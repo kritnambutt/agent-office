@@ -87,7 +87,15 @@ type events struct {
 	mu      sync.Mutex
 	toasts  []string
 	emptied int
+	claimed []int
 }
+
+func (e *events) ClaimIssue(issue int, _ string) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.claimed = append(e.claimed, issue)
+}
+func (e *events) RefreshGitHub() {}
 
 func (e *events) Update(protocol.QueueState) {}
 func (e *events) Toast(text, _ string) {
@@ -225,5 +233,36 @@ func TestRestoreAndLabels(t *testing.T) {
 	data, _ := os.ReadFile(filepath.Join(dir, "queue.json"))
 	if err := json.Unmarshal(data, &back); err != nil || back.MaxWorkers != 2 || len(back.Tasks) != 2 {
 		t.Fatalf("%s %v", data, err)
+	}
+}
+
+func TestIssuesAndPullRequests(t *testing.T) {
+	fw, ev := &fakeWorkers{}, &events{}
+	q := Open(Options{DataDir: t.TempDir(), Workers: fw, Events: ev})
+	defer q.Shutdown()
+	q.SetLimit(0)
+	for _, issue := range []int{7, 8} {
+		if err := q.Add("fix it", "ada", "", issue, "", nil, "", ""); err != "" {
+			t.Fatal(err)
+		}
+	}
+	// A closed issue's waiting task comes off; one that isn't on the queue is nothing to drop.
+	if !q.DropIssue(8) || q.DropIssue(8) || len(q.State().Tasks) != 1 {
+		t.Fatalf("%+v", q.State().Tasks)
+	}
+	q.SetLimit(1)
+	q.out.Close()
+	if ev.claimed == nil || ev.claimed[0] != 7 {
+		t.Fatalf("seating issue #7's task didn't claim it: %v", ev.claimed)
+	}
+	started := *q.State().Tasks[0].StartedAt
+	at := func(ms float64) string { return time.UnixMilli(int64(ms)).UTC().Format(time.RFC3339) }
+	q.OnPulls([]protocol.GhPull{
+		{Number: 1, State: "OPEN", Title: "old", Closes: []float64{7}, CreatedAt: at(started - 3_600_000)},
+		{Number: 2, State: "OPEN", IsDraft: true, Title: "fix", Url: "u2", Closes: []float64{7}, CreatedAt: at(started + 1000)},
+	})
+	pr := q.State().Tasks[0].Pr
+	if pr == nil || pr.Number != 2 || pr.State != "DRAFT" {
+		t.Fatalf("linked %+v, want the draft opened since it started", pr)
 	}
 }

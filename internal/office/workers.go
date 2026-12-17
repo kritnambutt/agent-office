@@ -2,12 +2,13 @@ package office
 
 // A floor's workers in the office: hiring them, their terminals, sending them home
 // (src/server/ws/handlers/workers.ts, and what src/server/floor.ts passes on from its WorkerManager).
-// Pull requests, the board agents and issues handed to workers come with their parts.
+// Pull requests and the board agents come with their parts.
 
 import (
 	"context"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -197,6 +198,10 @@ func workerSpawn(o *Office, c *Client, msg Msg) {
 	if e, ok := msg["effort"].(string); ok && slices.Contains(efforts, e) {
 		h.Effort = protocol.AgentEffort(e)
 	}
+	issue := 0
+	if n, ok := msg["issue"].(float64); kind == "agent" && ok && n > 0 && n == float64(int64(n)) && n <= 1<<53 {
+		issue = int(n)
+	}
 	hire := func() {
 		w, err := f.workers.Spawn(h)
 		if err != "" {
@@ -206,11 +211,16 @@ func workerSpawn(o *Office, c *Client, msg Msg) {
 		text := who + " opened a shell at a desk"
 		if kind == "agent" {
 			text = who + " hired " + w.Name
-			if w.Prompt != nil {
+			if issue > 0 {
+				text += " for issue #" + strconv.Itoa(issue)
+			} else if w.Prompt != nil {
 				text += " with a task"
 			}
 		}
 		o.toastFloor(f, text, "info")
+		if issue > 0 {
+			o.claimIssue(f, issue, func(e string) { o.warn(c, e) })
+		}
 	}
 	if h.Worktree {
 		o.withFreshBase(c, f, hire)

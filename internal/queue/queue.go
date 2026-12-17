@@ -59,6 +59,11 @@ type Events interface {
 	Toast(text, level string)
 	// Emptied: the last task on the queue just finished, done: nothing is left queued or running.
 	Emptied()
+	// ClaimIssue marks the issue taken, on the board at once and on GitHub (as owner, when it's an
+	// account's task), which keeps it In progress; it says itself when it can't.
+	ClaimIssue(issue int, owner string)
+	// RefreshGitHub asks GitHub for fresh pull requests, to pick up the one a worker just opened.
+	RefreshGitHub()
 }
 
 // Options are a floor's queue's settings.
@@ -266,6 +271,78 @@ func (q *Queue) Retry(id string) string {
 	return ""
 }
 
+// DropIssue takes a closed issue's waiting task off the queue (a running one carries on). It says
+// whether there was one.
+func (q *Queue) DropIssue(issue int) bool {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	i := slices.IndexFunc(q.tasks, func(t *protocol.QueueTask) bool {
+		return t.Issue != nil && int(*t.Issue) == issue && t.Status == "queued"
+	})
+	if i < 0 {
+		return false
+	}
+	q.tasks = slices.Delete(q.tasks, i, i+1)
+	q.changed()
+	return true
+}
+
+// OnPulls links each task that's under way or done to its pull request: the one from its branch,
+// else one that closes its issue and was opened since it started.
+func (q *Queue) OnPulls(pulls []protocol.GhPull) {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	changed := false
+	for _, t := range q.tasks {
+		if t.Status == "queued" {
+			continue
+		}
+		since := t.AddedAt
+		if t.StartedAt != nil {
+			since = *t.StartedAt
+		}
+		since -= 60_000
+		ownBranch := func(p protocol.GhPull) bool { return t.Branch != nil && p.HeadRefName == *t.Branch }
+		var match *protocol.GhPull
+		for i := range pulls {
+			p := &pulls[i]
+			closes := t.Issue != nil && slices.Contains(p.Closes, *t.Issue) && float64(parseTime(p.CreatedAt)) >= since
+			if !ownBranch(*p) && !closes {
+				continue
+			}
+			// Its own branch's first, then the newest.
+			if match == nil || (ownBranch(*p) && !ownBranch(*match)) || (ownBranch(*p) == ownBranch(*match) && p.CreatedAt > match.CreatedAt) {
+				match = p
+			}
+		}
+		if match == nil {
+			continue
+		}
+		state := match.State
+		if match.IsDraft {
+			state = "DRAFT"
+		}
+		pr := &protocol.QueueTaskPr{Number: match.Number, Url: match.Url, State: state, Title: match.Title}
+		if t.Pr != nil && *t.Pr == *pr {
+			continue
+		}
+		t.Pr = pr
+		changed = true
+	}
+	if changed {
+		q.changed()
+	}
+}
+
+// parseTime is Date.parse: ms, or NaN (never at or after anything) when it isn't a time.
+func parseTime(s string) float64 {
+	at, err := time.Parse(time.RFC3339Nano, s)
+	if err != nil {
+		return math.NaN()
+	}
+	return float64(at.UnixMilli())
+}
+
 // Clear forgets the finished tasks.
 func (q *Queue) Clear() {
 	q.mu.Lock()
@@ -402,6 +479,8 @@ func (q *Queue) finish(t *protocol.QueueTask, outcome string) bool {
 	switch outcome {
 	case "done":
 		q.toast("📋 "+who+" finished "+label(t), "info")
+		// The worker most likely just opened the PR; go and link it.
+		q.emit(func(e Events) { e.RefreshGitHub() })
 	case "exited":
 		q.toast("📋 "+who+" stopped before finishing "+label(t)+" — requeue it from the queue board", "warn")
 	}
@@ -551,7 +630,11 @@ func (q *Queue) seat() {
 		}
 		q.toast("📋 "+r.Name+" sat down at "+where+" to work on "+label(t), "info")
 		if t.Issue != nil {
-			q.toast("Couldn't assign issue #"+strconv.Itoa(int(*t.Issue))+" on GitHub: GitHub isn't in this office yet", "warn")
+			issue, owner := int(*t.Issue), ""
+			if t.Owner != nil {
+				owner = *t.Owner
+			}
+			q.emit(func(e Events) { e.ClaimIssue(issue, owner) })
 		}
 	}
 	if changed {

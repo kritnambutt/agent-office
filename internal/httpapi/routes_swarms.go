@@ -34,3 +34,13 @@ var agySwarmsRoute = Route{Method: "GET", Prefix: "/api/agy-swarms", Handle: fun
 	}
 	Send(r.W, 200, board)
 }}
+
+// githubRoute is GET /api/gh/pull, /api/gh/pull/diff, /api/gh/issue (each ?floor=&number=) and
+// /api/gh/labels?floor=: what the issue and PR windows show beyond the board cards (internal/github).
+var githubRoute = Route{Method: "GET", Prefix: "/api/gh/", Handle: func(o *Office, r *Request) {
+	if o.GitHub == nil {
+		Send(r.W, 404, map[string]string{"error": "No such floor"})
+		return
+	}
+	o.GitHub(r.W, r.R)
+}}

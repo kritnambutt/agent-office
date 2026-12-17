@@ -36,7 +36,7 @@ matches it.
 | Squeeze (below): a worker's plain command that a filter covers runs through `squeeze`, which cuts its output down before the agent reads it and keeps the whole of it for `squeeze --full` | New in the Go office (`internal/squeeze`), with RTK's filters (Apache-2.0) |
 | The code tools (below): `outline`, `symbol`, `refs`, `diagnostics`, `rename` and `replace_symbol` through a language server, as the `office-code` MCP server for Claude Code, Codex and OpenCode and an `office-code` command on every worker's PATH, answered on `/office/code` | New in the Go office (`internal/code`, `internal/office/code.go`) |
 | Worktrees (below): a worker hired in a git worktree of its own on `office/<name>-<id>`, from origin's latest; what it holds (`worker.worktree`); one deleted from under a worker (lost) and put back (`worker.rebuild`); what becomes of it when the worker goes home (keep, worktree, all, or auto) | Ported (`internal/worktrees`, `internal/workers/worktree.go`). A worker across several floors' repositories isn't yet: hiring one says so, and one kept from the Node office keeps its worktrees |
-| The 📋 task queue (below): adding, moving, retrying and clearing tasks, its limit, seating a worker per task in a worktree of its own, finishing a task with its worker's turn, and `/office/queue` for the board agents | Ported (`internal/queue`, `internal/office/queue.go`). Linking a task's pull request and taking its issue on GitHub wait for GitHub |
+| The 📋 task queue (below): adding, moving, retrying and clearing tasks, its limit, seating a worker per task in a worktree of its own, finishing a task with its worker's turn, and `/office/queue` for the board agents | Ported (`internal/queue`, `internal/office/queue.go`), with a task's pull request linked and its issue taken on GitHub |
 | `/solo`, `/team` and `/swarm` projects (below): a roster of roles hired in turn (planner, builders together, lead), each in a worktree of its own, handing off with `office-project` to `/office/project`; stopping, retrying a paused hire, and the run kept over a restart | Ported (`internal/project`, `internal/office/project.go`) |
 | ⚙️ Settings' prompts: rewriting the prompts the office writes for workers by itself (`prompts.json`), and the worker, model and effort everyone starts on | Ported (`internal/prompts`, `internal/office/settings.go`). The ports that use a prompt use the rewritten one: the task namer's and the queue's worktree note so far, the rest with their parts. The rest of ⚙️ Settings still answers as a new office has it |
 | Customization (below): rules, skills and MCP servers for the machine and for a floor, handed to each CLI as it starts, with the office's own skills | New in the Go office (`internal/custom`) |
@@ -44,9 +44,10 @@ matches it.
 | Hiring a CLI that isn't installed: refused at once with what to do, instead of a terminal that dies | New in the Go office (`internal/workers`). Checking each person's own Claude and GitHub sign-in before a hire (Node's `signins.ts`) comes with everyone's sign-ins in step 15 |
 | The desktop app (`desktop/`, `make desktop`): a Wails window on the harness that starts the office on a free port with the login shell's environment, restarts it when it dies, and stops it with the app (see [desktop.md](desktop.md)) | New with the Go office (`internal/desktop`, and `AGENT_OFFICE_DESKTOP=1` makes the office print the line it waits for). A signed macOS `.app` comes later |
 | A team's board (below): a `/team` or `/swarm` run's workers read, post and wait for an `@mention` with `office-board` on `/office/board`, and the board shows on the 🐝 swarms tab | New in the Go office (`internal/board`) |
-| Pull requests, the board agents, meetings | Not yet: with GitHub |
-| The floor's workers for the agents (below): `agent-office office-workers` on every worker's PATH, the same as an MCP server for Claude Code, Codex and OpenCode, and `/office/workers` on the hook server (list, hire, send home, tell) | Ported (`internal/officeworkers`, `internal/office/officeworkers.go`). Saying which pull request is a worker's (`/pr`) and sending home everyone whose work merged wait for GitHub |
-| Everything else: files, docs, GitHub, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
+| GitHub (below): each floor's issues and pull requests boards (refreshed every 90 seconds while the floor is busy), a pull request's checks, reviews and diff, an issue's comments, merging, commenting, closing, labels, taking an issue when a worker is hired for it, and the 🎉 when a pull request merges | Ported (`internal/github`, `internal/office/github.go`), as the office's own `gh` until everyone's own sign-ins come (step 15) |
+| The Changes window (commit, push, open a pull request), the board agents, meetings | Not yet |
+| The floor's workers for the agents (below): `agent-office office-workers` on every worker's PATH, the same as an MCP server for Claude Code, Codex and OpenCode, and `/office/workers` on the hook server (list, hire, send home, tell) | Ported (`internal/officeworkers`, `internal/office/officeworkers.go`). Saying which pull request is a worker's (`/pr`) and sending home everyone whose work merged come with the Changes window |
+| Everything else: files, docs, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
 
 ### Trying it
 
@@ -501,8 +502,19 @@ home; with no seat free, a finished worker of the queue's goes home to make room
 request first). A spent budget holds the queue rather than failing its tasks. Tasks running when
 the office stops come back as stopped, to retry. The board agents use it on `/office/queue`
 (GET lists it, POST adds a task, DELETE `?task=` takes one off). The contract scenario `queue` plays
-it against the Node office; until GitHub is ported, a task's pull request isn't linked and an
-issue's task says it couldn't take the issue on GitHub.
+it against the Node office. An issue's task takes the issue on GitHub when it's seated, and a task
+is linked to its pull request by branch, or else by the pull request that closes its issue.
+
+### GitHub
+
+Each floor with a GitHub repository keeps its issues and pull requests boards through `gh`
+(`internal/github`): listed when the floor opens, again every 90 seconds while someone is on the
+floor or a worker or a queue task is busy, and at least every 10 minutes. A label set shows at once
+and outlasts a list that was already on its way. A pull request that merges while the office is up
+rings the 🎉 once. `/api/gh/pull`, `/pull/diff`, `/issue` and `/labels` (`?floor=&number=`) answer
+the boards' windows. `gh` runs as the office's own sign-in for now; everyone's own comes later in
+step 15. `scripts/go-github-vectors.ts` records what the Node office makes of a fake `gh`'s answers
+(`internal/github/testdata/node.json`), and the Go tests match it.
 
 The model lists come from each CLI (`opencode models --verbose`, `grok models`, `codex debug models`,
 `cursor-agent models`), kept a minute and served stale while a new one loads, and the last good list

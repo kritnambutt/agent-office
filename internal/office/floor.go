@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/kritnambutt/agent-office/internal/config"
+	"github.com/kritnambutt/agent-office/internal/github"
 	"github.com/kritnambutt/agent-office/internal/project"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/providers"
@@ -28,6 +29,10 @@ type Floor struct {
 	workers *workers.Manager
 	queue   *queue.Queue
 	runs    *project.Project
+	// The GitHub boards (github.go).
+	github     *github.GitHub
+	merges     *github.MergeWatch
+	boardsStop chan struct{}
 }
 
 // openFloor opens a floor of the building, or says in the log why it can't.
@@ -52,6 +57,7 @@ func (o *Office) openFloor(def FloorDef) *Floor {
 	}
 	f := &Floor{def: def, id: def.ID, dir: def.Dir, project: projectInfo(def.Dir, def.Name, o.cfg.AgentCmd, o.cfg.AgentArgs)}
 	o.openWorkers(f)
+	o.openGitHub(f)
 	o.floors = append(o.floors, f)
 	return f
 }

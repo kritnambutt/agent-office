@@ -62,6 +62,16 @@ func (e queueEvents) Emptied() {
 	e.o.toFloor(e.f, protocol.ServerGongMsg{T: "gong", Why: protocol.GongWhyQueue}, false)
 }
 
+func (e queueEvents) ClaimIssue(issue int, owner string) {
+	go func() {
+		if err := e.f.github.Claim(issue, nil); err != "" {
+			e.Toast("Couldn't assign issue #"+strconv.Itoa(issue)+" on GitHub: "+err, "warn")
+		}
+	}()
+}
+
+func (e queueEvents) RefreshGitHub() { go e.f.github.Refresh() }
+
 func queueAdd(o *Office, c *Client, msg Msg) {
 	who := c.peer.Name
 	f := o.here(c)

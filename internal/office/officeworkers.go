@@ -385,7 +385,12 @@ func (o *Office) serveOfficeWorkers(w http.ResponseWriter, r *http.Request) {
 		if ask.issue > 0 {
 			n := strconv.FormatInt(ask.issue, 10)
 			toast(who+" hired "+info.Name+" for issue #"+n, "info")
-			toast("Couldn't assign issue #"+n+" on GitHub: GitHub isn't in this office yet", "warn")
+			f.queue.DropIssue(int(ask.issue))
+			go func() {
+				if e := f.github.Claim(int(ask.issue), nil); e != "" {
+					toast("Couldn't assign issue #"+n+" on GitHub: "+e, "warn")
+				}
+			}()
 		} else {
 			toast(who+" hired "+info.Name+" with a task", "info")
 		}

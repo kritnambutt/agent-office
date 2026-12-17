@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"github.com/kritnambutt/agent-office/internal/github"
 	"log"
 	"net/http"
 	"net/url"
@@ -39,6 +40,8 @@ const heartbeatEvery = 20 * time.Second
 type Office struct {
 	http *httpapi.Office
 	cfg  *config.Config
+	// gh runs the GitHub CLI for the boards: nil is the one on the PATH (tests fake it).
+	gh github.Runner
 
 	mu       sync.Mutex
 	clients  []*Client
@@ -99,6 +102,7 @@ func New(h *httpapi.Office) *Office {
 		o.openFloor(def)
 	}
 	h.Journals = o.journals
+	h.GitHub = o.serveGitHub
 	h.Ledger = func() httpapi.LedgerView { return httpapi.LedgerView{State: o.ledger.State(), Days: o.ledger.Days()} }
 	go o.heartbeat(ctx)
 	go o.resyncLoop(ctx)
@@ -136,6 +140,7 @@ func (o *Office) Close(keep bool) {
 	o.mu.Unlock()
 	// Outside the lock: the workers' last events still take it on their way out.
 	for _, f := range floors {
+		f.closeGitHub()
 		f.queue.Shutdown()
 		f.runs.Close()
 		f.workers.Shutdown(keep)

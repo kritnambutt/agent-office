@@ -33,6 +33,8 @@ type Office struct {
 	Journals func() []Journal
 	// Ledger is the office's ledger of spend, for the spend route; the live office sets it.
 	Ledger func() LedgerView
+	// GitHub answers the issue and PR windows (/api/gh/*); the live office sets it.
+	GitHub http.HandlerFunc
 	// Swarms reads the swarms Antigravity runs on this machine (~/.gemini).
 	Swarms *agyswarm.Reader
 

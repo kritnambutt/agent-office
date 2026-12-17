@@ -1,0 +1,604 @@
+{
+  "rules": [
+    {
+      "has": [
+        "repo",
+        "view"
+      ],
+      "out": "{\"nameWithOwner\":\"o/r\",\"squashMergeAllowed\":true,\"mergeCommitAllowed\":false,\"rebaseMergeAllowed\":true}"
+    },
+    {
+      "has": [
+        "pulls/10/comments"
+      ],
+      "out": "{\"id\":101,\"in_reply_to_id\":null,\"path\":\"a.go\",\"line\":4,\"side\":\"RIGHT\",\"body\":\"why?\",\"user\":\"bob\",\"created_at\":\"t5\",\"html_url\":\"h1\"}\n{\"id\":102,\"in_reply_to_id\":101,\"path\":\"a.go\",\"line\":null,\"side\":\"LEFT\",\"body\":\"because\",\"user\":null,\"created_at\":\"t6\",\"html_url\":\"h2\"}\n"
+    },
+    {
+      "has": [
+        "issue",
+        "list",
+        "open"
+      ],
+      "out": "[{\"number\":1,\"title\":\"Fix login\",\"state\":\"OPEN\",\"url\":\"https://github.com/o/r/issues/1\",\"author\":{\"login\":\"ada\"},\"labels\":[{\"name\":\"bug\",\"color\":\"d73a4a\"},{\"name\":\"nocolor\"}],\"assignees\":[{\"login\":\"bob\"}],\"createdAt\":\"2026-12-01T00:00:00Z\",\"updatedAt\":\"2026-12-02T00:00:00Z\",\"body\":\"It fails\",\"comments\":[{},{}]},{\"number\":2,\"title\":\"Long body\",\"state\":\"OPEN\",\"url\":\"u2\",\"author\":null,\"labels\":null,\"assignees\":[],\"createdAt\":\"c\",\"updatedAt\":\"u\",\"body\":\"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé😀😀😀😀😀😀😀😀😀😀\",\"comments\":3},{\"number\":3,\"title\":\"No body\",\"state\":\"OPEN\",\"url\":\"u3\",\"author\":{\"login\":\"cy\"},\"labels\":[],\"assignees\":[],\"createdAt\":\"c\",\"updatedAt\":\"u\",\"body\":null}]"
+    },
+    {
+      "has": [
+        "issue",
+        "list",
+        "closed"
+      ],
+      "out": "[{\"number\":9,\"title\":\"Old\",\"state\":\"CLOSED\",\"url\":\"u9\",\"author\":{\"login\":\"ada\"},\"labels\":[],\"assignees\":[],\"createdAt\":\"c\",\"updatedAt\":\"u\",\"body\":\"done\",\"comments\":[]}]"
+    },
+    {
+      "has": [
+        "pr",
+        "list",
+        "merged",
+        "closingIssuesReferences"
+      ],
+      "err": "Unknown JSON field: \"closingIssuesReferences\"\nAvailable fields: ..."
+    },
+    {
+      "has": [
+        "pr",
+        "list",
+        "open"
+      ],
+      "out": "[{\"number\":10,\"title\":\"Add health check\",\"state\":\"OPEN\",\"isDraft\":false,\"url\":\"https://github.com/o/r/pull/10\",\"author\":{\"login\":\"ada\"},\"labels\":[{\"name\":\"feat\",\"color\":\"00ff00\"}],\"reviewDecision\":\"APPROVED\",\"headRefName\":\"health\",\"headRefOid\":\"abc123\",\"baseRefName\":\"main\",\"createdAt\":\"2026-12-03T00:00:00Z\",\"updatedAt\":\"2026-12-04T00:00:00Z\",\"additions\":12,\"deletions\":3,\"statusCheckRollup\":[{\"conclusion\":\"SUCCESS\",\"status\":\"COMPLETED\"},{\"state\":\"SUCCESS\"}],\"body\":\"Closes #1\",\"closingIssuesReferences\":[{\"number\":1},{\"number\":\"x\"},{\"number\":0}]},{\"number\":11,\"title\":\"Draft\",\"state\":\"OPEN\",\"isDraft\":true,\"url\":\"\",\"author\":{\"login\":\"bob\"},\"labels\":[],\"reviewDecision\":null,\"headRefName\":\"draft\",\"baseRefName\":\"main\",\"createdAt\":\"c\",\"additions\":null,\"statusCheckRollup\":[{\"status\":\"IN_PROGRESS\"}],\"body\":null},{\"number\":12,\"title\":\"Failing\",\"state\":\"OPEN\",\"url\":\"u12\",\"author\":{},\"statusCheckRollup\":[{\"conclusion\":\"success\"},{\"conclusion\":\"TIMED_OUT\"}]}]"
+    },
+    {
+      "has": [
+        "pr",
+        "list",
+        "merged"
+      ],
+      "out": "[{\"number\":13,\"title\":\"Merged\",\"state\":\"MERGED\",\"url\":\"u13\",\"author\":{\"login\":\"ada\"},\"labels\":[],\"headRefName\":\"m\",\"baseRefName\":\"main\",\"createdAt\":\"c\",\"updatedAt\":\"u\",\"statusCheckRollup\":[{\"conclusion\":\"EXPECTED\"}]}]"
+    },
+    {
+      "has": [
+        "pr",
+        "list",
+        "closed"
+      ],
+      "out": "[{\"number\":13,\"title\":\"Merged\",\"state\":\"MERGED\",\"url\":\"u13\",\"author\":{\"login\":\"ada\"},\"labels\":[],\"headRefName\":\"m\",\"baseRefName\":\"main\",\"createdAt\":\"c\",\"updatedAt\":\"u\",\"statusCheckRollup\":[{\"conclusion\":\"EXPECTED\"}]},{\"number\":14,\"title\":\"Closed\",\"state\":\"CLOSED\",\"url\":\"u14\",\"author\":{\"login\":\"bob\"},\"statusCheckRollup\":[]}]"
+    },
+    {
+      "has": [
+        "pr",
+        "view",
+        "10"
+      ],
+      "out": "{\"number\":10,\"body\":\"Closes #1\",\"state\":\"OPEN\",\"isDraft\":false,\"reviewDecision\":\"APPROVED\",\"headRefName\":\"health\",\"baseRefName\":\"main\",\"mergeable\":\"MERGEABLE\",\"mergeStateStatus\":null,\"commits\":[{},{},{}],\"comments\":[{\"id\":\"IC_1\",\"author\":{\"login\":\"bob\"},\"body\":\"LGTM\",\"createdAt\":\"t1\",\"url\":\"cu1\"},{\"id\":5,\"author\":null,\"body\":null}],\"reviews\":[{\"id\":\"R1\",\"author\":{\"login\":\"bob\"},\"body\":\"\",\"submittedAt\":\"t2\",\"state\":\"COMMENTED\"},{\"id\":\"R2\",\"author\":{\"login\":\"cy\"},\"body\":\"\",\"submittedAt\":\"t3\",\"state\":\"APPROVED\"},{\"id\":\"R3\",\"author\":{\"login\":\"cy\"},\"body\":\"nit\",\"submittedAt\":\"t4\",\"state\":\"COMMENTED\"}],\"statusCheckRollup\":[{\"name\":\"test\",\"workflowName\":\"CI\",\"conclusion\":\"SUCCESS\",\"status\":\"COMPLETED\",\"detailsUrl\":\"d1\"},{\"context\":\"vercel\",\"state\":\"PENDING\",\"targetUrl\":\"t\"},{\"name\":\"lint\",\"conclusion\":\"STARTUP_FAILURE\",\"status\":\"COMPLETED\"},{\"name\":\"skip\",\"conclusion\":\"NEUTRAL\",\"status\":\"COMPLETED\"},{\"conclusion\":\"\",\"status\":\"COMPLETED\"}]}"
+    },
+    {
+      "has": [
+        "issue",
+        "view",
+        "1"
+      ],
+      "out": "{\"number\":1,\"state\":\"OPEN\",\"body\":null,\"comments\":[{\"id\":\"C1\",\"author\":{\"login\":\"ada\"},\"body\":\"me too\",\"createdAt\":\"t7\",\"url\":\"cu7\"}]}"
+    },
+    {
+      "has": [
+        "labels?per_page=100",
+        "--paginate"
+      ],
+      "out": "{\"name\":\"bug\",\"color\":\"d73a4a\",\"description\":\"Broken\"}\n{\"name\":\"x\",\"color\":null,\"description\":\"\"}\n"
+    },
+    {
+      "has": [
+        "POST",
+        "issues/1/comments"
+      ],
+      "out": "{\"id\":\"IC_9\",\"author\":{\"login\":\"office-bot\"},\"body\":\"hi\",\"createdAt\":\"t8\",\"url\":\"cu8\"}"
+    },
+    {
+      "has": [
+        "POST",
+        "issues/2/comments"
+      ],
+      "err": "HTTP 403: Resource not accessible"
+    },
+    {
+      "has": [
+        "POST",
+        "issues/1/labels"
+      ],
+      "out": "[{\"name\":\"bug\",\"color\":\"d73a4a\"},{\"name\":\"p1\",\"color\":\"ff0000\"}]"
+    },
+    {
+      "has": [
+        "DELETE",
+        "issues/1/labels/gone"
+      ],
+      "err": "HTTP 404: Label does not exist"
+    },
+    {
+      "has": [
+        "DELETE",
+        "issues/10/labels/feat%20x"
+      ],
+      "out": "[]"
+    },
+    {
+      "has": [
+        "issues/3/labels?per_page=100"
+      ],
+      "out": "[{\"name\":\"kept\",\"color\":\"aaaaaa\"}]"
+    },
+    {
+      "has": [
+        "api",
+        "user"
+      ],
+      "out": "office-bot\n"
+    }
+  ],
+  "boards": {
+    "issues": {
+      "items": [
+        {
+          "number": 1,
+          "title": "Fix login",
+          "state": "OPEN",
+          "url": "https://github.com/o/r/issues/1",
+          "author": "ada",
+          "labels": [
+            {
+              "name": "bug",
+              "color": "#d73a4a"
+            },
+            {
+              "name": "nocolor",
+              "color": "#888888"
+            }
+          ],
+          "assignees": [
+            "bob"
+          ],
+          "createdAt": "2026-12-01T00:00:00Z",
+          "updatedAt": "2026-12-02T00:00:00Z",
+          "body": "It fails",
+          "comments": 2
+        },
+        {
+          "number": 2,
+          "title": "Long body",
+          "state": "OPEN",
+          "url": "u2",
+          "author": "",
+          "labels": [],
+          "assignees": [],
+          "createdAt": "c",
+          "updatedAt": "u",
+          "body": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé😀😀😀😀😀",
+          "comments": 3
+        },
+        {
+          "number": 3,
+          "title": "No body",
+          "state": "OPEN",
+          "url": "u3",
+          "author": "cy",
+          "labels": [],
+          "assignees": [],
+          "createdAt": "c",
+          "updatedAt": "u",
+          "body": "",
+          "comments": 0
+        },
+        {
+          "number": 9,
+          "title": "Old",
+          "state": "CLOSED",
+          "url": "u9",
+          "author": "ada",
+          "labels": [],
+          "assignees": [],
+          "createdAt": "c",
+          "updatedAt": "u",
+          "body": "done",
+          "comments": 0
+        }
+      ],
+      "fetchedAt": 0,
+      "loading": false
+    },
+    "pulls": {
+      "items": [
+        {
+          "number": 10,
+          "title": "Add health check",
+          "state": "OPEN",
+          "isDraft": false,
+          "url": "https://github.com/o/r/pull/10",
+          "author": "ada",
+          "labels": [
+            {
+              "name": "feat",
+              "color": "#00ff00"
+            }
+          ],
+          "reviewDecision": "APPROVED",
+          "headRefName": "health",
+          "headRefOid": "abc123",
+          "baseRefName": "main",
+          "createdAt": "2026-12-03T00:00:00Z",
+          "updatedAt": "2026-12-04T00:00:00Z",
+          "additions": 12,
+          "deletions": 3,
+          "checks": "pass",
+          "body": "Closes #1",
+          "closes": [
+            1
+          ]
+        },
+        {
+          "number": 11,
+          "title": "Draft",
+          "state": "OPEN",
+          "isDraft": true,
+          "url": "https://github.com/o/r/pull/11",
+          "author": "bob",
+          "labels": [],
+          "reviewDecision": "",
+          "headRefName": "draft",
+          "baseRefName": "main",
+          "createdAt": "c",
+          "updatedAt": "c",
+          "additions": 0,
+          "deletions": 0,
+          "checks": "pending",
+          "body": "",
+          "closes": []
+        },
+        {
+          "number": 12,
+          "title": "Failing",
+          "state": "OPEN",
+          "isDraft": false,
+          "url": "u12",
+          "author": "",
+          "labels": [],
+          "reviewDecision": "",
+          "headRefName": "",
+          "baseRefName": "",
+          "createdAt": "",
+          "updatedAt": "",
+          "additions": 0,
+          "deletions": 0,
+          "checks": "fail",
+          "body": "",
+          "closes": []
+        },
+        {
+          "number": 13,
+          "title": "Merged",
+          "state": "MERGED",
+          "isDraft": false,
+          "url": "u13",
+          "author": "ada",
+          "labels": [],
+          "reviewDecision": "",
+          "headRefName": "m",
+          "baseRefName": "main",
+          "createdAt": "c",
+          "updatedAt": "u",
+          "additions": 0,
+          "deletions": 0,
+          "checks": "pending",
+          "body": "",
+          "closes": []
+        },
+        {
+          "number": 14,
+          "title": "Closed",
+          "state": "CLOSED",
+          "isDraft": false,
+          "url": "u14",
+          "author": "bob",
+          "labels": [],
+          "reviewDecision": "",
+          "headRefName": "",
+          "baseRefName": "",
+          "createdAt": "",
+          "updatedAt": "",
+          "additions": 0,
+          "deletions": 0,
+          "checks": "none",
+          "body": "",
+          "closes": []
+        }
+      ],
+      "fetchedAt": 0,
+      "loading": false
+    }
+  },
+  "pull": {
+    "number": 10,
+    "body": "Closes #1",
+    "state": "OPEN",
+    "isDraft": false,
+    "reviewDecision": "APPROVED",
+    "headRefName": "health",
+    "baseRefName": "main",
+    "mergeable": "MERGEABLE",
+    "mergeStateStatus": "UNKNOWN",
+    "commits": 3,
+    "comments": [
+      {
+        "id": "IC_1",
+        "author": "bob",
+        "body": "LGTM",
+        "createdAt": "t1",
+        "url": "cu1"
+      },
+      {
+        "id": "5",
+        "author": "ghost",
+        "body": "",
+        "createdAt": ""
+      }
+    ],
+    "reviews": [
+      {
+        "id": "R2",
+        "author": "cy",
+        "body": "",
+        "createdAt": "t3",
+        "state": "APPROVED"
+      },
+      {
+        "id": "R3",
+        "author": "cy",
+        "body": "nit",
+        "createdAt": "t4",
+        "state": "COMMENTED"
+      }
+    ],
+    "reviewComments": [
+      {
+        "id": 101,
+        "author": "bob",
+        "body": "why?",
+        "createdAt": "t5",
+        "url": "h1",
+        "path": "a.go",
+        "line": 4,
+        "side": "RIGHT"
+      },
+      {
+        "id": 102,
+        "replyTo": 101,
+        "author": "ghost",
+        "body": "because",
+        "createdAt": "t6",
+        "url": "h2",
+        "path": "a.go",
+        "line": null,
+        "side": "LEFT"
+      }
+    ],
+    "checks": [
+      {
+        "name": "CI / test",
+        "state": "pass",
+        "url": "d1"
+      },
+      {
+        "name": "vercel",
+        "state": "pending",
+        "url": "t"
+      },
+      {
+        "name": "lint",
+        "state": "fail"
+      },
+      {
+        "name": "skip",
+        "state": "skip"
+      },
+      {
+        "name": "check",
+        "state": "pending"
+      }
+    ],
+    "repo": {
+      "nameWithOwner": "o/r",
+      "methods": [
+        "squash",
+        "rebase"
+      ]
+    },
+    "viewer": "office-bot"
+  },
+  "pullAsMe": {
+    "number": 10,
+    "body": "Closes #1",
+    "state": "OPEN",
+    "isDraft": false,
+    "reviewDecision": "APPROVED",
+    "headRefName": "health",
+    "baseRefName": "main",
+    "mergeable": "MERGEABLE",
+    "mergeStateStatus": "UNKNOWN",
+    "commits": 3,
+    "comments": [
+      {
+        "id": "IC_1",
+        "author": "bob",
+        "body": "LGTM",
+        "createdAt": "t1",
+        "url": "cu1"
+      },
+      {
+        "id": "5",
+        "author": "ghost",
+        "body": "",
+        "createdAt": ""
+      }
+    ],
+    "reviews": [
+      {
+        "id": "R2",
+        "author": "cy",
+        "body": "",
+        "createdAt": "t3",
+        "state": "APPROVED"
+      },
+      {
+        "id": "R3",
+        "author": "cy",
+        "body": "nit",
+        "createdAt": "t4",
+        "state": "COMMENTED"
+      }
+    ],
+    "reviewComments": [
+      {
+        "id": 101,
+        "author": "bob",
+        "body": "why?",
+        "createdAt": "t5",
+        "url": "h1",
+        "path": "a.go",
+        "line": 4,
+        "side": "RIGHT"
+      },
+      {
+        "id": 102,
+        "replyTo": 101,
+        "author": "ghost",
+        "body": "because",
+        "createdAt": "t6",
+        "url": "h2",
+        "path": "a.go",
+        "line": null,
+        "side": "LEFT"
+      }
+    ],
+    "checks": [
+      {
+        "name": "CI / test",
+        "state": "pass",
+        "url": "d1"
+      },
+      {
+        "name": "vercel",
+        "state": "pending",
+        "url": "t"
+      },
+      {
+        "name": "lint",
+        "state": "fail"
+      },
+      {
+        "name": "skip",
+        "state": "skip"
+      },
+      {
+        "name": "check",
+        "state": "pending"
+      }
+    ],
+    "repo": {
+      "nameWithOwner": "o/r",
+      "methods": [
+        "squash",
+        "rebase"
+      ]
+    },
+    "viewer": "ada"
+  },
+  "issue": {
+    "number": 1,
+    "state": "OPEN",
+    "body": "",
+    "comments": [
+      {
+        "id": "C1",
+        "author": "ada",
+        "body": "me too",
+        "createdAt": "t7",
+        "url": "cu7"
+      }
+    ],
+    "viewer": "office-bot"
+  },
+  "labels": [
+    {
+      "name": "bug",
+      "color": "#d73a4a",
+      "description": "Broken"
+    },
+    {
+      "name": "x",
+      "color": "#888888"
+    }
+  ],
+  "commented": {
+    "comment": {
+      "id": "IC_9",
+      "author": "office-bot",
+      "body": "hi",
+      "createdAt": "t8",
+      "url": "cu8"
+    }
+  },
+  "refused": {
+    "error": "HTTP 403: Resource not accessible"
+  },
+  "labeled": {
+    "labels": [
+      {
+        "name": "bug",
+        "color": "#d73a4a"
+      },
+      {
+        "name": "p1",
+        "color": "#ff0000"
+      }
+    ]
+  },
+  "unlabeled": {
+    "labels": []
+  },
+  "onlyRead": {
+    "labels": [
+      {
+        "name": "kept",
+        "color": "#aaaaaa"
+      }
+    ]
+  },
+  "friendly": [
+    {
+      "raw": "Unknown JSON field: \"foo\"\nAvailable fields:\n  a",
+      "out": "Unknown JSON field: \"foo\""
+    },
+    {
+      "raw": "no git remotes found",
+      "out": "This project has no GitHub remote yet. Push it to GitHub (git remote add origin <url>) to fill the boards."
+    },
+    {
+      "raw": "fatal: not a git repository (or any of the parent directories): .git",
+      "out": "This folder isn't a git repository"
+    },
+    {
+      "raw": "To get started with GitHub CLI, please run:  gh auth login",
+      "out": "gh isn't signed in to GitHub on the office's machine — run `gh auth login` there"
+    },
+    {
+      "raw": "GraphQL: Could not resolve to a Repository with the name",
+      "out": "gh can't find this repository on GitHub (check the remote and access)"
+    },
+    {
+      "raw": "line one\nline two\nline three",
+      "out": "line two line three"
+    },
+    {
+      "raw": "   ",
+      "out": "   "
+    }
+  ]
+}
