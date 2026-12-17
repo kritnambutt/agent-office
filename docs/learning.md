@@ -17,7 +17,7 @@ When a run starts, every worker's brief gets the workflow's guidance and then up
 
 ## Rewriting a skill
 
-Every skill the office gives workers is listed: the office's own (`team-board`, `agent-office`), this computer's (`<data>/custom/skills`) and this project's (the same folder under the floor's data), as in **Settings › Skills**. An admin can have one rewritten from the floor's 12 newest cases, in one of two ways:
+Every skill the office gives workers is listed: the office's own (`agent-office`, `team-board`, the `swarm` ones, `github`, `agent-office-guide`), this computer's (`<data>/custom/skills`) and this project's (the same folder under the floor's data), as in **Settings › Skills**. An admin can have one rewritten from the floor's 12 newest cases, in one of two ways:
 
 - **Rewrite and try now** (the fast path). The rewrite is live at once, on trial: new workers get it. **Keep** makes it the live version; **Undo** puts back the one before.
 - **Rewrite and test first** (the eval loop). A judge compares the rewrite with what's live on each case, in turns with the two swapped so a judge that favours a side evens out. If the rewrite wins more cases than it loses it goes live; otherwise it waits as a candidate with its score, and **Use this one** makes it live anyway.

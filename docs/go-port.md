@@ -642,9 +642,15 @@ which `plugins.json` beside them keeps (`{"<name>": false}`); one that's on come
 own rules, skills, servers and hooks. Its theme paints the walls, the planks and the trim of every
 floor (the machine's) or its floor, over the floor's palette, the last plugin that sets a colour
 winning. The floor's come after the machine's: its rules follow, and its skill or MCP server of the same
-name wins. The office's own skills come first and give way to either: `agent-office` (the office's
-commands: `office-workers`, `squeeze`, `office-code`, `office-project`) and `team-board` (working on
-a `/team` or `/swarm` board). A skill whose folder name isn't lower case letters, digits and dashes,
+name wins. The office's own skills (`internal/custom/skills`, built into the binary) come first and
+give way to either: `agent-office` (the office's commands: `office-workers`, `squeeze`, `office-code`,
+`office-project`), `team-board` (working on a `/team` or `/swarm` board), `swarm` (a swarm part's
+handoff, `plan.json` and files), `swarm-overview` (where a run stands), `swarm-narrator` (summing a run
+up for people), `swarm-monitor` (nudging a stuck worker, control posts), `github` (issues, the office's
+pull requests and what comes back on them) and `agent-office-guide` (answering how the office works).
+They're written for the office, in the shape Antigravity's swarm skills take; third-party skill packs
+such as Chrome DevTools' aren't bundled, since their licences and updates are theirs: add one under
+`skills/` or in a plugin. A skill whose folder name isn't lower case letters, digits and dashes,
 or whose frontmatter doesn't name it so, is left out and logged, and so is an MCP server named like
 one of the office's own.
 
