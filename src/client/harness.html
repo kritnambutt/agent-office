@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fff1de" />
+    <title>Agent Office</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="./harness/harness.css" />
+  </head>
+  <body class="harness">
+    <!-- The harness (harness/index.ts): every session down the side, the one you picked on the right. -->
+    <div class="hx-app">
+      <aside class="hx-side" aria-label="Sessions">
+        <header class="hx-brand">
+          <span class="hx-logo" aria-hidden="true">🏢</span>
+          <span class="hx-name">Agent Office</span>
+          <button id="hx-settings" class="hx-icon" type="button" title="Settings" aria-label="Settings">⚙️</button>
+        </header>
+        <button id="hx-new" class="hx-new" type="button">＋ New session</button>
+        <nav id="hx-floors" class="hx-floors"></nav>
+        <footer class="hx-foot">
+          <button id="hx-issues" class="hx-link" type="button">📌 Issues <span class="n"></span></button>
+          <button id="hx-pulls" class="hx-link" type="button">🔀 PRs <span class="n"></span></button>
+          <button id="hx-queue" class="hx-link" type="button">📋 Queue <span class="n"></span></button>
+          <a class="hx-link" href="/replay">⏪ Replay</a>
+          <a class="hx-link" href="/?3d=1">🏢 3D office</a>
+        </footer>
+      </aside>
+      <main id="hx-main" class="hx-main">
+        <div id="hx-dock" class="hx-dock"></div>
+        <section id="hx-compose" class="hx-compose"></section>
+      </main>
+    </div>
+    <div id="toasts"></div>
+    <div id="conn" class="conn hidden">Reconnecting…</div>
+    <div id="modal-root"></div>
+    <script type="module" src="./harness/index.ts"></script>
+  </body>
+</html>

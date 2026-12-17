@@ -77,8 +77,13 @@ export function setDoing(modal: Modal, doing: string | undefined) {
  * is what teammates see under your name tag while it's open, like "reading PR #12", and `reading`
  * puts an open book in your character's hands. `onClose` hears whether it was the Esc key.
  */
-export function openModal(content: HTMLElement, opts: { escCloses?: boolean; onClose?: (byEsc: boolean) => void; backdropCloses?: boolean; closeButton?: boolean; doing?: string; reading?: boolean } = {}): Modal {
+/**
+ * A window. With `dock`, it sits in that element as part of the page (the harness's terminal pane)
+ * instead of over it: no Esc to close, no backdrop to click, and it doesn't count as a window open.
+ */
+export function openModal(content: HTMLElement, opts: { escCloses?: boolean; onClose?: (byEsc: boolean) => void; backdropCloses?: boolean; closeButton?: boolean; doing?: string; reading?: boolean; dock?: HTMLElement } = {}): Modal {
   const backdrop = h('div.backdrop', {}, content);
+  if (opts.dock) return docked(content, backdrop, opts.dock, opts.onClose);
   const root = document.getElementById('modal-root')!;
   root.append(backdrop);
   let closed = false;
@@ -117,6 +122,22 @@ export function openModal(content: HTMLElement, opts: { escCloses?: boolean; onC
   stack.push(modal);
   listeners.forEach((fn) => fn(true));
   return modal;
+}
+
+function docked(content: HTMLElement, backdrop: HTMLElement, dock: HTMLElement, onClose?: (byEsc: boolean) => void): Modal {
+  backdrop.classList.add('docked');
+  dock.replaceChildren(backdrop);
+  let closed = false;
+  return {
+    el: content,
+    backdrop,
+    close() {
+      if (closed) return;
+      closed = true;
+      backdrop.remove();
+      onClose?.(false);
+    },
+  };
 }
 
 /** The ✕ for a window that didn't bring its own: at the end of its header, or else on its top right corner. */

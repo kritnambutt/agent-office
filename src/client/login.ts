@@ -15,7 +15,7 @@ const NAME_KEY = 'agent-office.login-name';
  * net.ts, and replay.ts), else the office. Only those pages of the office's own, never another site.
  */
 const ASKED = new URLSearchParams(location.search).get('next') ?? '';
-const NEXT = /^\/(lite|replay)(\?[^#\\]*)?$/.test(ASKED) ? ASKED : '/';
+const NEXT = /^\/(lite|replay|harness)(\?[^#\\]*)?$/.test(ASKED) ? ASKED : '/';
 
 // A sign-in link from the office's terminal (/login#key=…): it works once, so take it out of the
 // address bar and trade it for a session. The key is after the #, so it never reaches a server log.

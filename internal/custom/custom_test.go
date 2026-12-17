@@ -145,3 +145,50 @@ func TestSyncWorktree(t *testing.T) {
 	SyncWorktree(tree, set.Skills)
 	git(t, repo, "worktree", "remove", tree)
 }
+
+func TestScope(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "custom")
+	if s := Scope(dir); s.Rules != "" || s.Mcp != "" || len(s.Skills) != 0 || len(s.Problems) != 0 {
+		t.Fatalf("empty folder: %+v", s)
+	}
+	if err := SetRules(dir, "  Run the tests.\n"); err != nil {
+		t.Fatal(err)
+	}
+	if err := SetMCP(dir, `{"mcpServers": {"Bad Name": {"command": "x"}}}`); err == nil || !strings.Contains(err.Error(), "Bad Name") {
+		t.Fatalf("bad name: %v", err)
+	}
+	if err := SetMCP(dir, `{"mcpServers": {"both": {"command": "x", "url": "http://y"}}}`); err == nil {
+		t.Fatal("both a command and a url")
+	}
+	if err := SetMCP(dir, "not json"); err == nil {
+		t.Fatal("not json")
+	}
+	if err := SetMCP(dir, `{"mcpServers": {"docs": {"command": "npx", "args": ["docs"]}}}`); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(dir, "skills", "nodesc"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "skills", "nodesc", "SKILL.md"), []byte("---\nname: nodesc\n---\nhi\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s := Scope(dir)
+	if s.Rules != "Run the tests.\n" || !strings.Contains(s.Mcp, `"docs"`) || len(s.Skills) != 0 || len(s.Problems) != 1 || !strings.Contains(s.Problems[0], "nodesc") {
+		t.Fatalf("scope %+v", s)
+	}
+	if strings.Contains(s.Problems[0], dir) {
+		t.Fatalf("problem names the whole folder: %q", s.Problems[0])
+	}
+	if got := Load(dir); got.Rules != "Run the tests." || got.MCP["docs"].Command != "npx" {
+		t.Fatalf("load %+v", got)
+	}
+	if err := SetRules(dir, " "); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "rules.md")); !os.IsNotExist(err) {
+		t.Fatal("blank rules left a rules.md")
+	}
+	if b := Builtins(); len(b) != 2 || b[0].Name != "agent-office" || b[1].Name != "team-board" {
+		t.Fatalf("builtins %+v", b)
+	}
+}

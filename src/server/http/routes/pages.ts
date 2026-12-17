@@ -26,6 +26,8 @@ export const pageRoutes = {
   office: { path: ['/', '/index.html'], auth: 'session', handle: page('index.html') },
   // The 2D view: the workers, their terminals and the boards, without the 3D office (lite.ts).
   lite: { path: ['/lite', '/lite.html'], auth: 'session', handle: page('lite.html') },
+  // The harness: every session, its terminal and a box to start new work, on a computer (harness/index.ts).
+  harness: { path: ['/harness', '/harness.html'], auth: 'session', handle: page('harness.html') },
   // What a worker did, event by event (replay.ts). Only the Go office keeps the event log it reads;
   // here the page says so.
   replay: { path: ['/replay', '/replay.html'], auth: 'session', handle: page('replay.html') },

@@ -170,6 +170,36 @@ export interface LeaveOnMergeState {
   at?: number;
 }
 
+/** A skill a session gets: its folder's name, and when to use it (its SKILL.md's frontmatter). */
+export interface CustomSkillInfo {
+  name: string;
+  description: string;
+}
+
+/** The rules, skills and MCP servers in one place: the whole machine's, or one floor's. */
+export interface CustomScope {
+  /** The folder they're in, for skills (skills/<name>/SKILL.md) and rules/*.md. */
+  dir: string;
+  /** Its rules.md, '' when there's none. */
+  rules: string;
+  /** Its mcp.json as written, '' when there's none. */
+  mcp: string;
+  skills: CustomSkillInfo[];
+  /** What in it is left out, and why (a skill with no description, a server with no command). */
+  problems: string[];
+}
+
+/**
+ * What every session gets on top of the project (Go office): the machine's, then the floor's, on top
+ * of the office's own skills. Each CLI gets them as it takes them when the session starts.
+ */
+export interface CustomState {
+  machine: CustomScope;
+  /** The floor you're on; null on the roof. */
+  floor: CustomScope | null;
+  builtin: CustomSkillInfo[];
+}
+
 export type SettingsClientMsg =
   /** Set the office's Slack / Discord webhook; '' removes it. */
   | { t: 'notify.webhook'; url: string }
@@ -190,7 +220,11 @@ export type SettingsClientMsg =
   /** Rewrite one of the office's prompts (admins only); null puts the default back. */
   | { t: 'prompts.set'; id: PromptId; text: string | null }
   /** Pick the worker everyone starts on (admins only); null goes back to the office's --agent. */
-  | { t: 'prompts.agent'; choice: AgentChoice | null };
+  | { t: 'prompts.agent'; choice: AgentChoice | null }
+  /** What every session gets (CustomState); it comes back to you alone. */
+  | { t: 'custom.get' }
+  /** Admins: the machine's or this floor's rules.md or mcp.json; '' takes the file away. */
+  | { t: 'custom.set'; scope: 'machine' | 'floor'; rules?: string; mcp?: string };
 
 export type SettingsServerMsg =
   | { t: 'upgrade'; state: UpgradeState }
@@ -201,4 +235,5 @@ export type SettingsServerMsg =
   | { t: 'theme'; state: ThemeState }
   | { t: 'map'; state: MapState }
   | { t: 'prompts'; state: PromptsState }
+  | { t: 'custom'; state: CustomState }
   | { t: 'leaveOnMerge'; state: LeaveOnMergeState };

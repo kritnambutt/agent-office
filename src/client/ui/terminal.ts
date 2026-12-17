@@ -71,6 +71,8 @@ export interface TerminalOptions {
    * take the focus as it opens either, so a phone's keyboard stays down until you tap into it.
    */
   keypad?: boolean;
+  /** Opens it in this element, as part of the page, rather than as a window over it (the harness). */
+  dock?: HTMLElement;
 }
 
 /** The keypad's keys: what each types, or a function of the terminal for the ones that depend on its mode. */
@@ -96,6 +98,11 @@ export function routeTerminalMessage(msg: ServerMsg) {
 
 export function openTerminalFor(): string | null {
   return current?.workerId ?? null;
+}
+
+/** Hides the terminal that's open, if one is: its worker keeps running. */
+export function closeTerminal() {
+  current?.modal.close();
 }
 
 export function openTerminal(net: Net, workerId: string, onChanges?: () => void, find?: TerminalFind, opts: TerminalOptions = {}) {
@@ -336,6 +343,7 @@ export function openTerminal(net: Net, workerId: string, onChanges?: () => void,
 
   const modal = openModal(el, {
     backdropCloses: true,
+    dock: opts.dock,
     doing: `💻 in ${info.name}'s terminal`,
     onClose: (byEsc) => {
       // Leaving with Esc while the program wanted one (you were in /skills, say): say how to send it one.

@@ -29,6 +29,8 @@ var Routes = []Route{
 	page([]string{"/", "/index.html"}, "index.html", false),
 	// The 2D view: the workers, their terminals and the boards, without the 3D office.
 	page([]string{"/lite", "/lite.html"}, "lite.html", false),
+	// The harness: every session, its terminal and a box to start new work (harness/index.ts).
+	page([]string{"/harness", "/harness.html"}, "harness.html", false),
 	// What a worker did, event by event (replay.ts): the Go office's event log.
 	page([]string{"/replay", "/replay.html"}, "replay.html", false),
 	bundleRoute,

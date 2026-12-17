@@ -32,6 +32,13 @@ export const mapNews = (ctx: Ctx, was: string, who?: string) => {
 };
 
 export const settingsHandlers = {
+  // Rules, skills and MCP servers for every session are the Go office's (internal/custom).
+  'custom.get'(ctx, c) {
+    ctx.warn(c, 'Rules, skills and MCP servers for every session come with the Go office');
+  },
+  'custom.set'(ctx, c) {
+    ctx.warn(c, 'Rules, skills and MCP servers for every session come with the Go office');
+  },
   'notify.webhook'(ctx, c, msg) {
     const who = c.peer.name;
     const url = str(msg.url, 4096).trim();

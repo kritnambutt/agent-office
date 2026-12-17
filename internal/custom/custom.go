@@ -63,7 +63,7 @@ func Load(dirs ...string) Set {
 	set := Set{MCP: map[string]providers.MCPServer{}}
 	skills := map[string]Skill{}
 	sub, _ := fs.Sub(Builtin, "skills")
-	readSkills(sub, "built in", skills)
+	readSkills(sub, "built in", skills, logProblem)
 	var rules []string
 	for _, dir := range dirs {
 		if dir == "" {
@@ -72,9 +72,9 @@ func Load(dirs ...string) Set {
 		root := os.DirFS(dir)
 		rules = append(rules, readRules(root)...)
 		if skillsDir, err := fs.Sub(root, "skills"); err == nil {
-			readSkills(skillsDir, dir, skills)
+			readSkills(skillsDir, dir, skills, logProblem)
 		}
-		readMCP(filepath.Join(dir, "mcp.json"), set.MCP)
+		readMCP(filepath.Join(dir, "mcp.json"), set.MCP, logProblem)
 	}
 	set.Rules = strings.Join(rules, "\n\n")
 	names := make([]string, 0, len(skills))
@@ -118,7 +118,10 @@ func readSmall(root fs.FS, name string) ([]byte, error) {
 	return fs.ReadFile(root, name)
 }
 
-func readSkills(root fs.FS, from string, into map[string]Skill) {
+// logProblem logs what Load leaves out.
+func logProblem(what string) { log.Printf("agent-office: %s", what) }
+
+func readSkills(root fs.FS, from string, into map[string]Skill, problem func(string)) {
 	entries, err := fs.ReadDir(root, ".")
 	if err != nil {
 		return
@@ -129,7 +132,7 @@ func readSkills(root fs.FS, from string, into map[string]Skill) {
 		}
 		skill, err := readSkill(root, e.Name())
 		if err != nil {
-			log.Printf("agent-office: the skill %s in %s is left out: %v", e.Name(), from, err)
+			problem(fmt.Sprintf("the skill %s in %s is left out: %v", e.Name(), from, err))
 			continue
 		}
 		into[skill.Name] = skill
@@ -190,7 +193,7 @@ func frontmatter(b []byte) (name, description string) {
 	return name, description
 }
 
-func readMCP(file string, into map[string]providers.MCPServer) {
+func readMCP(file string, into map[string]providers.MCPServer, problem func(string)) {
 	b, err := os.ReadFile(file)
 	if err != nil {
 		return
@@ -199,12 +202,12 @@ func readMCP(file string, into map[string]providers.MCPServer) {
 		MCPServers map[string]providers.MCPServer `json:"mcpServers"`
 	}
 	if err := json.Unmarshal(b, &raw); err != nil {
-		log.Printf("agent-office: %s is left out: %v", file, err)
+		problem(fmt.Sprintf("%s is left out: %v", file, err))
 		return
 	}
 	for name, s := range raw.MCPServers {
 		if !skillName.MatchString(name) || name == providers.MCPName || name == providers.CodeMCPName || (s.Command == "") == (s.URL == "") {
-			log.Printf("agent-office: the MCP server %q in %s is left out: give it a lower-case name of its own and either a command or a url", name, file)
+			problem(fmt.Sprintf("the MCP server %q in %s is left out: give it a lower-case name of its own and either a command or a url", name, file))
 			continue
 		}
 		into[name] = s

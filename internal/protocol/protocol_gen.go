@@ -738,6 +738,17 @@ type PromptsAgentMsg struct {
 	Choice *AgentChoice `json:"choice"`
 }
 
+type CustomGetMsg struct {
+	T string `json:"t"`
+}
+
+type CustomSetMsg struct {
+	T     string  `json:"t"`
+	Scope string  `json:"scope"`
+	Rules *string `json:"rules,omitzero"`
+	Mcp   *string `json:"mcp,omitzero"`
+}
+
 type LimitsRefreshMsg struct {
 	T string `json:"t"`
 }
@@ -3183,6 +3194,38 @@ type PromptsMsg struct {
 	State PromptsState `json:"state"`
 }
 
+// A skill a session gets: its folder's name, and when to use it (its SKILL.md's frontmatter).
+type CustomSkillInfo struct {
+	Name        string `json:"name"`
+	Description string `json:"description"`
+}
+
+// The rules, skills and MCP servers in one place: the whole machine's, or one floor's.
+type CustomScope struct {
+	// The folder they're in, for skills (skills/<name>/SKILL.md) and rules/*.md.
+	Dir string `json:"dir"`
+	// Its rules.md, '' when there's none.
+	Rules string `json:"rules"`
+	// Its mcp.json as written, '' when there's none.
+	Mcp    string            `json:"mcp"`
+	Skills []CustomSkillInfo `json:"skills"`
+	// What in it is left out, and why (a skill with no description, a server with no command).
+	Problems []string `json:"problems"`
+}
+
+// What every session gets on top of the project (Go office): the machine's, then the floor's, on top of the office's own skills. Each CLI gets them as it takes them when the session starts.
+type CustomState struct {
+	Machine CustomScope `json:"machine"`
+	// The floor you're on; null on the roof.
+	Floor   *CustomScope      `json:"floor"`
+	Builtin []CustomSkillInfo `json:"builtin"`
+}
+
+type CustomMsg struct {
+	T     string      `json:"t"`
+	State CustomState `json:"state"`
+}
+
 type LeaveOnMergeMsg struct {
 	T     string            `json:"t"`
 	State LeaveOnMergeState `json:"state"`
@@ -3468,6 +3511,8 @@ var ClientMsgs = map[string]func() any{
 	"leaveOnMerge.set":  func() any { return new(LeaveOnMergeSetMsg) },
 	"prompts.set":       func() any { return new(PromptsSetMsg) },
 	"prompts.agent":     func() any { return new(PromptsAgentMsg) },
+	"custom.get":        func() any { return new(CustomGetMsg) },
+	"custom.set":        func() any { return new(CustomSetMsg) },
 	"limits.refresh":    func() any { return new(LimitsRefreshMsg) },
 	"decor.add":         func() any { return new(DecorAddMsg) },
 	"decor.update":      func() any { return new(DecorUpdateMsg) },
@@ -3555,6 +3600,7 @@ var ServerMsgs = map[string]func() any{
 	"theme":            func() any { return new(ThemeMsg) },
 	"map":              func() any { return new(MapMsg) },
 	"prompts":          func() any { return new(PromptsMsg) },
+	"custom":           func() any { return new(CustomMsg) },
 	"leaveOnMerge":     func() any { return new(LeaveOnMergeMsg) },
 	"usage":            func() any { return new(UsageMsg) },
 	"limits":           func() any { return new(LimitsMsg) },

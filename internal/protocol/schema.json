@@ -1445,6 +1445,94 @@
    "additionalProperties": false,
    "description": "A custom map read from a file, checked: its config if it can be used, else why not."
   },
+  "CustomScope": {
+   "type": "object",
+   "properties": {
+    "dir": {
+     "type": "string",
+     "description": "The folder they're in, for skills (skills/<name>/SKILL.md) and rules/*.md."
+    },
+    "rules": {
+     "type": "string",
+     "description": "Its rules.md, '' when there's none."
+    },
+    "mcp": {
+     "type": "string",
+     "description": "Its mcp.json as written, '' when there's none."
+    },
+    "skills": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/CustomSkillInfo"
+     }
+    },
+    "problems": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "What in it is left out, and why (a skill with no description, a server with no command)."
+    }
+   },
+   "required": [
+    "dir",
+    "rules",
+    "mcp",
+    "skills",
+    "problems"
+   ],
+   "additionalProperties": false,
+   "description": "The rules, skills and MCP servers in one place: the whole machine's, or one floor's."
+  },
+  "CustomSkillInfo": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "description": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "name",
+    "description"
+   ],
+   "additionalProperties": false,
+   "description": "A skill a session gets: its folder's name, and when to use it (its SKILL.md's frontmatter)."
+  },
+  "CustomState": {
+   "type": "object",
+   "properties": {
+    "machine": {
+     "$ref": "#/definitions/CustomScope"
+    },
+    "floor": {
+     "anyOf": [
+      {
+       "$ref": "#/definitions/CustomScope"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "The floor you're on; null on the roof."
+    },
+    "builtin": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/CustomSkillInfo"
+     }
+    }
+   },
+   "required": [
+    "machine",
+    "floor",
+    "builtin"
+   ],
+   "additionalProperties": false,
+   "description": "What every session gets on top of the project (Go office): the machine's, then the floor's, on top of the office's own skills. Each CLI gets them as it takes them when the session starts."
+  },
   "DecorClientMsg": {
    "anyOf": [
     {
@@ -7682,6 +7770,46 @@
       "choice"
      ],
      "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "t": {
+       "type": "string",
+       "const": "custom.get"
+      }
+     },
+     "required": [
+      "t"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "t": {
+       "type": "string",
+       "const": "custom.set"
+      },
+      "scope": {
+       "type": "string",
+       "enum": [
+        "machine",
+        "floor"
+       ]
+      },
+      "rules": {
+       "type": "string"
+      },
+      "mcp": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "t",
+      "scope"
+     ],
+     "additionalProperties": false
     }
    ]
   },
@@ -7815,6 +7943,23 @@
       },
       "state": {
        "$ref": "#/definitions/PromptsState"
+      }
+     },
+     "required": [
+      "t",
+      "state"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "t": {
+       "type": "string",
+       "const": "custom"
+      },
+      "state": {
+       "$ref": "#/definitions/CustomState"
       }
      },
      "required": [

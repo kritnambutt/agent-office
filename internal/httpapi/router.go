@@ -71,7 +71,7 @@ func (o *Office) handler(routes []Route) http.Handler {
 			}
 			// Back to the 2D view or the replay page after signing in, if that's where they were going.
 			to := "/login"
-			if p == "/lite" || p == "/replay" {
+			if p == "/lite" || p == "/replay" || p == "/harness" {
 				to = "/login?next=" + p
 				if r.URL.RawQuery != "" {
 					to = "/login?next=" + url.QueryEscape(p+"?"+r.URL.RawQuery)

@@ -38,6 +38,7 @@ export const routes: readonly Route[] = [
   githubRoutes.github,
   pageRoutes.office,
   pageRoutes.lite,
+  pageRoutes.harness,
   pageRoutes.replay,
   pageRoutes.bundle,
 ];
