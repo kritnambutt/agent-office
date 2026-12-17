@@ -82,6 +82,7 @@ type Market struct {
 // Market is the presets on this computer, and the catalog's skills and servers, with where each
 // of their needs stands.
 func (m *Manager) Market() Market {
+	m.refreshSoon()
 	out := Market{Presets: []PresetView{}, Skills: []Item{}, Servers: []Item{}}
 	byID := map[string]Item{}
 	for _, it := range m.items() {
@@ -106,6 +107,8 @@ func (m *Manager) Market() Market {
 }
 
 func (m *Manager) presets() []Preset {
+	m.cat.RLock()
+	defer m.cat.RUnlock()
 	if m.Catalog != nil {
 		return m.Catalog.Presets
 	}

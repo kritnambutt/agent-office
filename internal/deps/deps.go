@@ -177,7 +177,12 @@ type Manager struct {
 	OnLog func(id, line string)
 	// Catalog is the marketplace's presets (the built-in one when nil).
 	Catalog *Catalog
+	// CatalogURL is where a newer catalog comes from (remote.go, CatalogSource); none when "" or "off".
+	CatalogURL string
 
+	// cat guards Needs and Catalog, which a newer catalog replaces while the office runs.
+	cat     sync.RWMutex
+	fetched time.Time
 	mu      sync.Mutex
 	jobs    map[string]*Job
 	queue   []string
@@ -195,8 +200,9 @@ const checkFor = 3 * time.Second
 
 // New is the setup of an office whose data is in dataDir, with the marketplace's catalog.
 func New(env *Env) *Manager {
-	c := builtin()
-	return &Manager{Env: env, Needs: append(append(All(), presetNeeds()...), c.needs()...), Catalog: &c}
+	m := &Manager{Env: env}
+	m.UseCatalog(m.cached())
+	return m
 }
 
 func (m *Manager) goos() string {
@@ -208,6 +214,8 @@ func (m *Manager) goos() string {
 
 // mine is the needs for this system.
 func (m *Manager) mine() []Need {
+	m.cat.RLock()
+	defer m.cat.RUnlock()
 	var out []Need
 	for _, n := range m.Needs {
 		if len(n.OS) == 0 || slices.Contains(n.OS, m.goos()) {
