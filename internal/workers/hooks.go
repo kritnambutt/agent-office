@@ -144,9 +144,8 @@ func (h workerHandle) NoteTool(tool string)              { h.m.noteTool(h.w, too
 func (h workerHandle) ClearTask()                        { h.m.clearTask(h.w) }
 func (h workerHandle) Prompt(text string) string         { return h.m.prompt(h.w, text, "") }
 
-// NotePr: a pull request it opens itself (`gh pr create`) is its own, once the office's pull
-// requests are ported (src/server/workers/pr.ts); until then the Node office keeps them.
-func (h workerHandle) NotePr(any, string) {}
+// NotePr: a pull request it opens itself (gh pr create) is its own (pr.go).
+func (h workerHandle) NotePr(command any, output string) { h.m.notePr(h.w, command, output) }
 
 // ScheduleScan reads its usage a moment from now (usage.go).
 func (h workerHandle) ScheduleScan() { h.m.scheduleScan(h.w) }

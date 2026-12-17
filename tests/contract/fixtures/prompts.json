@@ -550,6 +550,66 @@
      }
     ]
    }
+  },
+  {
+   "step": "ada sends workers home once their pull request merges",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "on": true,
+      "t": "leaveOnMerge.set"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "🏠 ada set workers to go home by themselves once their pull request merges"
+     },
+     {
+      "state": {
+       "at": 1111111111111,
+       "by": "ada",
+       "on": true
+      },
+      "t": "leaveOnMerge"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada keeps them until they are sent home",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "on": false,
+      "t": "leaveOnMerge.set"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "🪑 ada set workers whose pull request merged to stay until they're sent home"
+     },
+     {
+      "state": {
+       "at": 1111111111111,
+       "by": "ada",
+       "on": false
+      },
+      "t": "leaveOnMerge"
+     }
+    ]
+   }
   }
  ]
 }

@@ -64,6 +64,14 @@ func (o *Office) openGitHub(f *Floor) {
 	}()
 }
 
+// ghRunner runs the GitHub CLI: the office's own runner (tests fake it), else the one on the PATH.
+func (o *Office) ghRunner() github.Runner {
+	if o.gh != nil {
+		return o.gh
+	}
+	return github.Gh
+}
+
 // closeGitHub stops a floor's boards.
 func (f *Floor) closeGitHub() {
 	if f.github == nil {
@@ -99,10 +107,13 @@ func (o *Office) pullsChanged(f *Floor, s github.Pulls) {
 	if s.Loading || s.Error != nil {
 		return
 	}
+	// A worker may have opened one from a branch it made itself, mid-turn or from a shell.
+	f.workers.SyncBranches()
 	for _, p := range f.merges.Look(s.Items) {
 		o.toastFloor(f, "🎉 PR #"+prNumber(p.Number)+" merged: "+p.Title, "info")
 		o.merged(f, p.Number, "")
 	}
+	o.sendLandedHome(f)
 }
 
 // merged: pull request n merged (by someone, from the PR window). The gong rings, once per PR.

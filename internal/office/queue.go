@@ -47,6 +47,8 @@ func (e queueEvents) Update(state protocol.QueueState) {
 	e.o.mu.Lock()
 	defer e.o.mu.Unlock()
 	e.o.toFloor(e.f, protocol.QueueMsg{T: "queue", State: state}, false)
+	// A task's pull request may just have been linked (or merged).
+	e.o.sendLandedHome(e.f)
 }
 
 func (e queueEvents) Toast(text, level string) {

@@ -482,6 +482,129 @@
    "viewers": [],
    "viewerIds": [],
    "prompt": "a😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+  },
+  {
+   "id": "w-6",
+   "kind": "agent",
+   "provider": "claude",
+   "deskId": "desk-2",
+   "name": "Ed",
+   "color": "#fff",
+   "status": "idle",
+   "acked": false,
+   "createdBy": "ada",
+   "createdAt": 1700000000123,
+   "cols": 100,
+   "rows": 30,
+   "viewers": [],
+   "viewerIds": [],
+   "worktree": {
+    "path": ".agent-office/worktrees/ed",
+    "branch": "office/ed",
+    "base": "abc"
+   }
+  },
+  {
+   "id": "w-7",
+   "kind": "agent",
+   "provider": "claude",
+   "deskId": "desk-3",
+   "name": "Fi",
+   "color": "#fff",
+   "status": "done",
+   "acked": false,
+   "createdBy": "ada",
+   "createdAt": 1700000000123,
+   "cols": 100,
+   "rows": 30,
+   "viewers": [],
+   "viewerIds": [],
+   "pr": {
+    "number": 20,
+    "url": "u20"
+   }
+  },
+  {
+   "id": "w-8",
+   "kind": "agent",
+   "provider": "claude",
+   "deskId": "desk-4",
+   "name": "Gu",
+   "color": "#fff",
+   "status": "idle",
+   "acked": false,
+   "createdBy": "ada",
+   "createdAt": 1700000000123,
+   "cols": 100,
+   "rows": 30,
+   "viewers": [],
+   "viewerIds": [],
+   "pr": {
+    "number": 31,
+    "url": "u31"
+   },
+   "pastPrs": [
+    30
+   ]
+  },
+  {
+   "id": "w-9",
+   "kind": "agent",
+   "provider": "claude",
+   "deskId": "desk-5",
+   "name": "Ha",
+   "color": "#fff",
+   "status": "idle",
+   "acked": false,
+   "createdBy": "ada",
+   "createdAt": 1700000000123,
+   "cols": 100,
+   "rows": 30,
+   "viewers": [
+    "ada"
+   ],
+   "viewerIds": []
+  },
+  {
+   "id": "w-10",
+   "kind": "agent",
+   "provider": "claude",
+   "deskId": "desk-6",
+   "name": "Io",
+   "color": "#fff",
+   "status": "working",
+   "acked": false,
+   "createdBy": "ada",
+   "createdAt": 1700000000123,
+   "cols": 100,
+   "rows": 30,
+   "viewers": [],
+   "viewerIds": [],
+   "pr": {
+    "number": 50,
+    "url": "u50"
+   }
+  },
+  {
+   "id": "w-11",
+   "kind": "agent",
+   "provider": "claude",
+   "deskId": "desk-7",
+   "name": "Jo",
+   "color": "#fff",
+   "status": "idle",
+   "acked": false,
+   "createdBy": "ada",
+   "createdAt": 1700000000123,
+   "cols": 100,
+   "rows": 30,
+   "viewers": [],
+   "viewerIds": [],
+   "prOpening": true,
+   "pr": {
+    "number": 31,
+    "url": "u31"
+   }
   }
  ],
  "finds": [
@@ -533,12 +656,85 @@
   {
    "key": "Zed",
    "all": true,
-   "result": "No worker here is called Zed (there's Mochi, Bo 🐚, mochi, Cy, Di)"
+   "result": "No worker here is called Zed (there's Mochi, Bo 🐚, mochi, Cy, Di, Ed, Fi, Gu, Ha, Io, Jo)"
   },
   {
    "key": "Zed",
    "all": false,
    "result": "No worker here is called Zed (nobody is at a desk)"
+  }
+ ],
+ "pulls": [
+  {
+   "number": 10,
+   "title": "PR 10",
+   "state": "MERGED",
+   "url": "https://github.com/o/r/pull/10",
+   "author": "ada",
+   "labels": [],
+   "headRefName": "office/ed",
+   "baseRefName": "main",
+   "createdAt": "c",
+   "updatedAt": "u",
+   "checks": "none",
+   "headRefOid": "h10"
+  },
+  {
+   "number": 20,
+   "title": "PR 20",
+   "state": "OPEN",
+   "url": "https://github.com/o/r/pull/20",
+   "author": "ada",
+   "labels": [],
+   "headRefName": "b20",
+   "baseRefName": "main",
+   "createdAt": "c",
+   "updatedAt": "u",
+   "checks": "none"
+  },
+  {
+   "number": 30,
+   "title": "PR 30",
+   "state": "DRAFT",
+   "url": "https://github.com/o/r/pull/30",
+   "author": "ada",
+   "labels": [],
+   "headRefName": "b30",
+   "baseRefName": "main",
+   "createdAt": "c",
+   "updatedAt": "u",
+   "checks": "none"
+  },
+  {
+   "number": 31,
+   "title": "PR 31",
+   "state": "MERGED",
+   "url": "https://github.com/o/r/pull/31",
+   "author": "ada",
+   "labels": [],
+   "headRefName": "b31",
+   "baseRefName": "main",
+   "createdAt": "c",
+   "updatedAt": "u",
+   "checks": "none",
+   "headRefOid": "h31"
+  }
+ ],
+ "tasks": [
+  {
+   "id": "t1",
+   "title": "T",
+   "prompt": "p",
+   "status": "done",
+   "workerId": "w-9",
+   "pr": {
+    "number": 40,
+    "url": "u40",
+    "state": "MERGED",
+    "title": "T"
+   },
+   "createdBy": "ada",
+   "createdAt": 1
   }
  ],
  "rows": [
@@ -623,6 +819,233 @@
    "hiredBy": "ada",
    "hiredAt": "2023-11-14T22:13:20.123Z",
    "merged": false
+  },
+  {
+   "id": "w-6",
+   "name": "Ed",
+   "kind": "agent",
+   "provider": "claude",
+   "desk": "Desk 2",
+   "status": "idle",
+   "hiredBy": "ada",
+   "hiredAt": "2023-11-14T22:13:20.123Z",
+   "worktree": {
+    "path": ".agent-office/worktrees/ed",
+    "branch": "office/ed"
+   },
+   "pr": {
+    "number": 10,
+    "state": "merged",
+    "title": "PR 10",
+    "url": "https://github.com/o/r/pull/10"
+   },
+   "merged": true
+  },
+  {
+   "id": "w-7",
+   "name": "Fi",
+   "kind": "agent",
+   "provider": "claude",
+   "desk": "Desk 3",
+   "status": "done",
+   "hiredBy": "ada",
+   "hiredAt": "2023-11-14T22:13:20.123Z",
+   "pr": {
+    "number": 20,
+    "state": "open",
+    "title": "PR 20",
+    "url": "https://github.com/o/r/pull/20"
+   },
+   "merged": false
+  },
+  {
+   "id": "w-8",
+   "name": "Gu",
+   "kind": "agent",
+   "provider": "claude",
+   "desk": "Desk 4",
+   "status": "idle",
+   "hiredBy": "ada",
+   "hiredAt": "2023-11-14T22:13:20.123Z",
+   "pr": {
+    "number": 30,
+    "state": "open",
+    "title": "PR 30",
+    "url": "https://github.com/o/r/pull/30"
+   },
+   "merged": false
+  },
+  {
+   "id": "w-9",
+   "name": "Ha",
+   "kind": "agent",
+   "provider": "claude",
+   "desk": "Desk 5",
+   "status": "idle",
+   "hiredBy": "ada",
+   "hiredAt": "2023-11-14T22:13:20.123Z",
+   "viewers": [
+    "ada"
+   ],
+   "pr": {
+    "number": 40,
+    "state": "merged"
+   },
+   "merged": true,
+   "staying": "ada has its terminal open"
+  },
+  {
+   "id": "w-10",
+   "name": "Io",
+   "kind": "agent",
+   "provider": "claude",
+   "desk": "Desk 6",
+   "status": "working",
+   "hiredBy": "ada",
+   "hiredAt": "2023-11-14T22:13:20.123Z",
+   "pr": {
+    "number": 50,
+    "state": "open"
+   },
+   "merged": false
+  },
+  {
+   "id": "w-11",
+   "name": "Jo",
+   "kind": "agent",
+   "provider": "claude",
+   "desk": "Desk 7",
+   "status": "idle",
+   "hiredBy": "ada",
+   "hiredAt": "2023-11-14T22:13:20.123Z",
+   "pr": {
+    "number": 31,
+    "state": "merged",
+    "title": "PR 31",
+    "url": "https://github.com/o/r/pull/31"
+   },
+   "merged": true,
+   "staying": "opening a pull request"
+  }
+ ],
+ "prAsks": [
+  {
+   "body": {},
+   "result": "Say which pull request: pr, its number or its URL (or unlink: true to take the worker's off)"
+  },
+  {
+   "body": {
+    "pr": 12
+   },
+   "result": {
+    "pr": 12
+   }
+  },
+  {
+   "body": {
+    "pr": "#12"
+   },
+   "result": {
+    "pr": 12
+   }
+  },
+  {
+   "body": {
+    "pr": " 12 "
+   },
+   "result": {
+    "pr": 12
+   }
+  },
+  {
+   "body": {
+    "pr": "https://github.com/o/r/pull/12/files"
+   },
+   "result": {
+    "pr": 12,
+    "repo": "o/r"
+   }
+  },
+  {
+   "body": {
+    "pr": "http://GitHub.com/o/r/pull/7?x=1"
+   },
+   "result": {
+    "pr": 7,
+    "repo": "o/r"
+   }
+  },
+  {
+   "body": {
+    "pr": "https://example.com/o/r/pull/7"
+   },
+   "result": "Say which pull request: pr, its number or its URL (or unlink: true to take the worker's off)"
+  },
+  {
+   "body": {
+    "pr": 0
+   },
+   "result": "Say which pull request: pr, its number or its URL (or unlink: true to take the worker's off)"
+  },
+  {
+   "body": {
+    "pr": 1.5
+   },
+   "result": "Say which pull request: pr, its number or its URL (or unlink: true to take the worker's off)"
+  },
+  {
+   "body": {
+    "pr": "abc"
+   },
+   "result": "Say which pull request: pr, its number or its URL (or unlink: true to take the worker's off)"
+  },
+  {
+   "body": {
+    "pr": 9007199254740992
+   },
+   "result": "Say which pull request: pr, its number or its URL (or unlink: true to take the worker's off)"
+  },
+  {
+   "body": {
+    "unlink": true
+   },
+   "result": {}
+  },
+  {
+   "body": {
+    "unlink": true,
+    "pr": 3
+   },
+   "result": "Give pr or unlink: true, not both"
+  },
+  {
+   "body": {
+    "worker": "  "
+   },
+   "result": "worker is a worker name or id"
+  },
+  {
+   "body": {
+    "worker": 3,
+    "pr": 1
+   },
+   "result": "worker is a worker name or id"
+  },
+  {
+   "body": {
+    "worker": " Mochi ",
+    "pr": 2
+   },
+   "result": {
+    "worker": "Mochi",
+    "pr": 2
+   }
+  },
+  {
+   "body": {
+    "unlink": "yes"
+   },
+   "result": "Say which pull request: pr, its number or its URL (or unlink: true to take the worker's off)"
   }
  ]
 }

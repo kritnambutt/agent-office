@@ -185,6 +185,7 @@ export const SCENARIOS: Scenario[] = [
       const entered = () => !!s.last('ada', 'screen', (m) => m.workerId === other && (m.cursor as number[])?.[1] === 2);
       await s.step('it tells that one something', ow(`tell ${name} --prompt 'go on'`), { until: () => at2('desk-2')()?.activity === 'go on' && entered(), drop });
       await s.step('it sends that one home', ow(`home ${name}`), { until: () => !!s.last('ada', 'worker.remove', (m) => m.workerId === other), drop });
+      await s.step('it says it has no pull request', ow('pr --none'), { until: toasted('has no pull request'), drop });
       await s.step('ada sends it home', () => s.send('ada', { t: 'worker.kill', workerId: id }), { until: () => !!s.last('ada', 'worker.remove', (m) => m.workerId === id) });
     },
   },
@@ -293,6 +294,10 @@ export const SCENARIOS: Scenario[] = [
         s.send('ada', { t: 'queue.add', prompt: 'A task' });
       }, { until: () => (s.last('ada', 'queue')?.state as { tasks: unknown[] } | undefined)?.tasks.length === 1 });
       await s.step('ada takes the pick off', () => s.send('ada', { t: 'prompts.agent', choice: null }), { until: told });
+      // ⚙️ Settings' "go home once merged", which nobody's work here has.
+      const merged = (on: boolean) => () => (s.last('ada', 'leaveOnMerge')?.state as { on?: boolean } | undefined)?.on === on && !!s.last('ada', 'toast');
+      await s.step('ada sends workers home once their pull request merges', () => s.send('ada', { t: 'leaveOnMerge.set', on: true }), { until: merged(true) });
+      await s.step('ada keeps them until they are sent home', () => s.send('ada', { t: 'leaveOnMerge.set', on: false }), { until: merged(false) });
     },
   },
   {

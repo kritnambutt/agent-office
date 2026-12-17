@@ -27,7 +27,13 @@ type routeVectors struct {
 		All    bool
 		Result string
 	}
-	Rows []json.RawMessage
+	Pulls  []protocol.GhPull
+	Tasks  []protocol.QueueTask
+	Rows   []json.RawMessage
+	PrAsks []struct {
+		Body   map[string]any
+		Result any
+	}
 }
 
 func loadRoutes(t *testing.T) routeVectors {
@@ -116,8 +122,28 @@ func TestWorkersLikeNode(t *testing.T) {
 	for i, w := range v.Workers {
 		var want bytes.Buffer
 		_ = json.Compact(&want, v.Rows[i])
-		if got := encode(rowOf(w, "w-3")); string(got) != want.String() {
+		if got := encode(rowOf(w, pullsView{v.Pulls, v.Tasks}, "w-3")); string(got) != want.String() {
 			t.Errorf("row %s:\n got %s\nwant %s", w.Id, got, want.String())
+		}
+	}
+	for _, c := range v.PrAsks {
+		ask, wrong := readPrRequest(c.Body)
+		var got any = wrong
+		if wrong == "" {
+			m := map[string]any{}
+			if ask.worker != "" {
+				m["worker"] = ask.worker
+			}
+			if ask.pr > 0 {
+				m["pr"] = float64(ask.pr)
+			}
+			if ask.repo != "" {
+				m["repo"] = ask.repo
+			}
+			got = m
+		}
+		if !reflect.DeepEqual(got, c.Result) {
+			t.Errorf("pr %v: got %v, want %v", c.Body, got, c.Result)
 		}
 	}
 }

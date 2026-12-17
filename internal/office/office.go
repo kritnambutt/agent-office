@@ -61,6 +61,8 @@ type Office struct {
 	hookURL string
 	// ledger is what every floor's workers have spent (usage.json), and the daily budget.
 	ledger *usage.Ledger
+	// leaveOnMerge is ⚙️ Settings' "go home once merged" (landing.go).
+	leaveOnMerge *leaveOnMerge
 
 	floorsSent  string
 	floorsTimer *time.Timer
@@ -92,6 +94,7 @@ func New(h *httpapi.Office) *Office {
 		o.toastAll(text, level)
 	})
 	o.openPrompts()
+	o.leaveOnMerge = openLeaveOnMerge(cfg.DataDir)
 	// The hook server already answers the workers still running from the last office as the floors open.
 	o.hookURL = o.startHooks()
 	// Started in a project: it's a floor too (the one it has always been).
@@ -136,6 +139,9 @@ func (o *Office) Close(keep bool) {
 	}
 	for _, c := range o.clients {
 		c.close(websocket.StatusGoingAway, "")
+	}
+	for _, f := range o.floors {
+		f.stopLanding()
 	}
 	floors := slices.Clone(o.floors)
 	o.mu.Unlock()

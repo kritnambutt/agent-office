@@ -46,8 +46,9 @@ matches it.
 | A team's board (below): a `/team` or `/swarm` run's workers read, post and wait for an `@mention` with `office-board` on `/office/board`, and the board shows on the 🐝 swarms tab | New in the Go office (`internal/board`) |
 | GitHub (below): each floor's issues and pull requests boards (refreshed every 90 seconds while the floor is busy), a pull request's checks, reviews and diff, an issue's comments, merging, commenting, closing, labels, taking an issue when a worker is hired for it, and the 🎉 when a pull request merges | Ported (`internal/github`, `internal/office/github.go`), as the office's own `gh` until everyone's own sign-ins come (step 15) |
 | The Changes window at a desk (below): what a worker changed against the floor's branch, a file's diff, a changed picture before and after (`/api/changes/file`), committing, discarding, and pushing the branch to open its pull request | Ported (`internal/changes`, `internal/office/changes.go`), as the office's own git and `gh` until everyone's own sign-ins come (step 15). A worker across several floors' repositories isn't yet |
+| A worker's pull request (below): the one it opens itself with `gh pr create`, the one someone says is its own, opening one from its desk (`worker.pr`) with a title and body drafted from its task, and ⚙️ Settings' "go home once merged" (`leave-on-merge.json`) | Ported (`internal/workers/pr.go`, `internal/office/landing.go`, `internal/office/workerpr.go`). A worker across several floors' repositories isn't yet |
 | The board agents, meetings | Not yet |
-| The floor's workers for the agents (below): `agent-office office-workers` on every worker's PATH, the same as an MCP server for Claude Code, Codex and OpenCode, and `/office/workers` on the hook server (list, hire, send home, tell) | Ported (`internal/officeworkers`, `internal/office/officeworkers.go`). Saying which pull request is a worker's (`/pr`) and sending home everyone whose work merged come with the Changes window |
+| The floor's workers for the agents (below): `agent-office office-workers` on every worker's PATH, the same as an MCP server for Claude Code, Codex and OpenCode, and `/office/workers` on the hook server (list, hire, send home, tell) | Ported (`internal/officeworkers`, `internal/office/officeworkers.go`), with saying which pull request is a worker's (`/pr`) and sending home everyone whose work merged (`home --merged`) |
 | Everything else: files, docs, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
 
 ### Trying it
@@ -528,6 +529,19 @@ few checkouts on the Node office's `changes.ts` (`internal/changes/testdata/node
 plays them again, and the contract scenario `changes` checks the window on both offices. Files are
 listed in the order JavaScript's `localeCompare` puts them in, close enough for paths: punctuation,
 digits, then letters whatever their case or accents.
+
+### A worker's pull request
+
+A worker's pull request is the one it was given from its desk (`worker.pr`, which pushes its branch
+and drafts the title and body from its task), one it opened itself (`gh pr create` in a shell, read
+off Claude Code's `PostToolUse`), one an agent said is its own (`office-workers pr`), its queue
+task's, or the one from its worktree's branch. One still open wins, else one that merged: then its
+work has landed. With ⚙️ Settings' "go home once merged" on, a worker whose work landed goes home by
+itself a moment after the pull request list says so, once it's at rest and nobody has its terminal
+open; what its merged pull request delivered doesn't count as work its worktree would lose. The
+office's rows for the agents (`internal/office/testdata/officeworkers.json`) are recorded from the
+Node office, and the contract scenarios `office-workers` and `prompts` play `pr --none` and the
+setting on both offices.
 
 The model lists come from each CLI (`opencode models --verbose`, `grok models`, `codex debug models`,
 `cursor-agent models`), kept a minute and served stale while a new one loads, and the last good list

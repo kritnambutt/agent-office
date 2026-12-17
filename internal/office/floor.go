@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/kritnambutt/agent-office/internal/changes"
 	"github.com/kritnambutt/agent-office/internal/config"
@@ -38,6 +39,8 @@ type Floor struct {
 	// What each worker changed, for the Changes window at its desk (changes.go).
 	changes    *changes.Changes
 	changesOut *serial.Queue
+	// A look for workers whose work landed, due shortly (landing.go); o.mu guards it.
+	landedTimer *time.Timer
 }
 
 // openFloor opens a floor of the building, or says in the log why it can't.

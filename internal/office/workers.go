@@ -44,7 +44,7 @@ func (o *Office) openWorkers(f *Floor) {
 	f.workers = workers.New(workers.Options{
 		Dir: f.dir, DataDir: f.def.dataDir(), AgentCmd: o.cfg.AgentCmd, AgentArgs: o.cfg.AgentArgs,
 		DefaultProvider: string(f.project.DefaultProvider), Events: floorEvents{o, f}, DshProfile: o.cfg.DshProfile,
-		HookURL: o.hookURL, Ledger: o.ledger, Guard: o.guardFor(f), Prompts: o.prompts,
+		HookURL: o.hookURL, Ledger: o.ledger, Guard: o.guardFor(f), Prompts: o.prompts, Gh: o.ghRunner(),
 		Customize: func() custom.Set { return custom.Load(custom.Dir(o.cfg.DataDir), custom.Dir(f.def.dataDir())) },
 	})
 	// The queue watches the workers from the first update on, as they wake at their desks.
@@ -66,6 +66,8 @@ func (e floorEvents) Update(info protocol.WorkerInfo) {
 	e.o.toFloor(e.f, protocol.WorkerUpdateMsg{T: "worker.update", Worker: info}, false)
 	e.o.floorsChanged()
 	e.f.queue.OnWorker(info)
+	// Its turn ended, or whoever had its terminal open closed it: it may be free to go now.
+	e.o.sendLandedHome(e.f)
 }
 
 func (e floorEvents) Remove(id string, _ protocol.WorkerInfo) {
@@ -267,20 +269,23 @@ func workerKill(o *Office, c *Client, msg Msg) {
 	if !ok {
 		return
 	}
+	// What its merged pull request delivered isn't work its worktree would lose.
+	_, landed, _ := f.landed(info)
 	// The worker leaves right away; its worktree is dealt with after that, and the outcome follows.
 	gone, _ := f.workers.Kill(info.Id)
 	o.toastFloor(f, c.peer.Name+" sent "+info.Name+" home", "info")
-	o.afterHome(f, gone, cleanupOf[msg["cleanup"]])
+	o.afterHome(f, gone, cleanupOf[msg["cleanup"]], landed)
 }
 
 // afterHome deals with the worktree of a worker just sent home, off the office's lock, and tells
-// the floor how that went; o.mu is held.
-func (o *Office) afterHome(f *Floor, info protocol.WorkerInfo, cleanup worktrees.Cleanup) {
+// the floor how that went: landed is the head of its merged pull request, which doesn't count as
+// work its worktree would lose. o.mu is held.
+func (o *Office) afterHome(f *Floor, info protocol.WorkerInfo, cleanup worktrees.Cleanup, landed string) {
 	if info.Worktree == nil {
 		return
 	}
 	go func() {
-		note, err := f.workers.SendHome(info, cleanup, "")
+		note, err := f.workers.SendHome(info, cleanup, landed)
 		o.mu.Lock()
 		defer o.mu.Unlock()
 		if note != "" {

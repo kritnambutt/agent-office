@@ -5,9 +5,7 @@ package office
 // (internal/officeworkers) get from /office/workers on the hook server. GET lists them, POST hires
 // one, POST /home sends some home, POST /tell types a prompt to one. The worker's own hook token says
 // who's asking, and the floor hears who did what, as from anyone.
-//
-// Pull requests and the task queue come with their parts of the port: until then a row has the pull
-// request a worker was given (open), nobody's work has landed and POST /pr says it can't yet.
+// POST /pr says which pull request is a worker's.
 
 import (
 	"encoding/json"
@@ -68,6 +66,7 @@ type workerRow struct {
 	Repos    []rowRepo             `json:"repos,omitempty"`
 	Pr       *rowPr                `json:"pr,omitempty"`
 	Merged   bool                  `json:"merged"`
+	Staying  string                `json:"staying,omitempty"`
 }
 
 type rowWorktree struct {
@@ -85,9 +84,21 @@ type rowRepo struct {
 type rowPr struct {
 	Number float64 `json:"number"`
 	State  string  `json:"state"`
+	Title  string  `json:"title,omitempty"`
+	URL    string  `json:"url,omitempty"`
 }
 
-func rowOf(w protocol.WorkerInfo, me string) workerRow {
+// pullsView is what a floor knows about its workers' pull requests.
+type pullsView struct {
+	pulls []protocol.GhPull
+	tasks []protocol.QueueTask
+}
+
+func (f *Floor) pullsView() pullsView {
+	return pullsView{f.github.Pulls().Items, f.queue.State().Tasks}
+}
+
+func rowOf(w protocol.WorkerInfo, view pullsView, me string) workerRow {
 	seat, _ := workers.SeatByID(w.DeskId)
 	r := workerRow{ID: w.Id, Name: w.Name, Kind: w.Kind, Desk: w.DeskId, Status: w.Status, Meeting: w.Meeting != nil, You: w.Id == me,
 		HiredBy: w.CreatedBy, HiredAt: time.UnixMilli(int64(w.CreatedAt)).UTC().Format("2006-01-02T15:04:05.000Z"), Viewers: w.Viewers}
@@ -121,9 +132,17 @@ func rowOf(w protocol.WorkerInfo, me string) workerRow {
 		}
 		r.Repos = append(r.Repos, rr)
 	}
-	// With no pull requests from GitHub to go by, the one it was given is open (workerPr).
-	if w.Pr != nil {
-		r.Pr = &rowPr{w.Pr.Number, "open"}
+	if state, n, ok := workerPr(w, view.pulls, view.tasks); ok {
+		r.Pr = &rowPr{Number: float64(n), State: state}
+		for _, p := range view.pulls {
+			if int(p.Number) == n {
+				r.Pr.Title, r.Pr.URL = p.Title, p.Url
+				break
+			}
+		}
+	}
+	if _, _, landed := landedWork(w, view.pulls, view.tasks); landed {
+		r.Merged, r.Staying = true, notLeaving(w)
 	}
 	return r
 }
@@ -225,7 +244,7 @@ func (o *Office) serveOfficeWorkers(w http.ResponseWriter, r *http.Request) {
 		if !ok {
 			return nil
 		}
-		r := rowOf(info, me.Id)
+		r := rowOf(info, f.pullsView(), me.Id)
 		return &r
 	}
 	action := strings.TrimPrefix(r.URL.Path, "/office/workers")
@@ -233,6 +252,7 @@ func (o *Office) serveOfficeWorkers(w http.ResponseWriter, r *http.Request) {
 		var a workersAnswer
 		a.Floor.ID, a.Floor.Name, a.Floor.Repo, a.Floor.Branch = f.id, f.def.Name, f.def.Repo, f.project.Branch
 		a.You, a.Providers, a.DefaultProvider = me.Id, f.project.AgentProviders, string(f.workers.OfficeDefault().Provider)
+		a.LeaveOnMerge = o.leaveOnMerge.On()
 		if a.Providers == nil {
 			a.Providers = []protocol.AgentProvider{}
 		}
@@ -240,8 +260,9 @@ func (o *Office) serveOfficeWorkers(w http.ResponseWriter, r *http.Request) {
 			a.FreeDesk = &seat.ID
 		}
 		a.Workers = []workerRow{}
+		view := f.pullsView()
 		for _, info := range f.workers.List() {
-			a.Workers = append(a.Workers, rowOf(info, me.Id))
+			a.Workers = append(a.Workers, rowOf(info, view, me.Id))
 		}
 		reply(http.StatusOK, encode(a))
 		return
@@ -272,9 +293,30 @@ func (o *Office) serveOfficeWorkers(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		results := []homeOutcome{}
-		var going []protocol.WorkerInfo
-		// Nobody's work has landed with no pull requests to go by: merged sends nobody home.
-		if !ask.merged {
+		type going struct {
+			w   protocol.WorkerInfo
+			why string
+		}
+		var gos []going
+		if ask.merged {
+			view := f.pullsView()
+			for _, w := range f.workers.List() {
+				pr, _, landed := landedWork(w, view.pulls, view.tasks)
+				if !landed {
+					continue
+				}
+				why := "PR #" + strconv.Itoa(pr) + " merged"
+				staying := notLeaving(w)
+				if w.Id == me.Id {
+					staying = "that's you"
+				}
+				if staying != "" {
+					results = append(results, homeOutcome{Worker: w.Name, ID: w.Id, Skipped: why + ", but it's " + staying})
+				} else {
+					gos = append(gos, going{w, why})
+				}
+			}
+		} else {
 			for _, key := range ask.workers {
 				w, wrong := findWorker(f.workers.List(), key)
 				switch {
@@ -282,20 +324,27 @@ func (o *Office) serveOfficeWorkers(w http.ResponseWriter, r *http.Request) {
 					results = append(results, homeOutcome{Worker: key, Error: wrong})
 				case w.Id == me.Id:
 					results = append(results, homeOutcome{Worker: w.Name, ID: w.Id, Error: "That's you: someone else has to send you home"})
-				case !slices.ContainsFunc(going, func(g protocol.WorkerInfo) bool { return g.Id == w.Id }):
-					going = append(going, w)
+				case !slices.ContainsFunc(gos, func(g going) bool { return g.w.Id == w.Id }):
+					gos = append(gos, going{w: w})
 				}
 			}
 		}
-		for _, w := range going {
+		for _, g := range gos {
+			w := g.w
 			if _, still := f.workers.Get(w.Id); !still {
 				results = append(results, homeOutcome{Worker: w.Name, ID: w.Id, Skipped: "it had already gone"})
 				continue
 			}
-			toast(who+" sent "+w.Name+" home", "info")
+			if g.why != "" {
+				toast("🏠 "+who+" sent "+w.Name+" home: "+g.why, "info")
+			} else {
+				toast(who+" sent "+w.Name+" home", "info")
+			}
+			// What its merged pull request delivered isn't work its worktree would lose.
+			_, landed, _ := f.landed(w)
 			gone, _ := f.workers.Kill(w.Id)
 			// One at a time: git takes a lock on the repository's refs to delete a branch.
-			note, err := f.workers.SendHome(gone, worktrees.Cleanup(ask.cleanup), "")
+			note, err := f.workers.SendHome(gone, worktrees.Cleanup(ask.cleanup), landed)
 			if note != "" {
 				toast(note, "info")
 			}
@@ -339,7 +388,45 @@ func (o *Office) serveOfficeWorkers(w http.ResponseWriter, r *http.Request) {
 		reply(http.StatusOK, encode(workerAnswer{true, row(w.Id)}))
 
 	case "/pr":
-		reply(http.StatusBadRequest, errorBody("Pull requests aren't in this office yet: they come with its GitHub part"))
+		ask, wrong := readPrRequest(b)
+		if wrong != "" {
+			reply(http.StatusBadRequest, errorBody(wrong))
+			return
+		}
+		w := me
+		if ask.worker != "" {
+			if w, wrong = findWorker(f.workers.List(), ask.worker); wrong != "" {
+				reply(http.StatusNotFound, errorBody(wrong))
+				return
+			}
+		}
+		if w.Kind != "agent" {
+			reply(http.StatusBadRequest, errorBody(w.Name+" is a shell, not an agent"))
+			return
+		}
+		var pr *protocol.WorkerInfoPr
+		if ask.pr > 0 {
+			if pr, wrong = o.pullOf(f, ask.pr, ask.repo); wrong != "" {
+				reply(http.StatusBadRequest, errorBody(wrong))
+				return
+			}
+		}
+		if e := f.workers.LinkPr(w.Id, pr); e != "" {
+			reply(http.StatusNotFound, errorBody(e))
+			return
+		}
+		whose := w.Name + "'s"
+		if w.Id == me.Id {
+			whose = "its own"
+		}
+		if pr != nil {
+			toast(who+" said PR #"+strconv.Itoa(ask.pr)+" is "+whose, "info")
+		} else if w.Id == me.Id {
+			toast(who+" said it has no pull request", "info")
+		} else {
+			toast(who+" said "+w.Name+" has no pull request", "info")
+		}
+		reply(http.StatusOK, encode(workerAnswer{true, row(w.Id)}))
 
 	default:
 		ask, wrong := readHireRequest(b, f.project.AgentProviders)

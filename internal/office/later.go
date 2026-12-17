@@ -49,7 +49,7 @@ func (o *Office) officeLater() officeLater {
 		Theme:        protocol.ThemeState{Pick: "auto", Active: calendarTheme(now, utcOffset)},
 		Map:          protocol.MapState{Pick: "office", Custom: []protocol.CustomMap{}},
 		Prompts:      o.prompts.State(),
-		LeaveOnMerge: protocol.LeaveOnMergeState{},
+		LeaveOnMerge: o.leaveOnMerge.State(),
 	}
 }
 

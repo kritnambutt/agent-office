@@ -72,6 +72,8 @@ type Options struct {
 	DefaultProvider string
 	// Prompts are the office's prompts and default worker as ⚙️ Settings has them; nil for the defaults.
 	Prompts *prompts.Store
+	// Gh runs the GitHub CLI for a worker's pull request (pr.go); nil is the one on the PATH.
+	Gh func(args []string, dir string, timeout time.Duration, env []string) (string, error)
 	// Customize is the rules, skills and MCP servers an agent gets as it starts (internal/custom);
 	// nil for none.
 	Customize func() custom.Set
@@ -170,6 +172,9 @@ type Manager struct {
 	home string
 	// trees is the git plumbing for the workers' worktrees.
 	trees *worktrees.Trees
+	// origin is owner/name of the floor's project on GitHub, looked up once (pr.go).
+	originOnce sync.Once
+	origin     string
 }
 
 // New opens a floor's workers, with those saved in workers.json back at their desks, offline until

@@ -730,6 +730,61 @@
    }
   },
   {
+   "step": "it says it has no pull request",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "data": "ow pr --none\r",
+      "t": "term.input",
+      "workerId": "<id3>"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "data": "ow pr --none\r\n",
+      "t": "term.data",
+      "workerId": "<id3>"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "Pixel said it has no pull request"
+     },
+     {
+      "t": "worker.update",
+      "worker": {
+       "acked": true,
+       "color": "*",
+       "cols": 100,
+       "createdAt": 1111111111111,
+       "createdBy": "ada",
+       "deskId": "desk-1",
+       "id": "<id3>",
+       "kind": "agent",
+       "lastInput": {
+        "at": 1111111111111,
+        "by": "ada"
+       },
+       "name": "Pixel",
+       "provider": "claude",
+       "rows": 30,
+       "status": "starting",
+       "viewerIds": [
+        "<id2>"
+       ],
+       "viewers": [
+        "ada"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
    "step": "ada sends it home",
    "sent": [
     {
