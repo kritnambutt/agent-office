@@ -138,6 +138,7 @@ func fileURL(file string) string {
 
 var opencode = register(&Adapter{
 	ID:           "opencode",
+	TakesCustom:  true,
 	PersistUsage: true,
 	Prepare: func(f Floor) any {
 		file := filepath.Join(f.DataDir, "agent-office-opencode.mjs")

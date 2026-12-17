@@ -50,7 +50,7 @@ func codexModelArgs(args []string, model, effort string) []string {
 }
 
 var codex = register(&Adapter{
-	ID: "codex",
+	ID: "codex", TakesCustom: true,
 	// Its rollout's token counts, read as its hooks fire and once more as it exits.
 	PersistUsage: true,
 	ScanOnExit:   true,

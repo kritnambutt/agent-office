@@ -74,6 +74,7 @@ func writeClaudeSettings(f Floor) string {
 
 var claude = register(&Adapter{
 	ID:              "claude",
+	TakesCustom:     true,
 	TranscriptUsage: true,
 	Prepare: func(f Floor) any {
 		s := claudeSetup{Settings: writeClaudeSettings(f)}

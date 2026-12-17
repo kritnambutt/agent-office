@@ -994,7 +994,13 @@ func (m *Manager) launch(w *worker, prompt, resumeSession string) {
 		if a != nil {
 			m.freshRun(w)
 			var err error
-			plan, err = a.Launch(providers.Launch{Info: info, Executable: executable, Args: base, Prompt: prompt, Resume: resumeSession, Station: seats[info.DeskId].Station, Cwd: cwd, Setup: m.setups[a.ID], Custom: m.customize(info, cwd)})
+			c := m.customize(info, cwd)
+			first := prompt
+			// A CLI that takes no rules on its command line reads them ahead of its first message.
+			if pre := c.Preamble(); pre != "" && !a.TakesCustom && first != "" && resumeSession == "" {
+				first = pre + "\n---\n\n" + first
+			}
+			plan, err = a.Launch(providers.Launch{Info: info, Executable: executable, Args: base, Prompt: first, Resume: resumeSession, Station: seats[info.DeskId].Station, Cwd: cwd, Setup: m.setups[a.ID], Custom: c})
 			if err != nil {
 				m.startFailed(w, err.Error())
 				return

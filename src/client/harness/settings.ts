@@ -1,5 +1,5 @@
 // The harness's Settings: light or dark, the worker every session starts on, the office's own prompts, and the
-// rules, skills and MCP servers every session gets (CustomState, the Go office's), for the whole
+// rules, skills, MCP servers and plugins every session gets (CustomState, the Go office's), for the whole
 // machine or for the floor you're on. Admins change them; everyone else sees them.
 
 import type { Net } from '../net';
@@ -11,14 +11,16 @@ import { openPromptEditor, rewrittenPrompts } from '../ui/prompts';
 import { appearance, setAppearance, type Appearance } from './theme';
 import { closeWorkflows, routeWorkflowMessage, workflowsPane } from './workflows';
 import { closeLearning, learningPane, routeLearnMessage } from './learning';
+import { pluginsPane } from './plugins';
 
-type Pane = 'look' | 'worker' | 'rules' | 'skills' | 'mcp' | 'workflows' | 'learning';
+type Pane = 'look' | 'worker' | 'rules' | 'skills' | 'mcp' | 'plugins' | 'workflows' | 'learning';
 const PANES: { id: Pane; label: string }[] = [
   { id: 'look', label: 'Appearance' },
   { id: 'worker', label: 'Default worker' },
   { id: 'rules', label: 'Rules' },
   { id: 'skills', label: 'Skills' },
   { id: 'mcp', label: 'MCP servers' },
+  { id: 'plugins', label: 'Plugins' },
   { id: 'workflows', label: 'Workflows' },
   { id: 'learning', label: 'Learning' },
 ];
@@ -119,6 +121,7 @@ export function openHarnessSettings(net: Net, first: Pane = 'look') {
     if (!custom || !s) return [h('p.hx-set-note', {}, 'Loading…')];
     if (pane === 'rules')
       return fileEditor('rules', s, 'Always run the tests before you commit.\nWrite commit messages in English.', 'What every session is told before it starts, on top of the project’s own AGENTS.md or CLAUDE.md. More files can go in rules/*.md beside it.');
+    if (pane === 'plugins') return pluginsPane(net, s, scope, scopePicker());
     if (pane === 'mcp') return fileEditor('mcp', s, MCP_EXAMPLE, 'MCP servers every session can call, in the same shape Claude Code writes them. Claude Code, Codex and OpenCode take them.');
     return [
       scopePicker(),

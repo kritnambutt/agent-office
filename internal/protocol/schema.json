@@ -1451,6 +1451,44 @@
    "additionalProperties": false,
    "description": "A custom map read from a file, checked: its config if it can be used, else why not."
   },
+  "CustomPluginInfo": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "description": {
+     "type": "string"
+    },
+    "version": {
+     "type": "string"
+    },
+    "theme": {
+     "$ref": "#/definitions/FloorColours"
+    },
+    "enabled": {
+     "type": "boolean"
+    },
+    "has": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "What's in it: rules, skills, mcp, hooks, theme."
+    },
+    "problem": {
+     "type": "string",
+     "description": "Why it can't be used, when it can't."
+    }
+   },
+   "required": [
+    "name",
+    "enabled",
+    "has"
+   ],
+   "additionalProperties": false,
+   "description": "A plugin: rules, skills, MCP servers, hooks and a theme in one folder, on until it's turned off. Its folder's own rules, skills and servers come after it."
+  },
   "CustomScope": {
    "type": "object",
    "properties": {
@@ -1472,6 +1510,13 @@
       "$ref": "#/definitions/CustomSkillInfo"
      }
     },
+    "plugins": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/CustomPluginInfo"
+     },
+     "description": "Its plugins (plugins/<name>/plugin.json), in name order."
+    },
     "problems": {
      "type": "array",
      "items": {
@@ -1485,6 +1530,7 @@
     "rules",
     "mcp",
     "skills",
+    "plugins",
     "problems"
    ],
    "additionalProperties": false,
@@ -2207,6 +2253,23 @@
     }
    ]
   },
+  "FloorColours": {
+   "type": "object",
+   "properties": {
+    "wall": {
+     "type": "string"
+    },
+    "floor": {
+     "type": "string"
+    },
+    "accent": {
+     "type": "string",
+     "description": "The trim."
+    }
+   },
+   "additionalProperties": false,
+   "description": "How a plugin colours the office: CSS colours like #3a5f7d, each optional."
+  },
   "FloorInfo": {
    "type": "object",
    "properties": {
@@ -2232,6 +2295,10 @@
     "palette": {
      "type": "number",
      "description": "Which of FLOOR_PALETTES it's painted in."
+    },
+    "colours": {
+     "$ref": "#/definitions/FloorColours",
+     "description": "The colours its plugins and the machine's paint over the palette (CustomPluginInfo.theme)."
     },
     "cloning": {
      "type": "boolean",
@@ -8358,6 +8425,35 @@
      "required": [
       "t",
       "scope"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "t": {
+       "type": "string",
+       "const": "custom.plugin"
+      },
+      "scope": {
+       "type": "string",
+       "enum": [
+        "machine",
+        "floor"
+       ]
+      },
+      "name": {
+       "type": "string"
+      },
+      "on": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "t",
+      "scope",
+      "name",
+      "on"
      ],
      "additionalProperties": false
     }

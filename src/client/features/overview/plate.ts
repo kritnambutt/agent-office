@@ -2,7 +2,7 @@
 // far walls up and its near ones down to a curb, its desks, the board agents' kiosks and a few things
 // to know the room by. Drawn from the building's map (see shared/maps), in the map's own coordinates.
 import * as THREE from 'three';
-import { floorPalette } from '../../../shared/floors';
+import { floorPalette, withColours } from '../../../shared/floors';
 import { BOARDS, DESK_SIZE, ELEVATOR, FLOOR, KIOSK, MEETING_ROOM, MEETING_TABLE, SEATING, STATION_AGENT, WHITEBOARD, WING, deskBuilt, deskSeat, plantsAt, wingLevel, wingMinZ, type DeskDef } from '../../../shared/layout';
 import type { MapPlan } from '../../../shared/maps';
 import type { FloorInfo } from '../../../shared/protocol';
@@ -63,7 +63,7 @@ export function buildPlate(plan: MapPlan, floor: FloorInfo): Plate {
   };
 
   const office = plan.style === 'office';
-  const pal = floorPalette(floor.palette);
+  const pal = withColours(floorPalette(floor.palette), floor.colours);
   const look = office ? { floor: pal.floor, wall: pal.wall, trim: pal.trim, wood: '#c99a62' } : (STYLES[plan.style] ?? STYLES.castle);
   const b = plan.bounds;
   const w = b.maxX - b.minX;

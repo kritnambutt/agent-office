@@ -1,7 +1,7 @@
 // The building: every project is a floor you ride the elevator to. Shared by the server (which
 // assigns each floor its look) and the client (which paints it).
 
-import type { CloneProgress } from './protocol.js';
+import type { CloneProgress, FloorColours } from './protocol.js';
 
 /** The most floors a building has. */
 export const MAX_FLOORS = 16;
@@ -33,6 +33,25 @@ export const FLOOR_PALETTES: FloorPalette[] = [
 
 export function floorPalette(i: number): FloorPalette {
   return FLOOR_PALETTES[((i % FLOOR_PALETTES.length) + FLOOR_PALETTES.length) % FLOOR_PALETTES.length];
+}
+
+const HEX = /^#[0-9a-f]{6}$/i;
+
+/** A #rrggbb colour made darker by `by` (0 to 1). */
+export function shade(hex: string, by: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v * (1 - by)));
+  return `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+}
+
+/** A palette with a plugin theme's colours painted over it: the wall, the planks (and their seams), the trim. */
+export function withColours(p: FloorPalette, c: FloorColours | undefined): FloorPalette {
+  if (!c) return p;
+  const out = { ...p };
+  if (c.wall && HEX.test(c.wall)) out.wall = c.wall;
+  if (c.accent && HEX.test(c.accent)) out.trim = c.accent;
+  if (c.floor && HEX.test(c.floor)) Object.assign(out, { floor: c.floor, floorAlt: shade(c.floor, 0.06), seam: shade(c.floor, 0.15) });
+  return out;
 }
 
 /**

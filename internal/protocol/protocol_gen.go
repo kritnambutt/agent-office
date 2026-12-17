@@ -766,6 +766,13 @@ type CustomSetMsg struct {
 	Mcp   *string `json:"mcp,omitzero"`
 }
 
+type CustomPluginMsg struct {
+	T     string `json:"t"`
+	Scope string `json:"scope"`
+	Name  string `json:"name"`
+	On    bool   `json:"on"`
+}
+
 type LimitsRefreshMsg struct {
 	T string `json:"t"`
 }
@@ -1795,6 +1802,14 @@ type PeerInfo struct {
 	Lite *bool `json:"lite,omitzero"`
 }
 
+// How a plugin colours the office: CSS colours like #3a5f7d, each optional.
+type FloorColours struct {
+	Wall  *string `json:"wall,omitzero"`
+	Floor *string `json:"floor,omitzero"`
+	// The trim.
+	Accent *string `json:"accent,omitzero"`
+}
+
 // How far a new floor's clone has got, from git's progress.
 type CloneProgress struct {
 	// What it's doing, in words: "Downloading", "Checking out files"…
@@ -1818,6 +1833,8 @@ type FloorInfo struct {
 	Branch *string `json:"branch,omitzero"`
 	// Which of FLOOR_PALETTES it's painted in.
 	Palette float64 `json:"palette"`
+	// The colours its plugins and the machine's paint over the palette (CustomPluginInfo.theme).
+	Colours *FloorColours `json:"colours,omitzero"`
 	// Being cloned: on the elevator panel, but nobody can go there yet.
 	Cloning *bool `json:"cloning,omitzero"`
 	// How the clone is getting on, once git says.
@@ -3381,6 +3398,19 @@ type CustomSkillInfo struct {
 	Description string `json:"description"`
 }
 
+// A plugin: rules, skills, MCP servers, hooks and a theme in one folder, on until it's turned off. Its folder's own rules, skills and servers come after it.
+type CustomPluginInfo struct {
+	Name        string        `json:"name"`
+	Description *string       `json:"description,omitzero"`
+	Version     *string       `json:"version,omitzero"`
+	Theme       *FloorColours `json:"theme,omitzero"`
+	Enabled     bool          `json:"enabled"`
+	// What's in it: rules, skills, mcp, hooks, theme.
+	Has []string `json:"has"`
+	// Why it can't be used, when it can't.
+	Problem *string `json:"problem,omitzero"`
+}
+
 // The rules, skills and MCP servers in one place: the whole machine's, or one floor's.
 type CustomScope struct {
 	// The folder they're in, for skills (skills/<name>/SKILL.md) and rules/*.md.
@@ -3390,6 +3420,8 @@ type CustomScope struct {
 	// Its mcp.json as written, '' when there's none.
 	Mcp    string            `json:"mcp"`
 	Skills []CustomSkillInfo `json:"skills"`
+	// Its plugins (plugins/<name>/plugin.json), in name order.
+	Plugins []CustomPluginInfo `json:"plugins"`
 	// What in it is left out, and why (a skill with no description, a server with no command).
 	Problems []string `json:"problems"`
 }
@@ -3794,6 +3826,7 @@ var ClientMsgs = map[string]func() any{
 	"prompts.agent":     func() any { return new(PromptsAgentMsg) },
 	"custom.get":        func() any { return new(CustomGetMsg) },
 	"custom.set":        func() any { return new(CustomSetMsg) },
+	"custom.plugin":     func() any { return new(CustomPluginMsg) },
 	"limits.refresh":    func() any { return new(LimitsRefreshMsg) },
 	"decor.add":         func() any { return new(DecorAddMsg) },
 	"decor.update":      func() any { return new(DecorUpdateMsg) },

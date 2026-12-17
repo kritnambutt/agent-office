@@ -633,8 +633,15 @@ A person shapes the workers in a folder of customization: `custom/` in the offic
 whole machine, and `custom/` in a floor's data (its `.agent-office/`) for that floor. Each holds
 `rules.md` and `rules/*.md` (instructions every worker gets, in file name order), `skills/<name>/`
 (a skill: `SKILL.md` with `name` and `description` in its frontmatter, and the files it uses) and
-`mcp.json` (`{"mcpServers": {<name>: {command, args, env} or {url}}}`, as Claude Code writes it).
-The floor's come after the machine's: its rules follow, and its skill or MCP server of the same
+`mcp.json` (`{"mcpServers": {<name>: {command, args, env} or {url}}}`, as Claude Code writes it),
+`hooks.json` (`{"hooks": {<event>: [{matcher, hooks: [{type: "command", command}]}]}}`, as Claude
+Code writes it) and `plugins/<name>/`. A plugin is a folder with a `plugin.json` (`name`, which must
+be its folder's, `description`, `version`, and a `theme` of `wall`, `floor` and `accent` colours like
+`#3a5f7d`) and any of the above. Each plugin is on until it's turned off in **Settings › Plugins**,
+which `plugins.json` beside them keeps (`{"<name>": false}`); one that's on comes before its folder's
+own rules, skills, servers and hooks. Its theme paints the walls, the planks and the trim of every
+floor (the machine's) or its floor, over the floor's palette, the last plugin that sets a colour
+winning. The floor's come after the machine's: its rules follow, and its skill or MCP server of the same
 name wins. The office's own skills come first and give way to either: `agent-office` (the office's
 commands: `office-workers`, `squeeze`, `office-code`, `office-project`) and `team-board` (working on
 a `/team` or `/swarm` board). A skill whose folder name isn't lower case letters, digits and dashes,
@@ -645,12 +652,16 @@ As an agent starts (`internal/custom`), the office lays its set out once under
 `<floor data>/custom-built/<hash>/`, a folder named for what's in it so a running worker's never
 changes, and hands it over as its CLI takes it, for that session only:
 
-| CLI | Rules | Skills | MCP servers |
-|---|---|---|---|
-| Claude Code | `--append-system-prompt` | `--plugin-dir`, a plugin named `agent-office` (its skills show as `agent-office:<name>`) | in that plugin's `.mcp.json` |
-| Codex | `-c developer_instructions=…` | `.agents/skills/` in its worktree | `-c mcp_servers.<name>.…` |
-| OpenCode | `instructions` in its inline config | `skills` in its inline config | `mcp` in its inline config |
-| The others | not yet | `.agents/skills/` in its worktree | not yet |
+| CLI | Rules | Skills | MCP servers | Hooks |
+|---|---|---|---|---|
+| Claude Code | `--append-system-prompt` | `--plugin-dir`, a plugin named `agent-office` (its skills show as `agent-office:<name>`) | in that plugin's `.mcp.json` | in that plugin's `hooks/hooks.json` |
+| Codex | `-c developer_instructions=…` | `.agents/skills/` in its worktree | `-c mcp_servers.<name>.…` | not yet |
+| OpenCode | `instructions` in its inline config | `skills` in its inline config | `mcp` in its inline config | not yet |
+| The others | ahead of the first message | `.agents/skills/` in its worktree, and named ahead of the first message | not yet | not yet |
+
+A CLI with no flag for rules (Cursor, Antigravity, Gemini CLI, Grok, Muse, Pi, DeepSeek Harness)
+gets them, with the skills' names, descriptions and folder, ahead of the first message it's hired
+with. One hired with no message, or resumed, gets none.
 
 Only a worktree the office made gets `.agents/skills/` written into it (the person chose that over
 writing into their own checkout): each skill folder carries an `.agent-office` marker, a skill the

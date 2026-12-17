@@ -48,3 +48,17 @@ test("past the wing: standing where the back office would be, further back than 
   assert.equal(pastTheWing({ x, y: 5, z: deep }, 0), false);
   assert.equal(pastTheWing({ x: WING.minX - 1, y: 0, z: deep }, 0), false);
 });
+
+test('a plugin theme paints its colours over a floor palette', async () => {
+  const { floorPalette, shade, withColours } = await import('../src/shared/floors.ts');
+  const maple = floorPalette(0);
+  assert.deepEqual(withColours(maple, undefined), maple);
+  assert.equal(shade('#ffffff', 0.5), '#808080');
+  const night = withColours(maple, { wall: '#203040', floor: '#101820', accent: 'red' });
+  assert.equal(night.wall, '#203040');
+  assert.equal(night.floor, '#101820');
+  assert.equal(night.floorAlt, shade('#101820', 0.06));
+  // Not a #rrggbb colour: the palette's own stays.
+  assert.equal(night.trim, maple.trim);
+  assert.equal(maple.wall, '#fff6ea');
+});

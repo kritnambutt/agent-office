@@ -185,8 +185,34 @@ export interface CustomScope {
   /** Its mcp.json as written, '' when there's none. */
   mcp: string;
   skills: CustomSkillInfo[];
+  /** Its plugins (plugins/<name>/plugin.json), in name order. */
+  plugins: CustomPluginInfo[];
   /** What in it is left out, and why (a skill with no description, a server with no command). */
   problems: string[];
+}
+
+/** How a plugin colours the office: CSS colours like #3a5f7d, each optional. */
+export interface FloorColours {
+  wall?: string;
+  floor?: string;
+  /** The trim. */
+  accent?: string;
+}
+
+/**
+ * A plugin: rules, skills, MCP servers, hooks and a theme in one folder, on until it's turned off.
+ * Its folder's own rules, skills and servers come after it.
+ */
+export interface CustomPluginInfo {
+  name: string;
+  description?: string;
+  version?: string;
+  theme?: FloorColours;
+  enabled: boolean;
+  /** What's in it: rules, skills, mcp, hooks, theme. */
+  has: string[];
+  /** Why it can't be used, when it can't. */
+  problem?: string;
 }
 
 /**
@@ -224,7 +250,9 @@ export type SettingsClientMsg =
   /** What every session gets (CustomState); it comes back to you alone. */
   | { t: 'custom.get' }
   /** Admins: the machine's or this floor's rules.md or mcp.json; '' takes the file away. */
-  | { t: 'custom.set'; scope: 'machine' | 'floor'; rules?: string; mcp?: string };
+  | { t: 'custom.set'; scope: 'machine' | 'floor'; rules?: string; mcp?: string }
+  /** Admins: turn one of the machine's or this floor's plugins on or off. */
+  | { t: 'custom.plugin'; scope: 'machine' | 'floor'; name: string; on: boolean };
 
 export type SettingsServerMsg =
   | { t: 'upgrade'; state: UpgradeState }

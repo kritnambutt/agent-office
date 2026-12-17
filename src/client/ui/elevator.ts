@@ -1,6 +1,6 @@
 import './elevator.css';
 import type { CloneProgress, FloorInfo, RepoChoice, ServerMsg } from '../../shared/protocol';
-import { cloneLabel, cloneStep, floorPalette, isLocalPath, normalizeRepo, sameRepo } from '../../shared/floors';
+import { cloneLabel, cloneStep, floorPalette, isLocalPath, normalizeRepo, sameRepo, withColours } from '../../shared/floors';
 import { ROOF, ROOF_NAME } from '../../shared/rooftop';
 import type { Net } from '../net';
 import { store } from '../state';
@@ -142,7 +142,7 @@ export function openElevator(opts: ElevatorOptions): void {
     // Down in the garage, your floor is somewhere to go back up to.
     const mine = f.id === store.floor;
     const here = mine && !opts.downstairs();
-    const p = floorPalette(f.palette);
+    const p = withColours(floorPalette(f.palette), f.colours);
     const stats: (HTMLElement | string)[] = [];
     if (f.cloning) stats.push(h('span', { title: f.clone?.detail ?? 'Being cloned' }, cloneLabel(f.clone)));
     else {

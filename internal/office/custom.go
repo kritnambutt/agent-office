@@ -11,8 +11,9 @@ import (
 
 func init() {
 	handle(map[string]handler{
-		"custom.get": customGet,
-		"custom.set": customSet,
+		"custom.get":    customGet,
+		"custom.set":    customSet,
+		"custom.plugin": customPlugin,
 	})
 }
 
@@ -26,6 +27,8 @@ func (o *Office) customState(c *Client) protocol.CustomState {
 }
 
 func customGet(o *Office, c *Client, _ Msg) {
+	// A plugin put in by hand shows up as Settings opens.
+	o.repaintFromPlugins()
 	o.sendTo(c, protocol.CustomMsg{T: "custom", State: o.customState(c)})
 }
 
@@ -67,4 +70,48 @@ func customSet(o *Office, c *Client, msg Msg) {
 	}
 	o.sendTo(c, protocol.CustomMsg{T: "custom", State: o.customState(c)})
 	o.toastAll("🧩 "+c.peer.Name+" changed the "+changed+" for "+where+": new sessions get them", "info")
+}
+
+// paintFromPlugins works out the floor's colours from the plugins that are on.
+func (o *Office) paintFromPlugins(f *Floor) {
+	f.colours = custom.Colours(custom.Dir(o.cfg.DataDir), custom.Dir(f.def.dataDir()))
+}
+
+// repaintFromPlugins does every floor's again, and tells everyone when one changed.
+func (o *Office) repaintFromPlugins() {
+	for _, f := range o.floors {
+		o.paintFromPlugins(f)
+	}
+	o.floorsChanged()
+}
+
+// customPlugin turns a plugin on or off: { scope, name, on }.
+func customPlugin(o *Office, c *Client, msg Msg) {
+	if !c.admin {
+		o.warn(c, "Only admins can change what every session gets")
+		return
+	}
+	dir, where := custom.Dir(o.cfg.DataDir), "every floor"
+	if msg["scope"] == "floor" {
+		f := o.floorOf(c)
+		if f == nil {
+			return
+		}
+		dir, where = custom.Dir(f.def.dataDir()), f.def.Name
+	} else if msg["scope"] != "machine" {
+		return
+	}
+	name, _ := msg["name"].(string)
+	on, _ := msg["on"].(bool)
+	if err := custom.SetPlugin(dir, name, on); err != nil {
+		o.warn(c, err.Error())
+		return
+	}
+	o.repaintFromPlugins()
+	o.sendTo(c, protocol.CustomMsg{T: "custom", State: o.customState(c)})
+	state := "off"
+	if on {
+		state = "on"
+	}
+	o.toastAll("🧩 "+c.peer.Name+" turned the "+name+" plugin "+state+" for "+where+": new sessions get the change", "info")
 }

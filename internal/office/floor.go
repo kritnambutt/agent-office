@@ -40,6 +40,8 @@ type Floor struct {
 	github     *github.GitHub
 	merges     *github.MergeWatch
 	boardsStop chan struct{}
+	// colours are what its plugins and the machine's paint over its palette (custom.go).
+	colours *protocol.FloorColours
 	// What each worker changed, for the Changes window at its desk (changes.go).
 	changes    *changes.Changes
 	changesOut *serial.Queue
@@ -81,6 +83,7 @@ func (o *Office) openFloor(def FloorDef) *Floor {
 	}
 	f := &Floor{def: def, id: def.ID, dir: def.Dir, project: projectInfo(def.Dir, def.Name, o.cfg.AgentCmd, o.cfg.AgentArgs), plan: openFloorPlan(data)}
 	o.openDog(f, data)
+	o.paintFromPlugins(f)
 	o.openWorkers(f)
 	o.openGitHub(f)
 	o.openChanges(f)
@@ -112,7 +115,7 @@ func (f *Floor) info(people int, local bool) protocol.FloorInfo {
 	i := protocol.FloorInfo{
 		Id: f.id, Name: f.def.Name, Dir: f.dir, Branch: f.project.Branch,
 		Palette: float64(f.def.Palette), AddedBy: f.def.AddedBy, AddedAt: f.def.AddedAt,
-		People: float64(people), Wing: float64(f.plan.wing()),
+		People: float64(people), Wing: float64(f.plan.wing()), Colours: f.colours,
 	}
 	for _, w := range f.workers.List() {
 		if seat, _ := workers.SeatByID(w.DeskId); seat.Station != "" {

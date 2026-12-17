@@ -77,6 +77,9 @@ type Adapter struct {
 	// BootHint: it says itself when it's up (a SessionStart hook). Until then it's starting, and
 	// still silent a while in, its desk shows this and needs a human.
 	BootHint string
+	// TakesCustom: its command line takes the rules and skills (Launch.Custom). The others get them
+	// ahead of their first message.
+	TakesCustom bool
 	// TitleNoise is a terminal title that's only its own name.
 	TitleNoise *regexp.Regexp
 	// FreshIfResumeFails: resuming a conversation it no longer has exits before it ever starts, so a
@@ -244,6 +247,33 @@ type Custom struct {
 	// folder ("" for none), which OpenCode takes too.
 	PluginDir, SkillsDir string
 	MCP                  map[string]MCPServer
+	// Skills are the skills in SkillsDir.
+	Skills []SkillInfo
+}
+
+// SkillInfo is a skill's name and when to use it.
+type SkillInfo struct{ Name, Description string }
+
+// Preamble is the rules and the skills as words, for a CLI that takes neither on its command line:
+// they go ahead of its first message.
+func (c *Custom) Preamble() string {
+	if c == nil || (c.Rules == "" && len(c.Skills) == 0) {
+		return ""
+	}
+	var b strings.Builder
+	if c.Rules != "" {
+		b.WriteString("Rules for this session, from the office you work in:\n\n" + c.Rules + "\n")
+	}
+	if len(c.Skills) > 0 {
+		if b.Len() > 0 {
+			b.WriteString("\n")
+		}
+		b.WriteString("Skills you can use are in " + c.SkillsDir + ": when a task fits one, read its SKILL.md first.\n")
+		for _, s := range c.Skills {
+			b.WriteString("- " + s.Name + ": " + s.Description + "\n")
+		}
+	}
+	return b.String()
 }
 
 // MCPServer is one MCP server, as Claude Code's mcp.json writes it: a command, or a url.

@@ -7,7 +7,9 @@
 //   - rules.md, and rules/*.md: instructions every worker gets, in file name order;
 //   - skills/<name>/SKILL.md (with whatever files it uses): a skill, its frontmatter naming it and
 //     saying when to use it;
-//   - mcp.json: {"mcpServers": {<name>: {command, args, env} or {url}}}, as Claude Code writes it.
+//   - mcp.json: {"mcpServers": {<name>: {command, args, env} or {url}}}, as Claude Code writes it;
+//   - hooks.json: {"hooks": {<event>: [...]}}, as Claude Code writes it (Claude Code runs them);
+//   - plugins/<name>/: a plugin, any of the above with a plugin.json, on until turned off (plugins.go).
 //
 // The floor's come after the machine's: its rules follow, and its skill or server of the same name
 // wins. The office's own skills come first and yield to either.
@@ -55,26 +57,35 @@ type Set struct {
 	Rules  string
 	Skills []Skill
 	MCP    map[string]providers.MCPServer
+	// Hooks are Claude Code hooks, by event.
+	Hooks map[string][]json.RawMessage `json:",omitempty"`
 }
 
 // Load reads the office's own skills, then each folder in turn (the machine's, then the floor's).
 // A folder that isn't there adds nothing; what can't be read is left out and logged.
 func Load(dirs ...string) Set {
-	set := Set{MCP: map[string]providers.MCPServer{}}
+	set := Set{MCP: map[string]providers.MCPServer{}, Hooks: map[string][]json.RawMessage{}}
 	skills := map[string]Skill{}
 	sub, _ := fs.Sub(Builtin, "skills")
 	readSkills(sub, "built in", skills, logProblem)
 	var rules []string
-	for _, dir := range dirs {
-		if dir == "" {
+	for _, top := range dirs {
+		if top == "" {
 			continue
 		}
-		root := os.DirFS(dir)
-		rules = append(rules, readRules(root)...)
-		if skillsDir, err := fs.Sub(root, "skills"); err == nil {
-			readSkills(skillsDir, dir, skills, logProblem)
+		// Each folder's plugins that are on, then the folder itself.
+		for _, dir := range append(enabledPlugins(top), top) {
+			root := os.DirFS(dir)
+			rules = append(rules, readRules(root)...)
+			if skillsDir, err := fs.Sub(root, "skills"); err == nil {
+				readSkills(skillsDir, dir, skills, logProblem)
+			}
+			readMCP(filepath.Join(dir, "mcp.json"), set.MCP, logProblem)
+			readHooks(root, dir, set.Hooks, logProblem)
 		}
-		readMCP(filepath.Join(dir, "mcp.json"), set.MCP, logProblem)
+	}
+	if len(set.Hooks) == 0 {
+		set.Hooks = nil
 	}
 	set.Rules = strings.Join(rules, "\n\n")
 	names := make([]string, 0, len(skills))
@@ -215,7 +226,9 @@ func readMCP(file string, into map[string]providers.MCPServer, problem func(stri
 }
 
 // Empty says whether the set gives a worker nothing.
-func (s Set) Empty() bool { return s.Rules == "" && len(s.Skills) == 0 && len(s.MCP) == 0 }
+func (s Set) Empty() bool {
+	return s.Rules == "" && len(s.Skills) == 0 && len(s.MCP) == 0 && len(s.Hooks) == 0
+}
 
 // Build writes the set under dir, in a folder named for what's in it so a running worker's never
 // changes under it, and returns it as a worker's CLI takes it. It returns nil for an empty set.
@@ -233,6 +246,9 @@ func (s Set) Build(dir string) (*providers.Custom, error) {
 	}
 	if len(s.Skills) == 0 {
 		c.SkillsDir = ""
+	}
+	for _, skill := range s.Skills {
+		c.Skills = append(c.Skills, providers.SkillInfo{Name: skill.Name, Description: skill.Description})
 	}
 	if _, err := os.Stat(out); err == nil {
 		return c, nil
@@ -285,7 +301,7 @@ func (s Set) write(dir string) error {
 			return err
 		}
 	}
-	return nil
+	return writeHooks(plugin, s.Hooks)
 }
 
 func writeSkill(dir string, skill Skill) error {

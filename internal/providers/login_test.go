@@ -190,3 +190,14 @@ func TestKnown(t *testing.T) {
 		time.Sleep(10 * time.Millisecond)
 	}
 }
+
+func TestPreamble(t *testing.T) {
+	var none *Custom
+	if none.Preamble() != "" || (&Custom{MCP: map[string]MCPServer{"x": {}}}).Preamble() != "" {
+		t.Fatal("a preamble with nothing to say")
+	}
+	c := &Custom{Rules: "Answer in Thai.", SkillsDir: "/s", Skills: []SkillInfo{{"release", "Cut a release"}}}
+	if p := c.Preamble(); p != "Rules for this session, from the office you work in:\n\nAnswer in Thai.\n\nSkills you can use are in /s: when a task fits one, read its SKILL.md first.\n- release: Cut a release\n" {
+		t.Fatalf("%q", p)
+	}
+}
