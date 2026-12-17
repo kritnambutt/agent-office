@@ -45,7 +45,8 @@ matches it.
 | The desktop app (`desktop/`, `make desktop`): a Wails window on the harness that starts the office on a free port with the login shell's environment, restarts it when it dies, and stops it with the app (see [desktop.md](desktop.md)) | New with the Go office (`internal/desktop`, and `AGENT_OFFICE_DESKTOP=1` makes the office print the line it waits for). A signed macOS `.app` comes later |
 | A team's board (below): a `/team` or `/swarm` run's workers read, post and wait for an `@mention` with `office-board` on `/office/board`, and the board shows on the 🐝 swarms tab | New in the Go office (`internal/board`) |
 | GitHub (below): each floor's issues and pull requests boards (refreshed every 90 seconds while the floor is busy), a pull request's checks, reviews and diff, an issue's comments, merging, commenting, closing, labels, taking an issue when a worker is hired for it, and the 🎉 when a pull request merges | Ported (`internal/github`, `internal/office/github.go`), as the office's own `gh` until everyone's own sign-ins come (step 15) |
-| The Changes window (commit, push, open a pull request), the board agents, meetings | Not yet |
+| The Changes window at a desk (below): what a worker changed against the floor's branch, a file's diff, a changed picture before and after (`/api/changes/file`), committing, discarding, and pushing the branch to open its pull request | Ported (`internal/changes`, `internal/office/changes.go`), as the office's own git and `gh` until everyone's own sign-ins come (step 15). A worker across several floors' repositories isn't yet |
+| The board agents, meetings | Not yet |
 | The floor's workers for the agents (below): `agent-office office-workers` on every worker's PATH, the same as an MCP server for Claude Code, Codex and OpenCode, and `/office/workers` on the hook server (list, hire, send home, tell) | Ported (`internal/officeworkers`, `internal/office/officeworkers.go`). Saying which pull request is a worker's (`/pr`) and sending home everyone whose work merged come with the Changes window |
 | Everything else: files, docs, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
 
@@ -515,6 +516,18 @@ rings the 🎉 once. `/api/gh/pull`, `/pull/diff`, `/issue` and `/labels` (`?flo
 the boards' windows. `gh` runs as the office's own sign-in for now; everyone's own comes later in
 step 15. `scripts/go-github-vectors.ts` records what the Node office makes of a fake `gh`'s answers
 (`internal/github/testdata/node.json`), and the Go tests match it.
+
+### The Changes window
+
+While someone has a worker's Changes window open, the office looks at its checkout (its worktree,
+or the project folder) every 2 seconds and sends the list of changed files when it changes: against
+the floor's branch (and origin's copy of it, whichever is newer), else the commit its worktree
+started from, else what isn't pushed yet. A diff, a commit, a discard or a pull request is one at a
+time per checkout, and everyone watching sees it in progress. `scripts/go-changes-vectors.ts` plays a
+few checkouts on the Node office's `changes.ts` (`internal/changes/testdata/node.json`), the Go test
+plays them again, and the contract scenario `changes` checks the window on both offices. Files are
+listed in the order JavaScript's `localeCompare` puts them in, close enough for paths: punctuation,
+digits, then letters whatever their case or accents.
 
 The model lists come from each CLI (`opencode models --verbose`, `grok models`, `codex debug models`,
 `cursor-agent models`), kept a minute and served stale while a new one loads, and the last good list

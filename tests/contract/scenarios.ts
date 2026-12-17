@@ -207,6 +207,33 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
+    // The Changes window at a desk: what a worker changed, its diff, committing it, and a pull request with nowhere to push.
+    name: 'changes',
+    go: true,
+    async run(s) {
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      type W = { id: string; worktree?: { branch: string } };
+      type C = { files: { path: string }[]; ahead: number; busy?: string };
+      const newest = () => s.last('ada', 'worker.update')?.worker as W | undefined;
+      const ready = () => !!newest()?.worktree && !!s.last('ada', 'screen', (m) => JSON.stringify(m.lines).includes('fake agent ready'));
+      // Screens come when the office's timers say, and so may a second "in progress" while a commit runs.
+      const drop = (m: Record<string, unknown>) => m.t === 'screen' || (m.t === 'changes' && !!(m.state as C).busy);
+      await s.step('ada hires a worker at desk 1 in a worktree of its own', () => s.send('ada', { t: 'worker.spawn', deskId: 'desk-1', provider: 'claude', worktree: true }), { until: ready, drop });
+      const id = newest()!.id;
+      const state = (want: (c: C) => boolean) => () => !!s.last('ada', 'changes', (m) => !(m.state as C).busy && want(m.state as C));
+      await s.step('ada opens its terminal', () => s.send('ada', { t: 'worker.attach', workerId: id }), { until: () => !!s.last('ada', 'term.snapshot'), drop });
+      await s.step('ada opens its Changes window', () => s.send('ada', { t: 'changes.watch', workerId: id }), { until: state((c) => c.files.length === 0), drop });
+      await s.step('its worker writes a file', () => s.send('ada', { t: 'term.input', workerId: id, data: "sh printf 'one\\ntwo\\n' > notes.txt\r" }), { until: state((c) => c.files.length === 1), drop });
+      await s.step('ada looks at its diff', () => s.send('ada', { t: 'changes.diff', workerId: id, path: 'notes.txt' }), { until: () => !!s.last('ada', 'changes.diff'), drop });
+      await s.step('ada commits it with no message', () => s.send('ada', { t: 'changes.commit', workerId: id, message: ' ' }), { until: () => !!s.last('ada', 'toast'), drop });
+      await s.step('ada commits it', () => s.send('ada', { t: 'changes.commit', workerId: id, message: 'Add notes' }), { until: () => !!s.last('ada', 'toast') && state((c) => c.ahead === 1)(), drop });
+      await s.step('ada asks for a pull request', () => s.send('ada', { t: 'changes.pr', workerId: id, title: 'Add notes', body: '' }), { until: () => !!s.last('ada', 'toast') && !!s.last('ada', 'changes'), drop });
+      await s.step('ada closes the window', () => s.send('ada', { t: 'changes.unwatch', workerId: id }), { drop });
+      const told = () => !!s.last('ada', 'toast', (m) => /^(Deleted|Kept) /.test(String(m.text)));
+      await s.step('ada sends it home', () => s.send('ada', { t: 'worker.kill', workerId: id }), { until: () => !!s.last('ada', 'worker.remove') && told(), drop });
+    },
+  },
+  {
     // The 📋 task queue seats a worker per task, in a worktree of its own, and the task finishes with its turn.
     name: 'queue',
     go: true,

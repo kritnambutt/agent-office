@@ -11,12 +11,14 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/kritnambutt/agent-office/internal/changes"
 	"github.com/kritnambutt/agent-office/internal/config"
 	"github.com/kritnambutt/agent-office/internal/github"
 	"github.com/kritnambutt/agent-office/internal/project"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/providers"
 	"github.com/kritnambutt/agent-office/internal/queue"
+	"github.com/kritnambutt/agent-office/internal/serial"
 	"github.com/kritnambutt/agent-office/internal/shared"
 	"github.com/kritnambutt/agent-office/internal/workers"
 )
@@ -33,6 +35,9 @@ type Floor struct {
 	github     *github.GitHub
 	merges     *github.MergeWatch
 	boardsStop chan struct{}
+	// What each worker changed, for the Changes window at its desk (changes.go).
+	changes    *changes.Changes
+	changesOut *serial.Queue
 }
 
 // openFloor opens a floor of the building, or says in the log why it can't.
@@ -58,6 +63,7 @@ func (o *Office) openFloor(def FloorDef) *Floor {
 	f := &Floor{def: def, id: def.ID, dir: def.Dir, project: projectInfo(def.Dir, def.Name, o.cfg.AgentCmd, o.cfg.AgentArgs)}
 	o.openWorkers(f)
 	o.openGitHub(f)
+	o.openChanges(f)
 	o.floors = append(o.floors, f)
 	return f
 }

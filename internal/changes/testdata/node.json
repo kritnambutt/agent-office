@@ -1,0 +1,844 @@
+[
+ {
+  "name": "changes on the base branch",
+  "base": "main",
+  "steps": [
+   {
+    "write": [
+     "README.md",
+     "# demo\nmore\n"
+    ]
+   },
+   {
+    "write": [
+     "new.txt",
+     "one\ntwo"
+    ]
+   },
+   {
+    "rm": "assets/gone.gif"
+   },
+   {
+    "write": [
+     "bin.dat",
+     "a\u0000b"
+    ]
+   },
+   {
+    "git": [
+     "mv",
+     "assets/logo.png",
+     "assets/brand.png"
+    ]
+   },
+   {
+    "write": [
+     "B.txt",
+     "x\n"
+    ]
+   },
+   {
+    "write": [
+     "a.txt",
+     "x\n"
+    ]
+   },
+   {
+    "write": [
+     "_x.txt",
+     "x\n"
+    ]
+   },
+   {
+    "write": [
+     "10.txt",
+     "x\n"
+    ]
+   },
+   {
+    "write": [
+     "2.txt",
+     "x\n"
+    ]
+   },
+   {
+    "write": [
+     "src/a-b.ts",
+     "x\n"
+    ]
+   },
+   {
+    "write": [
+     "src/a.ts",
+     "x\n"
+    ]
+   },
+   {
+    "write": [
+     "src/a_b.ts",
+     "x\n"
+    ]
+   },
+   {
+    "write": [
+     "Z/y",
+     "x\n"
+    ]
+   },
+   {
+    "write": [
+     "z.txt",
+     "x\n"
+    ]
+   },
+   {
+    "write": [
+     "é.txt",
+     "x\n"
+    ]
+   },
+   {
+    "write": [
+     "e.txt",
+     "x\n"
+    ]
+   },
+   {
+    "state": true,
+    "result": {
+     "workerId": "w1",
+     "dir": "wt",
+     "branch": "main",
+     "base": "HEAD",
+     "ahead": 0,
+     "files": [
+      {
+       "path": "_x.txt",
+       "status": "?",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "10.txt",
+       "status": "?",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "2.txt",
+       "status": "?",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "a.txt",
+       "status": "?",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "assets/brand.png",
+       "from": "assets/logo.png",
+       "status": "R",
+       "additions": 0,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "assets/gone.gif",
+       "status": "D",
+       "additions": 0,
+       "deletions": 1,
+       "binary": false,
+       "uncommitted": true,
+       "sig": ""
+      },
+      {
+       "path": "B.txt",
+       "status": "?",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "bin.dat",
+       "status": "?",
+       "additions": 0,
+       "deletions": 0,
+       "binary": true,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "e.txt",
+       "status": "?",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "é.txt",
+       "status": "?",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "new.txt",
+       "status": "?",
+       "additions": 2,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "README.md",
+       "status": "M",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "src/a_b.ts",
+       "status": "?",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "src/a-b.ts",
+       "status": "?",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "src/a.ts",
+       "status": "?",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "z.txt",
+       "status": "?",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "Z/y",
+       "status": "?",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      }
+     ],
+     "more": 0,
+     "at": 0
+    },
+    "toasts": []
+   },
+   {
+    "diff": "README.md",
+    "result": {
+     "diff": "diff --git a/README.md b/README.md\nindex fc72a5c..d9c010a 100644\n--- a/README.md\n+++ b/README.md\n@@ -1 +1,2 @@\n # demo\n+more\n",
+     "truncated": false
+    },
+    "toasts": []
+   },
+   {
+    "diff": "new.txt",
+    "result": {
+     "diff": "diff --git a/new.txt b/new.txt\nnew file mode 100644\nindex 0000000..9ed40b4\n--- /dev/null\n+++ b/new.txt\n@@ -0,0 +1,2 @@\n+one\n+two\n\\ No newline at end of file\n",
+     "truncated": false
+    },
+    "toasts": []
+   },
+   {
+    "diff": "assets/gone.gif",
+    "result": {
+     "diff": "diff --git a/assets/gone.gif b/assets/gone.gif\ndeleted file mode 100644\nindex b61c144..0000000\n--- a/assets/gone.gif\n+++ /dev/null\n@@ -1 +0,0 @@\n-deleted picture\n\\ No newline at end of file\n",
+     "truncated": false
+    },
+    "toasts": []
+   },
+   {
+    "diff": "assets/brand.png",
+    "result": {
+     "diff": "diff --git a/assets/logo.png b/assets/brand.png\nsimilarity index 100%\nrename from assets/logo.png\nrename to assets/brand.png\n",
+     "truncated": false
+    },
+    "toasts": []
+   },
+   {
+    "diff": "nothing.txt",
+    "result": "That file has no changes",
+    "toasts": []
+   },
+   {
+    "file": "assets/brand.png",
+    "side": "old",
+    "result": {
+     "type": "image/png",
+     "body": "old picture"
+    },
+    "toasts": []
+   },
+   {
+    "file": "assets/brand.png",
+    "side": "new",
+    "result": {
+     "type": "image/png",
+     "body": "old picture"
+    },
+    "toasts": []
+   },
+   {
+    "file": "assets/gone.gif",
+    "side": "old",
+    "result": {
+     "type": "image/gif",
+     "body": "deleted picture"
+    },
+    "toasts": []
+   },
+   {
+    "file": "assets/gone.gif",
+    "side": "new",
+    "result": {
+     "status": 404,
+     "error": "That file was deleted"
+    },
+    "toasts": []
+   },
+   {
+    "file": "README.md",
+    "side": "new",
+    "result": {
+     "status": 415,
+     "error": "Only pictures can be previewed"
+    },
+    "toasts": []
+   },
+   {
+    "commit": "   ",
+    "result": "The commit needs a message",
+    "toasts": []
+   },
+   {
+    "pr": "Title",
+    "result": "This checkout isn't on a branch of its own",
+    "toasts": []
+   },
+   {
+    "pr": " ",
+    "result": "The pull request needs a title",
+    "toasts": []
+   },
+   {
+    "discard": "README.md",
+    "result": null,
+    "toasts": [
+     "Ada discarded the changes to README.md at Worker 1's desk"
+    ]
+   },
+   {
+    "discard": "nothing.txt",
+    "result": "That file has no uncommitted changes",
+    "toasts": []
+   },
+   {
+    "state": true,
+    "result": {
+     "workerId": "w1",
+     "dir": "wt",
+     "branch": "main",
+     "base": "HEAD",
+     "ahead": 0,
+     "files": [
+      {
+       "path": "_x.txt",
+       "status": "?",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "10.txt",
+       "status": "?",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "2.txt",
+       "status": "?",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "a.txt",
+       "status": "?",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "assets/brand.png",
+       "from": "assets/logo.png",
+       "status": "R",
+       "additions": 0,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "assets/gone.gif",
+       "status": "D",
+       "additions": 0,
+       "deletions": 1,
+       "binary": false,
+       "uncommitted": true,
+       "sig": ""
+      },
+      {
+       "path": "B.txt",
+       "status": "?",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "bin.dat",
+       "status": "?",
+       "additions": 0,
+       "deletions": 0,
+       "binary": true,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "e.txt",
+       "status": "?",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "é.txt",
+       "status": "?",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "new.txt",
+       "status": "?",
+       "additions": 2,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "src/a_b.ts",
+       "status": "?",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "src/a-b.ts",
+       "status": "?",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "src/a.ts",
+       "status": "?",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "z.txt",
+       "status": "?",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      },
+      {
+       "path": "Z/y",
+       "status": "?",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      }
+     ],
+     "more": 0,
+     "at": 0
+    },
+    "toasts": []
+   },
+   {
+    "discard": null,
+    "result": null,
+    "toasts": [
+     "Ada discarded 16 uncommitted changes at Worker 1's desk"
+    ]
+   },
+   {
+    "state": true,
+    "result": {
+     "workerId": "w1",
+     "dir": "wt",
+     "branch": "main",
+     "base": "HEAD",
+     "ahead": 0,
+     "files": [],
+     "more": 0,
+     "at": 0
+    },
+    "toasts": []
+   }
+  ]
+ },
+ {
+  "name": "a branch of its own",
+  "base": "main",
+  "steps": [
+   {
+    "git": [
+     "checkout",
+     "-q",
+     "-b",
+     "feat"
+    ]
+   },
+   {
+    "write": [
+     "a.ts",
+     "export const a = 1;\n"
+    ]
+   },
+   {
+    "git": [
+     "add",
+     "-A"
+    ]
+   },
+   {
+    "git": [
+     "commit",
+     "-q",
+     "-m",
+     "Add a"
+    ]
+   },
+   {
+    "write": [
+     "a.ts",
+     "export const a = 2;\n"
+    ]
+   },
+   {
+    "state": true,
+    "result": {
+     "workerId": "w1",
+     "dir": "wt",
+     "branch": "feat",
+     "base": "main",
+     "ahead": 1,
+     "subject": "Add a",
+     "files": [
+      {
+       "path": "a.ts",
+       "status": "A",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": true,
+       "sig": "sig"
+      }
+     ],
+     "more": 0,
+     "prBase": "main",
+     "at": 0
+    },
+    "toasts": []
+   },
+   {
+    "pr": "Add a",
+    "result": "Commit the changes first",
+    "toasts": []
+   },
+   {
+    "commit": "A subject that is a good deal longer than sixty characters, to be cut\n\nbody",
+    "result": null,
+    "toasts": [
+     "Ada committed “A subject that is a good deal longer than sixty characters,…” at Worker 1's desk"
+    ]
+   },
+   {
+    "state": true,
+    "result": {
+     "workerId": "w1",
+     "dir": "wt",
+     "branch": "feat",
+     "base": "main",
+     "ahead": 2,
+     "subject": "A subject that is a good deal longer than sixty characters, to be cut",
+     "files": [
+      {
+       "path": "a.ts",
+       "status": "A",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": false,
+       "sig": "sig"
+      }
+     ],
+     "more": 0,
+     "prBase": "main",
+     "at": 0
+    },
+    "toasts": []
+   },
+   {
+    "pr": "Add a",
+    "result": "This project has no git remote to push to",
+    "toasts": []
+   },
+   {
+    "diff": "a.ts",
+    "result": {
+     "diff": "diff --git a/a.ts b/a.ts\nnew file mode 100644\nindex 0000000..66d48fc\n--- /dev/null\n+++ b/a.ts\n@@ -0,0 +1 @@\n+export const a = 2;\n",
+     "truncated": false
+    },
+    "toasts": []
+   }
+  ]
+ },
+ {
+  "name": "a worktree on a commit",
+  "worktreeBase": "main",
+  "steps": [
+   {
+    "git": [
+     "checkout",
+     "-q",
+     "-b",
+     "office/x"
+    ]
+   },
+   {
+    "write": [
+     "b.ts",
+     "b\n"
+    ]
+   },
+   {
+    "git": [
+     "add",
+     "-A"
+    ]
+   },
+   {
+    "git": [
+     "commit",
+     "-q",
+     "-m",
+     "Add b"
+    ]
+   },
+   {
+    "state": true,
+    "result": {
+     "workerId": "w1",
+     "dir": "wt",
+     "branch": "office/x",
+     "base": "main",
+     "ahead": 1,
+     "subject": "Add b",
+     "files": [
+      {
+       "path": "b.ts",
+       "status": "A",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": false,
+       "sig": "sig"
+      }
+     ],
+     "more": 0,
+     "at": 0
+    },
+    "toasts": []
+   }
+  ]
+ },
+ {
+  "name": "a pull request already open",
+  "base": "main",
+  "steps": [
+   {
+    "git": [
+     "checkout",
+     "-q",
+     "-b",
+     "has-pr"
+    ]
+   },
+   {
+    "write": [
+     "c.ts",
+     "c\n"
+    ]
+   },
+   {
+    "git": [
+     "add",
+     "-A"
+    ]
+   },
+   {
+    "git": [
+     "commit",
+     "-q",
+     "-m",
+     "Add c"
+    ]
+   },
+   {
+    "state": true,
+    "result": {
+     "workerId": "w1",
+     "dir": "wt",
+     "branch": "has-pr",
+     "base": "main",
+     "ahead": 1,
+     "subject": "Add c",
+     "files": [
+      {
+       "path": "c.ts",
+       "status": "A",
+       "additions": 1,
+       "deletions": 0,
+       "binary": false,
+       "uncommitted": false,
+       "sig": "sig"
+      }
+     ],
+     "more": 0,
+     "prBase": "main",
+     "pr": {
+      "number": 7,
+      "url": "https://github.com/o/r/pull/7"
+     },
+     "at": 0
+    },
+    "toasts": []
+   },
+   {
+    "pr": "Again",
+    "result": "There's already a pull request for has-pr: https://github.com/o/r/pull/7",
+    "toasts": []
+   }
+  ]
+ },
+ {
+  "name": "no commits yet",
+  "base": "main",
+  "empty": true,
+  "steps": [
+   {
+    "write": [
+     "x.txt",
+     "x"
+    ]
+   },
+   {
+    "state": true,
+    "result": {
+     "workerId": "w1",
+     "dir": "wt",
+     "base": "HEAD",
+     "ahead": 0,
+     "files": [],
+     "more": 0,
+     "error": "No commits yet",
+     "at": 0
+    },
+    "toasts": []
+   },
+   {
+    "diff": "x.txt",
+    "result": "No commits yet",
+    "toasts": []
+   }
+  ]
+ }
+]

@@ -35,6 +35,8 @@ type Office struct {
 	Ledger func() LedgerView
 	// GitHub answers the issue and PR windows (/api/gh/*); the live office sets it.
 	GitHub http.HandlerFunc
+	// Changes serves a changed picture to the Changes window (/api/changes/file); the live office sets it.
+	Changes http.HandlerFunc
 	// Swarms reads the swarms Antigravity runs on this machine (~/.gemini).
 	Swarms *agyswarm.Reader
 

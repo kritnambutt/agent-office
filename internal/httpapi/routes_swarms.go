@@ -44,3 +44,13 @@ var githubRoute = Route{Method: "GET", Prefix: "/api/gh/", Handle: func(o *Offic
 	}
 	o.GitHub(r.W, r.R)
 }}
+
+// changedFileRoute is GET /api/changes/file?floor=&worker=&path=&side=old|new: a changed picture in
+// a worker's Changes window (internal/changes).
+var changedFileRoute = Route{Paths: []string{"/api/changes/file"}, Handle: func(o *Office, r *Request) {
+	if o.Changes == nil {
+		Send(r.W, 404, map[string]string{"error": "No such floor"})
+		return
+	}
+	o.Changes(r.W, r.R)
+}}

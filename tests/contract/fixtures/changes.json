@@ -1,0 +1,793 @@
+{
+ "scenario": "changes",
+ "steps": [
+  {
+   "step": "ada comes in on alpha",
+   "sent": [],
+   "http": [
+    {
+     "who": "ada",
+     "method": "POST",
+     "path": "/api/login",
+     "body": {
+      "password": "<id1>"
+     },
+     "status": 200,
+     "type": "application/json",
+     "cookie": "ao_session_<port>=<cookie>; HttpOnly; Max-Age=1209600; Path=/; SameSite=Lax",
+     "reply": {
+      "ok": true
+     }
+    }
+   ],
+   "got": {
+    "ada": [
+     {
+      "ball": {},
+      "cabinet": {
+       "frame": null,
+       "player": null,
+       "scores": []
+      },
+      "cars": [
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": -14.4,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": -8,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 1.6,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 11.2,
+        "z": -10.3
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": -14.4,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": -4.8,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 4.8,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 14.4,
+        "z": 10.5
+       },
+       {
+        "rotY": 1.5707963267948966,
+        "speed": 0,
+        "steer": 0,
+        "x": 9,
+        "z": 18.2
+       }
+      ],
+      "chat": [],
+      "decor": [],
+      "dog": {},
+      "floor": "alpha",
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "ice": [
+       {
+        "urls": [
+         "stun:stun.l.google.com:19302",
+         "stun:stun1.l.google.com:19302"
+        ]
+       }
+      ],
+      "invites": false,
+      "issues": {},
+      "jail": {
+       "bones": 0,
+       "prisoners": []
+      },
+      "jukebox": {
+       "elapsed": 0,
+       "on": false,
+       "startedAt": 0,
+       "track": "rainy-window"
+      },
+      "leaveOnMerge": {
+       "on": false
+      },
+      "limits": {
+       "at": 0,
+       "windows": []
+      },
+      "machine": {
+       "cpu": 0,
+       "cores": 0,
+       "memUsed": 0,
+       "memTotal": 0,
+       "history": [],
+       "workers": 0
+      },
+      "map": {
+       "custom": [],
+       "pick": "office"
+      },
+      "me": {
+       "admin": true
+      },
+      "meeting": {
+       "current": null,
+       "past": []
+      },
+      "notify": {},
+      "peers": [
+       {
+        "color": "#3366cc",
+        "floor": "alpha",
+        "id": "<id2>",
+        "look": {
+         "hair": 1,
+         "skin": 1,
+         "style": 1
+        },
+        "moving": false,
+        "muted": true,
+        "name": "ada",
+        "rotY": 0,
+        "sharing": false,
+        "voice": false,
+        "x": 2,
+        "y": 0,
+        "z": 2
+       }
+      ],
+      "plan": {
+       "labels": {},
+       "wing": 0
+      },
+      "project": {
+       "agentCmd": "<home>/bin/claude",
+       "agentProviders": [
+        "claude",
+        "opencode",
+        "codex",
+        "antigravity",
+        "grok",
+        "muse",
+        "dsh",
+        "pi",
+        "cursor",
+        "gemini"
+       ],
+       "branch": "main",
+       "defaultProvider": "claude",
+       "dir": "<home>/projects/alpha",
+       "name": "alpha"
+      },
+      "projectsDir": {
+       "custom": false,
+       "dir": "~/office"
+      },
+      "prompts": {
+       "custom": {}
+      },
+      "pulls": {},
+      "queue": {
+       "maxWorkers": 3,
+       "tasks": []
+      },
+      "services": {
+       "items": [],
+       "port": 4600
+      },
+      "sky": {
+       "intensity": 0,
+       "lat": 40,
+       "lon": 0,
+       "utcOffset": 0,
+       "weather": "clear"
+      },
+      "t": "welcome",
+      "theme": {
+       "active": "*",
+       "pick": "auto"
+      },
+      "upgrade": {
+       "available": false,
+       "current": {
+        "sha": "*",
+        "subject": "*",
+        "date": "*"
+       },
+       "phase": "*"
+      },
+      "usage": {
+       "day": "*",
+       "pauseHiring": false,
+       "today": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "calls": 0,
+        "cost": 0,
+        "input": 0,
+        "output": 0
+       },
+       "total": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "calls": 0,
+        "cost": 0,
+        "input": 0,
+        "output": 0
+       }
+      },
+      "version": "*",
+      "whiteboard": {
+       "elements": [],
+       "people": []
+      },
+      "workers": [],
+      "you": "<id2>"
+     },
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada hires a worker at desk 1 in a worktree of its own",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "deskId": "desk-1",
+      "provider": "claude",
+      "t": "worker.spawn",
+      "worktree": true
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 1
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "ada hired Pixel"
+     },
+     {
+      "t": "worker.update",
+      "worker": {
+       "acked": true,
+       "color": "*",
+       "cols": 100,
+       "createdAt": 1111111111111,
+       "createdBy": "ada",
+       "deskId": "desk-1",
+       "id": "<id3>",
+       "kind": "agent",
+       "name": "Pixel",
+       "provider": "claude",
+       "rows": 30,
+       "status": "starting",
+       "viewerIds": [],
+       "viewers": [],
+       "worktree": {
+        "base": "<id4>",
+        "branch": "office/pixel-<wt>",
+        "from": "main",
+        "path": ".agent-office/worktrees/pixel-<wt>"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada opens its terminal",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "t": "worker.attach",
+      "workerId": "<id3>"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "cols": 100,
+      "data": "fake agent ready\n>",
+      "rows": 30,
+      "t": "term.snapshot",
+      "workerId": "<id3>"
+     },
+     {
+      "t": "worker.update",
+      "worker": {
+       "acked": true,
+       "color": "*",
+       "cols": 100,
+       "createdAt": 1111111111111,
+       "createdBy": "ada",
+       "deskId": "desk-1",
+       "id": "<id3>",
+       "kind": "agent",
+       "name": "Pixel",
+       "provider": "claude",
+       "rows": 30,
+       "status": "starting",
+       "viewerIds": [
+        "<id2>"
+       ],
+       "viewers": [
+        "ada"
+       ],
+       "worktree": {
+        "base": "<id4>",
+        "branch": "office/pixel-<wt>",
+        "from": "main",
+        "path": ".agent-office/worktrees/pixel-<wt>"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada opens its Changes window",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "t": "changes.watch",
+      "workerId": "<id3>"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "state": {
+       "ahead": 0,
+       "at": 1111111111111,
+       "base": "main",
+       "branch": "office/pixel-<wt>",
+       "dir": ".agent-office/worktrees/pixel-<wt>",
+       "files": [],
+       "more": 0,
+       "prBase": "main",
+       "workerId": "<id3>"
+      },
+      "t": "changes"
+     }
+    ]
+   }
+  },
+  {
+   "step": "its worker writes a file",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "data": "sh printf 'one\\ntwo\\n' > notes.txt\r",
+      "t": "term.input",
+      "workerId": "<id3>"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "data": "sh printf 'one\\ntwo\\n' > notes.txt\r\n",
+      "t": "term.data",
+      "workerId": "<id3>"
+     },
+     {
+      "state": {
+       "ahead": 0,
+       "at": 1111111111111,
+       "base": "main",
+       "branch": "office/pixel-<wt>",
+       "dir": ".agent-office/worktrees/pixel-<wt>",
+       "files": [
+        {
+         "additions": 2,
+         "binary": false,
+         "deletions": 0,
+         "path": "notes.txt",
+         "sig": "*",
+         "status": "?",
+         "uncommitted": true
+        }
+       ],
+       "more": 0,
+       "prBase": "main",
+       "workerId": "<id3>"
+      },
+      "t": "changes"
+     },
+     {
+      "t": "worker.update",
+      "worker": {
+       "acked": true,
+       "color": "*",
+       "cols": 100,
+       "createdAt": 1111111111111,
+       "createdBy": "ada",
+       "deskId": "desk-1",
+       "id": "<id3>",
+       "kind": "agent",
+       "lastInput": {
+        "at": 1111111111111,
+        "by": "ada"
+       },
+       "name": "Pixel",
+       "provider": "claude",
+       "rows": 30,
+       "status": "starting",
+       "viewerIds": [
+        "<id2>"
+       ],
+       "viewers": [
+        "ada"
+       ],
+       "worktree": {
+        "base": "<id4>",
+        "branch": "office/pixel-<wt>",
+        "from": "main",
+        "path": ".agent-office/worktrees/pixel-<wt>"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada looks at its diff",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "path": "notes.txt",
+      "t": "changes.diff",
+      "workerId": "<id3>"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "diff": "diff --git a/notes.txt b/notes.txt\nnew file mode 100644\nindex 0000000..814f4a4\n--- /dev/null\n+++ b/notes.txt\n@@ -0,0 +1,2 @@\n+one\n+two\n",
+      "path": "notes.txt",
+      "t": "changes.diff",
+      "truncated": false,
+      "workerId": "<id3>"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada commits it with no message",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "message": " ",
+      "t": "changes.commit",
+      "workerId": "<id3>"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "warn",
+      "t": "toast",
+      "text": "The commit needs a message"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada commits it",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "message": "Add notes",
+      "t": "changes.commit",
+      "workerId": "<id3>"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "ada committed “Add notes” at Pixel's desk"
+     },
+     {
+      "state": {
+       "ahead": 1,
+       "at": 1111111111111,
+       "base": "main",
+       "branch": "office/pixel-<wt>",
+       "dir": ".agent-office/worktrees/pixel-<wt>",
+       "files": [
+        {
+         "additions": 2,
+         "binary": false,
+         "deletions": 0,
+         "path": "notes.txt",
+         "sig": "*",
+         "status": "A",
+         "uncommitted": false
+        }
+       ],
+       "more": 0,
+       "prBase": "main",
+       "subject": "Add notes",
+       "workerId": "<id3>"
+      },
+      "t": "changes"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada asks for a pull request",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "body": "",
+      "t": "changes.pr",
+      "title": "Add notes",
+      "workerId": "<id3>"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "warn",
+      "t": "toast",
+      "text": "This project has no git remote to push to"
+     },
+     {
+      "state": {
+       "ahead": 1,
+       "at": 1111111111111,
+       "base": "main",
+       "branch": "office/pixel-<wt>",
+       "dir": ".agent-office/worktrees/pixel-<wt>",
+       "files": [
+        {
+         "additions": 2,
+         "binary": false,
+         "deletions": 0,
+         "path": "notes.txt",
+         "sig": "*",
+         "status": "A",
+         "uncommitted": false
+        }
+       ],
+       "more": 0,
+       "prBase": "main",
+       "subject": "Add notes",
+       "workerId": "<id3>"
+      },
+      "t": "changes"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada closes the window",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "t": "changes.unwatch",
+      "workerId": "<id3>"
+     }
+    }
+   ],
+   "http": [],
+   "got": {}
+  },
+  {
+   "step": "ada sends it home",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "t": "worker.kill",
+      "workerId": "<id3>"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "Kept Pixel's worktree and branch office/pixel-<wt> — it has 1 unpushed commit"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "ada sent Pixel home"
+     },
+     {
+      "t": "worker.remove",
+      "workerId": "<id3>"
+     }
+    ]
+   }
+  }
+ ]
+}

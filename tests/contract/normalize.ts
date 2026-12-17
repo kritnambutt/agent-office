@@ -41,6 +41,8 @@ const MASK = [
   // How long a worker has worked, in milliseconds of the run's own clock.
   'worker.update/worker/workedMs',
   '*/workers/*/workedMs',
+  // A changed file's size and modification time.
+  'changes/state/files/*/sig',
 ];
 
 /**

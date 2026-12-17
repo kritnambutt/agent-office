@@ -74,6 +74,7 @@ func (e floorEvents) Remove(id string, _ protocol.WorkerInfo) {
 	e.o.toFloor(e.f, protocol.WorkerRemoveMsg{T: "worker.remove", WorkerId: id}, false)
 	e.o.floorsChanged()
 	e.f.queue.OnWorkerGone(id)
+	e.f.changes.Forget(id)
 }
 
 // Data is a terminal's output for the people who have it open. Anyone on a slow link skips it and
@@ -157,6 +158,7 @@ func (o *Office) here(c *Client) *Floor {
 func (o *Office) leftFloor(c *Client, was *Floor) {
 	if was != nil {
 		was.workers.DetachAll(c.id)
+		was.changes.UnwatchAll(c.id)
 	}
 	clear(c.attached)
 	clear(c.typingAt)
