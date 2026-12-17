@@ -335,7 +335,7 @@ const BrowserInstructions = " The browser_* tools drive a real browser that keep
 func browserCommand(argv []string, dataDir string, stdout, stderr io.Writer) int {
 	s := chrome.Load(dataDir)
 	usage := func() int {
-		fmt.Fprintln(stderr, "usage: office-web browser on | off | status | app <"+strings.Join(chrome.Apps, "|")+"|path|auto> | window on|off | quit")
+		fmt.Fprintln(stderr, "usage: office-web browser on | off | status | app <"+strings.Join(chrome.Apps, "|")+"|path|auto> | window on|off | cookies <browser> [site …] | quit")
 		return 2
 	}
 	if len(argv) == 0 {
@@ -361,6 +361,21 @@ func browserCommand(argv []string, dataDir string, stdout, stderr io.Writer) int
 			return usage()
 		}
 		s.Window = argv[1] == "on"
+	case "cookies":
+		if len(argv) < 2 {
+			fmt.Fprintln(stderr, "usage: office-web browser cookies <"+strings.Join(Browsers, "|")+">[:profile] [site …]")
+			return 2
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
+		defer cancel()
+		sites := SplitSites(strings.Join(argv[2:], " "))
+		n, err := (&Tools{}).ImportCookies(ctx, dataDir, argv[1], sites)
+		if err != nil {
+			fmt.Fprintln(stderr, "office-web:", err)
+			return 1
+		}
+		fmt.Fprintf(stdout, "Brought %d cookie%s from %s into the office's browser.\n", n, map[bool]string{true: "", false: "s"}[n == 1], argv[1])
+		return 0
 	case "quit":
 		if err := chrome.Quit(context.Background(), dataDir); err != nil {
 			fmt.Fprintln(stderr, "office-web:", err)
