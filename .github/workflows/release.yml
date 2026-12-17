@@ -179,7 +179,7 @@ jobs:
             if [ "$os" = windows ]; then
               office="office/windows/agent-office-windows-$arch.exe"
             else
-              mkdir -p "office/bin/$arch" && tar -xzf "office/release/agent-office-$os-$arch.tar.gz" -C "office/bin/$arch"
+              mkdir -p "office/bin/$arch" && tar -xzf "office/release/hive-deck-cli-$os-$arch.tar.gz" -C "office/bin/$arch"
               office="office/bin/$arch/agent-office"
             fi
             bash scripts/desktop-release.sh "$os" "$arch" "$office"
@@ -213,7 +213,7 @@ jobs:
           for arch in amd64 arm64; do
             for asset in "Hive-Deck-darwin-$arch.dmg" "Hive-Deck-Setup-windows-$arch.exe" \
               "hive-deck-desktop-linux-$arch.tar.gz" "hive-deck-desktop-darwin-$arch.zip" \
-              "hive-deck-desktop-windows-$arch.zip" "agent-office-darwin-$arch.tar.gz" "agent-office-linux-$arch.tar.gz"; do
+              "hive-deck-desktop-windows-$arch.zip" "hive-deck-cli-darwin-$arch.tar.gz" "hive-deck-cli-linux-$arch.tar.gz"; do
               test -s "out/$asset" || { echo "Missing release asset: $asset"; exit 1; }
             done
           done
@@ -225,6 +225,8 @@ jobs:
           - **macOS** (Apple silicon): [Hive-Deck-darwin-arm64.dmg]($d/Hive-Deck-darwin-arm64.dmg) · Intel: [Hive-Deck-darwin-amd64.dmg]($d/Hive-Deck-darwin-amd64.dmg)
           - **Windows** (x64): [Hive-Deck-Setup-windows-amd64.exe]($d/Hive-Deck-Setup-windows-amd64.exe) · Arm: [Hive-Deck-Setup-windows-arm64.exe]($d/Hive-Deck-Setup-windows-arm64.exe)
           - **Linux** (x64): [hive-deck-desktop-linux-amd64.tar.gz]($d/hive-deck-desktop-linux-amd64.tar.gz) · Arm: [hive-deck-desktop-linux-arm64.tar.gz]($d/hive-deck-desktop-linux-arm64.tar.gz)
+
+          **Hive Deck CLI** (\`hive-deck-cli-<os>-<arch>.tar.gz\`) is the same Hive Deck without the app window, for a server, SSH or CI. Install it with \`curl -fsSL https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/install.sh | bash\`, then run \`hive-deck\`.
 
           The app updates itself from here. How to install: [docs/desktop.md](https://github.com/$GITHUB_REPOSITORY/blob/main/docs/desktop.md).
           EOF

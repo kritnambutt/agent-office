@@ -66,7 +66,7 @@ func prune(dir, keep string) {
 const AssetPrefix = "hive-deck-desktop-"
 
 // Asset is the index in names of the desktop app archive for goos/goarch, or -1. The office's own
-// tarballs (agent-office-<os>-<arch>.tar.gz) and the checksums never match.
+// Hive Deck CLI tarballs (hive-deck-cli-<os>-<arch>.tar.gz) and the checksums never match.
 func Asset(names []string, goos, goarch string) int {
 	want := AssetPrefix + goos + "-" + goarch
 	for i, n := range names {

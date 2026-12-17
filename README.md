@@ -81,7 +81,7 @@ make start ARGS="--port 4700 --no-open" # another port, print the sign-in link i
 
 ### One-line install (the office alone)
 
-For a server or a terminal without the app, `install.sh` installs the newest release of the office as one binary for macOS or Linux, with nothing else to install:
+For a server or a terminal without the app, `install.sh` installs **Hive Deck CLI**, the newest release of the office as one binary for macOS or Linux (the `hive-deck-cli-<os>-<arch>.tar.gz` files on the releases page), with nothing else to install:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/kritnambutt/hive-deck/main/install.sh | bash
@@ -193,7 +193,7 @@ More in [docs/agents.md](docs/agents.md).
 | `make check` | Everything a change has to pass: type-check, tests, build and `make check-go` (gofmt, go vet, Go tests) |
 | `make build` / `make typecheck` / `make test` | One part of that |
 | `make desktop` | The desktop app, beside the office binary |
-| `make release` | Release tarballs for macOS and Linux (arm64 and x86-64) in `dist/release`, with `SHA256SUMS` |
+| `make release` | Hive Deck CLI tarballs (`hive-deck-cli-<os>-<arch>.tar.gz`) for macOS and Linux (arm64 and x86-64) in `dist/release`, with `SHA256SUMS` |
 | `make contract` | Play the contract scenarios on the built office and compare them with the recorded fixtures |
 | `make docker` | The container image the cloud deploys use |
 | `make doctor` | Versions of node, pnpm, go, git, gh, claude, codex and agy |

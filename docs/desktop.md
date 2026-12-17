@@ -98,7 +98,7 @@ One job builds both Apple silicon and Intel packages. With the repository variab
 
 The Mac needs Go (see `desktop/go.mod`), Xcode Command Line Tools and a local service that registers a one-job runner with the label `hive-deck-mac-<run_id>-<run_attempt>`. Check the repository, release workflow, main branch, event, owner and run attempt before accepting work. Labels route jobs but cannot authorize them. Keep the worker isolated from personal files and credentials. Never send fork or PR jobs to it. CI, Linux, Windows and publication stay on GitHub-hosted runners.
 
-The desktop job builds the Go binaries and bundles them for macOS, Windows and Linux. All 14 files must be present before publishing the installers, archives and `SHA256SUMS`. Temporary Actions artifacts expire after three days. Release downloads remain available. The next desktop build always includes the full current web client.
+The desktop job builds the Go binaries and bundles them for macOS, Windows and Linux. The release also carries Hive Deck CLI, the office without the app window for servers, SSH and CI, as `hive-deck-cli-<os>-<arch>.tar.gz` (macOS and Linux; `install.sh` installs it). All 14 files must be present before publishing the installers, archives and `SHA256SUMS`. Temporary Actions artifacts expire after three days. Release downloads remain available. The next desktop build always includes the full current web client.
 
 ## Agent Office web
 
