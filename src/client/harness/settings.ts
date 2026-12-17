@@ -10,8 +10,9 @@ import { agentFields, choiceLabel, officeChoice } from '../ui/provider';
 import { openPromptEditor, rewrittenPrompts } from '../ui/prompts';
 import { appearance, setAppearance, type Appearance } from './theme';
 import { closeWorkflows, routeWorkflowMessage, workflowsPane } from './workflows';
+import { closeLearning, learningPane, routeLearnMessage } from './learning';
 
-type Pane = 'look' | 'worker' | 'rules' | 'skills' | 'mcp' | 'workflows';
+type Pane = 'look' | 'worker' | 'rules' | 'skills' | 'mcp' | 'workflows' | 'learning';
 const PANES: { id: Pane; label: string }[] = [
   { id: 'look', label: 'Appearance' },
   { id: 'worker', label: 'Default worker' },
@@ -19,6 +20,7 @@ const PANES: { id: Pane; label: string }[] = [
   { id: 'skills', label: 'Skills' },
   { id: 'mcp', label: 'MCP servers' },
   { id: 'workflows', label: 'Workflows' },
+  { id: 'learning', label: 'Learning' },
 ];
 const LOOKS: { id: Appearance; label: string }[] = [
   { id: 'system', label: 'System' },
@@ -34,6 +36,7 @@ let onCustom: ((state: CustomState) => void) | null = null;
 export function routeSettingsMessage(msg: ServerMsg) {
   if (msg.t === 'custom') onCustom?.(msg.state);
   routeWorkflowMessage(msg);
+  routeLearnMessage(msg);
 }
 
 export function openHarnessSettings(net: Net, first: Pane = 'look') {
@@ -130,18 +133,19 @@ export function openHarnessSettings(net: Net, first: Pane = 'look') {
 
   const paint = () => {
     tabs();
-    body.replaceChildren(...(pane === 'look' ? lookPane() : pane === 'worker' ? workerPane() : pane === 'workflows' ? workflowsPane(net, paint) : customPane()).filter((e): e is HTMLElement => !!e));
+    body.replaceChildren(...(pane === 'look' ? lookPane() : pane === 'worker' ? workerPane() : pane === 'workflows' ? workflowsPane(net, paint) : pane === 'learning' ? learningPane(net, paint) : customPane()).filter((e): e is HTMLElement => !!e));
   };
   onCustom = (state) => {
     custom = state;
     if (!state.floor) scope = 'machine';
-    if (pane !== 'worker' && pane !== 'look' && pane !== 'workflows') paint();
+    if (pane !== 'worker' && pane !== 'look' && pane !== 'workflows' && pane !== 'learning') paint();
   };
-  const offs = [store.on('prompts', () => pane === 'worker' && paint()), store.on('floor', () => (net.send({ t: 'custom.get' }), closeWorkflows(), pane === 'workflows' && paint()))];
+  const offs = [store.on('prompts', () => pane === 'worker' && paint()), store.on('floor', () => (net.send({ t: 'custom.get' }), closeWorkflows(), closeLearning(), (pane === 'workflows' || pane === 'learning') && paint()))];
   openModal(el, {
     onClose: () => {
       onCustom = null;
       closeWorkflows();
+      closeLearning();
       offs.forEach((off) => off());
     },
   });

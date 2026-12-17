@@ -43,6 +43,8 @@ func (o *Office) openProjects(f *Floor) {
 			}
 			return o.http.Accounts.Get(owner) != nil
 		},
+		Failed: func(run protocol.ProjectRun, verifier, report string) { o.learnFrom(f, run, verifier, report) },
+		Ended:  func(run protocol.ProjectRun) { o.learnEnded(f, run) },
 		Open: func() bool {
 			o.mu.Lock()
 			defer o.mu.Unlock()
@@ -97,7 +99,7 @@ func projectMsg(o *Office, c *Client, msg Msg) {
 			if o.floorOf(c) != f {
 				return
 			}
-			if why := runs.Start(request, c.peer.Name, c.accountID, o.workflowGuidance(f, request.Workflow)); why != "" {
+			if why := runs.Start(request, c.peer.Name, c.accountID, o.guidanceFor(f, request.Workflow)); why != "" {
 				fail(why)
 			}
 		}, fail)

@@ -1045,6 +1045,40 @@ type WorkflowDeleteMsg struct {
 	Name  string        `json:"name"`
 }
 
+type LearnGetMsg struct {
+	T     string `json:"t"`
+	Floor string `json:"floor"`
+}
+
+type LearnNoteMsg struct {
+	T        string  `json:"t"`
+	Floor    string  `json:"floor"`
+	Text     string  `json:"text"`
+	Workflow *string `json:"workflow,omitzero"`
+}
+
+type LearnDismissMsg struct {
+	T     string `json:"t"`
+	Floor string `json:"floor"`
+	Id    string `json:"id"`
+}
+
+type LearnReviseMsg struct {
+	T     string        `json:"t"`
+	Floor string        `json:"floor"`
+	Scope WorkflowScope `json:"scope"`
+	Skill string        `json:"skill"`
+	Mode  string        `json:"mode"`
+}
+
+type LearnUseMsg struct {
+	T     string        `json:"t"`
+	Floor string        `json:"floor"`
+	Scope WorkflowScope `json:"scope"`
+	Skill string        `json:"skill"`
+	N     float64       `json:"n"`
+}
+
 type ProjectInfo struct {
 	Name            string          `json:"name"`
 	Dir             string          `json:"dir"`
@@ -3536,6 +3570,76 @@ type WorkflowErrorMsg struct {
 	Error string `json:"error"`
 }
 
+// A mistake the office keeps so it isn't made again: a checker's FAIL, a run that ended still failing, or a note someone wrote down. Its lesson goes into the briefs of later runs of the same workflow, and the cases are what a skill is rewritten from and judged against.
+type LearnCase struct {
+	Id   string  `json:"id"`
+	At   float64 `json:"at"`
+	Kind string  `json:"kind"`
+	Goal string  `json:"goal"`
+	// The workflow the run came from, when it did.
+	Workflow *string `json:"workflow,omitzero"`
+	// Who it was: the checker that failed it, or who wrote the note.
+	By string `json:"by"`
+	// What was said, cut short.
+	Report string `json:"report"`
+	// One line to remember, written when the case came in.
+	Lesson    string `json:"lesson"`
+	Dismissed *bool  `json:"dismissed,omitzero"`
+}
+
+// How a candidate did against the live version, judged on the floor's cases.
+type LearnEval struct {
+	At    float64 `json:"at"`
+	Cases float64 `json:"cases"`
+	// Cases where the candidate would more likely have prevented the mistake, where the live one would, and neither.
+	Wins    float64  `json:"wins"`
+	Losses  float64  `json:"losses"`
+	Ties    float64  `json:"ties"`
+	Verdict string   `json:"verdict"`
+	Notes   []string `json:"notes"`
+}
+
+// One version of a skill's SKILL.md that the office wrote or kept.
+type SkillVersion struct {
+	N  float64 `json:"n"`
+	At float64 `json:"at"`
+	By string  `json:"by"`
+	// What changed, in a line.
+	Note string `json:"note"`
+	// live: what workers get now. trial: live, but on trial (Keep or Undo). candidate: written but not live, waiting for its eval or a person. old: what was live before.
+	Status string     `json:"status"`
+	Eval   *LearnEval `json:"eval,omitzero"`
+}
+
+type LearnSkill struct {
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	// Where its live SKILL.md is: built-in (only revised into the machine's), machine or floor.
+	From     string         `json:"from"`
+	Versions []SkillVersion `json:"versions"`
+}
+
+type LearnState struct {
+	Cases []LearnCase `json:"cases"`
+	// The skills that can be revised: the machine's (with the built-in ones), then the floor's.
+	Machine []LearnSkill `json:"machine"`
+	Floor   []LearnSkill `json:"floor"`
+	// What the office is working on now, like "Rewriting team-board", if anything.
+	Busy *string `json:"busy,omitzero"`
+}
+
+type LearnStateMsg struct {
+	T     string     `json:"t"`
+	Floor string     `json:"floor"`
+	State LearnState `json:"state"`
+}
+
+type LearnErrorMsg struct {
+	T     string `json:"t"`
+	Floor string `json:"floor"`
+	Error string `json:"error"`
+}
+
 // ClientMsgs makes the Go value of each message a browser sends, by its t.
 var ClientMsgs = map[string]func() any{
 	"move":              func() any { return new(MoveMsg) },
@@ -3659,6 +3763,11 @@ var ClientMsgs = map[string]func() any{
 	"workflow.suggest":  func() any { return new(ClientWorkflowSuggestMsg) },
 	"workflow.save":     func() any { return new(WorkflowSaveMsg) },
 	"workflow.delete":   func() any { return new(WorkflowDeleteMsg) },
+	"learn.get":         func() any { return new(LearnGetMsg) },
+	"learn.note":        func() any { return new(LearnNoteMsg) },
+	"learn.dismiss":     func() any { return new(LearnDismissMsg) },
+	"learn.revise":      func() any { return new(LearnReviseMsg) },
+	"learn.use":         func() any { return new(LearnUseMsg) },
 }
 
 // ServerMsgs makes the Go value of each message the office sends, by its t.
@@ -3741,4 +3850,6 @@ var ServerMsgs = map[string]func() any{
 	"workflow.list":    func() any { return new(ServerWorkflowListMsg) },
 	"workflow.suggest": func() any { return new(ServerWorkflowSuggestMsg) },
 	"workflow.error":   func() any { return new(WorkflowErrorMsg) },
+	"learn.state":      func() any { return new(LearnStateMsg) },
+	"learn.error":      func() any { return new(LearnErrorMsg) },
 }

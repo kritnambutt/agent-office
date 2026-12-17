@@ -1404,6 +1404,9 @@
     },
     {
      "$ref": "#/definitions/WorkflowClientMsg"
+    },
+    {
+     "$ref": "#/definitions/LearnClientMsg"
     }
    ]
   },
@@ -3346,6 +3349,345 @@
     "track",
     "startedAt",
     "elapsed"
+   ],
+   "additionalProperties": false
+  },
+  "LearnCase": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "at": {
+     "type": "number"
+    },
+    "kind": {
+     "type": "string",
+     "enum": [
+      "verify-fail",
+      "run-failed",
+      "note"
+     ]
+    },
+    "goal": {
+     "type": "string"
+    },
+    "workflow": {
+     "type": "string",
+     "description": "The workflow the run came from, when it did."
+    },
+    "by": {
+     "type": "string",
+     "description": "Who it was: the checker that failed it, or who wrote the note."
+    },
+    "report": {
+     "type": "string",
+     "description": "What was said, cut short."
+    },
+    "lesson": {
+     "type": "string",
+     "description": "One line to remember, written when the case came in."
+    },
+    "dismissed": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "id",
+    "at",
+    "kind",
+    "goal",
+    "by",
+    "report",
+    "lesson"
+   ],
+   "additionalProperties": false,
+   "description": "A mistake the office keeps so it isn't made again: a checker's FAIL, a run that ended still failing, or a note someone wrote down. Its lesson goes into the briefs of later runs of the same workflow, and the cases are what a skill is rewritten from and judged against."
+  },
+  "LearnClientMsg": {
+   "anyOf": [
+    {
+     "type": "object",
+     "properties": {
+      "t": {
+       "type": "string",
+       "const": "learn.get"
+      },
+      "floor": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "t",
+      "floor"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "t": {
+       "type": "string",
+       "const": "learn.note"
+      },
+      "floor": {
+       "type": "string"
+      },
+      "text": {
+       "type": "string"
+      },
+      "workflow": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "t",
+      "floor",
+      "text"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "t": {
+       "type": "string",
+       "const": "learn.dismiss"
+      },
+      "floor": {
+       "type": "string"
+      },
+      "id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "t",
+      "floor",
+      "id"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "t": {
+       "type": "string",
+       "const": "learn.revise"
+      },
+      "floor": {
+       "type": "string"
+      },
+      "scope": {
+       "$ref": "#/definitions/WorkflowScope"
+      },
+      "skill": {
+       "type": "string"
+      },
+      "mode": {
+       "type": "string",
+       "enum": [
+        "trial",
+        "eval"
+       ]
+      }
+     },
+     "required": [
+      "t",
+      "floor",
+      "scope",
+      "skill",
+      "mode"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "t": {
+       "type": "string",
+       "const": "learn.use"
+      },
+      "floor": {
+       "type": "string"
+      },
+      "scope": {
+       "$ref": "#/definitions/WorkflowScope"
+      },
+      "skill": {
+       "type": "string"
+      },
+      "n": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "t",
+      "floor",
+      "scope",
+      "skill",
+      "n"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "LearnEval": {
+   "type": "object",
+   "properties": {
+    "at": {
+     "type": "number"
+    },
+    "cases": {
+     "type": "number"
+    },
+    "wins": {
+     "type": "number",
+     "description": "Cases where the candidate would more likely have prevented the mistake, where the live one would, and neither."
+    },
+    "losses": {
+     "type": "number"
+    },
+    "ties": {
+     "type": "number"
+    },
+    "verdict": {
+     "type": "string",
+     "enum": [
+      "better",
+      "worse",
+      "same"
+     ]
+    },
+    "notes": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "at",
+    "cases",
+    "wins",
+    "losses",
+    "ties",
+    "verdict",
+    "notes"
+   ],
+   "additionalProperties": false,
+   "description": "How a candidate did against the live version, judged on the floor's cases."
+  },
+  "LearnServerMsg": {
+   "anyOf": [
+    {
+     "type": "object",
+     "properties": {
+      "t": {
+       "type": "string",
+       "const": "learn.state"
+      },
+      "floor": {
+       "type": "string"
+      },
+      "state": {
+       "$ref": "#/definitions/LearnState"
+      }
+     },
+     "required": [
+      "t",
+      "floor",
+      "state"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "t": {
+       "type": "string",
+       "const": "learn.error"
+      },
+      "floor": {
+       "type": "string"
+      },
+      "error": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "t",
+      "floor",
+      "error"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "LearnSkill": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "description": {
+     "type": "string"
+    },
+    "from": {
+     "type": "string",
+     "enum": [
+      "built-in",
+      "machine",
+      "floor"
+     ],
+     "description": "Where its live SKILL.md is: built-in (only revised into the machine's), machine or floor."
+    },
+    "versions": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/SkillVersion"
+     }
+    }
+   },
+   "required": [
+    "name",
+    "description",
+    "from",
+    "versions"
+   ],
+   "additionalProperties": false
+  },
+  "LearnState": {
+   "type": "object",
+   "properties": {
+    "cases": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/LearnCase"
+     }
+    },
+    "machine": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/LearnSkill"
+     },
+     "description": "The skills that can be revised: the machine's (with the built-in ones), then the floor's."
+    },
+    "floor": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/LearnSkill"
+     }
+    },
+    "busy": {
+     "type": "string",
+     "description": "What the office is working on now, like \"Rewriting team-board\", if anything."
+    }
+   },
+   "required": [
+    "cases",
+    "machine",
+    "floor"
    ],
    "additionalProperties": false
   },
@@ -7553,6 +7895,9 @@
     },
     {
      "$ref": "#/definitions/WorkflowServerMsg"
+    },
+    {
+     "$ref": "#/definitions/LearnServerMsg"
     }
    ]
   },
@@ -8245,6 +8590,46 @@
    ],
    "additionalProperties": false,
    "description": "Your own Claude and GitHub sign-ins, which your workers run with and the office acts on GitHub with for you. Only accounts have them: on the shared password, the office's own are used."
+  },
+  "SkillVersion": {
+   "type": "object",
+   "properties": {
+    "n": {
+     "type": "number"
+    },
+    "at": {
+     "type": "number"
+    },
+    "by": {
+     "type": "string"
+    },
+    "note": {
+     "type": "string",
+     "description": "What changed, in a line."
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "live",
+      "trial",
+      "candidate",
+      "old"
+     ],
+     "description": "live: what workers get now. trial: live, but on trial (Keep or Undo). candidate: written but not live, waiting for its eval or a person. old: what was live before."
+    },
+    "eval": {
+     "$ref": "#/definitions/LearnEval"
+    }
+   },
+   "required": [
+    "n",
+    "at",
+    "by",
+    "note",
+    "status"
+   ],
+   "additionalProperties": false,
+   "description": "One version of a skill's SKILL.md that the office wrote or kept."
   },
   "SkyState": {
    "type": "object",

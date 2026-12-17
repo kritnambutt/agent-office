@@ -88,7 +88,7 @@ Type the goal or use the microphone and select **ไทย** for Thai dictation.
 | **Team** or `/team` (default) | A planner scopes the work. One developer implements the plan. A lead reviews, integrates and tests it. |
 | **Swarm** or `/swarm` | The planner assigns distinct tasks to two to eight parallel builders. The lead starts after every builder reports. Each builder has a desk and a terminal. |
 
-**✨ Pick a team for this goal** lets the office choose instead: it reads the goal, picks a [workflow](workflows.md) (one worker who keeps the whole context, a team, or a swarm) and fills the roster, with a line on why. **+ Add verifier** adds a checker that runs last and can send the work back with `FAIL`; see [Checkers](workflows.md#checkers).
+**✨ Pick a team for this goal** lets the office choose instead: it reads the goal, picks a [workflow](workflows.md) (one worker who keeps the whole context, a team, or a swarm) and fills the roster, with a line on why. **+ Add verifier** adds a checker that runs last and can send the work back with `FAIL`; see [Checkers](workflows.md#checkers). Each `FAIL` is kept so later runs learn from it: see [Learning from mistakes](learning.md).
 
 The office suggests providers from the installed CLIs. It favors the office default for planning and review, Codex for implementation and Gemini CLI or Antigravity for the second builder when available. Detection checks executables. A CLI may still ask you to sign in or approve a tool. Expand a role to edit its name, focus, provider, model or effort, including [GitHub Copilot via OpenCode](agents.md). The browser remembers the last launched roster per floor and mode. **Reset roles** restores suggestions.
 

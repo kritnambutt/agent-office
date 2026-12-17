@@ -19,6 +19,7 @@ import type { BallClientMsg, CabinetClientMsg, CarClientMsg, DecorClientMsg, Dog
 import type { UsageClientMsg, UsageServerMsg } from './protocol/usage.js';
 import type { WorkerClientMsg, WorkerServerMsg } from './protocol/workers.js';
 import type { WorkflowClientMsg, WorkflowServerMsg } from './protocol/workflows.js';
+import type { LearnClientMsg, LearnServerMsg } from './protocol/learn.js';
 
 export * from './protocol/accounts.js';
 export * from './protocol/agents.js';
@@ -36,6 +37,7 @@ export * from './protocol/toys.js';
 export * from './protocol/usage.js';
 export * from './protocol/workers.js';
 export * from './protocol/workflows.js';
+export * from './protocol/learn.js';
 
 export type ClientMsg =
   | PresenceClientMsg
@@ -61,7 +63,8 @@ export type ClientMsg =
   | CarClientMsg
   | DogClientMsg
   | OverviewClientMsg
-  | WorkflowClientMsg;
+  | WorkflowClientMsg
+  | LearnClientMsg;
 
 export type ServerMsg =
   | PresenceServerMsg
@@ -78,4 +81,5 @@ export type ServerMsg =
   | UsageServerMsg
   | ToysServerMsg
   | OverviewServerMsg
-  | WorkflowServerMsg;
+  | WorkflowServerMsg
+  | LearnServerMsg;
