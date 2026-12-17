@@ -123,18 +123,21 @@ jobs:
             dist/windows/*.exe
 
   desktop:
+    name: desktop (${{ matrix.name }})
     needs: office
+    # One macOS job builds both Mac arches: macOS runners are scarce, and the second one asked for
+    # sat unassigned until GitHub gave up ("not acquired by Runner of type hosted").
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { os: darwin, arch: arm64, runner: macos-latest }
-          - { os: darwin, arch: amd64, runner: macos-latest }
-          - { os: linux, arch: amd64, runner: ubuntu-24.04 }
-          - { os: linux, arch: arm64, runner: ubuntu-24.04-arm }
-          - { os: windows, arch: amd64, runner: ubuntu-24.04 }
-          - { os: windows, arch: arm64, runner: ubuntu-24.04 }
+          - { os: darwin, arch: arm64 amd64, name: darwin, runner: macos-latest }
+          - { os: linux, arch: amd64, name: linux-amd64, runner: ubuntu-24.04 }
+          - { os: linux, arch: arm64, name: linux-arm64, runner: ubuntu-24.04-arm }
+          - { os: windows, arch: amd64, name: windows-amd64, runner: ubuntu-24.04 }
+          - { os: windows, arch: arm64, name: windows-arm64, runner: ubuntu-24.04 }
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
 
@@ -156,18 +159,20 @@ jobs:
 
       - name: Build the app with its office in it
         run: |
-          os=${{ matrix.os }} arch=${{ matrix.arch }}
-          if [ "$os" = windows ]; then
-            office="office/windows/agent-office-windows-$arch.exe"
-          else
-            mkdir -p "office/bin" && tar -xzf "office/release/agent-office-$os-$arch.tar.gz" -C office/bin
-            office=office/bin/agent-office
-          fi
-          bash scripts/desktop-release.sh "$os" "$arch" "$office"
+          os=${{ matrix.os }}
+          for arch in ${{ matrix.arch }}; do
+            if [ "$os" = windows ]; then
+              office="office/windows/agent-office-windows-$arch.exe"
+            else
+              mkdir -p "office/bin/$arch" && tar -xzf "office/release/agent-office-$os-$arch.tar.gz" -C "office/bin/$arch"
+              office="office/bin/$arch/agent-office"
+            fi
+            bash scripts/desktop-release.sh "$os" "$arch" "$office"
+          done
 
       - uses: actions/upload-artifact@v4
         with:
-          name: desktop-${{ matrix.os }}-${{ matrix.arch }}
+          name: desktop-${{ matrix.name }}
           retention-days: 3
           path: dist/release/*
 
