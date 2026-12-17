@@ -464,7 +464,9 @@ func (o *Office) serveOfficeWorkers(w http.ResponseWriter, r *http.Request) {
 		if provider == "" && (ask.model != nil || ask.effort != "") {
 			provider = string(f.workers.OfficeDefault().Provider)
 		}
-		info, e := f.workers.Spawn(workers.Hire{DeskID: desk, By: who, Prompt: ask.prompt, Kind: "agent", Provider: provider, Model: ask.model, Effort: ask.effort, Worktree: worktree})
+		// It runs as whoever the asking worker runs as.
+		owner := f.workers.OwnerOf(me.Id)
+		info, e := f.workers.Spawn(workers.Hire{DeskID: desk, By: who, Prompt: ask.prompt, Kind: "agent", Provider: provider, Model: ask.model, Effort: ask.effort, Worktree: worktree, Owner: owner})
 		if e != "" {
 			reply(http.StatusBadRequest, errorBody(e))
 			return
@@ -473,11 +475,16 @@ func (o *Office) serveOfficeWorkers(w http.ResponseWriter, r *http.Request) {
 			n := strconv.FormatInt(ask.issue, 10)
 			toast(who+" hired "+info.Name+" for issue #"+n, "info")
 			f.queue.DropIssue(int(ask.issue))
-			go func() {
-				if e := f.github.Claim(int(ask.issue), nil); e != "" {
-					toast("Couldn't assign issue #"+n+" on GitHub: "+e, "warn")
-				}
-			}()
+			as, why := o.ghAs(owner)
+			if why != "" {
+				toast("Couldn't assign issue #"+n+" on GitHub: "+why, "warn")
+			} else {
+				go func() {
+					if e := f.github.Claim(int(ask.issue), as); e != "" {
+						toast("Couldn't assign issue #"+n+" on GitHub: "+e, "warn")
+					}
+				}()
+			}
 		} else {
 			toast(who+" hired "+info.Name+" with a task", "info")
 		}

@@ -41,15 +41,17 @@ matches it.
 | ⚙️ Settings' prompts: rewriting the prompts the office writes for workers by itself (`prompts.json`), and the worker, model and effort everyone starts on | Ported (`internal/prompts`, `internal/office/settings.go`). The ports that use a prompt use the rewritten one: the task namer's and the queue's worktree note so far, the rest with their parts. The rest of ⚙️ Settings still answers as a new office has it |
 | Customization (below): rules, skills and MCP servers for the machine and for a floor, handed to each CLI as it starts, with the office's own skills | New in the Go office (`internal/custom`) |
 | The harness page (`/harness`) and its ⚙️ Settings for rules, skills and MCP servers (`custom.get`, `custom.set`) | Both offices serve the page; only the Go office answers `custom.*` (`internal/office/custom.go`, `internal/custom/scope.go`), the Node one with a toast |
-| Hiring a CLI that isn't installed: refused at once with what to do, instead of a terminal that dies | New in the Go office (`internal/workers`). Checking each person's own Claude and GitHub sign-in before a hire (Node's `signins.ts`) comes with everyone's sign-ins in step 15 |
+| Hiring a CLI that isn't installed: refused at once with what to do, instead of a terminal that dies | New in the Go office (`internal/workers`) |
 | The desktop app (`desktop/`, `make desktop`): a Wails window on the harness that starts the office on a free port with the login shell's environment, restarts it when it dies, and stops it with the app (see [desktop.md](desktop.md)) | New with the Go office (`internal/desktop`, and `AGENT_OFFICE_DESKTOP=1` makes the office print the line it waits for). A signed macOS `.app` comes later |
 | A team's board (below): a `/team` or `/swarm` run's workers read, post and wait for an `@mention` with `office-board` on `/office/board`, and the board shows on the 🐝 swarms tab | New in the Go office (`internal/board`) |
-| GitHub (below): each floor's issues and pull requests boards (refreshed every 90 seconds while the floor is busy), a pull request's checks, reviews and diff, an issue's comments, merging, commenting, closing, labels, taking an issue when a worker is hired for it, and the 🎉 when a pull request merges | Ported (`internal/github`, `internal/office/github.go`), as the office's own `gh` until everyone's own sign-ins come (step 15) |
-| The Changes window at a desk (below): what a worker changed against the floor's branch, a file's diff, a changed picture before and after (`/api/changes/file`), committing, discarding, and pushing the branch to open its pull request | Ported (`internal/changes`, `internal/office/changes.go`), as the office's own git and `gh` until everyone's own sign-ins come (step 15). A worker across several floors' repositories isn't yet |
+| GitHub (below): each floor's issues and pull requests boards (refreshed every 90 seconds while the floor is busy), a pull request's checks, reviews and diff, an issue's comments, merging, commenting, closing, labels, taking an issue when a worker is hired for it, and the 🎉 when a pull request merges | Ported (`internal/github`, `internal/office/github.go`), as whoever asks (their own GitHub sign-in, below) |
+| The Changes window at a desk (below): what a worker changed against the floor's branch, a file's diff, a changed picture before and after (`/api/changes/file`), committing, discarding, and pushing the branch to open its pull request | Ported (`internal/changes`, `internal/office/changes.go`), committed and pushed as whoever asks. A worker across several floors' repositories isn't yet |
 | A worker's pull request (below): the one it opens itself with `gh pr create`, the one someone says is its own, opening one from its desk (`worker.pr`) with a title and body drafted from its task, and ⚙️ Settings' "go home once merged" (`leave-on-merge.json`) | Ported (`internal/workers/pr.go`, `internal/office/landing.go`, `internal/office/workerpr.go`). A worker across several floors' repositories isn't yet |
 | The board agents, meetings | Not yet |
 | The floor's workers for the agents (below): `agent-office office-workers` on every worker's PATH, the same as an MCP server for Claude Code, Codex and OpenCode, and `/office/workers` on the hook server (list, hire, send home, tell) | Ported (`internal/officeworkers`, `internal/office/officeworkers.go`), with saying which pull request is a worker's (`/pr`) and sending home everyone whose work merged (`home --merged`) |
-| Everything else: files, docs, tunnels, `setup`, `prune`, `accounts`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
+| Accounts from ⚙️ Settings (`accounts.*`: listing, inviting, cancelling an invite, roles, revoking, the shared password) and `agent-office accounts` | Ported (`internal/accounts`, `internal/office/accounts.go`) |
+| Everyone's own Claude and GitHub sign-ins (below): signing in from the office (`claude auth login`, `gh auth login --web`), a pasted token, an admin on the office's own, and their workers, commits, pull requests and GitHub clicks running as them | Ported (`internal/signins`, `internal/office/signins.go`). Each account's Claude plan limits aren't yet: everyone sees the office's |
+| Everything else: files, docs, tunnels, `setup`, `prune`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
 
 ### Trying it
 
@@ -514,9 +516,26 @@ Each floor with a GitHub repository keeps its issues and pull requests boards th
 floor or a worker or a queue task is busy, and at least every 10 minutes. A label set shows at once
 and outlasts a list that was already on its way. A pull request that merges while the office is up
 rings the 🎉 once. `/api/gh/pull`, `/pull/diff`, `/issue` and `/labels` (`?floor=&number=`) answer
-the boards' windows. `gh` runs as the office's own sign-in for now; everyone's own comes later in
-step 15. `scripts/go-github-vectors.ts` records what the Node office makes of a fake `gh`'s answers
+the boards' windows. A merge, comment, close or label change runs `gh` as whoever clicked (see
+everyone's own sign-ins, below). `scripts/go-github-vectors.ts` records what the Node office makes of a fake `gh`'s answers
 (`internal/github/testdata/node.json`), and the Go tests match it.
+
+### Everyone's own sign-ins
+
+In an office with accounts, each account gets a folder, `.agent-office/homes/<id>/`, with its own
+Claude config (`CLAUDE_CONFIG_DIR`), `gh` config (`GH_CONFIG_DIR`) and git config
+(`GIT_CONFIG_GLOBAL`, which includes the machine's own and uses `gh` for GitHub's credentials, with
+their GitHub name and private email on commits once it's known), and whatever runs for that account
+gets those in its environment in place of the office's: the workers it hires (also from the queue, a
+project, or another of its workers), what the office does on GitHub when they click, and the commits
+and pull requests from the Changes window and a worker's desk (`internal/signins`). They sign in from
+☰ → 🔐 Your sign-ins: the office runs `claude auth login` in a terminal of its own and `gh auth login
+--web` over pipes, and hands the browser the page to open (and GitHub's one-time code), or takes a
+pasted token (`claude setup-token`, an Anthropic API key, a GitHub token). Admins may use the office
+machine's own. Something that needs a sign-in they don't have looks once more, then tells them why
+and opens their sign-ins (`signins.needed`). On the shared password, with no accounts, everything runs
+on the machine's own, as before. The Go tests play it against fake `claude` and `gh` scripts, and the
+contract scenario `accounts` checks ⚙️ Settings' accounts window on both offices.
 
 ### The Changes window
 
@@ -669,6 +688,8 @@ for every real one, so nothing reaches the network or a real agent. The recordin
 | `providers` | a model and an effort a provider doesn't take, hiring Codex and Gemini with a model, a provider's model list that fails and one that has none, sending them home | Passes |
 | `hooks` | hiring a Claude Code worker (starting until its session says it's up), its hooks posting to the hook server as its session starts, takes a prompt, reads a file, asks for permission and gets it, and its turn ends | Passes |
 | `office-workers` | a worker hiring another with `office-workers hire`, telling it something with `tell` (by name) and sending it home with `home`. Screens are left out of the record, as they come when the office's timers say | Passes |
+| `changes` | a worker in a worktree writes a file, the Changes window lists it, its diff, committing with no message and with one, a pull request with no remote | Passes |
+| `accounts` | listing the accounts, asking for your sign-ins on the shared password, inviting Grace as an admin, her joining and coming in, making her a member, a member opening the accounts, switching off the shared password with no account of your own, revoking her | Passes |
 | `dsh` | hiring a DeepSeek Harness worker (the fake ACP agent) with a prompt, its approval card, allowing once with Enter, typing a prompt into it, rejecting with Escape, sending it home | Passes |
 
 What changes from run to run is normalized away before comparing: ids become `<id1>`, `<id2>`... in

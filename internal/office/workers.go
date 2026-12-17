@@ -44,7 +44,7 @@ func (o *Office) openWorkers(f *Floor) {
 	f.workers = workers.New(workers.Options{
 		Dir: f.dir, DataDir: f.def.dataDir(), AgentCmd: o.cfg.AgentCmd, AgentArgs: o.cfg.AgentArgs,
 		DefaultProvider: string(f.project.DefaultProvider), Events: floorEvents{o, f}, DshProfile: o.cfg.DshProfile,
-		HookURL: o.hookURL, Ledger: o.ledger, Guard: o.guardFor(f), Prompts: o.prompts, Gh: o.ghRunner(),
+		HookURL: o.hookURL, Ledger: o.ledger, Guard: o.guardFor(f), Prompts: o.prompts, Gh: o.ghRunner(), RunAs: o.signins,
 		Customize: func() custom.Set { return custom.Load(custom.Dir(o.cfg.DataDir), custom.Dir(f.def.dataDir())) },
 	})
 	// The queue watches the workers from the first update on, as they wake at their desks.
@@ -203,9 +203,11 @@ func workerSpawn(o *Office, c *Client, msg Msg) {
 		h.Effort = protocol.AgentEffort(e)
 	}
 	issue := 0
-	if n, ok := msg["issue"].(float64); kind == "agent" && ok && n > 0 && n == float64(int64(n)) && n <= 1<<53 {
-		issue = int(n)
+	if kind == "agent" {
+		issue = issueOf(msg)
 	}
+	// Workers hired by an account run on its own sign-ins.
+	h.Owner = c.accountID
 	hire := func() {
 		w, err := f.workers.Spawn(h)
 		if err != "" {
@@ -223,14 +225,24 @@ func workerSpawn(o *Office, c *Client, msg Msg) {
 		}
 		o.toastFloor(f, text, "info")
 		if issue > 0 {
-			o.claimIssue(f, issue, func(e string) { o.warn(c, e) })
+			o.claimIssue(f, issue, c.accountID, func(e string) { o.warn(c, e) })
 		}
 	}
-	if h.Worktree {
-		o.withFreshBase(c, f, hire)
-	} else {
-		hire()
+	signIn := ""
+	if kind == "agent" {
+		p := provider
+		if p == "" {
+			p = string(f.workers.OfficeDefault().Provider)
+		}
+		signIn = claudeFor(p)
 	}
+	o.withSignIn(c, signIn, func() {
+		if h.Worktree {
+			o.withFreshBase(c, f, hire)
+		} else {
+			hire()
+		}
+	}, nil)
 }
 
 // withFreshBase runs go once a worktree made on f would start from what's on GitHub now (see
@@ -402,7 +414,21 @@ func workerPrompt(o *Office, c *Client, msg Msg) {
 		o.warn(c, "No such worker")
 		return
 	}
-	o.warn(c, f.workers.Prompt(info.Id, str(msg["prompt"], 20000), c.peer.Name))
+	who := c.peer.Name
+	err := f.workers.Prompt(info.Id, str(msg["prompt"], 20000), who)
+	o.warn(c, err)
+	if issue := issueOf(msg); err == "" && info.Kind == "agent" && issue > 0 {
+		o.toastFloor(f, who+" handed issue #"+strconv.Itoa(issue)+" to "+info.Name, "info")
+		o.claimIssue(f, issue, c.accountID, func(e string) { o.warn(c, e) })
+	}
+}
+
+// issueOf is msg's issue when it's a whole number above 0, else 0.
+func issueOf(msg Msg) int {
+	if n, ok := msg["issue"].(float64); ok && n > 0 && n == float64(int64(n)) && n <= 1<<53 {
+		return int(n)
+	}
+	return 0
 }
 
 func termInput(o *Office, c *Client, msg Msg) {

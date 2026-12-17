@@ -1,8 +1,8 @@
 package office
 
 // A worker's pull request from its desk ('worker.pr' in src/server/ws/handlers/workers.ts): its
-// branch pushed and a pull request opened for it, or the one it already has. Made as the office's
-// own git and gh until everyone's own sign-ins are ported.
+// branch pushed and a pull request opened for it, or the one it already has, as whoever asks
+// (withGitHub).
 
 import (
 	"encoding/json"
@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kritnambutt/agent-office/internal/github"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 )
 
@@ -26,34 +27,40 @@ func workerPrOpen(o *Office, c *Client, msg Msg) {
 		return
 	}
 	id, name := info.Id, info.Name
-	go func() {
-		pr, why := f.workers.OpenPr(id, who, nil)
-		o.mu.Lock()
-		if why != "" {
-			o.warn(c, why)
-			o.mu.Unlock()
+	o.withGitHub(c, func(as *github.As) { go o.openWorkerPr(c, f, id, name, who, as) }, nil)
+}
+
+func (o *Office) openWorkerPr(c *Client, f *Floor, id, name, who string, as *github.As) {
+	var env []string
+	if as != nil {
+		env = as.Env
+	}
+	pr, why := f.workers.OpenPr(id, who, env)
+	o.mu.Lock()
+	if why != "" {
+		o.warn(c, why)
+		o.mu.Unlock()
+		return
+	}
+	n := strconv.Itoa(pr.Number)
+	if pr.Existed {
+		o.toastFloor(f, name+"'s branch already has PR #"+n, "info")
+	} else {
+		o.toastFloor(f, who+" opened PR #"+n+" for "+name, "info")
+	}
+	if pr.Dirty {
+		o.warn(c, name+" still has uncommitted changes in its worktree — they are not in the PR")
+	}
+	o.mu.Unlock()
+	// Put it on the board now rather than at the next poll. A refresh already in flight can miss
+	// it, so look again shortly after.
+	f.github.Refresh()
+	for _, p := range f.github.Pulls().Items {
+		if int(p.Number) == pr.Number {
 			return
 		}
-		n := strconv.Itoa(pr.Number)
-		if pr.Existed {
-			o.toastFloor(f, name+"'s branch already has PR #"+n, "info")
-		} else {
-			o.toastFloor(f, who+" opened PR #"+n+" for "+name, "info")
-		}
-		if pr.Dirty {
-			o.warn(c, name+" still has uncommitted changes in its worktree — they are not in the PR")
-		}
-		o.mu.Unlock()
-		// Put it on the board now rather than at the next poll. A refresh already in flight can miss
-		// it, so look again shortly after.
-		f.github.Refresh()
-		for _, p := range f.github.Pulls().Items {
-			if int(p.Number) == pr.Number {
-				return
-			}
-		}
-		time.AfterFunc(3*time.Second, func() { f.github.Refresh() })
-	}()
+	}
+	time.AfterFunc(3*time.Second, func() { f.github.Refresh() })
 }
 
 type prRequest struct {

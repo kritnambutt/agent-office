@@ -65,8 +65,13 @@ func (e queueEvents) Emptied() {
 }
 
 func (e queueEvents) ClaimIssue(issue int, owner string) {
+	as, why := e.o.ghAs(owner)
+	if why != "" {
+		e.Toast("Couldn't assign issue #"+strconv.Itoa(issue)+" on GitHub: "+why, "warn")
+		return
+	}
 	go func() {
-		if err := e.f.github.Claim(issue, nil); err != "" {
+		if err := e.f.github.Claim(issue, as); err != "" {
 			e.Toast("Couldn't assign issue #"+strconv.Itoa(issue)+" on GitHub: "+err, "warn")
 		}
 	}()
@@ -102,15 +107,22 @@ func queueAdd(o *Office, c *Client, msg Msg) {
 	if e, ok := msg["effort"].(string); ok && slices.Contains(efforts, e) {
 		effort = protocol.AgentEffort(e)
 	}
-	if err := f.queue.Add(str(msg["prompt"], 20000), who, str(msg["title"], 200), issue, provider, model, effort, c.accountID); err != "" {
-		o.warn(c, err)
-		return
+	signIn := provider
+	if signIn == "" {
+		signIn = string(f.workers.OfficeDefault().Provider)
 	}
-	what := "a task"
-	if issue > 0 {
-		what = "issue #" + strconv.Itoa(issue)
-	}
-	o.toastFloor(f, "📋 "+who+" queued "+what, "info")
+	// Its worker runs on the sign-ins of whoever queued it, whenever it gets a desk.
+	o.withSignIn(c, claudeFor(signIn), func() {
+		if err := f.queue.Add(str(msg["prompt"], 20000), who, str(msg["title"], 200), issue, provider, model, effort, c.accountID); err != "" {
+			o.warn(c, err)
+			return
+		}
+		what := "a task"
+		if issue > 0 {
+			what = "issue #" + strconv.Itoa(issue)
+		}
+		o.toastFloor(f, "📋 "+who+" queued "+what, "info")
+	}, nil)
 }
 
 func queueRemove(o *Office, c *Client, msg Msg) {

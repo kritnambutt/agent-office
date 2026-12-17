@@ -12,6 +12,7 @@ import (
 	"strconv"
 
 	"github.com/kritnambutt/agent-office/internal/changes"
+	"github.com/kritnambutt/agent-office/internal/github"
 	"github.com/kritnambutt/agent-office/internal/httpapi"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/serial"
@@ -161,7 +162,9 @@ func changesCommit(o *Office, c *Client, msg Msg) {
 	who := c.peer.Name
 	if f, id := o.changesWorker(msg); f != nil {
 		message := str(msg["message"], 5000)
-		o.changesDo(c, func() string { return f.changes.Commit(id, message, who, nil) })
+		// Committed as whoever pressed it: their GitHub name and email, once they've signed in to it.
+		env := o.gitEnv(c)
+		o.changesDo(c, func() string { return f.changes.Commit(id, message, who, env) })
 	}
 }
 
@@ -181,7 +184,13 @@ func changesPR(o *Office, c *Client, msg Msg) {
 	who := c.peer.Name
 	if f, id := o.changesWorker(msg); f != nil {
 		title, body := str(msg["title"], 300), str(msg["body"], 20000)
-		o.changesDo(c, func() string { return f.changes.PullRequest(id, title, body, who, nil) })
+		o.withGitHub(c, func(as *github.As) {
+			var env []string
+			if as != nil {
+				env = as.Env
+			}
+			o.changesDo(c, func() string { return f.changes.PullRequest(id, title, body, who, env) })
+		}, nil)
 	}
 }
 

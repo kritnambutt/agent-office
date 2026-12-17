@@ -195,6 +195,8 @@ export class Session {
     const ws = p.ws;
     if (!ws) return;
     p.ws = undefined;
+    // Signed out by the office: already gone.
+    if (ws.readyState === ws.CLOSED) return;
     const closed = new Promise<void>((resolve) => ws.once('close', () => resolve()));
     ws.close();
     await closed;

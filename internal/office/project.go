@@ -16,6 +16,7 @@ import (
 	teamboard "github.com/kritnambutt/agent-office/internal/board"
 	"github.com/kritnambutt/agent-office/internal/project"
 	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/agent-office/internal/signins"
 )
 
 func init() {
@@ -82,12 +83,24 @@ func projectMsg(o *Office, c *Client, msg Msg) {
 		return
 	case "project.start":
 		request, why := project.Read(msg["request"], runs.Installed())
-		if why == "" {
-			why = runs.Start(request, c.peer.Name, c.accountID)
-		}
 		if why != "" {
 			fail(why)
+			return
 		}
+		signIn := ""
+		for _, r := range request.Roles {
+			if claudeFor(string(r.Provider)) != "" {
+				signIn = signins.Claude
+			}
+		}
+		o.withSignIn(c, signIn, func() {
+			if o.floorOf(c) != f {
+				return
+			}
+			if why := runs.Start(request, c.peer.Name, c.accountID); why != "" {
+				fail(why)
+			}
+		}, fail)
 		return
 	}
 	run := runs.Run()

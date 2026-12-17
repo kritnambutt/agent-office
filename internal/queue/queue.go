@@ -607,6 +607,9 @@ func (q *Queue) seat() {
 		if t.Effort != nil {
 			h.Effort = *t.Effort
 		}
+		if t.Owner != nil {
+			h.Owner = *t.Owner
+		}
 		r, err := q.o.Workers.Spawn(h)
 		changed = true
 		at := now()

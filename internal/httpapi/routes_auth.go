@@ -112,6 +112,9 @@ var joinRoute = Route{Method: "POST", Paths: []string{"/api/join"}, Public: true
 		return
 	}
 	log.Printf("  %s joined the office with an invite from %s", acc.Name, acc.CreatedBy)
+	if o.AccountsChanged != nil {
+		o.AccountsChanged()
+	}
 	Send(r.W, 200, struct {
 		OK   bool   `json:"ok"`
 		Name string `json:"name"`

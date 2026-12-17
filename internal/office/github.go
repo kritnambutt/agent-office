@@ -130,19 +130,6 @@ func (o *Office) merged(f *Floor, n float64, by string) {
 
 func prNumber(n float64) string { return strconv.FormatFloat(n, 'f', -1, 64) }
 
-// claimIssue is a worker taking issue n: it comes off the queue, moves to In progress on the board
-// and is assigned on GitHub. What went wrong goes to warn. o.mu is held.
-func (o *Office) claimIssue(f *Floor, n int, warn func(string)) {
-	f.queue.DropIssue(n)
-	go func() {
-		if err := f.github.Claim(n, nil); err != "" {
-			o.mu.Lock()
-			defer o.mu.Unlock()
-			warn("Couldn't assign issue #" + strconv.Itoa(n) + " on GitHub: " + err)
-		}
-	}()
-}
-
 func ghRefresh(o *Office, c *Client, msg Msg) {
 	if f := o.floorOf(c); f != nil {
 		go f.github.Refresh()
@@ -167,26 +154,28 @@ func ghMerge(o *Office, c *Client, msg Msg) {
 		return
 	}
 	deleteBranch, auto := msg["deleteBranch"] == true, msg["auto"] == true
-	go func() {
-		err := f.github.Merge(n, method, deleteBranch, auto, nil)
-		o.mu.Lock()
-		defer o.mu.Unlock()
-		reply := protocol.GhMergedMsg{T: "gh.merged", Number: float64(n)}
-		if err != "" {
-			reply.Error = &err
-		}
-		o.sendTo(c, reply)
-		if err != "" {
-			return
-		}
-		if auto {
-			o.toastFloor(f, who+" set PR #"+strconv.Itoa(n)+" to merge once its checks pass", "info")
-			return
-		}
-		o.toastFloor(f, "🎉 "+who+" merged PR #"+strconv.Itoa(n), "info")
-		// An auto-merge rings once GitHub gets round to it and the boards see it merged.
-		o.merged(f, float64(n), who)
-	}()
+	o.withGitHub(c, func(as *github.As) {
+		go func() {
+			err := f.github.Merge(n, method, deleteBranch, auto, as)
+			o.mu.Lock()
+			defer o.mu.Unlock()
+			reply := protocol.GhMergedMsg{T: "gh.merged", Number: float64(n)}
+			if err != "" {
+				reply.Error = &err
+			}
+			o.sendTo(c, reply)
+			if err != "" {
+				return
+			}
+			if auto {
+				o.toastFloor(f, who+" set PR #"+strconv.Itoa(n)+" to merge once its checks pass", "info")
+				return
+			}
+			o.toastFloor(f, "🎉 "+who+" merged PR #"+strconv.Itoa(n), "info")
+			// An auto-merge rings once GitHub gets round to it and the boards see it merged.
+			o.merged(f, float64(n), who)
+		}()
+	}, func(why string) { o.sendTo(c, protocol.GhMergedMsg{T: "gh.merged", Number: float64(n), Error: &why}) })
 }
 
 func ghKind(msg Msg) string {
@@ -223,19 +212,23 @@ func ghComment(o *Office, c *Client, msg Msg) {
 		o.sendTo(c, protocol.GhCommentedMsg{T: "gh.commented", Kind: kind, Number: float64(n), Error: &invalid})
 		return
 	}
-	go func() {
-		comment, err := f.github.Comment(kind, n, body, nil)
-		o.mu.Lock()
-		defer o.mu.Unlock()
-		reply := protocol.GhCommentedMsg{T: "gh.commented", Kind: kind, Number: float64(n), Comment: comment}
-		if err != "" {
-			reply.Error = &err
-		}
-		o.sendTo(c, reply)
-		if comment != nil {
-			o.toastFloor(f, "💬 "+who+" commented on "+what(kind)+" #"+strconv.Itoa(n), "info")
-		}
-	}()
+	o.withGitHub(c, func(as *github.As) {
+		go func() {
+			comment, err := f.github.Comment(kind, n, body, as)
+			o.mu.Lock()
+			defer o.mu.Unlock()
+			reply := protocol.GhCommentedMsg{T: "gh.commented", Kind: kind, Number: float64(n), Comment: comment}
+			if err != "" {
+				reply.Error = &err
+			}
+			o.sendTo(c, reply)
+			if comment != nil {
+				o.toastFloor(f, "💬 "+who+" commented on "+what(kind)+" #"+strconv.Itoa(n), "info")
+			}
+		}()
+	}, func(why string) {
+		o.sendTo(c, protocol.GhCommentedMsg{T: "gh.commented", Kind: kind, Number: float64(n), Error: &why})
+	})
 }
 
 func ghClose(o *Office, c *Client, msg Msg) {
@@ -252,32 +245,36 @@ func ghClose(o *Office, c *Client, msg Msg) {
 	}
 	comment := strings.TrimSpace(str(msg["comment"], 20000))
 	deleteBranch := msg["deleteBranch"] == true
-	go func() {
-		err := f.github.Close(kind, n, comment, reason, deleteBranch, nil)
-		o.mu.Lock()
-		defer o.mu.Unlock()
-		reply := protocol.GhClosedMsg{T: "gh.closed", Kind: kind, Number: float64(n)}
-		if err != "" {
-			reply.Error = &err
-		}
-		o.sendTo(c, reply)
-		if err != "" {
-			return
-		}
-		if kind == "pull" {
-			o.toastFloor(f, who+" closed PR #"+strconv.Itoa(n)+" without merging", "info")
-			return
-		}
-		// Nobody should be seated for an issue that's closed.
-		text := who + " closed issue #" + strconv.Itoa(n)
-		if reason == "not planned" {
-			text += " as not planned"
-		}
-		if f.queue.DropIssue(n) {
-			text += " and took it off the queue"
-		}
-		o.toastFloor(f, text, "info")
-	}()
+	o.withGitHub(c, func(as *github.As) {
+		go func() {
+			err := f.github.Close(kind, n, comment, reason, deleteBranch, as)
+			o.mu.Lock()
+			defer o.mu.Unlock()
+			reply := protocol.GhClosedMsg{T: "gh.closed", Kind: kind, Number: float64(n)}
+			if err != "" {
+				reply.Error = &err
+			}
+			o.sendTo(c, reply)
+			if err != "" {
+				return
+			}
+			if kind == "pull" {
+				o.toastFloor(f, who+" closed PR #"+strconv.Itoa(n)+" without merging", "info")
+				return
+			}
+			// Nobody should be seated for an issue that's closed.
+			text := who + " closed issue #" + strconv.Itoa(n)
+			if reason == "not planned" {
+				text += " as not planned"
+			}
+			if f.queue.DropIssue(n) {
+				text += " and took it off the queue"
+			}
+			o.toastFloor(f, text, "info")
+		}()
+	}, func(why string) {
+		o.sendTo(c, protocol.GhClosedMsg{T: "gh.closed", Kind: kind, Number: float64(n), Error: &why})
+	})
 }
 
 func ghLabels(o *Office, c *Client, msg Msg) {
@@ -308,26 +305,30 @@ func ghLabels(o *Office, c *Client, msg Msg) {
 		o.sendTo(c, protocol.GhLabeledMsg{T: "gh.labeled", Kind: kind, Number: float64(n), Error: &e})
 		return
 	}
-	go func() {
-		labels, err := f.github.SetLabels(kind, n, add, remove, nil)
-		o.mu.Lock()
-		defer o.mu.Unlock()
-		reply := protocol.GhLabeledMsg{T: "gh.labeled", Kind: kind, Number: float64(n), Labels: labels}
-		if err != "" {
-			reply.Error = &err
-		}
-		o.sendTo(c, reply)
-		if labels != nil {
-			var changes []string
-			for _, l := range add {
-				changes = append(changes, "+"+l)
+	o.withGitHub(c, func(as *github.As) {
+		go func() {
+			labels, err := f.github.SetLabels(kind, n, add, remove, as)
+			o.mu.Lock()
+			defer o.mu.Unlock()
+			reply := protocol.GhLabeledMsg{T: "gh.labeled", Kind: kind, Number: float64(n), Labels: labels}
+			if err != "" {
+				reply.Error = &err
 			}
-			for _, l := range remove {
-				changes = append(changes, "−"+l)
+			o.sendTo(c, reply)
+			if labels != nil {
+				var changes []string
+				for _, l := range add {
+					changes = append(changes, "+"+l)
+				}
+				for _, l := range remove {
+					changes = append(changes, "−"+l)
+				}
+				o.toastFloor(f, "🏷️ "+who+" labeled "+what(kind)+" #"+strconv.Itoa(n)+": "+strings.Join(changes, " "), "info")
 			}
-			o.toastFloor(f, "🏷️ "+who+" labeled "+what(kind)+" #"+strconv.Itoa(n)+": "+strings.Join(changes, " "), "info")
-		}
-	}()
+		}()
+	}, func(why string) {
+		o.sendTo(c, protocol.GhLabeledMsg{T: "gh.labeled", Kind: kind, Number: float64(n), Error: &why})
+	})
 }
 
 // serveGitHub answers the issue and PR windows: an issue or PR in full, a PR's diff, and the repo's
@@ -346,12 +347,17 @@ func (o *Office) serveGitHub(w http.ResponseWriter, r *http.Request) {
 		httpapi.Send(w, http.StatusNotFound, map[string]string{"error": "No such floor"})
 		return
 	}
+	// "You" on comments is your own GitHub login once you've signed in to it.
+	me := ""
+	if s := o.http.Auth.FromRequest(r); s != nil && s.Account != nil {
+		me = o.signins.GithubLogin(s.Account.ID)
+	}
 	var out any
 	switch p {
 	case "/api/gh/pull":
-		out, err = f.github.PullDetail(n, "")
+		out, err = f.github.PullDetail(n, me)
 	case "/api/gh/issue":
-		out, err = f.github.IssueDetail(n, "")
+		out, err = f.github.IssueDetail(n, me)
 	case "/api/gh/labels":
 		out, err = f.github.RepoLabels()
 	case "/api/gh/pull/diff":

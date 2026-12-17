@@ -305,7 +305,7 @@ func (p *Project) hire(run *protocol.ProjectRun, waiting []int) error {
 		if p.board != nil {
 			prompt += BoardNote
 		}
-		h := workers.Hire{DeskID: seat.ID, By: run.By, Prompt: prompt, Kind: "agent", Provider: string(r.Provider), Model: r.Model, Worktree: p.o.Git}
+		h := workers.Hire{DeskID: seat.ID, By: run.By, Prompt: prompt, Kind: "agent", Provider: string(r.Provider), Model: r.Model, Worktree: p.o.Git, Owner: p.owner}
 		if r.Effort != nil {
 			h.Effort = *r.Effort
 		}

@@ -39,6 +39,8 @@ type Office struct {
 	Changes http.HandlerFunc
 	// Swarms reads the swarms Antigravity runs on this machine (~/.gemini).
 	Swarms *agyswarm.Reader
+	// AccountsChanged tells the office someone joined with an invite; the live office sets it.
+	AccountsChanged func()
 
 	done context.Context
 	stop context.CancelFunc

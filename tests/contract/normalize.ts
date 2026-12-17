@@ -43,6 +43,10 @@ const MASK = [
   '*/workers/*/workedMs',
   // A changed file's size and modification time.
   'changes/state/files/*/sig',
+  // An invite's secret.
+  'accounts.invited/invite/token',
+  'accounts/state/invites/*/token',
+  'http/body/token',
 ];
 
 /**

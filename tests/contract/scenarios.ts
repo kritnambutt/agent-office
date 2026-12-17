@@ -301,6 +301,27 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
+    // ⚙️ Settings' accounts window: inviting, roles, the shared password, revoking. Someone's own
+    // Claude and GitHub sign-ins are looked up with whatever gh the machine has, so they're left out.
+    name: 'accounts',
+    go: true,
+    async run(s) {
+      const quiet = { drop: (m: Record<string, unknown>) => m.t === 'signins' };
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      await s.step('ada opens the accounts', () => s.send('ada', { t: 'accounts.get' }), { until: () => !!s.last('ada', 'accounts') });
+      await s.step('ada asks for her own sign-ins on the shared password', () => s.send('ada', { t: 'signins.get' }), { until: () => !!s.last('ada', 'toast') });
+      await s.step('ada invites Grace as an admin', () => s.send('ada', { t: 'accounts.invite', name: 'Grace', role: 'admin' }), { until: () => !!s.last('ada', 'accounts.invited') && !!s.last('ada', 'accounts') });
+      const token = (s.last('ada', 'accounts.invited')?.invite as { token: string }).token;
+      await s.step('grace joins with the invite', () => s.http('grace', 'POST', '/api/join', { token, name: 'Grace', password: 'a long password' }), { until: () => !!s.last('ada', 'accounts') });
+      await s.step('grace comes in on alpha', () => s.enter('grace', at('alpha', 4, 2, 2)), { ...quiet, mask: elevator.mask });
+      const grace = (s.last('ada', 'accounts')?.state as { accounts: { id: string; name: string }[] }).accounts.find((a) => a.name === 'Grace')!.id;
+      await s.step('ada makes Grace a member', () => s.send('ada', { t: 'accounts.role', accountId: grace, role: 'member' }), { ...quiet, until: () => !!s.last('grace', 'me') });
+      await s.step('grace, a member now, opens the accounts', () => s.send('grace', { t: 'accounts.get' }), { ...quiet, until: () => !!s.last('grace', 'toast') });
+      await s.step('ada tries to switch off the shared password with no account of her own', () => s.send('ada', { t: 'accounts.shared', on: false }), { ...quiet, until: () => !!s.last('ada', 'toast') });
+      await s.step('ada revokes Grace', () => s.send('ada', { t: 'accounts.revoke', accountId: grace }), { ...quiet, until: () => !!s.last('ada', 'accounts') });
+    },
+  },
+  {
     // A /solo project: its worker is hired with the brief, and the run ends with its handoff.
     name: 'project',
     go: true,

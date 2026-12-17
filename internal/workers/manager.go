@@ -92,6 +92,19 @@ type Options struct {
 	Ledger Ledger
 	// Guard is the rules a tool call is checked against before it runs: nil for none.
 	Guard *guard.Rules
+	// RunAs is everyone's own sign-ins, for workers hired by an account: nil runs every worker on
+	// the office's own.
+	RunAs RunAs
+}
+
+// RunAs is everyone's own Claude and GitHub sign-ins (internal/signins).
+type RunAs interface {
+	// ClaudeReady says whether the account has a Claude sign-in its workers can start on.
+	ClaudeReady(owner string) bool
+	// Why is what to tell the account when it hasn't.
+	Why(which string) string
+	// Apply puts the account's sign-ins in place of the office's in env; dirs are where the worker starts.
+	Apply(owner string, env map[string]string, dirs []string, only string) map[string]string
 }
 
 type viewer struct{ id, name string }
@@ -368,6 +381,8 @@ type Hire struct {
 	Effort protocol.AgentEffort
 	// Worktree: it works in a git worktree of its own, on a branch made for it.
 	Worktree bool
+	// Owner is the account that hires it, whose sign-ins it runs on: "" for the office's own.
+	Owner string
 }
 
 // Spawn hires a worker at a desk. It returns the worker, or what's wrong.
@@ -424,6 +439,9 @@ func (m *Manager) Spawn(h Hire) (protocol.WorkerInfo, string) {
 	if kind == "agent" && len(m.Installed([]protocol.AgentProvider{protocol.AgentProvider(provider)})) == 0 && provider != "custom" {
 		// Caught here rather than as a terminal that dies at once.
 		return protocol.WorkerInfo{}, shared.ProviderNames[provider] + " isn't installed on this machine: install it, or hire with another CLI"
+	}
+	if a := providers.Get(selected); h.Owner != "" && a != nil && a.SignIn != "" && m.o.RunAs != nil && !m.o.RunAs.ClaudeReady(h.Owner) {
+		return protocol.WorkerInfo{}, m.o.RunAs.Why(a.SignIn)
 	}
 	if kind == "agent" && m.o.Ledger != nil {
 		if paused := m.o.Ledger.HiringPaused(); paused != "" {
@@ -490,6 +508,9 @@ func (m *Manager) Spawn(h Hire) (protocol.WorkerInfo, string) {
 		info.Activity = &a
 	}
 	w := m.newWorker(info, "")
+	if h.Owner != "" {
+		w.extra = map[string]json.RawMessage{"owner": jsonString(h.Owner)}
+	}
 	m.workers[id] = w
 	m.order = append(m.order, id)
 	hire := events.Event{Kind: events.Hire, By: h.By, Name: info.Name, Status: string(info.Kind)}
@@ -888,6 +909,13 @@ func (m *Manager) launch(w *worker, prompt, resumeSession string) {
 	// Whichever agent it runs, a worker reaches the office's workers with office-workers.
 	if m.officeBin != "" {
 		env["PATH"] = strings.Join(slices.DeleteFunc([]string{m.officeBin, env["PATH"]}, func(s string) bool { return s == "" }), string(os.PathListSeparator))
+	}
+	if owner := w.owner(); owner != "" && m.o.RunAs != nil {
+		if a != nil && a.SignIn != "" && !m.o.RunAs.ClaudeReady(owner) {
+			m.startFailed(w, "whoever hired "+info.Name+" ("+info.CreatedBy+") isn't signed in to Claude — they can sign in under ☰ → 🔐 Your sign-ins, then press R here")
+			return
+		}
+		m.o.RunAs.Apply(owner, env, []string{m.o.Dir, cwd}, "")
 	}
 	if a != nil && a.Transport == "acp" {
 		// No terminal, and no command line for prompts or resuming: the office holds an ACP
@@ -1413,6 +1441,12 @@ func shq(s string) string {
 	}
 	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }
+
+// ChildEnv is the office's environment as everything it runs gets it (childEnv).
+func ChildEnv() []string { return childEnv() }
+
+// Resolve is where cmd is on the PATH, or "".
+func Resolve(cmd string) string { return resolve(cmd) }
 
 // childEnv is the office's environment, minus anything that would make a worker think it's a
 // nested agent session.

@@ -24,7 +24,9 @@ import (
 	"github.com/kritnambutt/agent-office/internal/httpapi"
 	"github.com/kritnambutt/agent-office/internal/prompts"
 	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/agent-office/internal/serial"
 	"github.com/kritnambutt/agent-office/internal/shared"
+	"github.com/kritnambutt/agent-office/internal/signins"
 	"github.com/kritnambutt/agent-office/internal/usage"
 	"github.com/kritnambutt/agent-office/internal/version"
 )
@@ -63,6 +65,9 @@ type Office struct {
 	ledger *usage.Ledger
 	// leaveOnMerge is ⚙️ Settings' "go home once merged" (landing.go).
 	leaveOnMerge *leaveOnMerge
+	// signins is everyone's own Claude and GitHub sign-ins (signins.go), told to their browsers through signinsOut.
+	signins    *signins.SignIns
+	signinsOut *serial.Queue
 
 	floorsSent  string
 	floorsTimer *time.Timer
@@ -95,6 +100,7 @@ func New(h *httpapi.Office) *Office {
 	})
 	o.openPrompts()
 	o.leaveOnMerge = openLeaveOnMerge(cfg.DataDir)
+	o.openSignins()
 	// The hook server already answers the workers still running from the last office as the floors open.
 	o.hookURL = o.startHooks()
 	// Started in a project: it's a floor too (the one it has always been).
@@ -107,6 +113,11 @@ func New(h *httpapi.Office) *Office {
 	h.Journals = o.journals
 	h.GitHub = o.serveGitHub
 	h.Changes = o.serveChangedFile
+	h.AccountsChanged = func() {
+		o.mu.Lock()
+		defer o.mu.Unlock()
+		o.accountsChanged()
+	}
 	h.Ledger = func() httpapi.LedgerView { return httpapi.LedgerView{State: o.ledger.State(), Days: o.ledger.Days()} }
 	go o.heartbeat(ctx)
 	go o.resyncLoop(ctx)
@@ -156,6 +167,7 @@ func (o *Office) Close(keep bool) {
 	if o.hooks != nil {
 		_ = o.hooks.Close()
 	}
+	o.closeSignins()
 	o.ledger.Close()
 }
 
@@ -270,6 +282,10 @@ func (o *Office) connect(conn *websocket.Conn, q url.Values, session *auth.Sessi
 		o.accountsChanged() // now online
 	}
 	o.floorsChanged()
+	if accountID != "" {
+		o.sendTo(c, protocol.SigninsMsg{T: "signins", State: o.signins.State(accountID)})
+		go o.signins.Look(accountID, false)
+	}
 	return c
 }
 

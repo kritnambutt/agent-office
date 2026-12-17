@@ -22,6 +22,7 @@ import (
 
 	"golang.org/x/term"
 
+	"github.com/kritnambutt/agent-office/internal/accounts"
 	"github.com/kritnambutt/agent-office/internal/board"
 	"github.com/kritnambutt/agent-office/internal/browser"
 	"github.com/kritnambutt/agent-office/internal/code"
@@ -40,10 +41,9 @@ import (
 
 // notYet are the Node office's commands the Go one doesn't have yet.
 var notYet = map[string]string{
-	"prune":    "PR 7",
-	"accounts": "PR 9",
-	"setup":    "PR 4",
-	"tunnel":   "PR 12",
+	"prune":  "PR 7",
+	"setup":  "PR 4",
+	"tunnel": "PR 12",
 }
 
 func main() {
@@ -73,6 +73,9 @@ func main() {
 		case "office-board":
 			// A /team or /swarm worker's board: read, post, wait for a mention (internal/board).
 			os.Exit(board.RunCommand(args[1:]))
+		case "accounts":
+			// Who can sign in to the office: list, invite, revoke, change roles (internal/accounts).
+			os.Exit(accounts.Command(args[1:], config.OfficeHome(config.OSEnv), os.Stdout, os.Stderr))
 		case "office-project":
 			// A /solo, /team or /swarm worker's plan or report, piped to the office (internal/project).
 			os.Exit(project.RunCommand())
