@@ -1,4 +1,4 @@
-import { MAX_BUILDERS, MAX_VERIFIERS, fitsMode, kindOf, roleStage, suggestedRoles } from '../../../shared/project';
+import { MAX_BUILDERS, MAX_VERIFIERS, SWARM_SIZES, doers, fitsMode, kindOf, roleStage, sizedSwarm, suggestedRoles } from '../../../shared/project';
 import type { AgentProvider, ProjectInfo, ProjectMode, ProjectRole, RoleKind } from '../../../shared/protocol';
 import { isValidOpenCodeModel } from '../../../shared/providers';
 import { h } from '../../ui/dom';
@@ -13,7 +13,10 @@ export function projectRoster(floor: string, project: ProjectInfo, installed: Ag
   const again = h('button.pc-link', { type: 'button', onclick: () => (reset?.(), draw(suggestedRoles(mode, installed, defaults))) }, 'Reset roles');
   const add = h('button.pc-link', { type: 'button', onclick: addBuilder }, '+ Add builder');
   const check = h('button.pc-link', { type: 'button', onclick: addVerifier, title: 'A verifier checks the result and sends it back with what failed' }, '+ Add verifier');
-  element.append(h('div.pc-line', {}, h('strong', {}, 'Assignments'), add, check, again), list);
+  // A swarm's size: how many workers do the work, its planner and lead included.
+  const sizes = h('span.pc-sizes', { role: 'group', 'aria-label': 'Swarm size' }, h('small', {}, 'Size'),
+    ...SWARM_SIZES.map((n) => h('button.pc-link', { type: 'button', 'data-size': String(n), onclick: () => draw(sizedSwarm(explicit(), n)) }, String(n))));
+  element.append(h('div.pc-line', {}, h('strong', {}, 'Assignments'), sizes, add, check, again), list);
   let mode: ProjectMode = 'team';
   const drafts = new Map<ProjectMode, ProjectRole[]>();
   const rows: { role: HTMLInputElement; focus: HTMLInputElement; fields: AgentFields; details: HTMLDetailsElement; kind?: RoleKind }[] = [];
@@ -69,6 +72,8 @@ export function projectRoster(floor: string, project: ProjectInfo, installed: Ag
     list.replaceChildren();
     rows.length = 0;
     add.hidden = mode !== 'swarm' || count(team, 'build') >= MAX_BUILDERS;
+    sizes.hidden = mode !== 'swarm';
+    for (const b of sizes.querySelectorAll<HTMLButtonElement>('button')) b.classList.toggle('on', Number(b.dataset.size) === doers(team));
     check.hidden = count(team, 'verify') >= MAX_VERIFIERS;
     for (const [i, r] of team.entries()) {
       const id = 'pc-role-' + i;

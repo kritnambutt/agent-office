@@ -47,6 +47,7 @@ func (o *Office) openProjects(f *Floor) {
 		Ended:     func(run protocol.ProjectRun) { o.learnEnded(f, run) },
 		Seen:      seenOf(f),
 		Summarize: summarizeFor(o),
+		Spent:     spentOf(f),
 		Open: func() bool {
 			o.mu.Lock()
 			defer o.mu.Unlock()

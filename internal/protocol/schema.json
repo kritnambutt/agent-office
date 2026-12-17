@@ -6443,6 +6443,38 @@
    "additionalProperties": false,
    "description": "A worker sent home on a map that keeps them (see MapPlan.sendHome): locked up in the castle's dungeon, or adrift outside the station's airlock. Who it was, and when it went, which is how far it has wasted away (and, adrift, how far off it has got) since."
   },
+  "ProjectAssignment": {
+   "type": "object",
+   "properties": {
+    "role": {
+     "type": "string",
+     "description": "A builder's role, as the roster names it."
+    },
+    "task": {
+     "type": "string"
+    },
+    "files": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "The files it may change; another assignment never lists the same one."
+    },
+    "tests": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "role",
+    "task",
+    "files",
+    "tests"
+   ],
+   "additionalProperties": false
+  },
   "ProjectClientMsg": {
    "anyOf": [
     {
@@ -6612,6 +6644,34 @@
     "swarm"
    ]
   },
+  "ProjectPlan": {
+   "type": "object",
+   "properties": {
+    "summary": {
+     "type": "string"
+    },
+    "criteria": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "What done looks like, as checks anyone can run or see."
+    },
+    "assignments": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/ProjectAssignment"
+     }
+    }
+   },
+   "required": [
+    "summary",
+    "criteria",
+    "assignments"
+   ],
+   "additionalProperties": false,
+   "description": "A swarm's plan: its planner hands it off as plan.json, and the office checks it before the builders are hired. Each builder gets one assignment, and no two assignments share a file."
+  },
   "ProjectRequest": {
    "type": "object",
    "properties": {
@@ -6634,6 +6694,10 @@
     "rounds": {
      "type": "number",
      "description": "How many times a verifier's FAIL sends the work back before the run ends (1 to 5; 2 when left out)."
+    },
+    "budget": {
+     "type": "number",
+     "description": "The most the run may spend, in US dollars, summed from its workers' event logs: once it's spent, the run stops and nobody else is hired (0.5 to 500; no cap when left out)."
     }
    },
    "required": [
@@ -6696,6 +6760,10 @@
      "type": "number",
      "description": "How many times a verifier's FAIL sends the work back before the run ends (1 to 5; 2 when left out)."
     },
+    "budget": {
+     "type": "number",
+     "description": "The most the run may spend, in US dollars, summed from its workers' event logs: once it's spent, the run stops and nobody else is hired (0.5 to 500; no cap when left out)."
+    },
     "id": {
      "type": "string"
     },
@@ -6716,6 +6784,14 @@
     "failed": {
      "type": "boolean",
      "description": "Set when the run ended with a verifier's FAIL still standing."
+    },
+    "plan": {
+     "$ref": "#/definitions/ProjectPlan",
+     "description": "A swarm's plan, once its planner handed off plan.json."
+    },
+    "spent": {
+     "type": "number",
+     "description": "What its workers have spent so far, in US dollars, as of the last look (with a budget)."
     }
    },
    "required": [

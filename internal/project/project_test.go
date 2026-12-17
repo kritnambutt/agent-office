@@ -224,7 +224,10 @@ func TestSwarm(t *testing.T) {
 	if fl.p.Report("other", "not mine") == "" || fl.p.Report("1", strings.Repeat(" ", 30)) == "" {
 		t.Fatal("a bad report was taken")
 	}
-	if why := fl.p.Report("1", "Split by API and UI"); why != "" {
+	if why := fl.p.Report("1", "Split by API and UI"); !strings.Contains(why, "plan.json isn't valid") {
+		t.Fatalf("a plan that isn't JSON: %q", why)
+	}
+	if why := fl.p.Report("1", twoParts); why != "" {
 		t.Fatal(why)
 	}
 	if fl.p.Report("1", "replay") == "" {
@@ -232,7 +235,8 @@ func TestSwarm(t *testing.T) {
 	}
 	fl.settle()
 	h = fl.w.list()
-	if len(h) != 3 || *h[2].Model != "github-copilot/gemini-4-neon" || !strings.Contains(h[2].Prompt, "Split by API and UI") {
+	if len(h) != 3 || *h[2].Model != "github-copilot/gemini-4-neon" || !strings.Contains(h[2].Prompt, "Split by API and UI") ||
+		!strings.Contains(h[2].Prompt, "Your assignment\nDeveloper B: The screens\n  Files: web/app.ts") {
 		t.Fatalf("builders: %+v", h)
 	}
 	fl.p.Report("3", "UI commit bbb")
@@ -287,7 +291,7 @@ func TestCapacityAndBudget(t *testing.T) {
 		return ""
 	}
 	fl.w.mu.Unlock()
-	fl.p.Report("1", "Two parts")
+	fl.p.Report("1", twoParts)
 	fl.settle()
 	if n := len(fl.w.list()); n != 2 || !strings.Contains(*fl.p.Run().Error, "worktree") {
 		t.Fatalf("%d hires, run %+v", n, fl.p.Run())
@@ -331,7 +335,7 @@ func TestStopAndClosedFloor(t *testing.T) {
 	fl.mu.Lock()
 	fl.closed = true
 	fl.mu.Unlock()
-	fl.p.Report("1", "Go")
+	fl.p.Report("1", twoParts)
 	fl.settle()
 	if n := len(fl.w.list()); n != 1 {
 		t.Fatalf("%d hired on a closed floor", n)
@@ -423,7 +427,8 @@ func TestCommand(t *testing.T) {
 	}
 }
 
-// The briefs are the ones the Node office wrote, word for word (scripts/go-project-vectors.ts).
+// The briefs word for word: the Node office wrote the first ones (scripts/go-project-vectors.ts),
+// and the swarm's plan.json and handoff.md lines came after it.
 func TestBriefs(t *testing.T) {
 	data, err := os.ReadFile("testdata/briefs.json")
 	if err != nil {

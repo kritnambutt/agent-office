@@ -85,3 +85,38 @@ export function laneNote(step: { lane?: ProjectLane; idle?: number; report?: str
       return '';
   }
 }
+
+/** The swarm sizes the roster offers: how many workers do the work (a planner, builders and a lead). */
+export const SWARM_SIZES = [3, 5, 9] as const;
+/** How long a swarm's plan.json may be (the office's project.PlanJSONLimit). */
+export const PLAN_JSON_LIMIT = 12000;
+/** The budget a run can be given, in US dollars (the office's project.MinBudget and MaxBudget). */
+export const MIN_BUDGET = 0.5;
+export const MAX_BUDGET = 500;
+
+/**
+ * A swarm roster resized to size doers: its planner and lead stay, builders are kept in order or
+ * added like the last one (Developer C, D…), and its verifiers stay at the end.
+ */
+export function sizedSwarm(team: ProjectRole[], size: number): ProjectRole[] {
+  const all = team.map((r, i) => ({ ...r, kind: kindOf(team, i) }));
+  const plan = all.find((r) => r.kind === 'plan');
+  const lead = all.find((r) => r.kind === 'lead');
+  const verifiers = all.filter((r) => r.kind === 'verify');
+  const builders = all.filter((r) => r.kind === 'build').slice(0, Math.max(1, size - 2));
+  const like = builders.at(-1) ?? plan ?? all[0];
+  const names = new Set(all.map((r) => r.role));
+  for (let letter = 65; builders.length < size - 2 && letter <= 90; letter++) {
+    const role = 'Developer ' + String.fromCharCode(letter);
+    if (names.has(role)) continue;
+    names.add(role);
+    builders.push({ ...like, role, focus: '', kind: 'build' });
+  }
+  return [...(plan ? [plan] : []), ...builders, ...(lead ? [lead] : []), ...verifiers];
+}
+
+/** What a run with a budget has spent, in words: '' without one. */
+export function budgetNote(run: { budget?: number; spent?: number }): string {
+  if (run.budget === undefined) return '';
+  return `$${(run.spent ?? 0).toFixed(2)} of $${run.budget.toFixed(2)} spent`;
+}

@@ -25,6 +25,24 @@ The pick decides by the job, not by a setting:
   to a **swarm**: a planner, one builder per part (up to eight) and a lead who combines their work.
 - Anything else gets a **team**: a planner, a builder and a lead.
 
+## A swarm's plan, briefs and budget
+
+- **Size.** In the project command, a swarm's **Size 3 · 5 · 9** sets how many workers do the work: a
+  planner, the builders and a lead (so 1, 3 or 7 builders). Builders added copy the last one's agent.
+- **plan.json.** A swarm's planner hands off `plan.json` rather than prose: a summary, what done looks
+  like, and one assignment per builder with its task, its files and its checks. The office checks it
+  before anyone builds: it must be valid JSON in that shape, name every builder once and nobody else,
+  and never give one file to two builders. When it doesn't, `office-project` says what to fix and the
+  planner hands it off again. The plan then shows as a 📋 sign above the roles, and each builder's brief
+  ends with its own assignment.
+- **BRIEFING.md and handoff.md.** On a git floor, every worker of a team or swarm finds its brief in
+  `BRIEFING.md` in its worktree, to read again after its context is compacted, and writes its handoff in
+  `handoff.md` before `office-project < handoff.md`. The office adds both (and `plan.json`) to the
+  repository's `info/exclude`, so they're never committed.
+- **Budget.** **Budget $** (optional, $0.50 to $500) caps what the run's workers spend, added up from their
+  event logs as the 💰 Spend tab counts it. The run shows what it has spent, and once that reaches the
+  cap it stops: nobody else is hired, the board says so and the workers are left at their desks.
+
 ## Checkers
 
 A role of kind `verify` runs after the builders and the lead. It reads the plan and their reports, checks

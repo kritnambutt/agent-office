@@ -125,6 +125,11 @@ func Read(input any, installed []protocol.AgentProvider) (protocol.ProjectReques
 		}
 		out.Rounds = &n
 	}
+	budget, why := ReadBudget(in["budget"])
+	if why != "" {
+		return protocol.ProjectRequest{}, why
+	}
+	out.Budget = budget
 	return out, ""
 }
 
@@ -194,8 +199,14 @@ func Brief(run *protocol.ProjectRun, index int, git bool) string {
 		parts = append(parts, "Build assignments (one per person)\n"+strings.Join(lines, "\n"))
 		if stage == "Plan" {
 			parts = append(parts, "Inspect the project without editing. Scope the requested work, define acceptance criteria and give each builder above a concrete assignment by name. Specify disjoint files, interfaces, dependencies and tests. Resolve overlaps before handing off.")
+			if swarmPlans(run) {
+				parts = append(parts, "Write the plan as "+PlanFile+" in this shape, with one assignment for each builder above and no file in two assignments. The office checks it and tells you what to fix before anyone builds.\n"+PlanSchema)
+			}
 		} else {
 			plans()
+			if a, ok := assignmentOf(run, role.Role); ok && stage == "Build" {
+				parts = append(parts, "Your assignment\n"+strings.TrimRight(assignmentText(a), "\n"))
+			}
 			if stage == "Build" {
 				where := "This folder is shared. Touch only your assigned files and preserve others’ work."
 				if git {
@@ -227,6 +238,17 @@ func Brief(run *protocol.ProjectRun, index int, git bool) string {
 		what, limit = "plan", PlanLimit
 	case "Verify":
 		what = "verdict"
+	}
+	if stage == "Plan" && swarmPlans(run) {
+		parts = append(parts, "When ready, you MUST run the following shell command once to hand off "+PlanFile+" (up to "+strconv.Itoa(PlanJSONLimit)+
+			" characters). A chat reply alone will not advance the project.\noffice-project < "+PlanFile)
+		return strings.Join(parts, "\n\n")
+	}
+	if git && run.Mode != "solo" {
+		parts = append(parts, "This brief is also in "+BriefingFile+" in your folder: read it again if you lose track. When ready, write your "+what+" (up to "+strconv.Itoa(limit)+
+			" characters) in "+HandoffFile+" and you MUST run the following shell command once to hand it off. A chat reply alone will not advance the project. Neither file is committed.\n"+
+			"office-project < "+HandoffFile)
+		return strings.Join(parts, "\n\n")
 	}
 	parts = append(parts, "When ready, you MUST run the following shell command once to hand off. Replace the example with your actual "+what+
 		" (up to "+strconv.Itoa(limit)+" characters). A chat reply alone will not advance the project.\n"+

@@ -1,5 +1,5 @@
 import { SEATS, deskBuilt } from '../../../shared/layout';
-import { GOAL_LIMIT, PLAN_LIMIT, REPORT_LIMIT, laneNote, projectCommand, roleStage, rolesFrom } from '../../../shared/project';
+import { GOAL_LIMIT, MAX_BUDGET, MIN_BUDGET, PLAN_JSON_LIMIT, PLAN_LIMIT, REPORT_LIMIT, budgetNote, laneNote, projectCommand, roleStage, rolesFrom } from '../../../shared/project';
 import type { ProjectInfo, ProjectMode, ProjectRun, Workflow, WorkflowPick } from '../../../shared/protocol';
 import type { Ctx } from '../../core/context';
 import { store } from '../../state';
@@ -43,6 +43,10 @@ export function openProject(ctx: Ctx, floor: string, project: ProjectInfo, termi
     select(key);
   } }, h('strong', {}, name), h('small', {}, note)));
   const why = h('p.pc-why', { hidden: true });
+  // A cap on what the run's workers spend; it stops once they have.
+  const budget = h('input', { id: 'pc-budget', type: 'number', min: MIN_BUDGET, max: MAX_BUDGET, step: 0.5, placeholder: 'No cap', inputmode: 'decimal' }) as HTMLInputElement;
+  const budgetRow = h('div.pc-budget', {}, h('label', { for: 'pc-budget' }, 'Budget $'), budget,
+    h('small', {}, 'The run stops once its workers have spent this much.'));
   const chooser = h('select.pc-workflow', { 'aria-label': 'Workflow', onchange: () => {
     const w = workflows.find((x) => x.name === chooser.value);
     if (w) apply({ workflow: w.name, mode: w.shape, roles: w.roles, rounds: w.rounds ?? 2, why: w.about });
@@ -105,7 +109,9 @@ export function openProject(ctx: Ctx, floor: string, project: ProjectInfo, termi
 
   function launch() {
     if (pending || !roster || submit.disabled || !roster.valid()) return;
-    const request = { ...projectCommand(goal.value, mode), roles: roster.roles(), ...(picked ? picked : {}) };
+    if (!budget.checkValidity()) return void budget.reportValidity();
+    const cap = budget.value === '' ? undefined : Number(budget.value);
+    const request = { ...projectCommand(goal.value, mode), roles: roster.roles(), ...(picked ? picked : {}), ...(cap === undefined ? {} : { budget: cap }) };
     pending = true;
     update();
     net.send({ t: 'project.start', floor, request });
@@ -150,6 +156,7 @@ export function openProject(ctx: Ctx, floor: string, project: ProjectInfo, termi
       auto,
       why,
       roster.element,
+      budgetRow,
       h('div.pc-installed', { title: 'Installed on the office machine. Sign-in may still be required.' },
         h('b', {}, 'Installed  '), found, roster.copilotNote));
     foot.replaceChildren(status, submit);
@@ -195,7 +202,7 @@ export function openProject(ctx: Ctx, floor: string, project: ProjectInfo, termi
       if (r.report) {
         row.append(h('details', { open: i === roles.length - 1 }, h('summary', {}, stage === 'Plan' ? 'Read plan' : stage === 'Verify' ? 'Read verdict' : 'Read report'), h('pre', {}, r.report)));
       } else if (active && worker) {
-        const input = h('textarea', { rows: 3, 'aria-label': 'Manual handoff', placeholder: 'Paste the plan or work report here.', maxlength: stage === 'Plan' ? PLAN_LIMIT : REPORT_LIMIT });
+        const input = h('textarea', { rows: 3, 'aria-label': 'Manual handoff', placeholder: 'Paste the plan or work report here.', maxlength: stage === 'Plan' ? (current.mode === 'swarm' ? PLAN_JSON_LIMIT : PLAN_LIMIT) : REPORT_LIMIT });
         const pass = h('button.btn', { type: 'button', onclick: () => {
           if (input.value.trim()) net.send({ t: 'project.report', floor, id, worker: worker.id, report: input.value.trim() });
         } }, 'Submit handoff');
@@ -212,8 +219,8 @@ export function openProject(ctx: Ctx, floor: string, project: ProjectInfo, termi
     }
     const flow = current.workflow ? ' · ' + (workflows.find((w) => w.name === current.workflow)?.label ?? current.workflow) : '';
     body.replaceChildren(h('div.pc-line', {}, h('strong', {}, current.mode.toUpperCase() + flow + ' · ' + current.by),
-      h('small', {}, roles.filter((r) => r.report).length + ' / ' + roles.length + ' reports')),
-      h('pre.pc-goal', {}, current.goal), list);
+      h('small', {}, [roles.filter((r) => r.report).length + ' / ' + roles.length + ' reports', budgetNote(current)].filter(Boolean).join(' · '))),
+      h('pre.pc-goal', {}, current.goal), ...(current.plan ? [planSign(current.plan)] : []), list);
     status.classList.toggle('pc-error', !!current.error);
     status.textContent = current.error || (active ? 'Workers hand off with office-project. You can close this window.' :
       current.status === 'done' ? (current.failed ? 'The checks still fail after the last round. Read the verdict before you use it.' : 'All reports received.') : 'Handoffs stopped. Existing workers stay at their desks.');
@@ -265,4 +272,11 @@ export function openProject(ctx: Ctx, floor: string, project: ProjectInfo, termi
     store.on('floor', () => { if (store.floor !== floor) modal.close(); else refresh(); }),
   );
   refresh();
+}
+
+/** A swarm's plan as a sign above its roles: what done looks like, and who builds which files. */
+function planSign(plan: NonNullable<ProjectRun['plan']>) {
+  return h('div.pc-plan', {}, h('strong', {}, '📋 Plan'), h('p', {}, plan.summary),
+    h('ul', {}, ...plan.criteria.map((c) => h('li', {}, '✓ ' + c))),
+    h('ul', {}, ...plan.assignments.map((a) => h('li', {}, h('b', {}, a.role), ' · ' + a.task + (a.files.length ? ` (${a.files.length} file${a.files.length === 1 ? '' : 's'})` : '')))));
 }

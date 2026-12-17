@@ -1,6 +1,6 @@
 import test, { type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import { fitsMode, kindOf, laneNote, projectCommand, roleStage, rolesFrom, suggestedRoles } from '../src/shared/project.js';
+import { budgetNote, doers, fitsMode, kindOf, laneNote, projectCommand, roleStage, rolesFrom, sizedSwarm, suggestedRoles, SWARM_SIZES } from '../src/shared/project.js';
 import type { AgentProvider, ProjectRequest, WorkerInfo } from '../src/shared/protocol.js';
 
 const providers: AgentProvider[] = ['claude', 'opencode', 'codex', 'gemini'];
@@ -42,4 +42,24 @@ test('a role on a board says when it waits, goes quiet or stops without a handof
   assert.equal(laneNote({ lane: 'quiet', idle: 12 * 60_000 }), 'quiet 12 min');
   assert.equal(laneNote({ lane: 'stalled' }), 'stopped without a handoff');
   assert.equal(laneNote({ lane: 'stalled', report: 'done' }), '');
+});
+
+test('a swarm resizes to 3, 5 or 9 workers, keeping its planner, lead, builders and verifiers', () => {
+  const roles = request('swarm').roles;
+  const team = [...roles.map((r, i) => ({ ...r, kind: kindOf(roles, i) })), { role: 'Verifier', focus: 'Check', provider: 'claude' as const, kind: 'verify' as const }];
+  for (const n of SWARM_SIZES) {
+    const sized = sizedSwarm(team, n);
+    assert.equal(doers(sized), n);
+    assert.ok(fitsMode('swarm', sized), `size ${n}`);
+    assert.equal(sized[0].role, 'Planner');
+    assert.equal(sized.at(-1)?.role, 'Verifier');
+    assert.equal(sized.at(-2)?.role, 'Lead');
+    assert.equal(new Set(sized.map((r) => r.role)).size, sized.length);
+  }
+  const nine = sizedSwarm(team, 9);
+  assert.deepEqual(nine.slice(1, 4).map((r) => r.role), ['Developer A', 'Developer B', 'Developer C']);
+  assert.equal(nine[3].provider, nine[2].provider);
+  assert.deepEqual(sizedSwarm(nine, 3).map((r) => r.role), ['Planner', 'Developer A', 'Lead', 'Verifier']);
+  assert.equal(budgetNote({}), '');
+  assert.equal(budgetNote({ budget: 5, spent: 1.234 }), '$1.23 of $5.00 spent');
 });

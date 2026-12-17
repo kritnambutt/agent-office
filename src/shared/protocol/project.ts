@@ -18,6 +18,27 @@ export interface ProjectRequest {
   workflow?: string;
   /** How many times a verifier's FAIL sends the work back before the run ends (1 to 5; 2 when left out). */
   rounds?: number;
+  /** The most the run may spend, in US dollars, summed from its workers' event logs: once it's
+   * spent, the run stops and nobody else is hired (0.5 to 500; no cap when left out). */
+  budget?: number;
+}
+
+/** A swarm's plan: its planner hands it off as plan.json, and the office checks it before the
+ * builders are hired. Each builder gets one assignment, and no two assignments share a file. */
+export interface ProjectPlan {
+  summary: string;
+  /** What done looks like, as checks anyone can run or see. */
+  criteria: string[];
+  assignments: ProjectAssignment[];
+}
+
+export interface ProjectAssignment {
+  /** A builder's role, as the roster names it. */
+  role: string;
+  task: string;
+  /** The files it may change; another assignment never lists the same one. */
+  files: string[];
+  tests: string[];
 }
 
 export interface ProjectStep extends ProjectRole {
@@ -47,6 +68,10 @@ export interface ProjectRun extends ProjectRequest {
   error?: string;
   /** Set when the run ended with a verifier's FAIL still standing. */
   failed?: boolean;
+  /** A swarm's plan, once its planner handed off plan.json. */
+  plan?: ProjectPlan;
+  /** What its workers have spent so far, in US dollars, as of the last look (with a budget). */
+  spent?: number;
 }
 
 export type ProjectClientMsg =

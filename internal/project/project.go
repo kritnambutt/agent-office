@@ -79,6 +79,9 @@ type Options struct {
 	Watch time.Duration
 	// Now is the clock, for tests.
 	Now func() time.Time
+	// Spent is what these workers have spent so far, in US dollars, for a run's budget (nil: no
+	// budgets).
+	Spent func(ids []string) float64
 }
 
 // Project is a floor's project runs.
@@ -126,8 +129,16 @@ func (p *Project) Close() {
 	p.out.Close()
 }
 
-// Settle waits for the hires under way.
-func (p *Project) Settle() { p.kicks.Wait() }
+// Settle waits for the hires under way, and for what they told the office.
+func (p *Project) Settle() {
+	p.kicks.Wait()
+	done := make(chan struct{})
+	p.out.Push(func() { close(done) })
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+	}
+}
 
 // Installed is the CLIs a role can be given.
 func (p *Project) Installed() []protocol.AgentProvider {
@@ -173,7 +184,7 @@ func (p *Project) Start(request protocol.ProjectRequest, by, owner, guidance str
 	}
 	b := make([]byte, 8)
 	_, _ = rand.Read(b)
-	p.run = &protocol.ProjectRun{Mode: request.Mode, Goal: request.Goal, Roles: steps, Id: hex.EncodeToString(b), By: by, Status: "running", Workflow: request.Workflow, Rounds: request.Rounds}
+	p.run = &protocol.ProjectRun{Mode: request.Mode, Goal: request.Goal, Roles: steps, Id: hex.EncodeToString(b), By: by, Status: "running", Workflow: request.Workflow, Rounds: request.Rounds, Budget: request.Budget}
 	p.board = nil
 	if request.Mode != "solo" && p.o.Boards != "" {
 		if bd, err := board.Create(p.o.Boards, by+"'s "+string(request.Mode), request.Goal); err == nil {
@@ -221,10 +232,22 @@ func (p *Project) Report(worker, text string) string {
 		return "Already handed off."
 	}
 	max := limitOf(run.Roles, i)
+	planning := swarmPlans(run) && KindOf(run.Roles, i) == protocol.RoleKindPlan
+	if planning {
+		max = PlanJSONLimit
+	}
 	if jsTrim(text) == "" || units(text) > max || strings.ContainsRune(text, 0) {
 		return "Send a handoff of 1 to " + strconv.Itoa(max) + " characters."
 	}
 	report := jsTrim(text)
+	if planning {
+		plan, why := ParsePlan(report, builderNames(run.Roles))
+		if why != "" {
+			return why
+		}
+		run.Plan = &plan
+		report = PlanText(plan)
+	}
 	verifying := KindOf(run.Roles, i) == protocol.RoleKindVerify
 	if verifying {
 		v := verdictOf(report)
@@ -328,6 +351,9 @@ func (p *Project) hire(run *protocol.ProjectRun, waiting []int) error {
 	if p.o.Active != nil && !p.o.Active(p.owner) {
 		return errors.New("The hiring account is no longer active.")
 	}
+	if stopped, _ := p.checkBudget(run); stopped {
+		return nil
+	}
 	if why := p.paused(); why != "" {
 		return errors.New(why)
 	}
@@ -370,6 +396,9 @@ func (p *Project) hire(run *protocol.ProjectRun, waiting []int) error {
 		if w.Worktree != nil {
 			branch := w.Worktree.Branch
 			r.Worker.Branch = &branch
+			if run.Mode != "solo" {
+				_ = keepBriefing(w.Worktree.Path, prompt)
+			}
 		}
 		names = append(names, w.Name+" as "+r.Role)
 		if p.board != nil {

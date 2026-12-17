@@ -121,6 +121,13 @@ func (p *Project) Look() bool {
 		}
 		p.toast(l.Agent+" "+what+": the office nudged them.", "info")
 	}
+	if stopped, spent := p.checkBudget(run); stopped {
+		p.publish()
+		p.mu.Unlock()
+		return false
+	} else if spent {
+		changed = true
+	}
 	if changed {
 		p.publish()
 	}
