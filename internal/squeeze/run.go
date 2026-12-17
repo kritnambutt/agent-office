@@ -15,6 +15,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/kritnambutt/agent-office/internal/savings"
 )
 
 // IO is where Main reads and writes; the zero value is the process's own.
@@ -42,7 +44,8 @@ var idPattern = regexp.MustCompile(`^[0-9]{8}-[0-9]{6}-[0-9a-f]{6}$`)
 //	squeeze [--store dir] --full id             what was cut from one, all of it
 //	squeeze --shim dir -- command args…         the same, from one of the scripts WriteShims writes
 //
-// The store is AGENT_OFFICE_SQUEEZE_STORE when --store doesn't say.
+// The store is AGENT_OFFICE_SQUEEZE_STORE when --store doesn't say. What a filter cut is added to
+// the savings log AGENT_OFFICE_SAVINGS names (internal/savings), when it names one.
 // The command's exit code is squeeze's. With no filter for the command, with stdout on a person's
 // screen, or with AGENT_OFFICE_SQUEEZE=off, the output goes through as it is; if a filter fails,
 // the whole output does.
@@ -121,6 +124,9 @@ func Main(args []string, o IO) int {
 		out += "\n"
 	}
 	_, _ = io.WriteString(o.Stdout, out)
+	if log := o.Getenv("AGENT_OFFICE_SAVINGS"); log != "" {
+		_ = savings.Append(log, savings.Entry{Worker: o.Getenv("AGENT_OFFICE_WORKER_ID"), By: savings.Squeeze, What: savings.Head(line), Raw: len(raw), Kept: len(out)})
+	}
 	return code
 }
 

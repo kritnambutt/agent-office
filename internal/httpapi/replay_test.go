@@ -13,6 +13,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/agyswarm"
 	"github.com/kritnambutt/agent-office/internal/events"
 	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/agent-office/internal/savings"
 )
 
 // A floor's logs are listed, read a page at a time, and followed as they're written.
@@ -215,5 +216,57 @@ func TestAgySwarmsAreListedAndRead(t *testing.T) {
 		if res, _ := c.do("GET", path, ""); res.StatusCode != 404 {
 			t.Errorf("%s: %d", path, res.StatusCode)
 		}
+	}
+}
+
+// The spend route's routes and savings: per CLI, cache reads included, and what squeeze and the code
+// tools spared, with the shell commands that slipped through.
+func TestSpendSplitsRoutesAndShowsWhatWasSaved(t *testing.T) {
+	o, srv := office(t)
+	dir := t.TempDir()
+	store := events.Open(filepath.Join(dir, "events"))
+	log := filepath.Join(dir, savings.File)
+	o.Journals = func() []Journal {
+		return []Journal{{Floor: "main", Name: "app", Store: store, Live: map[string]string{}, Savings: log}}
+	}
+	model := func(s string) *string { return &s }
+	store.Append(events.Event{Worker: "w-1", Kind: events.Hire, Name: "Ada", Provider: "claude", At: 1000})
+	store.Append(events.Event{Worker: "w-1", Kind: events.Usage, At: 2000, Usage: &protocol.Usage{Input: 100, CacheRead: 900, Cost: 1, Calls: 1, Model: model("opus")}})
+	store.Append(events.Event{Worker: "w-2", Kind: events.Hire, Name: "Bo", Provider: "claude", At: 1000})
+	store.Append(events.Event{Worker: "w-2", Kind: events.Usage, At: 2000, Usage: &protocol.Usage{Input: 10, CacheRead: 90, Cost: 0.5, Calls: 1, Model: model("opus")}})
+	store.Append(events.Event{Worker: "w-3", Kind: events.Hire, Name: "Cy", Provider: "codex", At: 1000})
+	store.Append(events.Event{Worker: "w-3", Kind: events.Usage, At: 2000, Usage: &protocol.Usage{Input: 400, Cost: 2, Calls: 2, Model: model("gpt")}})
+	// Ada ran pnpm test uncut twice, and git status squeezed once.
+	for i, call := range []string{"a", "b"} {
+		store.Append(events.Event{Worker: "w-1", Kind: events.ToolStart, Tool: "Bash", Call: call, Args: json.RawMessage(`{"command":"CI=1 pnpm test --silent"}`), At: int64(3000 + i)})
+		store.Append(events.Event{Worker: "w-1", Kind: events.ToolEnd, Tool: "Bash", Call: call, Out: 8000, At: int64(3100 + i)})
+	}
+	store.Append(events.Event{Worker: "w-1", Kind: events.ToolStart, Tool: "Bash", Call: "c", Args: json.RawMessage(`{"command":"git status"}`), At: 3200})
+	store.Append(events.Event{Worker: "w-1", Kind: events.Guard, Tool: "Bash", Call: "c", Status: "squeeze", Rule: "squeeze", At: 3201})
+	store.Append(events.Event{Worker: "w-1", Kind: events.ToolEnd, Tool: "Bash", Call: "c", Out: 9000, At: 3300})
+	savings.Append(log, savings.Entry{At: 3250, Worker: "w-1", By: savings.Squeeze, What: "git status", Raw: 9000, Kept: 1000})
+	savings.Append(log, savings.Entry{At: 3400, Worker: "w-2", By: savings.Code, What: "outline", Raw: 4400, Kept: 400})
+	savings.Append(log, savings.Entry{At: 9000, Worker: "w-2", By: savings.Code, What: "outline", Raw: 400, Kept: 0})
+
+	c := newClient(t, srv)
+	c.do("POST", "/api/login", `{"password":"hunter2"}`)
+	var all Spend
+	_, body := c.do("GET", "/api/spend?until=5000", "")
+	if err := json.Unmarshal([]byte(body), &all); err != nil {
+		t.Fatal(body)
+	}
+	if len(all.Routes) != 2 || all.Routes[0].Route != "codex" || all.Routes[1].Route != "claude" || all.Routes[1].Workers != 2 ||
+		all.Routes[1].Total.CacheRead != 990 || all.Routes[1].Total.Tokens() != 1100 || all.Routes[1].Total.Cost != 1.5 {
+		t.Fatalf("routes %s", body)
+	}
+	s := all.Saved
+	if s.Runs != 2 || s.Saved != 3000 || len(s.By) != 2 || s.By[0].Key != savings.Squeeze || s.By[0].Saved != 2000 || s.By[1].Saved != 1000 {
+		t.Fatalf("saved %s", body)
+	}
+	if len(s.Workers) != 2 || s.Workers[0].Name != "Ada" || s.Workers[1].Name != "Bo" || len(s.Commands) != 2 || s.Commands[0].Key != "git status" || s.Commands[1].By != savings.Code {
+		t.Fatalf("saved per worker and command %s", body)
+	}
+	if len(s.Slipped) != 1 || s.Slipped[0].Command != "pnpm test" || s.Slipped[0].Runs != 2 || s.Slipped[0].Out != 16000 || s.Slipped[0].Tokens != 4000 {
+		t.Fatalf("slipped %s", body)
 	}
 }

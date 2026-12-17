@@ -23,6 +23,8 @@ type Journal struct {
 	Store *events.Store
 	// Live names the floor's workers at work now, by id.
 	Live map[string]string
+	// Savings is the floor's savings log (internal/savings), "" for none.
+	Savings string
 }
 
 // ReplayFloor is a floor in the list of logs: the workers with one, the latest first.

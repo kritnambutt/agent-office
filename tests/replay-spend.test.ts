@@ -1,7 +1,7 @@
 // The spend panel's numbers (src/client/replay/spend.ts).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cacheShare, dayKey, lastDays, money, rangeSince, tokensOf } from '../src/client/replay/spend.ts';
+import { cacheShare, cutShare, dayKey, lastDays, money, rangeSince, tokensOf } from '../src/client/replay/spend.ts';
 
 test('the stretches start at midnight, today or days back', () => {
   const now = new Date(2026, 11, 16, 15, 30);
@@ -24,4 +24,10 @@ test('money, tokens and the cache', () => {
   assert.equal(tokensOf({ input: 1, output: 2, cacheRead: 3, cacheWrite: 4 }), 10);
   assert.equal(cacheShare({ input: 10, cacheRead: 80, cacheWrite: 10 }), 0.8);
   assert.equal(cacheShare({ input: 0, cacheRead: 0, cacheWrite: 0 }), null);
+});
+
+test('the share the savers cut is what they were handed less what they kept', () => {
+  assert.equal(cutShare({ raw: 1000, kept: 250 }), 0.75);
+  assert.equal(cutShare({ raw: 100, kept: 400 }), 0);
+  assert.equal(cutShare({ raw: 0, kept: 0 }), null);
 });

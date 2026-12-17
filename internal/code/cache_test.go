@@ -131,3 +131,22 @@ func TestLocationsReadEveryShapeAServerAnswers(t *testing.T) {
 		}
 	}
 }
+
+func TestSparedWeighsWhatTheAgentWouldHaveRead(t *testing.T) {
+	root := t.TempDir()
+	os.WriteFile(filepath.Join(root, "a.go"), []byte(strings.Repeat("a", 1000)), 0o644)
+	os.WriteFile(filepath.Join(root, "b.go"), []byte(strings.Repeat("b", 300)), 0o644)
+	if n := Spared(root, Request{Tool: "outline", File: "a.go"}, "x"); n != 1000 {
+		t.Fatalf("outline %d", n)
+	}
+	refs := "2 references to New (a.go:L3-4 func New)\na.go:12: New()\nb.go:4: New()\n"
+	if n := Spared(root, Request{Tool: "refs", Symbol: "New"}, refs); n != 1300 {
+		t.Fatalf("refs %d", n)
+	}
+	if n := Spared(root, Request{Tool: "grep", Pattern: "x"}, "a.go:1: x"); n != 0 {
+		t.Fatalf("grep %d", n)
+	}
+	if n := Spared(root, Request{Tool: "outline", File: "gone.go"}, ""); n != 0 {
+		t.Fatalf("gone %d", n)
+	}
+}

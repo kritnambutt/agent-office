@@ -1,8 +1,10 @@
-// The replay page's 💰 tab: what the workers spent, off the event log, per worker and per model over
-// a stretch, beside the office's ledger (its days, today against the budget, all time).
+// The replay page's 💰 tab: what the workers spent, off the event log, per worker, per model and per
+// route over a stretch, beside the office's ledger (its days, today against the budget, all time), and
+// what squeeze and the code tools saved them (saved-view.ts).
 
 import { h } from '../ui/dom';
 import { cacheShare, lastDays, money, rangeSince, RANGES, tokensOf, type Range, type Spend, type Tally } from './spend';
+import { routesCard, savedCards } from './saved-view';
 import { short } from './timeline';
 
 /** How many of the ledger's days the chart shows. */
@@ -89,6 +91,8 @@ export async function showSpend(root: HTMLElement, open: (floor: string, worker:
     chart(data),
     h('section.sp-card', {}, h('h3', {}, 'Per worker (click one to replay it)'), workers),
     models ? h('section.sp-card', {}, h('h3', {}, 'Per model'), models) : '',
-    h('p.sp-foot', {}, "The workers' log counts what each worker spent since the office began keeping one; the ledger counts every day the office has run. A cost with ≥ had a model with no price (Antigravity's, for one)."),
+    routesCard(data),
+    ...savedCards(data),
+    h('p.sp-foot', {}, "The workers' log counts what each worker spent since the office began keeping one; the ledger counts every day the office has run. A cost with ≥ had a model with no price (Antigravity's, for one). Tokens saved are an estimate: 4 bytes of output to a token."),
   );
 }

@@ -75,3 +75,12 @@ func TestToolCallsAreKeptShortAndWithoutSecrets(t *testing.T) {
 		t.Fatalf("text cut to %d of %d, ok %v", len(e.Text), e.TextCut, *e.OK)
 	}
 }
+
+func TestAToolsAnswerIsWeighed(t *testing.T) {
+	bash := Convert("claude", "PostToolUse", map[string]any{"tool_name": "Bash", "tool_response": map[string]any{"stdout": "12345", "stderr": "678", "interrupted": false}})[0]
+	read := Convert("claude", "PostToolUse", map[string]any{"tool_name": "Read", "tool_response": map[string]any{"file": map[string]any{"content": "abc"}}})[0]
+	none := Convert("claude", "PostToolUse", map[string]any{"tool_name": "Read"})[0]
+	if bash.Out != 8 || read.Out < 20 || none.Out != 0 {
+		t.Fatalf("%d %d %d", bash.Out, read.Out, none.Out)
+	}
+}

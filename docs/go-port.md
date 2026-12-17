@@ -45,7 +45,7 @@ deleted; its code is in the git history. The `testdata` it recorded for the Go t
 | Usage (below): reading what each worker spends off its transcript (Claude Code, a custom `--agent`) or rollout (Codex), the prices per model, and the office's ledger (`usage.json`: all time and per day, 90 days kept, the daily `--budget` and `--budget-pause`) | Ported (`internal/usage`, `internal/workers/usage.go`) |
 | The event log (below): what every worker does, a JSON line per event in `events/<worker>.jsonl`, each CLI's hooks in one vocabulary | New in the Go office (`internal/events`); the Node office has none |
 | The guard (below): rules in `guard.json` checked before a worker's tool call runs, answered in each CLI's own terms | New in the Go office (`internal/guard`) |
-| Replay (below): `/api/replay` (the workers with a log, a page of one, and one followed live) and the page at `/replay` that scrubs back through a worker's log; its 💰 tab, what the workers spent per worker and model (`/api/spend`); its 🐝 tab, Antigravity's own swarms on this machine, read-only (`/api/agy-swarms`, `internal/agyswarm`) | New in the Go office (`internal/httpapi/routes_replay.go`, `src/client/replay.ts`). The Node office serves the page, which says it needs the Go one |
+| Replay (below): `/api/replay` (the workers with a log, a page of one, and one followed live) and the page at `/replay` that scrubs back through a worker's log; its 💰 tab, what the workers spent per worker, model and route and what squeeze and the code tools saved them (`/api/spend`); its 🐝 tab, Antigravity's own swarms on this machine, read-only (`/api/agy-swarms`, `internal/agyswarm`) | New in the Go office (`internal/httpapi/routes_replay.go`, `src/client/replay.ts`). The Node office serves the page, which says it needs the Go one |
 | Squeeze (below): a worker's plain command that a filter covers runs through `squeeze`, which cuts its output down before the agent reads it and keeps the whole of it for `squeeze --full` | New in the Go office (`internal/squeeze`), with RTK's filters (Apache-2.0) |
 | The code tools (below): `outline`, `symbol`, `refs`, `impls`, `diagnostics`, `read_range`, `grep`, `edit_symbol`, `insert_symbol` and `rename`, mostly through a language server, as the `office-code` MCP server for Claude Code, Codex and OpenCode and an `office-code` command on every worker's PATH, answered on `/office/code` | New in the Go office (`internal/code`, `internal/office/code.go`) |
 | Worktrees (below): a worker hired in a git worktree of its own on `office/<name>-<id>`, from origin's latest; what it holds (`worker.worktree`); one deleted from under a worker (lost) and put back (`worker.rebuild`); what becomes of it when the worker goes home (keep, worktree, all, or auto) | Ported (`internal/worktrees`, `internal/workers/worktree.go`). A worker across several floors' repositories isn't yet: hiring one says so, and one kept from the Node office keeps its worktrees |
@@ -424,11 +424,24 @@ time, and a bar for each of the last 30 days with the budget drawn across. The t
 they should: the ledger counts every day the office ran, the log only since it began being kept (and
 only the 200 workers per floor last at work). A cost with ≥ had some of its tokens on a model with no
 price, as Antigravity's have. `events.Store.Spent` reads a log once and then only what was written
-since. What squeezing tool output and the office's code tools save comes with them (step 10).
+since. It also adds the workers up per route, the CLI they run on (claude, codex, opencode,
+antigravity).
+
+Under that is what the office's token savers spared the workers (`internal/savings`). Each saving is
+a line in the floor's `.agent-office/savings.jsonl`: `agent-office squeeze` writes one when a filter
+cut a command's output (the log is `AGENT_OFFICE_SAVINGS`, which every worker is given), and
+`/office/code` writes one for an answer of `outline`, `symbol`, `refs`, `impls`, `diagnostics` or
+`read_range` with the size of the files the agent would have read without it. The log keeps its
+newer half past 2 MB. The tab sums them per saver, per worker and per command, in bytes handed and
+kept and in tokens saved (4 bytes to a token, an estimate). Then **Slipped through uncut**: Claude
+Code's shell commands whose output, 2 kB or more, went into the context with no squeeze filter for
+them, by command (`git log`, `pnpm test`), read off the log, where a `tool_end` event now carries
+`out`, how long the tool's answer was. Those are the ones to write a filter for. The office's ☰ menu
+has the same as **💰 Tokens and savings**, on its own: today, 7 or 30 days.
 
 | Route (signed in) | Answers |
 |---|---|
-| `GET /api/spend?since=<ms>&until=<ms>` | `{total, models: [tally], workers: [{floor, floorName, id, name, provider, live, total, models}], ledger: {total, today, day, budget, pauseHiring, days: [{day, …usage}]}}`, a tally being `{model, input, output, cacheRead, cacheWrite, cost, calls, costUnknown}` |
+| `GET /api/spend?since=<ms>&until=<ms>` | `{total, models: [tally], routes: [{route, workers, total}], workers: [{floor, floorName, id, name, provider, live, total, models}], ledger: {total, today, day, budget, pauseHiring, days: [{day, …usage}]}, saved: {runs, raw, kept, saved, by, workers, commands: [{key, name, by, runs, raw, kept, saved}], slipped: [{command, runs, out, tokens}]}}`, a tally being `{model, input, output, cacheRead, cacheWrite, cost, calls, costUnknown}` |
 
 ### Antigravity's swarms
 

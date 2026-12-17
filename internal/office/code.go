@@ -11,12 +11,14 @@ import (
 
 	"github.com/kritnambutt/agent-office/internal/code"
 	"github.com/kritnambutt/agent-office/internal/custom"
+	"github.com/kritnambutt/agent-office/internal/savings"
 )
 
 // serveCode answers POST /office/code on the hook server: one of the office's code tools
 // (internal/code), run for a worker on its own working folder, with the language servers the
 // office keeps for every floor. The worker's MCP server (`agent-office office-code mcp`) and its
-// `office-code` command call it.
+// `office-code` command call it. What an answer spared the worker reading goes in the floor's savings
+// log (internal/savings).
 func (o *Office) serveCode(w http.ResponseWriter, r *http.Request) {
 	reply := func(status int, v any) {
 		b, _ := json.Marshal(v)
@@ -62,6 +64,9 @@ func (o *Office) serveCode(w http.ResponseWriter, r *http.Request) {
 	case err != nil:
 		reply(http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	default:
+		if raw := code.Spared(root, req, text); raw > 0 {
+			_ = savings.Append(filepath.Join(f.def.dataDir(), savings.File), savings.Entry{Worker: id, By: savings.Code, What: req.Tool, Raw: raw, Kept: len(text)})
+		}
 		reply(http.StatusOK, map[string]string{"text": text})
 	}
 }

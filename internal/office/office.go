@@ -16,6 +16,7 @@ import (
 	"log"
 	"net/http"
 	"net/url"
+	"path/filepath"
 	"slices"
 	"sync"
 	"time"
@@ -29,6 +30,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/limits"
 	"github.com/kritnambutt/agent-office/internal/prompts"
 	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/agent-office/internal/savings"
 	"github.com/kritnambutt/agent-office/internal/serial"
 	"github.com/kritnambutt/agent-office/internal/services"
 	"github.com/kritnambutt/agent-office/internal/shared"
@@ -196,7 +198,7 @@ func (o *Office) journals() []httpapi.Journal {
 		for _, w := range f.workers.List() {
 			live[w.Id] = w.Name
 		}
-		out = append(out, httpapi.Journal{Floor: f.id, Name: f.def.Name, Store: f.workers.Journal(), Live: live})
+		out = append(out, httpapi.Journal{Floor: f.id, Name: f.def.Name, Store: f.workers.Journal(), Live: live, Savings: filepath.Join(f.def.dataDir(), savings.File)})
 	}
 	return out
 }

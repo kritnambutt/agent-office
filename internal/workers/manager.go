@@ -30,6 +30,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/providers"
 	"github.com/kritnambutt/agent-office/internal/pty"
+	"github.com/kritnambutt/agent-office/internal/savings"
 	"github.com/kritnambutt/agent-office/internal/serial"
 	"github.com/kritnambutt/agent-office/internal/shared"
 	"github.com/kritnambutt/agent-office/internal/squeeze"
@@ -1057,6 +1058,7 @@ func (m *Manager) launch(w *worker, prompt, resumeSession string) {
 		}
 		env["PATH"] = strings.Join(slices.DeleteFunc([]string{shims, m.officeBin, env["PATH"]}, func(s string) bool { return s == "" }), string(os.PathListSeparator))
 		env["AGENT_OFFICE_SQUEEZE_STORE"] = filepath.Join(m.o.DataDir, "squeeze")
+		env["AGENT_OFFICE_SAVINGS"] = filepath.Join(m.o.DataDir, savings.File)
 	}
 	// A floor with the code tools off: the office-code MCP server lists none, and its command says so.
 	if !m.codeTools() {

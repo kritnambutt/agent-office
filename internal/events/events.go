@@ -80,6 +80,9 @@ type Event struct {
 	// Name is the worker's name, on its hire: what a replay calls it once it has gone home.
 	Name  string          `json:"name,omitempty"`
 	Usage *protocol.Usage `json:"usage,omitempty"`
+	// Out is how long a tool's answer was, in bytes, when its hook hands the answer over (Claude
+	// Code's tool_response): what the call put in the model's context.
+	Out int `json:"out,omitempty"`
 }
 
 // SetArgs keeps v as the event's arguments: secrets out, cut at MaxField.

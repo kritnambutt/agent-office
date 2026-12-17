@@ -119,6 +119,7 @@ func hookEvent(e *Event, p map[string]any) {
 		} else {
 			e.SetText(text(p["error"]))
 		}
+		e.Out = outSize(p["tool_response"])
 	case Permission:
 		e.SetText(str(p, "message"))
 	case Notify:
@@ -181,6 +182,23 @@ func id(p map[string]any, keys ...string) string {
 }
 
 // text is an error as text, whatever shape it came in.
+// outSize is how long a tool's answer is: a shell's stdout and stderr, or the whole of it.
+func outSize(v any) int {
+	switch t := v.(type) {
+	case nil:
+		return 0
+	case string:
+		return len(t)
+	case map[string]any:
+		if out, ok := t["stdout"].(string); ok {
+			errOut, _ := t["stderr"].(string)
+			return len(out) + len(errOut)
+		}
+	}
+	b, _ := marshal(v)
+	return len(b)
+}
+
 func text(v any) string {
 	switch t := v.(type) {
 	case nil:
