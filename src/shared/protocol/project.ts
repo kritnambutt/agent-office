@@ -27,7 +27,17 @@ export interface ProjectStep extends ProjectRole {
   round?: number;
   /** A verifier's last verdict. */
   verdict?: 'pass' | 'fail';
+  /**
+   * What its worker is doing now, for a team or swarm on a board: working, waiting (for a mention),
+   * needs-you (its CLI asks a person), quiet (no event for a long while), stalled (its turn ended
+   * without a handoff) or done.
+   */
+  lane?: ProjectLane;
+  /** How long its worker has been idle, in ms, as of the last look. */
+  idle?: number;
 }
+
+export type ProjectLane = 'working' | 'waiting' | 'needs-you' | 'quiet' | 'stalled' | 'done';
 
 export interface ProjectRun extends ProjectRequest {
   id: string;

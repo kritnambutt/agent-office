@@ -79,3 +79,4 @@
 .pc-why { margin: -4px 0 0; font-size: 12.5px; line-height: 1.45; color: #3e4a63; background: #eef4ff; border-radius: 8px; padding: 7px 10px; }
 .pc-stage[data-stage=Verify] { background: #f3d6ff; }
 .pc-status.failed { color: #b3261e; font-weight: 900; }
+.pc-status.stuck { color: #9a5b00; }

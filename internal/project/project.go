@@ -6,6 +6,7 @@
 package project
 
 import (
+	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
@@ -16,7 +17,9 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
+	"github.com/kritnambutt/agent-office/internal/agyswarm"
 	"github.com/kritnambutt/agent-office/internal/board"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/serial"
@@ -66,6 +69,16 @@ type Options struct {
 	Failed func(run protocol.ProjectRun, verifier, report string)
 	// Ended hears a run that has finished, passed or not.
 	Ended func(run protocol.ProjectRun)
+	// Seen is what the office last saw of a worker, by id, for its lane on a board (nil: no lanes,
+	// no monitor).
+	Seen func(id string) (board.Seen, bool)
+	// Summarize sums up a board's new posts for its narrator (nil: no narrator).
+	Summarize func(ctx context.Context, goal string, posts []agyswarm.Post) (string, error)
+	// Watch is how often a running board is looked at (30 seconds when 0; never when negative, for
+	// tests, which call Look).
+	Watch time.Duration
+	// Now is the clock, for tests.
+	Now func() time.Time
 }
 
 // Project is a floor's project runs.
@@ -86,6 +99,8 @@ type Project struct {
 	guidance string
 	// notes are what a role hired again is told after its brief: what a verifier found.
 	notes map[int]string
+	// watch looks at a running board now and then (watch.go).
+	watch *watcher
 }
 
 // Open opens a floor's projects, with the run project-command.json kept. Loading one never
@@ -97,11 +112,17 @@ func Open(o Options) *Project {
 	if p.run != nil && boardID != "" && o.Boards != "" {
 		p.board, _ = board.Open(o.Boards, boardID)
 	}
+	p.mu.Lock()
+	p.watchLocked()
+	p.mu.Unlock()
 	return p
 }
 
 // Close stops telling the office anything.
 func (p *Project) Close() {
+	p.mu.Lock()
+	p.stopWatching()
+	p.mu.Unlock()
 	p.out.Close()
 }
 
@@ -163,6 +184,7 @@ func (p *Project) Start(request protocol.ProjectRequest, by, owner, guidance str
 		}
 	}
 	p.publish()
+	p.watchLocked()
 	p.kick()
 	return ""
 }
@@ -175,6 +197,7 @@ func (p *Project) Stop() {
 		return
 	}
 	p.run.Status, p.run.Error = "stopped", nil
+	p.stopWatching()
 	p.publish()
 }
 
@@ -512,7 +535,7 @@ func clone(r protocol.ProjectRun) protocol.ProjectRun {
 const BoardNote = "\n\nYour team shares a board (the office-board MCP tools, or the office-board command). `office-board read` shows what's new on it (who joined, " +
 	"each handoff as it comes in, and notes). `office-board post <<'EOF'` … `EOF` posts a short note: " +
 	"@Name wakes a teammate, @all everyone. `office-board wait` waits until someone mentions you, " +
-	"without using tokens. Keep posts short; your handoff with office-project is posted there for you."
+	"without using tokens. Keep posts short; your handoff with office-project is posted there for you." + NarratorNote
 
 // boardBrief is the office's first post on a run's board.
 func boardBrief(run *protocol.ProjectRun) string {

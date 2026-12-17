@@ -6589,6 +6589,17 @@
    ],
    "additionalProperties": false
   },
+  "ProjectLane": {
+   "type": "string",
+   "enum": [
+    "working",
+    "waiting",
+    "needs-you",
+    "quiet",
+    "stalled",
+    "done"
+   ]
+  },
   "ProjectMode": {
    "type": "string",
    "enum": [
@@ -6841,6 +6852,14 @@
       "fail"
      ],
      "description": "A verifier's last verdict."
+    },
+    "lane": {
+     "$ref": "#/definitions/ProjectLane",
+     "description": "What its worker is doing now, for a team or swarm on a board: working, waiting (for a mention), needs-you (its CLI asks a person), quiet (no event for a long while), stalled (its turn ended without a handoff) or done."
+    },
+    "idle": {
+     "type": "number",
+     "description": "How long its worker has been idle, in ms, as of the last look."
     }
    },
    "additionalProperties": false,

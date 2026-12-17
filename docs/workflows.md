@@ -66,3 +66,11 @@ one you're reading.
   three or more, and there are at most two checkers.
 - `prefer`: CLIs to try first for that role; otherwise the office's own worker.
 - `guidance`: up to 2,000 characters.
+
+## Watching a team
+
+While a team or swarm runs, the office looks at its board every 30 seconds.
+
+- **Lanes.** Each role in the project window says what its worker is doing beyond its status: **waiting for a mention** (in `office-board wait`), **quiet N min** (working, but nothing in its event log for 10 minutes) or **stopped without a handoff** (its turn ended, or it exited, 3 minutes ago with no report).
+- **Monitor.** When a worker goes quiet or stops without a handoff, the office posts a `control` post on the board that mentions it, prompts it to post where it is or hand off, and shows a toast. It does this once each time it happens, and at most twice per worker.
+- **Narrator.** Every 8 posts, or after 10 minutes once 3 have come in, a small model (`claude -p --model haiku`, no tools) sums the board up in a few lines and posts it as `narrator` with kind `summary`. Workers are told to read those rather than every post. The monitor's and the narrator's own posts don't count toward the next summary.

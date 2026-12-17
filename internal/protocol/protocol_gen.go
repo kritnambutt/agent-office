@@ -2909,6 +2909,17 @@ type ProjectStepWorker struct {
 	Branch *string `json:"branch,omitzero"`
 }
 
+type ProjectLane string
+
+const (
+	ProjectLaneWorking  ProjectLane = "working"
+	ProjectLaneWaiting  ProjectLane = "waiting"
+	ProjectLaneNeedsYou ProjectLane = "needs-you"
+	ProjectLaneQuiet    ProjectLane = "quiet"
+	ProjectLaneStalled  ProjectLane = "stalled"
+	ProjectLaneDone     ProjectLane = "done"
+)
+
 type ProjectStep struct {
 	Provider AgentProvider `json:"provider"`
 	// A model id its provider takes (a Claude model alias, an OpenCode provider/model, a Codex model id…); unset for the provider's own default.
@@ -2923,6 +2934,10 @@ type ProjectStep struct {
 	Round *float64 `json:"round,omitzero"`
 	// A verifier's last verdict.
 	Verdict *string `json:"verdict,omitzero"`
+	// What its worker is doing now, for a team or swarm on a board: working, waiting (for a mention), needs-you (its CLI asks a person), quiet (no event for a long while), stalled (its turn ended without a handoff) or done.
+	Lane *ProjectLane `json:"lane,omitzero"`
+	// How long its worker has been idle, in ms, as of the last look.
+	Idle *float64 `json:"idle,omitzero"`
 }
 
 type ProjectRun struct {

@@ -49,6 +49,8 @@ type Board struct {
 	plan    plan
 	// changed is closed, and replaced, on each post.
 	changed chan struct{}
+	// waiting counts each agent's calls held in Wait, for its lane.
+	waiting map[string]int
 }
 
 type member struct {
@@ -218,6 +220,15 @@ func Mentions(p agyswarm.Post, agent string) bool {
 // ctx ends. It returns the posts since then, which it marks read, and whether one called on agent.
 func (b *Board) Wait(ctx context.Context, agent string, after int64) ([]agyswarm.Post, bool) {
 	b.mu.Lock()
+	if b.waiting == nil {
+		b.waiting = map[string]int{}
+	}
+	b.waiting[agent]++
+	defer func() {
+		b.mu.Lock()
+		b.waiting[agent]--
+		b.mu.Unlock()
+	}()
 	if after < 0 {
 		after = 0
 		if m := b.members.Members[agent]; m != nil {

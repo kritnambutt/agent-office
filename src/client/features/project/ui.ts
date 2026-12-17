@@ -1,5 +1,5 @@
 import { SEATS, deskBuilt } from '../../../shared/layout';
-import { GOAL_LIMIT, PLAN_LIMIT, REPORT_LIMIT, projectCommand, roleStage, rolesFrom } from '../../../shared/project';
+import { GOAL_LIMIT, PLAN_LIMIT, REPORT_LIMIT, laneNote, projectCommand, roleStage, rolesFrom } from '../../../shared/project';
 import type { ProjectInfo, ProjectMode, ProjectRun, Workflow, WorkflowPick } from '../../../shared/protocol';
 import type { Ctx } from '../../core/context';
 import { store } from '../../state';
@@ -185,10 +185,12 @@ export function openProject(ctx: Ctx, floor: string, project: ProjectInfo, termi
       statuses.push(() => {
         const w = worker && store.workers.get(worker.id);
         desk.disabled = !w;
-        const again = r.round ? ` · round ${r.round + 1}` : '';
+        const lane = laneNote(r);
+        const again = (r.round ? ` · round ${r.round + 1}` : '') + (lane && active ? ` · ${lane}` : '');
         state.textContent = (r.report ? (r.verdict ? r.verdict.toUpperCase() : 'Handed off') : !active ? 'Stopped' : !worker ? 'Waiting' : w ? STATUS_LABEL[w.status] : 'Left') + again;
         state.classList.toggle('reported', !!r.report && r.verdict !== 'fail');
         state.classList.toggle('failed', !!r.report && r.verdict === 'fail');
+        state.classList.toggle('stuck', !r.report && active && (r.lane === 'quiet' || r.lane === 'stalled'));
       });
       if (r.report) {
         row.append(h('details', { open: i === roles.length - 1 }, h('summary', {}, stage === 'Plan' ? 'Read plan' : stage === 'Verify' ? 'Read verdict' : 'Read report'), h('pre', {}, r.report)));

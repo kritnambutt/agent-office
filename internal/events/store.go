@@ -350,3 +350,15 @@ func torn(file string) bool {
 	_, err = f.ReadAt(b, info.Size()-1)
 	return err == nil && b[0] != '\n'
 }
+
+// LastWrite is when worker's log was last written to; zero when it has none.
+func (s *Store) LastWrite(worker string) time.Time {
+	if !workerID.MatchString(worker) {
+		return time.Time{}
+	}
+	info, err := os.Stat(s.file(worker))
+	if err != nil {
+		return time.Time{}
+	}
+	return info.ModTime()
+}

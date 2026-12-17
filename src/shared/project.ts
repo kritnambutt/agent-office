@@ -1,4 +1,4 @@
-import type { AgentChoice, AgentProvider, ProjectMode, ProjectRole, RoleKind, WorkflowRole } from './protocol.js';
+import type { ProjectLane, AgentChoice, AgentProvider, ProjectMode, ProjectRole, RoleKind, WorkflowRole } from './protocol.js';
 
 export const MAX_BUILDERS = 8;
 export const MAX_VERIFIERS = 2;
@@ -68,4 +68,20 @@ export function fitsMode(mode: ProjectMode, roles: { kind?: RoleKind }[]) {
   if (!roles.length || roles.filter((_, i) => kindOf(roles, i) === 'verify').length > MAX_VERIFIERS) return false;
   const n = doers(roles);
   return mode === 'solo' ? n === 1 : mode === 'team' ? n >= 2 && n <= 3 : n >= 3 && n <= MAX_BUILDERS + 2;
+}
+
+/** A few words on a role's lane on its team's board, when it says more than the worker's status: '' otherwise. */
+export function laneNote(step: { lane?: ProjectLane; idle?: number; report?: string }): string {
+  if (step.report) return '';
+  const mins = Math.round((step.idle ?? 0) / 60_000);
+  switch (step.lane) {
+    case 'waiting':
+      return 'waiting for a mention';
+    case 'quiet':
+      return `quiet ${mins} min`;
+    case 'stalled':
+      return 'stopped without a handoff';
+    default:
+      return '';
+  }
 }

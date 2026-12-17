@@ -43,8 +43,10 @@ func (o *Office) openProjects(f *Floor) {
 			}
 			return o.http.Accounts.Get(owner) != nil
 		},
-		Failed: func(run protocol.ProjectRun, verifier, report string) { o.learnFrom(f, run, verifier, report) },
-		Ended:  func(run protocol.ProjectRun) { o.learnEnded(f, run) },
+		Failed:    func(run protocol.ProjectRun, verifier, report string) { o.learnFrom(f, run, verifier, report) },
+		Ended:     func(run protocol.ProjectRun) { o.learnEnded(f, run) },
+		Seen:      seenOf(f),
+		Summarize: summarizeFor(o),
 		Open: func() bool {
 			o.mu.Lock()
 			defer o.mu.Unlock()

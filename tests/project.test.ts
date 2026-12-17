@@ -1,6 +1,6 @@
 import test, { type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import { fitsMode, kindOf, projectCommand, roleStage, rolesFrom, suggestedRoles } from '../src/shared/project.js';
+import { fitsMode, kindOf, laneNote, projectCommand, roleStage, rolesFrom, suggestedRoles } from '../src/shared/project.js';
 import type { AgentProvider, ProjectRequest, WorkerInfo } from '../src/shared/protocol.js';
 
 const providers: AgentProvider[] = ['claude', 'opencode', 'codex', 'gemini'];
@@ -35,3 +35,11 @@ test('workflow roles keep their kinds, and the mode is judged by who does the wo
 });
 
 const settle = () => new Promise<void>((resolve) => setImmediate(resolve));
+
+test('a role on a board says when it waits, goes quiet or stops without a handoff', () => {
+  assert.equal(laneNote({ lane: 'working', idle: 1000 }), '');
+  assert.equal(laneNote({ lane: 'waiting' }), 'waiting for a mention');
+  assert.equal(laneNote({ lane: 'quiet', idle: 12 * 60_000 }), 'quiet 12 min');
+  assert.equal(laneNote({ lane: 'stalled' }), 'stopped without a handoff');
+  assert.equal(laneNote({ lane: 'stalled', report: 'done' }), '');
+});
