@@ -1,0 +1,87 @@
+[filters.git-status]
+description = "git status: the hints on what to type next go"
+match_command = "^git\\s+status(\\s|$)"
+exclude_command = "\\s(-s|--short|--porcelain|-z|--null)\\b"
+strip_ansi = true
+strip_lines_matching = ["^\\s*\\(use \"git .*\\)$", "^\\s*$"]
+max_lines = 200
+
+[[tests.git-status]]
+name = "hints and blank lines go"
+input = """
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   a.go
+
+no changes added to commit (use "git add" and/or "git commit -a")
+"""
+expected = """
+On branch main
+Changes not staged for commit:
+	modified:   a.go
+no changes added to commit (use "git add" and/or "git commit -a")
+"""
+
+[filters.git-log]
+description = "git log: who and when go, the commits and their messages stay, the newest 40"
+match_command = "^git\\s+log(\\s|$)"
+exclude_command = "\\s(--oneline|--format|--pretty|--graph|-p|--patch|--stat|--numstat|--name-only|--name-status|-z)\\b"
+strip_ansi = true
+strip_lines_matching = ["^(Author|AuthorDate|Commit|CommitDate|Date|Merge):", "^\\s*$"]
+head_lines = 160
+
+[[tests.git-log]]
+name = "a commit is its hash and message"
+input = """
+commit 1234abcd
+Author: Someone <a@b.c>
+Date:   Mon Dec 1 10:00:00 2026 +0700
+
+    Fix the thing
+
+    It was broken.
+
+commit 5678ef01
+Author: Someone <a@b.c>
+Date:   Sun Nov 30 10:00:00 2026 +0700
+
+    Add the thing
+"""
+expected = """
+commit 1234abcd
+    Fix the thing
+    It was broken.
+commit 5678ef01
+    Add the thing
+"""
+
+[filters.git-diff]
+description = "git diff and show: index lines go, long lines are cut, at most 600 lines"
+match_command = "^git\\s+(diff|show)(\\s|$)"
+exclude_command = "\\s(--stat|--shortstat|--numstat|--name-only|--name-status|--raw|--exit-code|--quiet|--check|-z|--binary|--output)\\b"
+strip_ansi = true
+strip_lines_matching = ["^index [0-9a-f]+\\.\\.[0-9a-f]+"]
+truncate_lines_at = 300
+max_lines = 600
+
+[[tests.git-diff]]
+name = "index lines go"
+input = """
+diff --git a/a.go b/a.go
+index 1234567..89abcde 100644
+--- a/a.go
++++ b/a.go
+@@ -1,2 +1,2 @@
+-a
++b
+"""
+expected = """
+diff --git a/a.go b/a.go
+--- a/a.go
++++ b/a.go
+@@ -1,2 +1,2 @@
+-a
++b
+"""

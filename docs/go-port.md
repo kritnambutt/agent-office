@@ -843,10 +843,14 @@ These need CLIs and accounts the cloud machine doesn't have:
 agent's context: a passing `go test` is one line, `pnpm install` loses its progress bars, `make`
 keeps the last 50 lines of a long run. It runs RTK's filters (`internal/squeeze/filters/rtk`, 62
 files copied unchanged from RTK 0.49.0, Apache-2.0, see the NOTICE there) and the office's own
-(`filters/office`: `go test`, `pnpm install`). A filter is a TOML file with its own tests, which
+(`filters/office`: `go test`, `pnpm install`, `tsc`, `vitest` and `jest`, `git status`, `git log`,
+`git diff` and `git show`, `grep` and `rg`). A filter is a TOML file with its own tests, which
 `go test ./internal/squeeze` runs; `filter.go` is a port of RTK's runner, with its stages in the
 same order (strip ANSI, replace, match whole output, strip or keep lines, cut long lines, head or
-tail, a line limit, a line for empty output).
+tail, a line limit, a line for empty output). The office adds one stage to RTK's, after stripping
+or keeping lines: `group_by_file`, a pattern with `file` and `rest` groups, puts the lines it matches
+under one heading a file with how many there are (`src/a.ts (2)`), an indented line straight after
+one going with it, so `tsc` errors and `grep -n` matches read file by file.
 
 `agent-office squeeze [--store dir] command args…` runs the command and prints what its filter
 leaves. It never gets in the way:
@@ -870,7 +874,20 @@ not as it would have). A `cd dir &&` before it is kept. Anything with a pipe, a 
 `guard` event with status `squeeze`. A guard rule that denies a call, or changes it, comes first.
 
 Codex takes a changed command only with `allow`, which would also let it run without asking, so
-Codex, agy and the rest aren't rewritten yet. A Claude Code permission rule written for the
+every other agent (Codex, agy, Gemini, OpenCode and the rest) gets squeeze another way: the office
+writes a script for each of a few commands into `shims/` in the floor's data folder and puts that
+folder first on the agent's PATH. They're builds, tests, installs and plans, whose output is for
+reading (`go`, `make`, `pnpm`, `npx`, `yarn`, `tsc`, `vitest`, `jest`, `terraform`, `tofu`, `gcc`,
+`g++`, `swift`, `xcodebuild`, `dotnet`, `mix`, `poetry`, `uv`, `bundle`, `composer`), never `git`,
+`grep` or another command whose output a script reads as a rule, because a shim can't tell when its
+output goes into a pipe. A shim runs the real command, found on PATH past the shims (and so does
+everything that command runs); with no filter for it (`go build`), or asked for a format a program
+reads, its output goes through as it is. A CLI whose shell rebuilds PATH from scratch skips them.
+
+`agent-office run -- <command>` is squeeze under the name the plan gives it, and
+`agent-office recall [--store dir] <id>` is `squeeze --full <id>`; a worker's terminal has
+`AGENT_OFFICE_SQUEEZE_STORE` set to its floor's `squeeze/`, so neither needs `--store` there. The
+whole output stays in `squeeze/` rather than the event log, whose fields stop at 2 KB. A Claude Code permission rule written for the
 command itself (`Bash(make:*)`) doesn't match `squeeze make`, so such a command is asked about; set
 `AGENT_OFFICE_SQUEEZE=off` on the office to turn the rewriting off.
 

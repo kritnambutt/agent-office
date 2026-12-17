@@ -22,7 +22,8 @@ import (
 var builtin embed.FS
 
 // Filter is one compiled filter. Apply runs its stages in RTK's order: strip_ansi, replace,
-// match_output, strip or keep lines, truncate_lines_at, head/tail_lines, max_lines, on_empty.
+// match_output, strip or keep lines, group_by_file (the office's own, not RTK's),
+// truncate_lines_at, head/tail_lines, max_lines, on_empty.
 type Filter struct {
 	Name, Description string
 	// Stderr: the command's stderr is filtered with its stdout (otherwise it goes straight through).
@@ -33,6 +34,7 @@ type Filter struct {
 	replace        []replaceRule
 	matchOutput    []outputRule
 	strip, keep    []*regexp.Regexp
+	groupBy        *regexp.Regexp
 	truncateAt     int
 	head, tail     int
 	maxLines       int
@@ -65,11 +67,15 @@ type def struct {
 	MatchOutput        []struct{ Pattern, Message, Unless string } `toml:"match_output"`
 	StripLinesMatching []string                                    `toml:"strip_lines_matching"`
 	KeepLinesMatching  []string                                    `toml:"keep_lines_matching"`
-	TruncateLinesAt    int                                         `toml:"truncate_lines_at"`
-	HeadLines          int                                         `toml:"head_lines"`
-	TailLines          int                                         `toml:"tail_lines"`
-	MaxLines           int                                         `toml:"max_lines"`
-	OnEmpty            *string                                     `toml:"on_empty"`
+	// GroupByFile is the office's own stage: lines it matches go under their file, one heading a
+	// file with how many lines it has, in the order the files first came. It must name two groups,
+	// file and rest (what's said of the file).
+	GroupByFile     string  `toml:"group_by_file"`
+	TruncateLinesAt int     `toml:"truncate_lines_at"`
+	HeadLines       int     `toml:"head_lines"`
+	TailLines       int     `toml:"tail_lines"`
+	MaxLines        int     `toml:"max_lines"`
+	OnEmpty         *string `toml:"on_empty"`
 }
 
 type file struct {
@@ -181,7 +187,57 @@ func compile(name string, d def) (*Filter, error) {
 	if f.keep, err = compileAll(d.KeepLinesMatching); err != nil {
 		return nil, fmt.Errorf("keep_lines_matching: %v", err)
 	}
+	if d.GroupByFile != "" {
+		if f.groupBy, err = regexp.Compile(d.GroupByFile); err != nil {
+			return nil, fmt.Errorf("group_by_file: %v", err)
+		}
+		if f.groupBy.SubexpIndex("file") < 0 || f.groupBy.SubexpIndex("rest") < 0 {
+			return nil, fmt.Errorf("group_by_file names no (?P<file>…) and (?P<rest>…)")
+		}
+	}
 	return f, nil
+}
+
+// group puts the lines re matches under their file, where its file's first line was; the rest stay
+// where they are.
+func group(re *regexp.Regexp, lines []string) []string {
+	fi, ri := re.SubexpIndex("file"), re.SubexpIndex("rest")
+	// slots is the output in order: a line as it is, or a file's place (file set).
+	type slot struct{ line, file string }
+	var slots []slot
+	byFile := map[string][]string{}
+	count := map[string]int{}
+	last := "" // the file of the line before, while what follows goes on under it
+	for _, l := range lines {
+		m := re.FindStringSubmatch(l)
+		if m == nil || m[fi] == "" {
+			// An indented line straight after one of a file's (the rest of a compiler's message)
+			// goes with it.
+			if last != "" && strings.TrimSpace(l) != "" && (l[0] == ' ' || l[0] == '\t') {
+				byFile[last] = append(byFile[last], "    "+strings.TrimSpace(l))
+				continue
+			}
+			last = ""
+			slots = append(slots, slot{line: l})
+			continue
+		}
+		last = m[fi]
+		count[last]++
+		if _, ok := byFile[m[fi]]; !ok {
+			slots = append(slots, slot{file: m[fi]})
+		}
+		byFile[m[fi]] = append(byFile[m[fi]], "  "+strings.TrimSpace(m[ri]))
+	}
+	out := make([]string, 0, len(lines)+len(byFile))
+	for _, sl := range slots {
+		if sl.file == "" {
+			out = append(out, sl.line)
+			continue
+		}
+		out = append(out, fmt.Sprintf("%s (%d)", sl.file, count[sl.file]))
+		out = append(out, byFile[sl.file]...)
+	}
+	return out
 }
 
 func compileAll(patterns []string) ([]*regexp.Regexp, error) {
@@ -245,6 +301,9 @@ func (f *Filter) Apply(out string) (string, bool) {
 		lines = slices.DeleteFunc(lines, func(l string) bool { return anyMatch(f.strip, l) })
 	} else if len(f.keep) > 0 {
 		lines = slices.DeleteFunc(lines, func(l string) bool { return !anyMatch(f.keep, l) })
+	}
+	if f.groupBy != nil {
+		lines = group(f.groupBy, lines)
 	}
 	lost := false
 	if f.truncateAt > 0 {

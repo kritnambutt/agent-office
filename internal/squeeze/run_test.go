@@ -22,7 +22,9 @@ func TestOnlyAPlainCommandWithAFilterIsRewritten(t *testing.T) {
 		"make check && make build":             "",
 		"go test $(go list ./...)":             "",
 		"cd /repo && make; ls":                 "",
-		"git status":                           "",
+		"git commit -m wip":                    "",
+		"git status --porcelain":               "",
+		"git status":                           "squeeze git status",
 		"squeeze make":                         "",
 		"echo hi":                              "",
 		"make 'unclosed":                       "",
@@ -149,5 +151,38 @@ func TestOnlySoManyOutputsAreKept(t *testing.T) {
 	}
 	if entries, _ := os.ReadDir(store); len(entries) != Keep {
 		t.Fatalf("%d kept", len(entries))
+	}
+}
+
+func TestAShimRunsTheRealCommandThroughSqueeze(t *testing.T) {
+	real := t.TempDir()
+	script := "#!/bin/sh\necho \"args: $*\"\necho 'ok  \texample.com/a\t0.1s'\ncase \"$PATH\" in *shims*) echo 'saw the shims';; esac\n"
+	if err := os.WriteFile(filepath.Join(real, "go"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	shims := WriteShims(filepath.Join(t.TempDir(), "shims"), "/nowhere/agent-office", t.TempDir())
+	if shims == "" {
+		t.Fatal("no shims")
+	}
+	if b, _ := os.ReadFile(filepath.Join(shims, "go")); !strings.Contains(string(b), "'/nowhere/agent-office' squeeze --store ") || !strings.Contains(string(b), "-- 'go' \"$@\"") {
+		t.Fatalf("shim %s", b)
+	}
+	if _, err := os.Stat(filepath.Join(shims, "git")); err == nil {
+		t.Fatal("git output is read by scripts: no shim")
+	}
+	t.Setenv("PATH", shims+string(os.PathListSeparator)+real+string(os.PathListSeparator)+os.Getenv("PATH"))
+	shim := func(args ...string) string {
+		var out bytes.Buffer
+		Main(append([]string{"--shim", shims, "--"}, args...), IO{Stdin: strings.NewReader(""), Stdout: &out, Stderr: &out, Getenv: func(string) string { return "" }, Terminal: func() bool { return false }})
+		return out.String()
+	}
+	if out := shim("go", "test", "./..."); !strings.HasPrefix(out, "args: test ./...") || strings.Contains(out, "ok  ") || strings.Contains(out, "saw the shims") {
+		t.Fatalf("go test by a shim: %q", out)
+	}
+	if out := shim("go", "test", "-json", "./..."); !strings.Contains(out, "ok  ") {
+		t.Fatalf("a format a program reads goes through: %q", out)
+	}
+	if out := shim("go", "build"); !strings.Contains(out, "ok  ") {
+		t.Fatalf("no filter, as it is: %q", out)
 	}
 }

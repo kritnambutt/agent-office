@@ -40,19 +40,24 @@ var idPattern = regexp.MustCompile(`^[0-9]{8}-[0-9]{6}-[0-9a-f]{6}$`)
 //
 //	squeeze [--store dir] [--] command args…   run it, its output cut down by the filter for it
 //	squeeze [--store dir] --full id             what was cut from one, all of it
+//	squeeze --shim dir -- command args…         the same, from one of the scripts WriteShims writes
 //
+// The store is AGENT_OFFICE_SQUEEZE_STORE when --store doesn't say.
 // The command's exit code is squeeze's. With no filter for the command, with stdout on a person's
 // screen, or with AGENT_OFFICE_SQUEEZE=off, the output goes through as it is; if a filter fails,
 // the whole output does.
 func Main(args []string, o IO) int {
 	o = o.defaults()
-	store, full := "", ""
+	store, full, shim := o.Getenv("AGENT_OFFICE_SQUEEZE_STORE"), "", ""
 	for len(args) > 0 {
 		switch {
 		case args[0] == "--":
 			args = args[1:]
 		case args[0] == "--store" && len(args) > 1:
 			store, args = args[1], args[2:]
+			continue
+		case args[0] == "--shim" && len(args) > 1:
+			shim, args = args[1], args[2:]
 			continue
 		case args[0] == "--full" && len(args) > 1:
 			full, args = args[1], args[2:]
@@ -71,14 +76,25 @@ func Main(args []string, o IO) int {
 	for len(args) > 1 && envVar.MatchString(args[0]+" ") {
 		env, args = append(env, args[0]), args[1:]
 	}
+	// Run by a shim: the command is the real one, found on PATH past the shims, and so is everything
+	// it runs in turn; one asked for a format a program reads is left as it is.
+	childEnv := os.Environ()
+	if shim != "" {
+		path := withoutDir(os.Getenv("PATH"), shim)
+		childEnv = append(childEnv, "PATH="+path)
+		if real := lookPath(args[0], path); real != "" {
+			args[0] = real
+		}
+	}
 	cmd := exec.Command(args[0], args[1:]...)
-	cmd.Env = append(os.Environ(), env...)
+	cmd.Env = append(childEnv, env...)
 	cmd.Stdin = o.Stdin
 
 	var f *Filter
-	if o.Getenv("AGENT_OFFICE_SQUEEZE") != "off" && !o.Terminal() {
+	line := strings.Join(append([]string{filepath.Base(args[0])}, args[1:]...), " ")
+	if o.Getenv("AGENT_OFFICE_SQUEEZE") != "off" && !o.Terminal() && (shim == "" || !asked.MatchString(line)) {
 		if filters, err := Filters(); err == nil {
-			f = Find(filters, strings.Join(args, " "))
+			f = Find(filters, line)
 		}
 	}
 	if f == nil {
@@ -245,4 +261,21 @@ func (o IO) full(store, id string) int {
 	}
 	_, _ = o.Stdout.Write(b)
 	return 0
+}
+
+// lookPath is where name is on path, or "" (a name with a slash is itself).
+func lookPath(name, path string) string {
+	if strings.ContainsRune(name, '/') {
+		return name
+	}
+	for _, dir := range filepath.SplitList(path) {
+		if dir == "" {
+			dir = "."
+		}
+		file := filepath.Join(dir, name)
+		if st, err := os.Stat(file); err == nil && !st.IsDir() && st.Mode()&0o111 != 0 {
+			return file
+		}
+	}
+	return ""
 }

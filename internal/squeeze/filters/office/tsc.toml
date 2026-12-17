@@ -1,0 +1,36 @@
+[filters.tsc]
+description = "tsc: errors grouped by file, the summary kept"
+match_command = "^((pnpm|npx|yarn|bunx?)\\s+(exec\\s+)?)?(tsc|vue-tsc)(\\s|$)"
+exclude_command = "\\s(--watch|-w|--showConfig|--version|-v|--help|-h|--listFiles)\\b"
+strip_ansi = true
+# path(line,col): error … → path, then line:col error …
+replace = [{ pattern = "^(\\S[^(]*)\\((\\d+),(\\d+)\\): ", replacement = "$1:$2:$3: " }]
+strip_lines_matching = ["^\\s*$"]
+group_by_file = "^(?P<file>[^\\s:][^:]*\\.[cm]?[jt]sx?|[^\\s:][^:]*\\.vue):(?P<rest>\\d+:\\d+: .*)$"
+max_lines = 200
+on_empty = "tsc: no errors"
+
+[[tests.tsc]]
+name = "no errors is one line"
+input = ""
+expected = "tsc: no errors"
+
+[[tests.tsc]]
+name = "errors go under their file"
+input = """
+src/a.ts(3,5): error TS2322: Type 'string' is not assignable to type 'number'.
+src/b.ts(10,1): error TS2304: Cannot find name 'x'.
+src/a.ts(9,2): error TS2345: Argument of type 'A' is not assignable to parameter of type 'B'.
+  Property 'y' is missing in type 'A' but required in type 'B'.
+
+Found 3 errors in 2 files.
+"""
+expected = """
+src/a.ts (2)
+  3:5: error TS2322: Type 'string' is not assignable to type 'number'.
+  9:2: error TS2345: Argument of type 'A' is not assignable to parameter of type 'B'.
+    Property 'y' is missing in type 'A' but required in type 'B'.
+src/b.ts (1)
+  10:1: error TS2304: Cannot find name 'x'.
+Found 3 errors in 2 files.
+"""

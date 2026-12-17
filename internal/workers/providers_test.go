@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/kritnambutt/agent-office/internal/pty"
 )
 
 // argsAgent prints the command line it got, one word a line, and waits.
@@ -102,4 +104,27 @@ func TestAScreenThatSaysItCantBeUsedNeedsAHuman(t *testing.T) {
 	// Signed in now: the screen moves on, and so does it.
 	m.Write(info.Id, "/login\r", "ada")
 	waitFor(t, "it cleared", func() bool { w, _ := rec.last(info.Id); return w.Status == "idle" && w.Activity == nil })
+}
+
+func TestAnAgentOtherThanClaudeHasTheShimsFirstOnItsPath(t *testing.T) {
+	e := setup(t)
+	onPath(t, "codex", "#!/bin/sh\nprintf 'FIRST|%s|STORE|%s\\r\\n' \"${PATH%%:*}\" \"$AGENT_OFFICE_SQUEEZE_STORE\"\nexec cat\n")
+	rec := &recorder{}
+	host := pty.NewClient(e.data, nil)
+	host.Exe = []string{os.Args[0], "-test.run=^TestHelperHost$", "--"}
+	m := New(Options{Dir: e.dir, DataDir: e.data, AgentCmd: "claude", Events: rec, Host: host, HookURL: "http://127.0.0.1:4999"})
+	m.Start()
+	defer m.Shutdown(false)
+	if m.shims == "" {
+		t.Fatal("no shims")
+	}
+	info, err := m.Spawn(Hire{DeskID: "desk-1", By: "ada", Kind: "agent", Provider: "codex"})
+	if err != "" {
+		t.Fatal(err)
+	}
+	waitFor(t, "its PATH", func() bool { return strings.Contains(rec.screenText(info.Id), "STORE|") })
+	line := strings.ReplaceAll(rec.screenText(info.Id), "\n", "")
+	if !strings.Contains(line, "FIRST|"+m.shims+"|") || !strings.Contains(line, "STORE|"+filepath.Join(e.data, "squeeze")) {
+		t.Fatalf("codex started with %q", line)
+	}
 }

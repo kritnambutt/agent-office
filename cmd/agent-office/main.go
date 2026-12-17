@@ -15,6 +15,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -62,6 +63,17 @@ func main() {
 		case "squeeze":
 			// A command with its output cut down for an agent (internal/squeeze): workers' hooks use it.
 			os.Exit(squeeze.Main(args[1:], squeeze.IO{}))
+		case "run":
+			// `agent-office run -- command…`: squeeze by its plan name, for a person or a script.
+			os.Exit(squeeze.Main(args[1:], squeeze.IO{}))
+		case "recall":
+			// `agent-office recall [--store dir] <id>`: all of what squeeze cut from one command's
+			// output (a worker's terminal knows its floor's store).
+			if len(args) < 2 {
+				fmt.Fprintln(os.Stderr, "usage: agent-office recall [--store dir] <id>")
+				os.Exit(2)
+			}
+			os.Exit(squeeze.Main(append(slices.Clone(args[1:len(args)-1]), "--full", args[len(args)-1]), squeeze.IO{}))
 		case "office-code":
 			// The office's code tools, as an MCP server or from a worker's shell (internal/code).
 			os.Exit(code.Main(args[1:], os.Stdin, os.Stdout, os.Stderr, os.Getenv))

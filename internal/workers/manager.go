@@ -32,6 +32,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/pty"
 	"github.com/kritnambutt/agent-office/internal/serial"
 	"github.com/kritnambutt/agent-office/internal/shared"
+	"github.com/kritnambutt/agent-office/internal/squeeze"
 	"github.com/kritnambutt/agent-office/internal/usage"
 	"github.com/kritnambutt/agent-office/internal/worktrees"
 )
@@ -184,6 +185,8 @@ type Manager struct {
 	officeBin string
 	// squeezes: Claude Code's plain commands that a filter is for go through squeeze (guard).
 	squeezes bool
+	// shims is the folder of squeeze.Shims every other agent has first on its PATH, or "".
+	shims string
 	// journal is the floor's event log (events/ in its data folder).
 	journal *events.Store
 	// home is the user's home folder, which agy keeps its transcripts under.
@@ -224,6 +227,9 @@ func New(o Options) *Manager {
 	if o.HookURL != "" {
 		m.officeBin = providers.WriteOfficeCommands(o.DataDir, o.Exe)
 		m.squeezes = m.officeBin != "" && os.Getenv("AGENT_OFFICE_SQUEEZE") != "off"
+		if m.squeezes {
+			m.shims = squeeze.WriteShims(filepath.Join(o.DataDir, "shims"), o.Exe, filepath.Join(o.DataDir, "squeeze"))
+		}
 	}
 	m.host = o.Host
 	if m.host == nil {
@@ -1038,8 +1044,15 @@ func (m *Manager) launch(w *worker, prompt, resumeSession string) {
 		s.home = usage.CodexHome(cwd, func(k string) string { return env[k] })
 	}
 	// Whichever agent it runs, a worker reaches the office's workers with office-workers.
+	// An agent whose CLI can't have its commands rewritten (all but Claude Code) runs builds and
+	// tests through squeeze by the shims first on its PATH (squeeze.Shims).
 	if m.officeBin != "" {
-		env["PATH"] = strings.Join(slices.DeleteFunc([]string{m.officeBin, env["PATH"]}, func(s string) bool { return s == "" }), string(os.PathListSeparator))
+		shims := ""
+		if m.shims != "" && info.Kind == "agent" && deref(info.Provider) != "claude" {
+			shims = m.shims
+		}
+		env["PATH"] = strings.Join(slices.DeleteFunc([]string{shims, m.officeBin, env["PATH"]}, func(s string) bool { return s == "" }), string(os.PathListSeparator))
+		env["AGENT_OFFICE_SQUEEZE_STORE"] = filepath.Join(m.o.DataDir, "squeeze")
 	}
 	if owner := w.owner(); owner != "" && m.o.RunAs != nil {
 		if a != nil && a.SignIn != "" && !m.o.RunAs.ClaudeReady(owner) {

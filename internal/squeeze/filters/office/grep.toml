@@ -1,0 +1,33 @@
+[filters.grep]
+description = "grep and rg with line numbers: the matches grouped by file, at most 200 lines, long ones cut"
+match_command = "^(grep|egrep|rg|ag)\\s"
+exclude_command = "\\s(-c|--count|-l|-L|--files-with-matches|--files-without-match|--files|-q|--quiet|--json|-Z|--null|-o|--only-matching)\\b"
+group_by_file = "^(?P<file>[^\\s:][^:]*):(?P<rest>\\d+[:-].*)$"
+truncate_lines_at = 200
+max_lines = 200
+
+[[tests.grep]]
+name = "matches go under their file"
+input = """
+src/a.ts:3:const x = 1
+src/b.ts:7:const x = 2
+src/a.ts:9:x += 1
+"""
+expected = """
+src/a.ts (2)
+  3:const x = 1
+  9:x += 1
+src/b.ts (1)
+  7:const x = 2
+"""
+
+[[tests.grep]]
+name = "lines with no file are left as they are"
+input = """
+just a line
+another
+"""
+expected = """
+just a line
+another
+"""
