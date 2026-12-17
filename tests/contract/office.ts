@@ -124,8 +124,21 @@ done
   return { home, office, agent };
 }
 
-/** Starts an office and waits until it answers. */
+/**
+ * Starts an office and waits until it answers. The port is picked free and then let go, so another
+ * office started at the same moment can take it first: then it tries again on another.
+ */
 export async function startOffice(): Promise<Office> {
+  for (let tries = 1; ; tries++) {
+    try {
+      return await startOnce();
+    } catch (e) {
+      if (tries === 3 || !/already in use/.test(String(e))) throw e;
+    }
+  }
+}
+
+async function startOnce(): Promise<Office> {
   const t = target();
   const { home, office, agent } = makeHome();
   const port = await freePort();

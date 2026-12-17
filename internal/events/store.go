@@ -288,6 +288,34 @@ func (s *Store) Read(worker string, after int64, since, until int64, limit int) 
 	return page, err
 }
 
+// Tail is the last n events of worker's log, oldest first, kept as the file is read so a long
+// log isn't held whole.
+func (s *Store) Tail(worker string, n int) []Event {
+	if !workerID.MatchString(worker) || n <= 0 {
+		return nil
+	}
+	f, err := os.Open(s.file(worker))
+	if err != nil {
+		return nil
+	}
+	defer f.Close()
+	ring := make([]Event, 0, n)
+	start := 0
+	_ = scan(f, func(e Event, ok bool) bool {
+		if !ok {
+			return true
+		}
+		if len(ring) < n {
+			ring = append(ring, e)
+		} else {
+			ring[start] = e
+			start = (start + 1) % n
+		}
+		return true
+	})
+	return append(ring[start:], ring[:start]...)
+}
+
 // scan hands each line of r to f, as an event or not (ok false), until f says stop.
 func scan(r io.Reader, f func(e Event, ok bool) bool) error {
 	br := bufio.NewReaderSize(r, maxLine)

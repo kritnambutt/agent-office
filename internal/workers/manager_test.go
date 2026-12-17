@@ -6,11 +6,13 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/kritnambutt/agent-office/internal/events"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/pty"
 )
@@ -325,5 +327,37 @@ func TestPersistKeepsWhatItDoesNotUse(t *testing.T) {
 	}
 	if !strings.HasPrefix(string(raw), "[\n  {\n    \"id\": \"w1\",\n    \"owner\": \"bo\",") {
 		t.Fatalf("layout %s", raw)
+	}
+}
+
+func TestFeedComesBackFromTheLog(t *testing.T) {
+	e := setup(t)
+	saved := `[{"id":"w1","kind":"agent","provider":"claude","deskId":"desk-3","name":"Nova"}]`
+	if err := os.WriteFile(filepath.Join(e.data, "workers.json"), []byte(saved), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	log := events.Open(filepath.Join(e.data, "events"))
+	no := false
+	for _, ev := range []events.Event{
+		{Kind: events.Hire, At: 1},
+		{Kind: events.ToolStart, At: 2, Tool: "Bash", Args: json.RawMessage(`{"command":"go test ./..."}`)},
+		{Kind: events.ToolEnd, At: 3, Tool: "Bash", Args: json.RawMessage(`{"command":"go test ./..."}`), OK: &no},
+		{Kind: events.SubagentStart, At: 4, Agent: "a1", AgentType: "Explore"},
+		{Kind: events.SubagentStop, At: 5, Agent: "a1", AgentType: "Explore"},
+	} {
+		ev.Worker = "w1"
+		log.Append(ev)
+	}
+	m := New(Options{Dir: e.dir, DataDir: e.data, AgentCmd: "claude", Host: pty.NewClient(e.data, nil)})
+	defer m.Shutdown(false)
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var got []string
+	for _, f := range m.workers["w1"].info.Feed {
+		got = append(got, f.Kind+" "+f.Text)
+	}
+	want := []string{"tool Bash: go test ./...", "tool Bash: go test ./... ✗", "agent ▶ Explore", "agent ■ Explore done"}
+	if !slices.Equal(got, want) {
+		t.Fatalf("feed %q", got)
 	}
 }

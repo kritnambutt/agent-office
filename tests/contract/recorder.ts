@@ -33,9 +33,10 @@ export interface Recording {
   steps: Step[];
 }
 
-/** How long nothing has to arrive before a step counts as done, and the longest a step may take. */
+/** How long nothing has to arrive before a step counts as done, and the longest a step may take
+ * (the whole suite starts some 30 offices at once, which slows a busy machine down a lot). */
 const QUIET_MS = 500;
-const MAX_STEP_MS = 10_000;
+const MAX_STEP_MS = 30_000;
 
 interface Person {
   cookie?: string;

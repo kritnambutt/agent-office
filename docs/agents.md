@@ -119,4 +119,4 @@ Where each provider's comes from:
 | Codex | `SubagentStart` / `SubagentStop`, and the `agent_id` its hooks carry inside one | Its hooks (names only) | Not shown |
 | Antigravity | A subagent's own conversation, which names the worker's as its root | Its hooks | Not shown |
 
-Gemini CLI shows activity only in its terminal. The other providers show their own tool calls in the feed, and no subagents. None of this is saved: after a restart of the office the feed starts over.
+Gemini CLI shows activity only in its terminal. The other providers show their own tool calls in the feed, and no subagents. The feed itself lives in memory, but every tool call and subagent also goes in the worker's [event log](go-port.md#the-event-log), so after a restart of the office the feed comes back from the end of the log: its tool calls (failed ones in red) and its subagents starting and finishing. The hooks that ran don't come back.

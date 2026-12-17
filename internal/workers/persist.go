@@ -285,6 +285,7 @@ func (m *Manager) restore() {
 		if info.Prompt != nil {
 			w.prompts = []string{strings.TrimSpace(spaces.ReplaceAllString(*info.Prompt, " "))}
 		}
+		m.feedFromLog(w)
 		m.workers[id] = w
 		m.order = append(m.order, id)
 	}

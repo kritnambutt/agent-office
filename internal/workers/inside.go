@@ -9,7 +9,8 @@ import (
 
 // What goes on inside a worker's session, for the office to show: the subagents it spawns (a swarm
 // is many of them), and a short feed of its tool calls and the hooks that ran.
-// Each provider's hooks report what they tell; none of it is saved.
+// Each provider's hooks report what they tell. The feed lives in memory; after a restart it's
+// rebuilt from the end of the worker's event log (feedFromLog).
 
 const (
 	// maxSubagents is how many subagents a worker shows at once (the oldest finished go first),

@@ -239,3 +239,20 @@ func TestALongLogIsTrimmed(t *testing.T) {
 		t.Fatal("left its temp file")
 	}
 }
+
+func TestTailIsTheLastEvents(t *testing.T) {
+	s := Open(filepath.Join(t.TempDir(), "events"))
+	for i := 0; i < 7; i++ {
+		s.Append(Event{Worker: "w-1", Kind: Prompt, At: int64(i + 1)})
+	}
+	got := s.Tail("w-1", 3)
+	if len(got) != 3 || got[0].Seq != 5 || got[2].Seq != 7 {
+		t.Fatalf("tail %+v", got)
+	}
+	if all := s.Tail("w-1", 50); len(all) != 7 || all[0].Seq != 1 {
+		t.Fatalf("tail of a short log %+v", all)
+	}
+	if s.Tail("w-none", 3) != nil || s.Tail("../x", 3) != nil {
+		t.Fatal("a log that isn't there")
+	}
+}
