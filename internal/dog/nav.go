@@ -196,7 +196,8 @@ func (g *Grid) Route(from, to Pt) []Pt {
 	h := func(i int) float64 {
 		dx := math.Abs(float64(i%cols - gc))
 		dz := math.Abs(float64(i/cols - gr))
-		return math.Max(dx, dz) + (sqrt2-1)*math.Min(dx, dz)
+		// Round the product before adding, as in JavaScript, even on arm64 with fused multiply-add.
+		return math.Max(dx, dz) + float64((sqrt2-1)*math.Min(dx, dz))
 	}
 	var q heap
 	cost[s] = 0
