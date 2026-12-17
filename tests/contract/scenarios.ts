@@ -485,7 +485,9 @@ export const SCENARIOS: Scenario[] = [
       await s.step('ada opens its terminal', () => s.send('ada', { t: 'worker.attach', workerId: id }), { until: () => !!s.last('ada', 'term.snapshot') });
       const hook = (event: string, payload: unknown) => () => s.send('ada', { t: 'term.input', workerId: id, data: `hook ${event} ${JSON.stringify(payload)}\r` });
       await s.step('its session starts', hook('SessionStart', { session_id: 's1', source: 'startup' }), { until: is('idle') });
-      await s.step('it takes a prompt', hook('UserPromptSubmit', { session_id: 's1', prompt: 'Read it' }), { until: is('working', 'Read it') });
+      // The fake agent names the task a moment after the prompt (the namer waits 800ms, longer than a
+      // step's quiet spell), so the step waits for that name: else it lands in this step or the next by chance.
+      await s.step('it takes a prompt', hook('UserPromptSubmit', { session_id: 's1', prompt: 'Read it' }), { until: () => is('working', 'Read it')() && taskNamed(s) });
       await s.step('it reads a file', hook('PreToolUse', { session_id: 's1', tool_name: 'Read', tool_input: { file_path: '/a.ts' } }), { until: is('working', 'Read: /a.ts') });
       await s.step('it asks for permission', hook('PermissionRequest', { session_id: 's1', tool_name: 'Bash', tool_input: { command: 'make' } }), { until: is('needs_input') });
       await s.step('it gets it', hook('PostToolUse', { session_id: 's1', tool_name: 'Bash', tool_input: { command: 'make' } }), { until: is('working') });
