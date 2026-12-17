@@ -26,6 +26,12 @@ Claude Code, Codex and OpenCode also have these as the `agent-office` MCP server
 summary). The whole output is kept: `squeeze --full <id>` prints it. Use it for test runs, builds,
 installs and git logs, not for commands whose every line you need.
 
+## Pages for people: `office-artifact`
+
+`office-artifact publish plan.html --title "…"` keeps a page (HTML or Markdown) people open under
+Artifacts in the harness: a plan, a report, a demo. `--id <id>` updates one. The artifacts skill
+says when and how.
+
 ## Code by symbol: `office-code`
 
 `office-code outline <file>`, `office-code symbol <name>`, `office-code refs <name>` and

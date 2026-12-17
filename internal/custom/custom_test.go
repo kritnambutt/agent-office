@@ -36,7 +36,7 @@ func TestLoad(t *testing.T) {
 	if names(builtin) == "" || !strings.Contains(names(builtin), "agent-office=") || !strings.Contains(names(builtin), "team-board=") || builtin.Rules != "" {
 		t.Fatalf("built in: %s", names(builtin))
 	}
-	for _, want := range []string{"agent-office", "team-board", "swarm", "swarm-overview", "swarm-narrator", "swarm-monitor", "github", "agent-office-guide"} {
+	for _, want := range []string{"agent-office", "team-board", "swarm", "swarm-overview", "swarm-narrator", "swarm-monitor", "github", "agent-office-guide", "artifacts"} {
 		if !strings.Contains(" "+names(builtin), " "+want+"=Use when") {
 			t.Fatalf("built in %s missing or without a description: %s", want, names(builtin))
 		}
@@ -60,7 +60,7 @@ func TestLoad(t *testing.T) {
 	if set.Rules != "Answer in Thai.\n\nKeep it lean.\n\nRun the tests.\n\nUse pnpm." {
 		t.Fatalf("rules %q", set.Rules)
 	}
-	if got := names(set); !strings.Contains(got, "deploy=floor's") || !strings.Contains(got, "team-board=the floor's own board") || len(set.Skills) != 9 {
+	if got := names(set); !strings.Contains(got, "deploy=floor's") || !strings.Contains(got, "team-board=the floor's own board") || len(set.Skills) != 10 {
 		t.Fatalf("skills %s", got)
 	}
 	if len(set.MCP) != 2 || set.MCP["docs"].Command != "floor-docs" || set.MCP["web"].URL == "" {
@@ -193,7 +193,7 @@ func TestScope(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(dir, "rules.md")); !os.IsNotExist(err) {
 		t.Fatal("blank rules left a rules.md")
 	}
-	if b := Builtins(); len(b) != 8 || b[0].Name != "agent-office" || b[7].Name != "team-board" {
+	if b := Builtins(); len(b) != 9 || b[0].Name != "agent-office" || b[8].Name != "team-board" {
 		t.Fatalf("builtins %+v", b)
 	}
 }
