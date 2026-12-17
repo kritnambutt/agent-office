@@ -47,6 +47,8 @@ var Routes = []Route{
 	docsRoute,
 	termDropRoute,
 	pushRoute,
+	browserRoute,
+	browserLiveRoute,
 	artifactsRoute,
 	artifactPageRoute,
 	voiceRoute,

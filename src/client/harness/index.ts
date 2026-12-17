@@ -27,6 +27,7 @@ import { openHarnessSettings, routeSettingsMessage } from './settings';
 import { routeTeamMessage } from './team';
 import { openPairPhone } from '../ui/pairphone';
 import { openGuide } from './guide';
+import { openBrowser } from './browser';
 import { artifactCount, artifactsView } from './artifacts';
 
 const saved = loadProfile();
@@ -206,6 +207,7 @@ $('hx-pulls').addEventListener('click', () => openBoard('pulls', net, boardActio
 $('hx-queue').addEventListener('click', () => openQueue(net, { openTerminal: open }));
 $('hx-pair').addEventListener('click', () => openPairPhone());
 $('hx-guide').addEventListener('click', () => openGuide());
+$('hx-browser').addEventListener('click', () => (store.me.account ? toast('Only the office’s owner can use its browser', 'warn') : openBrowser()));
 $('hx-settings').addEventListener('click', () => openHarnessSettings(net));
 $('hx-artifacts').addEventListener('click', () => {
   closeTerminal();
