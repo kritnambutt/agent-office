@@ -37,6 +37,10 @@ type Office struct {
 	GitHub http.HandlerFunc
 	// Changes serves a changed picture to the Changes window (/api/changes/file); the live office sets it.
 	Changes http.HandlerFunc
+	// Search answers the 🔎 search (/api/search), and TermDrop takes files dropped into a terminal
+	// (/api/term/drop); the live office sets them.
+	Search   http.HandlerFunc
+	TermDrop http.HandlerFunc
 	// Swarms reads the swarms Antigravity runs on this machine (~/.gemini).
 	Swarms *agyswarm.Reader
 	// AccountsChanged tells the office someone joined with an invite; the live office sets it.

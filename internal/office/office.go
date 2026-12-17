@@ -132,6 +132,8 @@ func New(h *httpapi.Office) *Office {
 	h.Journals = o.journals
 	h.GitHub = o.serveGitHub
 	h.Changes = o.serveChangedFile
+	h.Search = o.serveSearch
+	h.TermDrop = o.serveTermDrop
 	h.AccountsChanged = func() {
 		o.mu.Lock()
 		defer o.mu.Unlock()

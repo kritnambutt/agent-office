@@ -163,6 +163,29 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
+    // The 🔎 search across chat and a floor's terminals, and a file dropped into a terminal.
+    name: 'search-drop',
+    go: true,
+    async run(s) {
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      await s.step('ada says something', () => s.send('ada', { t: 'chat', text: 'the Build   is green' }));
+      await s.step('a search too short to look for', () => s.http('ada', 'GET', '/api/search?q=b'));
+      await s.step('a search of the chat', () => s.http('ada', 'GET', '/api/search?q=build%20IS'));
+      type W = { id: string; status?: string };
+      const worker = () => s.last('ada', 'worker.update')?.worker as W | undefined;
+      const ready = () => !!s.last('ada', 'screen', (m) => JSON.stringify(m.lines).includes('fake agent ready'));
+      const drop = (m: Record<string, unknown>) => m.t === 'screen' || m.t === 'worker.update' || m.t === 'floors';
+      await s.step('ada hires a worker at desk 1', () => s.send('ada', { t: 'worker.spawn', deskId: 'desk-1', provider: 'claude' }), { until: () => ready() && worker()?.status === 'starting', drop });
+      const id = worker()!.id;
+      await s.step('a search of its terminal', () => s.http('ada', 'GET', '/api/search?q=agent%20ready&floor=alpha'));
+      await s.step('a search of a floor there is none of', () => s.http('ada', 'GET', '/api/search?q=agent%20ready&floor=nowhere'));
+      await s.step('ada drops a file into its terminal', () => s.http('ada', 'POST', `/api/term/drop?floor=alpha&worker=${id}&name=my%20notes.txt`, { a: 1 }), { mask: ['path'] });
+      await s.step('and into a worker there is none of', () => s.http('ada', 'POST', '/api/term/drop?floor=alpha&worker=nobody&name=x.txt', { a: 1 }));
+      await s.step('a drop is only ever posted', () => s.http('ada', 'GET', '/api/term/drop?floor=alpha&worker=nobody'));
+      await s.step('ada sends it home', () => s.send('ada', { t: 'worker.kill', workerId: id }), { until: () => !!s.last('ada', 'worker.remove'), drop });
+    },
+  },
+  {
     // ⚙️ Settings' holiday theme and the sky's clock.
     name: 'sky-theme',
     go: true,

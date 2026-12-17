@@ -1,0 +1,62 @@
+[
+ {
+  "name": "my notes.txt",
+  "type": "text/plain",
+  "want": "my-notes.txt"
+ },
+ {
+  "name": "C:\\Users\\x\\Résumé (final).PDF",
+  "type": "application/pdf",
+  "want": "Resume-final.pdf"
+ },
+ {
+  "name": "/tmp/a/b/.env",
+  "type": "",
+  "want": "env"
+ },
+ {
+  "name": "",
+  "type": "image/png",
+  "want": "file.png"
+ },
+ {
+  "name": "image",
+  "type": "image/jpeg; charset=binary",
+  "want": "image.jpg"
+ },
+ {
+  "name": "shot.",
+  "type": "image/webp",
+  "want": "shot.webp"
+ },
+ {
+  "name": "...weird---name...",
+  "type": "text/plain",
+  "want": "weird---name"
+ },
+ {
+  "name": "naïve café.md",
+  "type": "text/markdown",
+  "want": "naive-cafe.md"
+ },
+ {
+  "name": "😀😀.png",
+  "type": "image/png",
+  "want": "file.png"
+ },
+ {
+  "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.tar.gz",
+  "type": "application/gzip",
+  "want": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.gz"
+ },
+ {
+  "name": "a.bbbbbbbbbbbbbbbbbbbb",
+  "type": "",
+  "want": "a.bbbbbbbbbbb"
+ },
+ {
+  "name": "ｆｕｌｌｗｉｄｔｈ.txt",
+  "type": "text/plain",
+  "want": "fullwidth.txt"
+ }
+]

@@ -54,3 +54,21 @@ var changedFileRoute = Route{Paths: []string{"/api/changes/file"}, Handle: func(
 	}
 	o.Changes(r.W, r.R)
 }}
+
+// searchRoute is GET /api/search?q=&floor=: chat and terminal lines with the words in them.
+var searchRoute = Route{Method: "GET", Paths: []string{"/api/search"}, Handle: func(o *Office, r *Request) {
+	if o.Search == nil {
+		Send(r.W, 200, map[string]any{"q": "", "chat": []any{}, "terminals": []any{}, "more": false})
+		return
+	}
+	o.Search(r.W, r.R)
+}}
+
+// termDropRoute is POST /api/term/drop?floor=&worker=&name=: a file dropped into a worker's terminal.
+var termDropRoute = Route{Paths: []string{"/api/term/drop"}, Handle: func(o *Office, r *Request) {
+	if o.TermDrop == nil {
+		Send(r.W, 404, map[string]string{"error": "No such floor"})
+		return
+	}
+	o.TermDrop(r.W, r.R)
+}}

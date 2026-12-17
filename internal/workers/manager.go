@@ -235,6 +235,7 @@ func New(o Options) *Manager {
 	}
 	m.namer = newNamer(claude, childEnv(), func() string { return m.o.Prompts.Prompt("office.namer", nil) }, m.named)
 	m.restore()
+	m.pruneDrops()
 	go m.flushLoop()
 	go m.watchLoop()
 	return m
@@ -592,6 +593,7 @@ func (m *Manager) Kill(id string) (protocol.WorkerInfo, bool) {
 	m.record(w, events.Event{Kind: events.Home})
 	delete(m.workers, id)
 	m.namer.forget(id)
+	m.removeDrops(id)
 	w.stopScan()
 	proc := w.proc
 	w.proc = nil // so its exit stays quiet

@@ -46,7 +46,8 @@ func SameOrigin(r *http.Request, cfg *config.Config) bool {
 	return origin != "" && err == nil && u.Host == host
 }
 
-var errTooLarge = errors.New("too large")
+// ErrTooLarge is what ReadBody says of a body over its limit.
+var ErrTooLarge = errors.New("too large")
 
 // ReadBody reads at most limit bytes of the request's body.
 func ReadBody(r *http.Request, limit int64) ([]byte, error) {
@@ -55,7 +56,7 @@ func ReadBody(r *http.Request, limit int64) ([]byte, error) {
 		return nil, err
 	}
 	if int64(len(b)) > limit {
-		return nil, errTooLarge
+		return nil, ErrTooLarge
 	}
 	return b, nil
 }
