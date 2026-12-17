@@ -217,7 +217,7 @@ func readMCP(file string, into map[string]providers.MCPServer, problem func(stri
 		return
 	}
 	for name, s := range raw.MCPServers {
-		if !skillName.MatchString(name) || name == providers.MCPName || name == providers.CodeMCPName || name == providers.BoardMCPName || (s.Command == "") == (s.URL == "") {
+		if !skillName.MatchString(name) || name == providers.MCPName || name == providers.CodeMCPName || name == providers.BoardMCPName || name == providers.HandsMCPName || (s.Command == "") == (s.URL == "") {
 			problem(fmt.Sprintf("the MCP server %q in %s is left out: give it a lower-case name of its own and either a command or a url", name, file))
 			continue
 		}

@@ -48,6 +48,14 @@ func TestMCPServerForAgents(t *testing.T) {
         "office-board",
         "mcp"
       ]
+    },
+    "office-hands": {
+      "type": "stdio",
+      "command": "/opt/agent office/agent-office",
+      "args": [
+        "office-hands",
+        "mcp"
+      ]
     }
   }
 }`
@@ -64,10 +72,11 @@ func TestMCPServerForAgents(t *testing.T) {
 	for _, a := range []string{
 		`-c mcp_servers.agent-office.command="/opt/agent office/agent-office"`,
 		`-c mcp_servers.agent-office.args=["office-workers","mcp"]`,
-		`-c mcp_servers.agent-office.env_vars=["AGENT_OFFICE_HOOK_URL","AGENT_OFFICE_WORKER_ID","AGENT_OFFICE_HOOK_TOKEN","AGENT_OFFICE_CODE_TOOLS"]`,
+		`-c mcp_servers.agent-office.env_vars=["AGENT_OFFICE_HOOK_URL","AGENT_OFFICE_WORKER_ID","AGENT_OFFICE_HOOK_TOKEN","AGENT_OFFICE_CODE_TOOLS","AGENT_OFFICE_HANDS"]`,
 		`-c mcp_servers.office-code.args=["office-code","mcp","--profile","codex"]`,
-		`-c mcp_servers.office-code.env_vars=["AGENT_OFFICE_HOOK_URL","AGENT_OFFICE_WORKER_ID","AGENT_OFFICE_HOOK_TOKEN","AGENT_OFFICE_CODE_TOOLS"]`,
+		`-c mcp_servers.office-code.env_vars=["AGENT_OFFICE_HOOK_URL","AGENT_OFFICE_WORKER_ID","AGENT_OFFICE_HOOK_TOKEN","AGENT_OFFICE_CODE_TOOLS","AGENT_OFFICE_HANDS"]`,
 		`-c mcp_servers.office-board.args=["office-board","mcp"]`,
+		`-c mcp_servers.office-hands.args=["office-hands","mcp"]`,
 	} {
 		if !strings.Contains(got, a) {
 			t.Errorf("codex args lack %s: %s", a, got)
@@ -79,7 +88,7 @@ func TestMCPServerForAgents(t *testing.T) {
 	if err := plan.FinishEnv(env); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(env["OPENCODE_CONFIG_CONTENT"], `"mcp":{"agent-office":{"type":"local","command":["/opt/agent office/agent-office","office-workers","mcp"],"enabled":true},"office-board":{"type":"local","command":["/opt/agent office/agent-office","office-board","mcp"],"enabled":true},"office-code":{"type":"local","command":["/opt/agent office/agent-office","office-code","mcp","--profile","opencode"],"enabled":true}}`) {
+	if !strings.Contains(env["OPENCODE_CONFIG_CONTENT"], `"mcp":{"agent-office":{"type":"local","command":["/opt/agent office/agent-office","office-workers","mcp"],"enabled":true},"office-board":{"type":"local","command":["/opt/agent office/agent-office","office-board","mcp"],"enabled":true},"office-code":{"type":"local","command":["/opt/agent office/agent-office","office-code","mcp","--profile","opencode"],"enabled":true},"office-hands":{"type":"local","command":["/opt/agent office/agent-office","office-hands","mcp"],"enabled":true}}`) {
 		t.Errorf("opencode config %s", env["OPENCODE_CONFIG_CONTENT"])
 	}
 

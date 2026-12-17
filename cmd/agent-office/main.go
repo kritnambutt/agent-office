@@ -28,6 +28,7 @@ import (
 	"github.com/kritnambutt/hive-deck/internal/code"
 	"github.com/kritnambutt/hive-deck/internal/config"
 	"github.com/kritnambutt/hive-deck/internal/desktop"
+	"github.com/kritnambutt/hive-deck/internal/hands"
 	"github.com/kritnambutt/hive-deck/internal/httpapi"
 	liveoffice "github.com/kritnambutt/hive-deck/internal/office"
 	"github.com/kritnambutt/hive-deck/internal/officequeue"
@@ -77,6 +78,10 @@ func main() {
 		case "office-code":
 			// The office's code tools, as an MCP server or from a worker's shell (internal/code).
 			os.Exit(code.Main(args[1:], os.Stdin, os.Stdout, os.Stderr, os.Getenv))
+		case "office-hands":
+			// Computer use: the screen, mouse and keyboard as an MCP server, and on/off/check for the
+			// machine (internal/hands).
+			os.Exit(hands.Main(args[1:], filepath.Join(config.OfficeHome(config.OSEnv), ".agent-office"), os.Stdin, os.Stdout, os.Stderr, os.Getenv))
 		case "office-workers":
 			// The office's workers, from a worker's terminal or as an MCP server (internal/officeworkers).
 			os.Exit(officeworkers.Main(args[1:], officeworkers.IO{}))

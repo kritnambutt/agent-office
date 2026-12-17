@@ -9,6 +9,7 @@ require (
 	github.com/charmbracelet/x/ansi v0.12.1
 	github.com/charmbracelet/x/exp/ordered v0.1.0
 	github.com/coder/websocket v1.8.16
+	github.com/ebitengine/purego v0.11.1
 	golang.org/x/crypto v0.62.0
 	golang.org/x/term v0.49.0
 	golang.org/x/text v0.45.0
