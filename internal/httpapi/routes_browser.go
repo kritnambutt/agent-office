@@ -3,6 +3,7 @@ package httpapi
 import (
 	"context"
 	"encoding/json"
+	"time"
 
 	"github.com/coder/websocket"
 	"github.com/kritnambutt/hive-deck/internal/chrome"
@@ -23,6 +24,8 @@ type browserState struct {
 	Profile string           `json:"profile"`
 	Tools   map[string]bool  `json:"tools"`
 	Tabs    []chrome.LiveTab `json:"tabs"`
+	// Imported is how many cookies an import just brought in.
+	Imported int `json:"imported,omitempty"`
 }
 
 type browserApp struct {
@@ -38,6 +41,9 @@ type browserChange struct {
 	Web     *bool   `json:"web"`
 	Cookies *string `json:"cookies"`
 	Quit    bool    `json:"quit"`
+	// Import brings a browser's cookies (only Sites', when given) into the office's browser.
+	Import *string `json:"import"`
+	Sites  string  `json:"sites"`
 }
 
 func owner(r *Request) bool { return r.Session != nil && r.Session.Account == nil }
@@ -48,6 +54,7 @@ var browserRoute = Route{Paths: []string{"/api/browser"}, Handle: func(o *Office
 		return
 	}
 	data := o.Cfg.DataDir
+	imported := 0
 	switch r.R.Method {
 	case "GET":
 	case "POST":
@@ -65,11 +72,24 @@ var browserRoute = Route{Paths: []string{"/api/browser"}, Handle: func(o *Office
 			Send(r.W, 400, map[string]string{"error": why})
 			return
 		}
+		if c.Import != nil {
+			// macOS may be waiting for the person to answer the Keychain prompt.
+			ctx, cancel := context.WithTimeout(r.R.Context(), 3*time.Minute)
+			n, err := (&webtools.Tools{}).ImportCookies(ctx, data, *c.Import, webtools.SplitSites(c.Sites))
+			cancel()
+			if err != nil {
+				Send(r.W, 400, map[string]string{"error": err.Error()})
+				return
+			}
+			imported = n
+		}
 	default:
 		Send(r.W, 405, map[string]string{"error": "Method not allowed"})
 		return
 	}
-	Send(r.W, 200, readBrowserState(r.R.Context(), data))
+	st := readBrowserState(r.R.Context(), data)
+	st.Imported = imported
+	Send(r.W, 200, st)
 }}
 
 func applyBrowserChange(data string, c browserChange) string {

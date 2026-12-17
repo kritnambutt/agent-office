@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -207,14 +208,29 @@ func Quit(ctx context.Context, dataDir string) error {
 	if !ok {
 		return nil
 	}
+	// The lock names the browser's process ("host-pid"), to wait for it to be gone.
+	lock := filepath.Join(Profile(dataDir), "SingletonLock")
+	pid := 0
+	if l, err := os.Readlink(lock); err == nil {
+		if i := strings.LastIndexByte(l, '-'); i >= 0 {
+			pid, _ = strconv.Atoi(l[i+1:])
+		}
+	}
 	c, err := Dial(ctx, ws)
 	if err != nil {
 		return err
 	}
 	defer c.Close()
 	err = c.Call(ctx, "", "Browser.close", nil, nil)
-	if errors.Is(err, ErrClosed) {
-		return nil
+	if err != nil && !errors.Is(err, ErrClosed) {
+		return err
 	}
-	return err
+	// It has gone once it lets go of its profile: starting it again before then, or removing the
+	// profile, would trip over the one still closing.
+	for end := time.Now().Add(10 * time.Second); time.Now().Before(end); time.Sleep(50 * time.Millisecond) {
+		if _, err := os.Lstat(lock); errors.Is(err, os.ErrNotExist) && (pid == 0 || !alive(pid)) {
+			break
+		}
+	}
+	return nil
 }

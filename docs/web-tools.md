@@ -58,6 +58,18 @@ agent-office office-web browser quit          # close it; the next browser tool 
 
 The setting is `.agent-office/custom/browser.json`. One browser serves every worker: it starts the first time a worker needs it, keeps running after, and each worker gets a tab of its own, found again when the worker's session restarts (`.agent-office/browser/tabs.json` says whose each tab is). Sign in to sites in it once (`browser window on`, then sign in) and workers use those sign-ins. Only workers on the machine owner's own sign-ins get the browser, since it holds the owner's sign-ins.
 
+### Your sign-ins in it
+
+Rather than signing in to every site again, bring the sign-ins of a browser you use into it:
+
+```sh
+agent-office office-web browser cookies chrome instagram.com x.com   # only those sites' cookies
+agent-office office-web browser cookies brave                         # every site's
+agent-office office-web browser cookies "chrome:Profile 1"            # another Chrome profile
+```
+
+yt-dlp reads the browser's cookies (it knows Chrome's encryption and Keychain entry, Firefox's and Safari's stores; macOS asks for your password once, and Safari's need Full Disk Access for the app that runs the office), writes them out as a cookies.txt in a private temporary folder, and the office puts them into its browser over DevTools (`Storage.setCookies`) and deletes the file. It's a copy taken once: sign-ins made later need bringing in again. A cookies.txt has no SameSite, so a site that signs in across domains may still ask you to sign in once in the office's browser. Settings › Browser & web does the same with the browser picked under **Your sign-ins** and a list of sites.
+
 Out of sight it says it's a normal Chrome rather than HeadlessChrome, which sites answer with bot checks. Its DevTools port listens on 127.0.0.1 only.
 
 | Tool | What it does |
@@ -79,7 +91,7 @@ The server's instructions tell the agent to act by number, read again after each
 
 The **Browser** button at the bottom of the harness opens the office browser right inside the app: every tab with whose it is (a worker's name, or yours), back, forward, reload, an address bar (an address opens, anything else searches Google), and the page itself, live. Click, scroll, type and paste in it as in any browser, to watch what a worker does, to help it past a sign-in or a captcha, or to browse yourself. The page comes as a stream of frames from Chrome's screencast over `/api/browser/live`, and your clicks and keys go back the same way. Esc or ✕ closes it; the browser keeps running.
 
-Both are for the machine owner only (the office password, not an invited account), as the browser holds the owner's sign-ins. `GET /api/browser` reads the settings and `POST /api/browser` changes them (`{"on":true}`, `{"app":"brave"}`, `{"window":true}`, `{"web":true}`, `{"cookies":"chrome"}`, `{"quit":true}`).
+Both are for the machine owner only (the office password, not an invited account), as the browser holds the owner's sign-ins. `GET /api/browser` reads the settings and `POST /api/browser` changes them (`{"on":true}`, `{"app":"brave"}`, `{"window":true}`, `{"web":true}`, `{"cookies":"chrome"}`, `{"quit":true}`, `{"import":"chrome","sites":"instagram.com x.com"}`).
 
 ## Trying it by hand
 
