@@ -24,6 +24,7 @@ func (o *Office) floorView(f *Floor) floorView {
 		v.Queue = f.queue.State()
 		v.Issues = board[protocol.GhIssue](f.github.Issues())
 		v.Pulls = board[protocol.GhPull](f.github.Pulls())
+		v.Plan = f.plan.state()
 	}
 	return v
 }

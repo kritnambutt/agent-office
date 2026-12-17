@@ -359,6 +359,62 @@
    }
   },
   {
+   "step": "ada paints it green",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "color": "#06d6a0",
+      "deskId": "desk-1",
+      "t": "desk.label",
+      "text": "  Front   desk "
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "plan": {
+       "labels": {
+        "desk-1": {
+         "at": 1111111111111,
+         "by": "ada",
+         "color": "#06d6a0",
+         "text": "Front desk"
+        }
+       },
+       "wing": 0
+      },
+      "t": "plan"
+     }
+    ]
+   }
+  },
+  {
+   "step": "a bean bag cannot have a sign",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "deskId": "beanbag-1",
+      "t": "desk.label",
+      "text": "Nap"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "warn",
+      "t": "toast",
+      "text": "Only a desk can have a sign over it"
+     }
+    ]
+   }
+  },
+  {
    "step": "ada takes the sign down",
    "sent": [
     {
@@ -384,6 +440,307 @@
        "wing": 0
       },
       "t": "plan"
+     }
+    ]
+   }
+  },
+  {
+   "step": "taking down a sign that is not there",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "deskId": "desk-2",
+      "t": "desk.label",
+      "text": ""
+     }
+    }
+   ],
+   "http": [],
+   "got": {}
+  },
+  {
+   "step": "ada knocks out the back wall",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "t": "floor.expand"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 1,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "🔨 ada knocked out the back wall: Desk 17 and Desk 18 are ready for workers"
+     },
+     {
+      "plan": {
+       "labels": {},
+       "wing": 1
+      },
+      "t": "plan"
+     }
+    ]
+   }
+  },
+  {
+   "step": "and again",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "t": "floor.expand"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 2,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "🔨 ada knocked out the back wall: Desk 19 and Desk 20 are ready for workers"
+     },
+     {
+      "plan": {
+       "labels": {},
+       "wing": 2
+      },
+      "t": "plan"
+     }
+    ]
+   }
+  },
+  {
+   "step": "it cannot go back any further",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "t": "floor.expand"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "warn",
+      "t": "toast",
+      "text": "The back office can't go back any further"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada walls the last row back up",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "t": "floor.shrink"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 1,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "🧱 ada walled the back office back up, and Desk 19 and Desk 20 went with it"
+     },
+     {
+      "plan": {
+       "labels": {},
+       "wing": 1
+      },
+      "t": "plan"
+     }
+    ]
+   }
+  },
+  {
+   "step": "and the first",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "t": "floor.shrink"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "🧱 ada walled the back office back up, and Desk 17 and Desk 18 went with it"
+     },
+     {
+      "plan": {
+       "labels": {},
+       "wing": 0
+      },
+      "t": "plan"
+     }
+    ]
+   }
+  },
+  {
+   "step": "there is no back office left",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "t": "floor.shrink"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "warn",
+      "t": "toast",
+      "text": "There is no back office to wall up"
      }
     ]
    }

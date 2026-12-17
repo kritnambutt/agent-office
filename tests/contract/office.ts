@@ -54,7 +54,7 @@ async function freePort(): Promise<number> {
 
 const git = (dir: string, ...args: string[]) => execFileSync('git', ['-C', dir, '-c', 'user.name=Contract', '-c', 'user.email=contract@example.com', ...args], { stdio: 'ignore' });
 
-/** A home with an office folder whose building has two floors, alpha and beta, and a fake agent. */
+/** A home with an office folder whose building has two floors, alpha and beta, a checkout that's no floor yet (code/gamma), and a fake agent. */
 function makeHome(): { home: string; office: string; agent: string } {
   const home = mkdtempSync(path.join(tmpdir(), 'ao-contract-'));
   const office = path.join(home, 'office');
@@ -67,6 +67,11 @@ function makeHome(): { home: string; office: string; agent: string } {
     return { id: name, name, dir, palette: i, addedBy: 'contract', addedAt: 1700000000000 };
   });
   writeFileSync(path.join(office, '.agent-office', 'floors.json'), JSON.stringify(floors, null, 2));
+  // A checkout that isn't a floor yet, for adding one (the building scenario).
+  const gamma = path.join(home, 'code', 'gamma');
+  mkdirSync(gamma, { recursive: true });
+  execFileSync('git', ['init', '-q', '-b', 'main', gamma]);
+  git(gamma, 'commit', '-q', '--allow-empty', '-m', 'First');
   // Who the office commits as from the Changes window, the same on any machine.
   writeFileSync(path.join(home, '.gitconfig'), '[user]\n\tname = Contract\n\temail = contract@example.com\n');
   // The agent a hired worker runs, as `claude` so it's the Claude provider: says it's ready, then

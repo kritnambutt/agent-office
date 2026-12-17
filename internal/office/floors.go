@@ -4,6 +4,9 @@ package office
 // roof (src/server/office/floors.ts, navigation.ts and src/server/ws/handlers/floors.ts).
 
 import (
+	"log"
+	"os"
+	"slices"
 	"time"
 
 	"github.com/kritnambutt/agent-office/internal/protocol"
@@ -14,6 +17,11 @@ func init() {
 	handle(map[string]handler{
 		"floor.go":          floorGo,
 		"floor.projectsDir": floorProjectsDir,
+		"floor.repos":       floorRepos,
+		"floor.browse":      floorBrowse,
+		"floor.add":         floorAdd,
+		"floor.cancel":      floorCancel,
+		"floor.remove":      floorRemove,
 	})
 }
 
@@ -60,6 +68,14 @@ func (o *Office) floorInfos() []protocol.FloorInfo {
 	out := make([]protocol.FloorInfo, 0, len(o.floors))
 	for _, f := range o.floors {
 		out = append(out, f.info(o.people(f), o.building.isLocal(f.id)))
+	}
+	yes := true
+	for _, d := range o.building.pending() {
+		i := protocol.FloorInfo{Id: d.ID, Name: d.Name, Dir: d.Dir, Palette: float64(d.Palette), AddedBy: d.AddedBy, AddedAt: d.AddedAt, Cloning: &yes, Clone: o.building.cloneProgress(d.ID)}
+		if d.Repo != "" {
+			i.Repo = &d.Repo
+		}
+		out = append(out, i)
 	}
 	return out
 }
@@ -141,9 +157,14 @@ func floorGo(o *Office, c *Client, msg Msg) {
 		}
 		return
 	}
-	f := o.floor(str(msg["floor"], 64))
+	id := str(msg["floor"], 64)
+	f := o.floor(id)
 	if f == nil {
-		o.warn(c, "No such floor")
+		if slices.ContainsFunc(o.building.pending(), func(d FloorDef) bool { return d.ID == id }) {
+			o.warn(c, "That floor is still being cloned — it'll be ready in a moment")
+		} else {
+			o.warn(c, "No such floor")
+		}
 		return
 	}
 	o.goToFloor(c, f, arrivalSpot(msg["at"]))
@@ -171,5 +192,217 @@ func floorProjectsDir(o *Office, c *Client, msg Msg) {
 		o.toastAll("📁 "+who+" moved the workspace folder to "+state.Dir, "info")
 	} else {
 		o.toastAll("📁 "+who+" put the workspace folder back to "+state.Dir, "info")
+	}
+}
+
+// toLobby takes c out to the lobby, where the elevator has nowhere to go: the building's last floor
+// was taken off.
+func (o *Office) toLobby(c *Client) {
+	o.leave(c, nil)
+	c.peer.Floor = nil
+	o.sendTo(c, floorEnter{T: "floor.enter", Peers: o.peers(), floorView: o.floorView(nil)})
+	o.arrived(c)
+}
+
+// closeFloor takes f off the building (already out of floors.json): everyone on it rides the
+// elevator to the next floor, or out to the lobby if it was the last (the roof goes with it), and
+// its workers stop.
+func (o *Office) closeFloor(f *Floor, who string) {
+	name := f.def.Name
+	var next *Floor
+	for _, g := range o.floors {
+		if g != f {
+			next = g
+			break
+		}
+	}
+	// The list without it first, so nobody arrives somewhere (the lobby's panel) that still shows it.
+	list := slices.DeleteFunc(o.floorInfos(), func(i protocol.FloorInfo) bool { return i.Id == f.id })
+	o.floorsSent = string(encode(list))
+	o.broadcast(protocol.FloorsMsg{T: "floors", Floors: list}, "", false)
+	for _, c := range o.clients {
+		on := c.peer.Floor != nil && (*c.peer.Floor == f.id || next == nil && *c.peer.Floor == shared.Roof)
+		switch {
+		case on && next != nil:
+			o.goToFloor(c, next, nil)
+			o.sendTo(c, toast{"toast", "🛗 " + who + " took " + name + " off the building, so you rode the elevator to " + next.def.Name, "warn"})
+		case on:
+			o.toLobby(c)
+			o.sendTo(c, toast{"toast", "🛗 " + who + " took " + name + ", the last floor, off the building", "warn"})
+		default:
+			o.sendTo(c, toast{"toast", "🛗 " + who + " took " + name + " off the building", "info"})
+		}
+	}
+	o.floors = slices.DeleteFunc(o.floors, func(g *Floor) bool { return g == f })
+	f.stopLanding()
+	// Outside the lock: the workers' last events still take it on their way out.
+	go f.shutdown(false)
+	o.floorsChanged()
+}
+
+// shutdown stops what a floor keeps going; with keep (a restart), the workers' terminals keep
+// running for the next office to pick up. Nothing may be locked: the workers' last events take the
+// office's lock on their way out.
+func (f *Floor) shutdown(keep bool) {
+	f.closeChanges()
+	f.closeGitHub()
+	f.queue.Shutdown()
+	f.runs.Close()
+	f.workers.Shutdown(keep)
+}
+
+// watchFloors keeps the elevator's clone progress up to date, and has the clones the last office
+// left running carry on.
+func (o *Office) watchFloors() {
+	o.building.watchClones(func() {
+		o.mu.Lock()
+		defer o.mu.Unlock()
+		o.floorsChanged()
+	})
+	o.building.resumeClones(func(def FloorDef, why string) {
+		o.mu.Lock()
+		defer o.mu.Unlock()
+		o.floorsChanged()
+		if why != "" {
+			log.Printf("agent-office: %s", why)
+			o.toastAll("🛗 "+why, "warn")
+			return
+		}
+		if o.openFloor(def) == nil {
+			return
+		}
+		log.Printf("  the %s floor's clone finished (%s)", def.Name, def.Dir)
+		o.toastAll("🛗 New floor: "+def.Name+", added by "+def.AddedBy, "info")
+	})
+}
+
+func floorRepos(o *Office, c *Client, msg Msg) {
+	refresh := msg["refresh"] == true
+	go func() {
+		repos, err := o.building.repoChoices(refresh)
+		o.mu.Lock()
+		defer o.mu.Unlock()
+		reply := protocol.ServerFloorReposMsg{T: "floor.repos", Repos: repos}
+		if err != nil {
+			why := "Couldn't list your repositories with gh: " + err.Error()
+			reply.Repos, reply.Error = []protocol.RepoChoice{}, &why
+		}
+		o.sendTo(c, reply)
+	}()
+}
+
+func floorBrowse(o *Office, c *Client, msg Msg) {
+	dir := ""
+	if s, ok := msg["dir"].(string); ok {
+		dir = str(s, 1024)
+	}
+	fail := func(why string) {
+		o.sendTo(c, protocol.FloorFoldersMsg{T: "floor.folders", Dir: dir, Folders: []protocol.FolderEntry{}, Error: &why})
+	}
+	// It shows what's on the office's machine: admins look, as they pick folders to make floors.
+	if !o.meOf(c.accountID).Admin {
+		fail("Only admins can look through the folders on this machine")
+		return
+	}
+	floors := o.building.list()
+	go func() {
+		home, _ := os.UserHomeDir()
+		r, err := listFolders(dir, floors, home)
+		o.mu.Lock()
+		defer o.mu.Unlock()
+		if err != nil {
+			fail(err.Error())
+			return
+		}
+		o.sendTo(c, r)
+	}()
+}
+
+func floorAdd(o *Office, c *Client, msg Msg) {
+	who, account := c.peer.Name, c.accountID
+	repo := str(msg["repo"], 1024)
+	added := func(floor, why string) {
+		r := protocol.FloorAddedMsg{T: "floor.added", Repo: repo}
+		if floor != "" {
+			r.Floor = &floor
+		}
+		if why != "" {
+			r.Error = &why
+		}
+		o.sendTo(c, r)
+	}
+	// A folder on the office's machine, used as it is: admins pick those, as they pick the workspace folder.
+	if isLocalPath(repo) && !o.meOf(account).Admin {
+		added("", "Only admins can add a folder on this machine as a floor")
+		return
+	}
+	go func() {
+		def, why := o.building.add(repo, who, func(def FloorDef) {
+			o.mu.Lock()
+			defer o.mu.Unlock()
+			o.floorsChanged()
+			o.toastAll("🛗 "+who+" is adding a floor for "+def.title()+"…", "info")
+		}, account)
+		o.mu.Lock()
+		defer o.mu.Unlock()
+		o.floorsChanged()
+		if why != "" {
+			added("", why)
+			return
+		}
+		f := o.openFloor(def)
+		if f == nil {
+			added("", "Added "+def.title()+", but couldn't open its floor — see the office's log")
+			return
+		}
+		log.Printf("  %s added a floor for %s (%s)", who, def.title(), def.Dir)
+		o.toastAll("🛗 New floor: "+def.Name+", added by "+who, "info")
+		added(f.id, "")
+	}()
+}
+
+// title is the floor's repository, or its name when it has none.
+func (d FloorDef) title() string {
+	if d.Repo != "" {
+		return d.Repo
+	}
+	return d.Name
+}
+
+func floorCancel(o *Office, c *Client, msg Msg) {
+	who, account := c.peer.Name, c.accountID
+	admin := o.meOf(account).Admin
+	id := str(msg["floor"], 64)
+	what := "a floor"
+	for _, d := range o.building.pending() {
+		if d.ID == id {
+			what = d.title()
+		}
+	}
+	if err := o.building.cancel(id, who+" stopped the clone", func(owner string) bool { return admin || owner != "" && owner == account }); err != "" {
+		o.warn(c, err)
+		return
+	}
+	o.toastAll("🛗 "+who+" stopped cloning "+what, "info")
+}
+
+func floorRemove(o *Office, c *Client, msg Msg) {
+	who := c.peer.Name
+	// Everyone's workers on it stop: admins do it.
+	if !o.meOf(c.accountID).Admin {
+		o.warn(c, "Only admins can take a floor off the building")
+		return
+	}
+	id := str(msg["floor"], 64)
+	def, why := o.building.remove(id, who)
+	if why != "" {
+		o.warn(c, why)
+		return
+	}
+	log.Printf("  %s took the %s floor off the building (%s stays where it is)", who, def.Name, def.Dir)
+	if f := o.floor(id); f != nil {
+		o.closeFloor(f, who)
+	} else {
+		o.floorsChanged()
 	}
 }

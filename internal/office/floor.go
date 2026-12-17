@@ -41,6 +41,8 @@ type Floor struct {
 	changesOut *serial.Queue
 	// A look for workers whose work landed, due shortly (landing.go); o.mu guards it.
 	landedTimer *time.Timer
+	// The signs over its desks, and how far its back office is built out (floorplan.go).
+	plan *floorPlan
 }
 
 // openFloor opens a floor of the building, or says in the log why it can't.
@@ -63,7 +65,7 @@ func (o *Office) openFloor(def FloorDef) *Floor {
 		}
 		config.ExcludeFromGit(def.Dir, ".agent-office/")
 	}
-	f := &Floor{def: def, id: def.ID, dir: def.Dir, project: projectInfo(def.Dir, def.Name, o.cfg.AgentCmd, o.cfg.AgentArgs)}
+	f := &Floor{def: def, id: def.ID, dir: def.Dir, project: projectInfo(def.Dir, def.Name, o.cfg.AgentCmd, o.cfg.AgentArgs), plan: openFloorPlan(data)}
 	o.openWorkers(f)
 	o.openGitHub(f)
 	o.openChanges(f)
@@ -91,7 +93,7 @@ func (f *Floor) info(people int, local bool) protocol.FloorInfo {
 	i := protocol.FloorInfo{
 		Id: f.id, Name: f.def.Name, Dir: f.dir, Branch: f.project.Branch,
 		Palette: float64(f.def.Palette), AddedBy: f.def.AddedBy, AddedAt: f.def.AddedAt,
-		People: float64(people),
+		People: float64(people), Wing: float64(f.plan.wing()),
 	}
 	for _, w := range f.workers.List() {
 		if seat, _ := workers.SeatByID(w.DeskId); seat.Station != "" {

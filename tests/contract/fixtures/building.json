@@ -1,0 +1,991 @@
+{
+ "scenario": "building",
+ "steps": [
+  {
+   "step": "ada comes in on alpha",
+   "sent": [],
+   "http": [
+    {
+     "who": "ada",
+     "method": "POST",
+     "path": "/api/login",
+     "body": {
+      "password": "<id1>"
+     },
+     "status": 200,
+     "type": "application/json",
+     "cookie": "ao_session_<port>=<cookie>; HttpOnly; Max-Age=1209600; Path=/; SameSite=Lax",
+     "reply": {
+      "ok": true
+     }
+    }
+   ],
+   "got": {
+    "ada": [
+     {
+      "ball": {},
+      "cabinet": {
+       "frame": null,
+       "player": null,
+       "scores": []
+      },
+      "cars": [
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": -14.4,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": -8,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 1.6,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 11.2,
+        "z": -10.3
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": -14.4,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": -4.8,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 4.8,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 14.4,
+        "z": 10.5
+       },
+       {
+        "rotY": 1.5707963267948966,
+        "speed": 0,
+        "steer": 0,
+        "x": 9,
+        "z": 18.2
+       }
+      ],
+      "chat": [],
+      "decor": [],
+      "dog": {},
+      "floor": "alpha",
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "ice": [
+       {
+        "urls": [
+         "stun:stun.l.google.com:19302",
+         "stun:stun1.l.google.com:19302"
+        ]
+       }
+      ],
+      "invites": false,
+      "issues": {},
+      "jail": {
+       "bones": 0,
+       "prisoners": []
+      },
+      "jukebox": {
+       "elapsed": 0,
+       "on": false,
+       "startedAt": 0,
+       "track": "rainy-window"
+      },
+      "leaveOnMerge": {
+       "on": false
+      },
+      "limits": {
+       "at": 0,
+       "windows": []
+      },
+      "machine": {
+       "cpu": 0,
+       "cores": 0,
+       "memUsed": 0,
+       "memTotal": 0,
+       "history": [],
+       "workers": 0
+      },
+      "map": {
+       "custom": [],
+       "pick": "office"
+      },
+      "me": {
+       "admin": true
+      },
+      "meeting": {
+       "current": null,
+       "past": []
+      },
+      "notify": {},
+      "peers": [
+       {
+        "color": "#3366cc",
+        "floor": "alpha",
+        "id": "<id2>",
+        "look": {
+         "hair": 1,
+         "skin": 1,
+         "style": 1
+        },
+        "moving": false,
+        "muted": true,
+        "name": "ada",
+        "rotY": 0,
+        "sharing": false,
+        "voice": false,
+        "x": 2,
+        "y": 0,
+        "z": 2
+       }
+      ],
+      "plan": {
+       "labels": {},
+       "wing": 0
+      },
+      "project": {
+       "agentCmd": "<home>/bin/claude",
+       "agentProviders": [
+        "claude",
+        "opencode",
+        "codex",
+        "antigravity",
+        "grok",
+        "muse",
+        "dsh",
+        "pi",
+        "cursor",
+        "gemini"
+       ],
+       "branch": "main",
+       "defaultProvider": "claude",
+       "dir": "<home>/projects/alpha",
+       "name": "alpha"
+      },
+      "projectsDir": {
+       "custom": false,
+       "dir": "~/office"
+      },
+      "prompts": {
+       "custom": {}
+      },
+      "pulls": {},
+      "queue": {
+       "maxWorkers": 3,
+       "tasks": []
+      },
+      "services": {
+       "items": [],
+       "port": 4600
+      },
+      "sky": {
+       "intensity": 0,
+       "lat": 40,
+       "lon": 0,
+       "utcOffset": 0,
+       "weather": "clear"
+      },
+      "t": "welcome",
+      "theme": {
+       "active": "*",
+       "pick": "auto"
+      },
+      "upgrade": {
+       "available": false,
+       "current": {
+        "sha": "*",
+        "subject": "*",
+        "date": "*"
+       },
+       "phase": "*"
+      },
+      "usage": {
+       "day": "*",
+       "pauseHiring": false,
+       "today": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "calls": 0,
+        "cost": 0,
+        "input": 0,
+        "output": 0
+       },
+       "total": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "calls": 0,
+        "cost": 0,
+        "input": 0,
+        "output": 0
+       }
+      },
+      "version": "*",
+      "whiteboard": {
+       "elements": [],
+       "people": []
+      },
+      "workers": [],
+      "you": "<id2>"
+     },
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada looks through the projects folder",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "dir": "~/projects",
+      "t": "floor.browse"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "dir": "~/projects",
+      "folders": [
+       {
+        "checkout": true,
+        "floor": "alpha",
+        "name": "alpha",
+        "path": "~/projects/alpha"
+       },
+       {
+        "checkout": true,
+        "floor": "beta",
+        "name": "beta",
+        "path": "~/projects/beta"
+       }
+      ],
+      "parent": "~",
+      "t": "floor.folders"
+     }
+    ]
+   }
+  },
+  {
+   "step": "a folder that is not there",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "dir": "~/nope",
+      "t": "floor.browse"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "dir": "~/nope",
+      "error": "There's no folder at ~/nope",
+      "folders": [],
+      "t": "floor.folders"
+     }
+    ]
+   }
+  },
+  {
+   "step": "a folder that is not a checkout",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "repo": "~/code",
+      "t": "floor.add"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "error": "<home>/code isn't a git checkout — the office gives each worker a worktree of it",
+      "repo": "~/code",
+      "t": "floor.added"
+     }
+    ]
+   }
+  },
+  {
+   "step": "something that is not a repository",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "repo": "not a repo",
+      "t": "floor.add"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "error": "Pick a repository, or type it as owner/name",
+      "repo": "not a repo",
+      "t": "floor.added"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada adds the gamma checkout as a floor",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "repo": "~/code/gamma",
+      "t": "floor.add"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "floor": "gamma",
+      "repo": "~/code/gamma",
+      "t": "floor.added"
+     },
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "ada",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/code/gamma",
+        "id": "gamma",
+        "name": "gamma",
+        "palette": 2,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "🛗 New floor: gamma, added by ada"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "🛗 ada is adding a floor for gamma…"
+     }
+    ]
+   }
+  },
+  {
+   "step": "adding it again",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "repo": "~/code/gamma/",
+      "t": "floor.add"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "error": "~/code/gamma is already a floor (gamma)",
+      "repo": "~/code/gamma/",
+      "t": "floor.added"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada rides the elevator to gamma",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "floor": "gamma",
+      "t": "floor.go"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "ball": {},
+      "cabinet": {
+       "frame": null,
+       "player": null,
+       "scores": []
+      },
+      "cars": [
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       },
+       {
+        "rotY": 1.5707963267948966,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       }
+      ],
+      "decor": [],
+      "dog": {},
+      "floor": "gamma",
+      "issues": {},
+      "jail": {
+       "bones": 0,
+       "prisoners": []
+      },
+      "jukebox": {
+       "elapsed": 0,
+       "on": false,
+       "startedAt": 0,
+       "track": "rainy-window"
+      },
+      "meeting": {
+       "current": null,
+       "past": []
+      },
+      "peers": [
+       {
+        "color": "#3366cc",
+        "floor": "gamma",
+        "id": "<id2>",
+        "look": {
+         "hair": 1,
+         "skin": 1,
+         "style": 1
+        },
+        "moving": false,
+        "muted": true,
+        "name": "ada",
+        "rotY": 0,
+        "sharing": false,
+        "voice": false,
+        "x": 0,
+        "y": 0,
+        "z": 0
+       }
+      ],
+      "plan": {
+       "labels": {},
+       "wing": 0
+      },
+      "project": {
+       "agentCmd": "<home>/bin/claude",
+       "agentProviders": [
+        "claude",
+        "opencode",
+        "codex",
+        "antigravity",
+        "grok",
+        "muse",
+        "dsh",
+        "pi",
+        "cursor",
+        "gemini"
+       ],
+       "branch": "main",
+       "defaultProvider": "claude",
+       "dir": "<home>/code/gamma",
+       "name": "gamma"
+      },
+      "pulls": {},
+      "queue": {
+       "maxWorkers": 3,
+       "tasks": []
+      },
+      "services": {
+       "items": [],
+       "port": 4600
+      },
+      "t": "floor.enter",
+      "whiteboard": {
+       "elements": [],
+       "people": []
+      },
+      "workers": []
+     },
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "ada",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/code/gamma",
+        "id": "gamma",
+        "name": "gamma",
+        "palette": 2,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     }
+    ]
+   }
+  },
+  {
+   "step": "stopping a clone that is not there",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "floor": "gamma",
+      "t": "floor.cancel"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "warn",
+      "t": "toast",
+      "text": "That floor is already there"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada takes gamma off the building",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "floor": "gamma",
+      "t": "floor.remove"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "ball": {},
+      "cabinet": {
+       "frame": null,
+       "player": null,
+       "scores": []
+      },
+      "cars": [
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       },
+       {
+        "rotY": 1.5707963267948966,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       }
+      ],
+      "decor": [],
+      "dog": {},
+      "floor": "alpha",
+      "issues": {},
+      "jail": {
+       "bones": 0,
+       "prisoners": []
+      },
+      "jukebox": {
+       "elapsed": 0,
+       "on": false,
+       "startedAt": 0,
+       "track": "rainy-window"
+      },
+      "meeting": {
+       "current": null,
+       "past": []
+      },
+      "peers": [
+       {
+        "color": "#3366cc",
+        "floor": "alpha",
+        "id": "<id2>",
+        "look": {
+         "hair": 1,
+         "skin": 1,
+         "style": 1
+        },
+        "moving": false,
+        "muted": true,
+        "name": "ada",
+        "rotY": 0,
+        "sharing": false,
+        "voice": false,
+        "x": 0,
+        "y": 0,
+        "z": 0
+       }
+      ],
+      "plan": {
+       "labels": {},
+       "wing": 0
+      },
+      "project": {
+       "agentCmd": "<home>/bin/claude",
+       "agentProviders": [
+        "claude",
+        "opencode",
+        "codex",
+        "antigravity",
+        "grok",
+        "muse",
+        "dsh",
+        "pi",
+        "cursor",
+        "gemini"
+       ],
+       "branch": "main",
+       "defaultProvider": "claude",
+       "dir": "<home>/projects/alpha",
+       "name": "alpha"
+      },
+      "pulls": {},
+      "queue": {
+       "maxWorkers": 3,
+       "tasks": []
+      },
+      "services": {
+       "items": [],
+       "port": 4600
+      },
+      "t": "floor.enter",
+      "whiteboard": {
+       "elements": [],
+       "people": []
+      },
+      "workers": []
+     },
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     },
+     {
+      "level": "warn",
+      "t": "toast",
+      "text": "🛗 ada took gamma off the building, so you rode the elevator to alpha"
+     }
+    ]
+   }
+  },
+  {
+   "step": "a floor that is not there",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "floor": "gamma",
+      "t": "floor.remove"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "warn",
+      "t": "toast",
+      "text": "No such floor"
+     }
+    ]
+   }
+  }
+ ]
+}

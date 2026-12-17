@@ -1,7 +1,7 @@
 package office
 
 // The building's floors as floors.json keeps them, and where new ones are cloned to
-// (src/server/building.ts). Adding, cloning and taking floors off come with the GitHub part of the port.
+// (src/server/building.ts). Adding, cloning and taking floors off are in addfloor.go.
 
 import (
 	"encoding/json"
@@ -10,9 +10,12 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
+	"sync"
 	"time"
 
+	"github.com/kritnambutt/agent-office/internal/github"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/shared"
 )
@@ -47,16 +50,32 @@ type picked struct {
 	At  float64 `json:"at"`
 }
 
-// Building is the floors of the building, saved in <office>/.agent-office/floors.json.
+// Building is the floors of the building, saved in <office>/.agent-office/floors.json. Its own lock
+// guards it, since floors are added and cloned outside the office's.
 type Building struct {
 	dataDir, defaultProjectsDir string
 	file, pickedFile, localFile string
-	defs                        []FloorDef
-	picked                      *picked
-	localOff                    *picked
+	clonesFile, logsDir         string
+
+	mu       sync.Mutex
+	defs     []FloorDef
+	picked   *picked
+	localOff *picked
 	// localID is the floor the checkout the office was started in is, while it is one.
 	localID string
+	// local is that checkout, and the repository it's a checkout of.
+	local *localCheckout
+	// cloning is the floors on their way, by lower-cased repo: not in floors.json until the clone is
+	// there, but in cloning.json.
+	cloning []*pendingFloor
+	// cloneChanged hears when a clone gets further along; called with nothing locked.
+	cloneChanged func()
+	repos        *repoCache
+	// gh runs the GitHub CLI as the office's own login.
+	gh github.Runner
 }
+
+type localCheckout struct{ dir, repo string }
 
 func newBuilding(dataDir, defaultProjectsDir string) *Building {
 	b := &Building{
@@ -64,6 +83,9 @@ func newBuilding(dataDir, defaultProjectsDir string) *Building {
 		file:       filepath.Join(dataDir, "floors.json"),
 		pickedFile: filepath.Join(dataDir, "projects-folder.json"),
 		localFile:  filepath.Join(dataDir, "local-floor.json"),
+		clonesFile: filepath.Join(dataDir, "cloning.json"),
+		logsDir:    filepath.Join(dataDir, "clones"),
+		gh:         github.Gh,
 	}
 	b.load()
 	b.picked = loadPicked(b.pickedFile)
@@ -142,9 +164,13 @@ func (b *Building) save() {
 	}
 }
 
-func (b *Building) list() []FloorDef { return b.defs }
+func (b *Building) list() []FloorDef {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return slices.Clone(b.defs)
+}
 
-// projectsDir is where new floors are cloned.
+// projectsDir is where new floors are cloned; b.mu is held.
 func (b *Building) projectsDir() string {
 	if b.picked != nil {
 		return b.picked.Dir
@@ -153,6 +179,8 @@ func (b *Building) projectsDir() string {
 }
 
 func (b *Building) projectsDirState() protocol.ProjectsDirState {
+	b.mu.Lock()
+	defer b.mu.Unlock()
 	s := protocol.ProjectsDirState{Dir: tildify(b.projectsDir()), Custom: b.picked != nil}
 	if b.picked != nil {
 		s.By, s.At = &b.picked.By, &b.picked.At
@@ -164,38 +192,60 @@ func (b *Building) projectsDirState() protocol.ProjectsDirState {
 // `agent-office <dir>` has always meant that project. Once someone takes it off the building it
 // stays off, until its repository is added again from the elevator.
 func (b *Building) ensureLocal(dir, by string) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
 	abs, _ := filepath.Abs(dir)
 	for _, d := range b.defs {
 		if da, _ := filepath.Abs(d.Dir); da == abs {
 			b.localID = d.ID
-			if b.localOff != nil {
-				b.localOff = nil
-				os.Remove(b.localFile)
+			b.local = &localCheckout{abs, d.Repo}
+			if b.local.repo == "" {
+				b.local.repo = originRepo(abs)
 			}
+			b.setLocalOff(nil)
 			return
 		}
 	}
+	b.local = &localCheckout{abs, originRepo(abs)}
 	if b.localOff != nil {
 		if off, _ := filepath.Abs(b.localOff.Dir); off == abs {
 			return
 		}
 	}
 	// Named after its folder, as the office always called it, and keeping its data in its own .agent-office.
-	def := b.newDef(filepath.Base(abs), originRepo(abs), abs, by)
+	def := b.newDef(filepath.Base(abs), b.local.repo, abs, by, false)
 	b.defs = append([]FloorDef{def}, b.defs...)
 	b.localID = def.ID
 	b.save()
 }
 
 // isLocal says whether the office keeps its own data in this floor's checkout.
-func (b *Building) isLocal(id string) bool { return id != "" && id == b.localID }
+func (b *Building) isLocal(id string) bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return id != "" && id == b.localID
+}
+
+// setLocalOff keeps (or forgets) that the office's own checkout was taken off the building; b.mu is held.
+func (b *Building) setLocalOff(off *picked) {
+	if off == nil && b.localOff == nil {
+		return
+	}
+	b.localOff = off
+	if off == nil {
+		os.Remove(b.localFile)
+	} else if err := writeJSON(b.localFile, off); err != nil {
+		log.Printf("agent-office: couldn't save %s: %v", b.localFile, err)
+	}
+}
 
 var notIDChars = regexp.MustCompile(`[^a-z0-9]+`)
 
-// newDef is a new floor's definition, keeping its data in its checkout.
-func (b *Building) newDef(name, repo, dir, by string) FloorDef {
+// newDef is a new floor's definition; central keeps its data in the office's folder (see
+// newFloorData) rather than its checkout. b.mu is held.
+func (b *Building) newDef(name, repo, dir, by string, central bool) FloorDef {
 	taken, used := map[string]bool{}, map[int]bool{}
-	for _, d := range b.defs {
+	for _, d := range append(slices.Clone(b.defs), b.pendingLocked()...) {
 		taken[d.ID], used[d.Palette] = true, true
 	}
 	base := strings.Trim(notIDChars.ReplaceAllString(strings.ToLower(name), "-"), "-")
@@ -210,14 +260,18 @@ func (b *Building) newDef(name, repo, dir, by string) FloorDef {
 		id = base + "-" + itoa(n)
 	}
 	// The first look nobody has, so floors side by side never match; then round again.
-	palette := len(b.defs) % shared.FloorPalettes
+	palette := (len(b.defs) + len(b.cloning)) % shared.FloorPalettes
 	for i := range shared.FloorPalettes {
 		if !used[i] {
 			palette = i
 			break
 		}
 	}
-	return FloorDef{ID: id, Name: name, Repo: repo, Dir: dir, Palette: palette, AddedBy: by, AddedAt: nowMs()}
+	def := FloorDef{ID: id, Name: name, Repo: repo, Dir: dir, Palette: palette, AddedBy: by, AddedAt: nowMs()}
+	if central {
+		def.Data = newFloorData(b.dataDir, id, dir)
+	}
+	return def
 }
 
 var (
@@ -287,6 +341,8 @@ func nowMs() float64 { return float64(time.Now().UnixMilli()) }
 // setProjectsDir clones new floors into raw from now on ("~" is the home folder; "" goes back to
 // the default). It says why it can't, if it can't.
 func (b *Building) setProjectsDir(raw, by string) string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
 	text := jsTrim(raw)
 	dir := b.defaultProjectsDir
 	if text != "" {

@@ -1,0 +1,38 @@
+[
+  {
+    "text": "  Code  cleanup ",
+    "clean": "Code cleanup"
+  },
+  {
+    "text": "a\u0000b c",
+    "clean": "a b c"
+  },
+  {
+    "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "clean": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  {
+    "text": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+    "clean": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+  },
+  {
+    "text": 42,
+    "clean": ""
+  },
+  {
+    "text": "",
+    "clean": ""
+  },
+  {
+    "text": " ",
+    "clean": ""
+  },
+  {
+    "text": "Ops\n\tteam",
+    "clean": "Ops team"
+  },
+  {
+    "text": "ab                               cd",
+    "clean": "ab cd"
+  }
+]

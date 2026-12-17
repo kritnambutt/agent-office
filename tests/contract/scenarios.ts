@@ -85,10 +85,45 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     name: 'desk-signs',
+    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      // The building's outside shows how far each floor's back office goes.
+      const building = { until: () => !!s.last('ada', 'floors') };
       await s.step('ada labels a desk', () => s.send('ada', { t: 'desk.label', deskId: 'desk-1', text: 'Front desk', color: '#ffcc00' }));
+      await s.step('ada paints it green', () => s.send('ada', { t: 'desk.label', deskId: 'desk-1', text: '  Front   desk ', color: '#06d6a0' }));
+      await s.step('a bean bag cannot have a sign', () => s.send('ada', { t: 'desk.label', deskId: 'beanbag-1', text: 'Nap' }));
       await s.step('ada takes the sign down', () => s.send('ada', { t: 'desk.label', deskId: 'desk-1', text: '' }));
+      await s.step('taking down a sign that is not there', () => s.send('ada', { t: 'desk.label', deskId: 'desk-2', text: '' }));
+      await s.step('ada knocks out the back wall', () => s.send('ada', { t: 'floor.expand' }), building);
+      await s.step('and again', () => s.send('ada', { t: 'floor.expand' }), building);
+      await s.step('it cannot go back any further', () => s.send('ada', { t: 'floor.expand' }));
+      await s.step('ada walls the last row back up', () => s.send('ada', { t: 'floor.shrink' }), building);
+      await s.step('and the first', () => s.send('ada', { t: 'floor.shrink' }), building);
+      await s.step('there is no back office left', () => s.send('ada', { t: 'floor.shrink' }));
+    },
+  },
+  {
+    // Adding a checkout already on the machine as a floor, looking through its folders, and taking it off.
+    name: 'building',
+    go: true,
+    async run(s) {
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      await s.step('ada looks through the projects folder', () => s.send('ada', { t: 'floor.browse', dir: '~/projects' }), { until: () => !!s.last('ada', 'floor.folders') });
+      await s.step('a folder that is not there', () => s.send('ada', { t: 'floor.browse', dir: '~/nope' }), { until: () => !!s.last('ada', 'floor.folders') });
+      await s.step('a folder that is not a checkout', () => s.send('ada', { t: 'floor.add', repo: '~/code' }), { until: () => !!s.last('ada', 'floor.added') });
+      await s.step('something that is not a repository', () => s.send('ada', { t: 'floor.add', repo: 'not a repo' }), { until: () => !!s.last('ada', 'floor.added') });
+      await s.step('ada adds the gamma checkout as a floor', () => s.send('ada', { t: 'floor.add', repo: '~/code/gamma' }), {
+        until: () => !!s.last('ada', 'floor.added') && !!s.last('ada', 'floors', (m) => (m.floors as unknown[]).length === 3),
+      });
+      await s.step('adding it again', () => s.send('ada', { t: 'floor.add', repo: '~/code/gamma/' }), { until: () => !!s.last('ada', 'floor.added') });
+      await s.step('ada rides the elevator to gamma', () => s.send('ada', { t: 'floor.go', floor: 'gamma' }), { ...elevator, until: () => !!s.last('ada', 'floors') });
+      await s.step('stopping a clone that is not there', () => s.send('ada', { t: 'floor.cancel', floor: 'gamma' }));
+      await s.step('ada takes gamma off the building', () => s.send('ada', { t: 'floor.remove', floor: 'gamma' }), {
+        ...elevator,
+        until: () => !!s.last('ada', 'floor.enter') && !!s.last('ada', 'floors', (m) => (m.floors as unknown[]).length === 2),
+      });
+      await s.step('a floor that is not there', () => s.send('ada', { t: 'floor.remove', floor: 'gamma' }));
     },
   },
   {

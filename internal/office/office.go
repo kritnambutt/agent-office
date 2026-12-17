@@ -110,6 +110,7 @@ func New(h *httpapi.Office) *Office {
 	for _, def := range o.building.list() {
 		o.openFloor(def)
 	}
+	o.watchFloors()
 	h.Journals = o.journals
 	h.GitHub = o.serveGitHub
 	h.Changes = o.serveChangedFile
@@ -156,13 +157,10 @@ func (o *Office) Close(keep bool) {
 	}
 	floors := slices.Clone(o.floors)
 	o.mu.Unlock()
+	o.building.shutdown(keep)
 	// Outside the lock: the workers' last events still take it on their way out.
 	for _, f := range floors {
-		f.closeChanges()
-		f.closeGitHub()
-		f.queue.Shutdown()
-		f.runs.Close()
-		f.workers.Shutdown(keep)
+		f.shutdown(keep)
 	}
 	if o.hooks != nil {
 		_ = o.hooks.Close()

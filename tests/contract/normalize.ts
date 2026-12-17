@@ -38,9 +38,6 @@ const MASK = [
   // A new worker's colour is picked at random.
   'worker.update/worker/color',
   '*/workers/*/color',
-  // How long a worker has worked, in milliseconds of the run's own clock.
-  'worker.update/worker/workedMs',
-  '*/workers/*/workedMs',
   // A changed file's size and modification time.
   'changes/state/files/*/sig',
   // An invite's secret.
@@ -55,6 +52,12 @@ const MASK = [
  * and pull request boards are whatever the machine's gh says (signed in or not, and as whom).
  */
 const BLANK = ['*/dog', 'dog/*', '*/issues', '*/pulls', 'issues/*', 'pulls/*'];
+
+/**
+ * Parts left out altogether: how long a worker has worked, in milliseconds of the run's own clock,
+ * which isn't there at all when a turn took under a millisecond.
+ */
+const DROP = ['worker.update/worker/workedMs', '*/workers/*/workedMs'];
 
 /** Parts that come out as "*" whatever they are: the holiday the calendar says it is, or none (null). */
 const ANY = ['*/theme/active', 'theme/state/active'];
@@ -120,6 +123,7 @@ export class Normalizer {
   extra = new Set<string>();
 
   value(v: unknown, at: string[]): unknown {
+    if (DROP.some((p) => match(p, at))) return undefined;
     if (ANY.some((p) => match(p, at))) return '*';
     if (BLANK.some((p) => match(p, at))) return blank(v);
     if (MASK.some((p) => match(p, at)) || this.extra.has(at[at.length - 1])) return mask(v);

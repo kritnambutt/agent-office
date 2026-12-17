@@ -70,3 +70,14 @@ func SeatCount() int { return len(seatOrder) }
 
 // StationAgentName is the name of the agent standing by a board ("PR agent").
 func StationAgentName(station string) string { return stationAgents[station].Name }
+
+// WingSeats is the desks a row of the back office brings, row from 1 (rowDesks).
+func WingSeats(row int) []Seat {
+	var out []Seat
+	for _, s := range seatOrder {
+		if s.Wing == row {
+			out = append(out, s)
+		}
+	}
+	return out
+}

@@ -44,7 +44,7 @@ func (o *Office) openWorkers(f *Floor) {
 	f.workers = workers.New(workers.Options{
 		Dir: f.dir, DataDir: f.def.dataDir(), AgentCmd: o.cfg.AgentCmd, AgentArgs: o.cfg.AgentArgs,
 		DefaultProvider: string(f.project.DefaultProvider), Events: floorEvents{o, f}, DshProfile: o.cfg.DshProfile,
-		HookURL: o.hookURL, Ledger: o.ledger, Guard: o.guardFor(f), Prompts: o.prompts, Gh: o.ghRunner(), RunAs: o.signins,
+		HookURL: o.hookURL, Ledger: o.ledger, Guard: o.guardFor(f), Prompts: o.prompts, Gh: o.ghRunner(), RunAs: o.signins, Wing: f.plan.wing,
 		Customize: func() custom.Set { return custom.Load(custom.Dir(o.cfg.DataDir), custom.Dir(f.def.dataDir())) },
 	})
 	// The queue watches the workers from the first update on, as they wake at their desks.

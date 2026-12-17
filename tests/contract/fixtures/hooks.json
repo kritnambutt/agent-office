@@ -881,8 +881,7 @@
        "viewers": [
         "ada"
        ],
-       "waitingSince": 1111111111111,
-       "workedMs": 0
+       "waitingSince": 1111111111111
       }
      }
     ]
@@ -1002,7 +1001,6 @@
         "ada"
        ],
        "waitingSince": 1111111111111,
-       "workedMs": 0,
        "workingSince": 1111111111111
       }
      }
@@ -1121,8 +1119,7 @@
        "viewers": [
         "ada"
        ],
-       "waitingSince": 1111111111111,
-       "workedMs": 0
+       "waitingSince": 1111111111111
       }
      }
     ]

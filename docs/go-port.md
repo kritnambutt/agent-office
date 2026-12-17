@@ -23,7 +23,9 @@ matches it.
 | Contract tests: scenarios played on a running office, recorded and compared | On the Node office; the Go one plays each as the part it covers is ported (below) |
 | The WebSocket (`/ws`): coming in, the welcome, the heartbeat, signing out anyone revoked, telling admins about accounts | Ported (`internal/office`) |
 | People: walking about, emotes, name and look, what they have open, voice, WebRTC signalling, chat (kept in `chat.jsonl`) | Ported. Sitting, carrying issue cards and the rooftop's drinks and games wait for the 3D office's part |
-| The building: `floors.json`, the checkout the office was started in as a floor, the elevator's list, going between floors and up to the roof, the workspace folder | Ported. Adding, cloning and taking floors off come with GitHub |
+| The building: `floors.json`, the checkout the office was started in as a floor, the elevator's list, going between floors and up to the roof, the workspace folder | Ported |
+| Adding a floor (below): a repository cloned with the office machine's `gh` into the workspace folder, its progress in the elevator, stopping it, a clone that outlives a restart (`cloning.json`), a checkout already on the machine (admins), the folder picker (`floor.browse`), the repositories `gh` can see (`floor.repos`), and taking a floor off (`floor.remove`, everyone on it riding to the next one) | Ported (`internal/clone`, `internal/office/addfloor.go`, `internal/office/folders.go`). `agent-office setup`'s clones in its own terminal come with the setup command |
+| A floor's plan: signs over its desks (`desk.label`) and building the back office out and back (`floor.expand`, `floor.shrink`), in `floorplan.json` | Ported (`internal/office/floorplan.go`) |
 | What the welcome says about parts not ported yet (boards, limits, most of the settings, the dog, the cars…) | Each as a new office has it (`internal/office/later.go`), until its part is ported |
 | Workers' terminals: the host process that keeps them running across restarts (`agent-office ptyhost`), the office's side of it, and the copy of each screen a browser is shown | Ported (`internal/pty`). The Go and Node offices and hosts speak the same messages, so a terminal started under one office carries on under the other |
 | Workers (below): hiring an agent or a shell at a desk, its terminal and screen, typing and prompting, sending it home, naming its task, and keeping every worker across a restart (`workers.json`) | Ported (`internal/workers`) |
@@ -451,6 +453,24 @@ each argument, so a longer one is decided on but never rewritten. Every decision
 worker's event log as `guard`, with the rule (`<file>#<n>`), and `ok: false` when its CLI couldn't
 take it.
 
+### Adding floors
+
+`floor.add` takes a repository (owner/name, or its GitHub link) or a folder on the office's machine
+(`~/code/app`, admins only). A repository is looked up with `gh repo view` (so the login can see it,
+and its name has its real case), then cloned with `gh repo clone … -- --progress` into
+`<workspace>/<owner>/<repo>` by `internal/clone`: in a session of its own with no terminal
+(`GIT_TERMINAL_PROMPT=0`, `GH_PROMPT_DISABLED=1`), writing to `clones/<owner>__<repo>.log` in the
+office's data folder, which is read every second for the elevator's progress (`clone` on the
+floor's entry, `cloning: true`) and given up on after 3 minutes without a word. Why one failed is
+put in terms of what to do on the office's machine (ssh host key, passphrase, key, password). A
+clone under way is kept in `cloning.json`, so an office restarted mid-clone picks it up by its pid.
+A checkout already where the clone would go is used as it is. Either way a new floor keeps its data
+in the office's folder (`floors/<id>/`, marked with `floor.json`), unless its project already has
+its own `.agent-office`. Taking a floor off leaves its checkout and data where they are; adding it
+again moves back in. The checks against Node are `internal/clone/testdata/clone.json` and
+`internal/office/testdata/labels.json` (`scripts/go-clone-vectors.ts`), and the contract scenarios
+`building` and `desk-signs`.
+
 ### The floor's workers, for the agents
 
 `agent-office office-workers` is `bin/office-workers.js` (`internal/officeworkers`): `list`, `hire`,
@@ -683,7 +703,8 @@ for every real one, so nothing reaches the network or a real agent. The recordin
 | `sign-in` | health, sign-in options, redirects and 401s signed out, wrong and right password, bad bodies, a used-up link, signing out | Passes |
 | `presence` | two people come in, walk, stop, wave, chat, change name and look, say what they're doing, turn the voice on, send a message the office doesn't know, leave | Passes |
 | `floors` | riding the elevator to the other floor and back (to a spot), a floor that isn't there, up to the roof, moving the workspace folder and back, one that isn't a full path, coming back to a floor that has gone | Passes |
-| `desk-signs` | hanging a sign over a desk and taking it down | With the 3D office's part |
+| `desk-signs` | hanging a sign over a desk, repainting it, one over a bean bag, taking it down, building the back office out twice and back | Passes |
+| `building` | the folder picker, one that isn't there, adding a folder that isn't a checkout and something that isn't a repository, adding a checkout as a floor and again, riding to it, stopping a clone that isn't there, taking it off (riding to the next floor) | Passes |
 | `workers` | hiring a worker (the fake agent), opening its terminal, typing into it, closing it, sending it home | Passes |
 | `providers` | a model and an effort a provider doesn't take, hiring Codex and Gemini with a model, a provider's model list that fails and one that has none, sending them home | Passes |
 | `hooks` | hiring a Claude Code worker (starting until its session says it's up), its hooks posting to the hook server as its session starts, takes a prompt, reads a file, asks for permission and gets it, and its turn ends | Passes |

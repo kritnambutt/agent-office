@@ -1,0 +1,113 @@
+[
+  {
+    "output": "",
+    "progress": null,
+    "why": "gh failed"
+  },
+  {
+    "output": "Cloning into '/x/app'...\n",
+    "progress": {
+      "step": "Connecting to GitHub"
+    },
+    "why": "gh failed"
+  },
+  {
+    "output": "Cloning into '/x/app'...\nremote: Enumerating objects: 1234, done.\nremote: Counting objects:  45% (5/11)\r",
+    "progress": {
+      "step": "GitHub is packing it up",
+      "percent": 45
+    },
+    "why": "gh failed"
+  },
+  {
+    "output": "remote: Compressing objects: 100% (8/8), done.\nReceiving objects:  12% (100/833), 1.20 MiB | 600.00 KiB/s\r",
+    "progress": {
+      "step": "Downloading",
+      "percent": 12,
+      "detail": "1.20 MiB · 600.00 KiB/s"
+    },
+    "why": "gh failed"
+  },
+  {
+    "output": "Receiving objects: 100% (833/833), 231.40 MiB | 1.50 MiB/s, done.\nResolving deltas:  64% (64/100)\r",
+    "progress": {
+      "step": "Unpacking",
+      "percent": 64
+    },
+    "why": "gh failed"
+  },
+  {
+    "output": "Resolving deltas: 100% (100/100), done.\nUpdating files:  33% (1/3)\r",
+    "progress": {
+      "step": "Checking out files",
+      "percent": 33
+    },
+    "why": "gh failed"
+  },
+  {
+    "output": "Checking connectivity: 1234, done.\n",
+    "progress": {
+      "step": "Checking it over"
+    },
+    "why": "gh failed"
+  },
+  {
+    "output": "Filtering content:  50% (1/2), 10.00 MiB | 2.00 MiB/s\r",
+    "progress": {
+      "step": "Downloading LFS files",
+      "percent": 50,
+      "detail": "10.00 MiB · 2.00 MiB/s"
+    },
+    "why": "gh failed"
+  },
+  {
+    "output": "Receiving objects: 999% (1/1)\n",
+    "progress": {
+      "step": "Downloading",
+      "percent": 100
+    },
+    "why": "gh failed"
+  },
+  {
+    "output": "Something else: 12%\n",
+    "progress": null,
+    "why": "gh failed"
+  },
+  {
+    "output": "Cloning into 'app'...\nHost key verification failed.\nfatal: Could not read from remote repository.\n",
+    "progress": {
+      "step": "Connecting to GitHub"
+    },
+    "why": "ssh on the office's machine hasn't accepted github.com's host key yet. Run `ssh -T git@github.com` there once, or clone over https with `gh config set git_protocol https`"
+  },
+  {
+    "output": "Cloning into 'app'...\nEnter passphrase for key '/home/x/.ssh/id_ed25519':\n",
+    "progress": {
+      "step": "Connecting to GitHub"
+    },
+    "why": "the office's ssh key needs its passphrase. Add it to the ssh agent (`ssh-add`), or clone over https with `gh config set git_protocol https`"
+  },
+  {
+    "output": "git@github.com: Permission denied (publickey).\nfatal: Could not read from remote repository.\n",
+    "progress": null,
+    "why": "GitHub didn't take the office's ssh key. Add it with `gh ssh-key add`, or clone over https with `gh config set git_protocol https`"
+  },
+  {
+    "output": "fatal: could not read Username for 'https://github.com': terminal prompts disabled\n",
+    "progress": null,
+    "why": "git wanted a GitHub password. Run `gh auth setup-git` on the office's machine so git uses gh's login"
+  },
+  {
+    "output": "remote: Repository not found.\nfatal: repository not found\nfailed to run git: exit status 128\n",
+    "progress": null,
+    "why": "fatal: repository not found failed to run git: exit status 128"
+  },
+  {
+    "output": "Receiving objects:  12% (100/833)\r",
+    "progress": {
+      "step": "Downloading",
+      "percent": 12
+    },
+    "why": "gh failed"
+  }
+]
