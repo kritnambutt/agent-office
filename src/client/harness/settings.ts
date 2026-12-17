@@ -1,4 +1,4 @@
-// The harness's ⚙️ Settings: the worker every session starts on, the office's own prompts, and the
+// The harness's Settings: light or dark, the worker every session starts on, the office's own prompts, and the
 // rules, skills and MCP servers every session gets (CustomState, the Go office's), for the whole
 // machine or for the floor you're on. Admins change them; everyone else sees them.
 
@@ -8,13 +8,20 @@ import type { CustomScope, CustomSkillInfo, CustomState, ServerMsg } from '../..
 import { h, openModal, timeAgo } from '../ui/dom';
 import { agentFields, choiceLabel, officeChoice } from '../ui/provider';
 import { openPromptEditor, rewrittenPrompts } from '../ui/prompts';
+import { appearance, setAppearance, type Appearance } from './theme';
 
-type Pane = 'worker' | 'rules' | 'skills' | 'mcp';
+type Pane = 'look' | 'worker' | 'rules' | 'skills' | 'mcp';
 const PANES: { id: Pane; label: string }[] = [
-  { id: 'worker', label: '🤖 Default worker' },
-  { id: 'rules', label: '📜 Rules' },
-  { id: 'skills', label: '🧰 Skills' },
-  { id: 'mcp', label: '🔌 MCP servers' },
+  { id: 'look', label: 'Appearance' },
+  { id: 'worker', label: 'Default worker' },
+  { id: 'rules', label: 'Rules' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'mcp', label: 'MCP servers' },
+];
+const LOOKS: { id: Appearance; label: string }[] = [
+  { id: 'system', label: 'System' },
+  { id: 'light', label: 'Light' },
+  { id: 'dark', label: 'Dark' },
 ];
 
 const MCP_EXAMPLE = '{\n  "mcpServers": {\n    "docs": { "command": "npx", "args": ["-y", "some-docs-mcp"] }\n  }\n}';
@@ -26,13 +33,13 @@ export function routeSettingsMessage(msg: ServerMsg) {
   if (msg.t === 'custom') onCustom?.(msg.state);
 }
 
-export function openHarnessSettings(net: Net, first: Pane = 'worker') {
+export function openHarnessSettings(net: Net, first: Pane = 'look') {
   let pane = first;
   let custom: CustomState | null = null;
   let scope: 'machine' | 'floor' = 'machine';
   const nav = h('nav.hx-set-nav', { 'aria-label': 'Settings' });
   const body = h('div.hx-set-body');
-  const el = h('div.modal.hx-settings', { role: 'dialog', 'aria-label': 'Settings' }, h('header', {}, h('h2', {}, '⚙️ Settings')), h('div.hx-set-main', {}, nav, body));
+  const el = h('div.modal.hx-settings', { role: 'dialog', 'aria-label': 'Settings' }, h('header', {}, h('h2', {}, 'Settings')), h('div.hx-set-main', {}, nav, body));
 
   const tabs = () =>
     nav.replaceChildren(
@@ -40,6 +47,24 @@ export function openHarnessSettings(net: Net, first: Pane = 'worker') {
         h('button.hx-set-tab', { type: 'button', class: p.id === pane ? 'on' : '', 'aria-current': p.id === pane ? 'page' : undefined, onclick: () => ((pane = p.id), paint()) }, p.label),
       ),
     );
+
+  // ---- Light, dark, or as the computer is -------------------------------------------------------
+  const lookPane = () => [
+    h('h3', {}, 'Appearance'),
+    h('p.hx-set-note', {}, 'System follows your computer’s light or dark setting. Kept in this browser.'),
+    h(
+      'div.hx-looks',
+      { role: 'radiogroup', 'aria-label': 'Appearance' },
+      ...LOOKS.map((l) =>
+        h(
+          'button.hx-look',
+          { type: 'button', role: 'radio', class: appearance() === l.id ? 'on' : '', 'aria-checked': appearance() === l.id ? 'true' : 'false', onclick: () => (setAppearance(l.id), paint()) },
+          h('i', { class: l.id }),
+          l.label,
+        ),
+      ),
+    ),
+  ];
 
   // ---- The worker every session starts on, and the office's prompts ---------------------------
   const workerPane = () => {
@@ -56,7 +81,7 @@ export function openHarnessSettings(net: Net, first: Pane = 'worker') {
       admin ? h('div.hx-set-actions', {}, back, save) : null,
       h('h3', {}, 'The office’s prompts'),
       h('p.hx-set-note', {}, `What the office tells workers by itself: naming a task, the worktree note, the boards. ${n ? `${n} rewritten.` : 'All on their defaults.'}`),
-      h('div.hx-set-actions', {}, h('button.btn', { type: 'button', onclick: () => openPromptEditor(net) }, '📝 Edit the prompts')),
+      h('div.hx-set-actions', {}, h('button.btn', { type: 'button', onclick: () => openPromptEditor(net) }, 'Edit the prompts')),
     ];
   };
 
@@ -65,10 +90,10 @@ export function openHarnessSettings(net: Net, first: Pane = 'worker') {
   const scopePicker = () => {
     const floor = store.currentFloor();
     const b = (id: 'machine' | 'floor', label: string, disabled = false) =>
-      h('button.btn', { type: 'button', class: scope === id ? 'on' : '', disabled, onclick: () => ((scope = id), paint()) }, label);
-    return h('div.seg.hx-set-scope', {}, b('machine', 'Every floor'), b('floor', floor ? `Only ${floor.name}` : 'This floor', !custom?.floor));
+      h('button', { type: 'button', class: scope === id ? 'on' : '', 'aria-pressed': scope === id ? 'true' : 'false', disabled, onclick: () => ((scope = id), paint()) }, label);
+    return h('div.hx-seg', { role: 'group', 'aria-label': 'Applies to' }, b('machine', 'Every project'), b('floor', floor ? `Only ${floor.name}` : 'This project', !custom?.floor));
   };
-  const problems = (s: CustomScope) => (s.problems.length ? h('ul.hx-set-problems', {}, ...s.problems.map((p) => h('li', {}, `⚠️ ${p}`))) : null);
+  const problems = (s: CustomScope) => (s.problems.length ? h('ul.hx-set-problems', {}, ...s.problems.map((p) => h('li', {}, p))) : null);
   const fileEditor = (key: 'rules' | 'mcp', s: CustomScope, placeholder: string, note: string) => {
     const ta = h('textarea.hx-set-text', { spellcheck: 'false', placeholder, 'aria-label': key === 'rules' ? 'Rules' : 'mcp.json', disabled: !store.me.admin }) as HTMLTextAreaElement;
     ta.value = s[key];
@@ -92,7 +117,7 @@ export function openHarnessSettings(net: Net, first: Pane = 'worker') {
     return [
       scopePicker(),
       h('p.hx-set-note', {}, `A skill is a folder with a SKILL.md in it. Put one in ${s.dir}/skills/<name>/ and new sessions get it: Claude Code everywhere, the others in a worktree the office made.`),
-      h('h3', {}, scope === 'floor' ? 'This floor’s' : 'Every floor’s'),
+      h('h3', {}, scope === 'floor' ? 'This project’s' : 'Every project’s'),
       skillList(s.skills),
       problems(s),
       h('h3', {}, 'The office’s own'),
@@ -102,12 +127,12 @@ export function openHarnessSettings(net: Net, first: Pane = 'worker') {
 
   const paint = () => {
     tabs();
-    body.replaceChildren(...(pane === 'worker' ? workerPane() : customPane()).filter((e): e is HTMLElement => !!e));
+    body.replaceChildren(...(pane === 'look' ? lookPane() : pane === 'worker' ? workerPane() : customPane()).filter((e): e is HTMLElement => !!e));
   };
   onCustom = (state) => {
     custom = state;
     if (!state.floor) scope = 'machine';
-    if (pane !== 'worker') paint();
+    if (pane !== 'worker' && pane !== 'look') paint();
   };
   const offs = [store.on('prompts', () => pane === 'worker' && paint()), store.on('floor', () => net.send({ t: 'custom.get' }))];
   openModal(el, {

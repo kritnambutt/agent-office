@@ -30,28 +30,29 @@ export function composer(net: Net, started: (deskId: string) => void): Composer 
     const floor = store.currentFloor();
     if (!p || !floor) {
       ta = null;
-      box.replaceChildren(h('div.hx-c-card', {}, h('h1.hx-c-title', {}, 'Pick a project'), h('p.hx-c-note', {}, 'Choose a project on the left to start a session in it.')));
+      box.replaceChildren(h('div.hx-c', {}, h('h1.hx-c-title', {}, 'Pick a project'), h('p.hx-c-where', {}, 'Choose a project on the left to start a session in it.')));
       return;
     }
     const draft = ta?.value ?? '';
-    ta = h('textarea.hx-c-text', { rows: 6, placeholder: 'Fix the flaky login test, then open a PR', 'aria-label': 'What to work on' }) as HTMLTextAreaElement;
+    ta = h('textarea.hx-c-text', { rows: 3, placeholder: 'Describe a task, like fixing the flaky login test and opening a PR', 'aria-label': 'What to work on' }) as HTMLTextAreaElement;
     ta.value = draft;
-    const picker = providerPicker(p, 'hx-provider', 'CLI');
+    const picker = providerPicker(p, 'hx-provider', 'CLI', true);
     const wtBox = h('input', { type: 'checkbox', id: 'hx-wt' }) as HTMLInputElement;
     wtBox.checked = worktreePref();
-    const wtRow = p.branch ? h('label.hx-c-wt', { for: 'hx-wt', title: 'A branch of its own, so sessions running side by side never collide' }, wtBox, '🌿 In its own worktree and branch') : null;
+    const wtRow = p.branch ? h('label.hx-c-wt', { for: 'hx-wt', title: 'A branch of its own, so sessions running side by side never collide' }, wtBox, 'Own worktree') : null;
     const repos = repoPicker(p.branch ? repoChoices() : undefined, wtBox);
+    const also = repos.element?.querySelector('span');
+    if (also) also.textContent = 'Also work in';
     const free = nextFreeSeat((id) => !!store.workerAtDesk(id), store.floorPlan.wing);
-    const go = h('button.btn.primary.hx-c-go', { type: 'submit', disabled: !free }, 'Start session');
+    const go = h('button.hx-c-go', { type: 'submit', disabled: !free, title: 'Start session (⌘/Ctrl + Enter)', 'aria-label': 'Start session' });
+    go.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5"/></svg>';
     const form = h(
-      'form.hx-c-card',
+      'form.hx-c',
       {},
-      h('h1.hx-c-title', {}, `What should we do in ${floor.name}?`),
-      h('p.hx-c-note', {}, free ? `It starts at ${DESK_BY_ID.get(free.id)?.label ?? 'a free desk'}, and you can watch and type into its terminal.` : 'Every desk is taken. End a session first.'),
-      dictateField(ta),
-      h('div.hx-c-row', {}, picker.element),
-      wtRow || repos.element ? h('div.hx-c-row', {}, wtRow, repos.element) : null,
-      h('div.hx-c-foot', {}, h('small.hx-c-hint', {}, '⌘/Ctrl + Enter starts it'), go),
+      h('h1.hx-c-title', {}, 'What should we work on?'),
+      h('p.hx-c-where', {}, free ? `In ${floor.name}, at ${DESK_BY_ID.get(free.id)?.label ?? 'a free desk'}` : `Every desk in ${floor.name} is taken. End a session first.`),
+      h('div.hx-c-box', {}, dictateField(ta), h('div.hx-c-bar', {}, picker.element, wtRow, go)),
+      h('div.hx-c-under', {}, h('span', {}, '⌘/Ctrl + Enter to start'), repos.element),
     );
     const submit = () => {
       const prompt = ta!.value.trim();

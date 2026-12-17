@@ -1,9 +1,10 @@
 // The harness (/harness): the office as a desktop app for running agents, without the 3D. Every
 // project down the side with its sessions (workers), the one you pick open on the right in its
 // terminal, and with none open, a box to start a new one. Settings has the default worker, the
-// office's prompts, and the rules, skills and MCP servers every session gets.
+// office's prompts, and the rules, skills and MCP servers every session gets. Light or dark: theme.ts.
 
 import './harness.css';
+import { terminalTheme } from './theme';
 import { Net } from '../net';
 import { AVATAR_COLORS, loadProfile, store } from '../state';
 import { randomLook } from '../../shared/avatar';
@@ -56,7 +57,7 @@ function open(id: string) {
     net.send({ t: 'worker.resume', workerId: id });
   }
   selected = id;
-  openTerminal(net, id, () => openChanges(net, id, () => open(id)), undefined, { dock });
+  openTerminal(net, id, () => openChanges(net, id, () => open(id)), undefined, { dock, theme: terminalTheme() });
   showing();
 }
 
@@ -69,6 +70,27 @@ function closed() {
 new MutationObserver(() => {
   if (!dock.firstChild) closed();
 }).observe(dock, { childList: true });
+
+// The windows it shares with the office (terminal, changes, boards) keep the office's labels; here
+// their buttons and titles go without the emoji in front.
+const EMOJI = /^(\p{Extended_Pictographic}|[\u2190-\u21ff\u2300-\u23ff\u2700-\u27bf])\uFE0F?\s+/u;
+function plain(root: Node) {
+  const els = root instanceof Element ? [root, ...root.querySelectorAll('button, header h2, h3')] : [];
+  for (const el of els) {
+    if (!el.matches('button, header h2, h3')) continue;
+    const first = el.firstChild;
+    if (first?.nodeType === Node.TEXT_NODE && EMOJI.test(first.textContent ?? '')) first.textContent = first.textContent!.replace(EMOJI, '');
+  }
+}
+for (const root of [dock, $('modal-root')]) {
+  new MutationObserver((list) => {
+    for (const m of list) {
+      if (m.type === 'characterData') plain(m.target.parentNode!);
+      else m.addedNodes.forEach(plain);
+      if (m.type === 'childList' && m.target instanceof Element && m.target.matches('button, header h2, h3')) plain(m.target);
+    }
+  }).observe(root, { childList: true, subtree: true, characterData: true });
+}
 
 function render() {
   renderSessions({ net, selected: () => selected, open });

@@ -73,6 +73,8 @@ export interface TerminalOptions {
   keypad?: boolean;
   /** Opens it in this element, as part of the page, rather than as a window over it (the harness). */
   dock?: HTMLElement;
+  /** Its colors, when not the office's own (the harness's light and dark themes). */
+  theme?: typeof TERM_THEME;
 }
 
 /** The keypad's keys: what each types, or a function of the terminal for the ones that depend on its mode. */
@@ -88,7 +90,7 @@ const KEYPAD: { label: string; title: string; keys: string | ((term: Terminal) =
   { label: '^C', title: 'Ctrl+C', keys: '\x03' },
 ];
 
-let current: { workerId: string; modal: Modal; find(f: TerminalFind): void } | null = null;
+let current: { workerId: string; modal: Modal; find(f: TerminalFind): void; retheme(theme: typeof TERM_THEME): void } | null = null;
 const listeners = new Set<(msg: ServerMsg) => void>();
 
 /** Main feeds every server message through here so open terminals can pick theirs. */
@@ -98,6 +100,11 @@ export function routeTerminalMessage(msg: ServerMsg) {
 
 export function openTerminalFor(): string | null {
   return current?.workerId ?? null;
+}
+
+/** Recolors the terminal that's open, if one is (the harness's theme changed). */
+export function themeTerminal(theme: typeof TERM_THEME) {
+  current?.retheme(theme);
 }
 
 /** Hides the terminal that's open, if one is: its worker keeps running. */
@@ -163,7 +170,7 @@ export function openTerminal(net: Net, workerId: string, onChanges?: () => void,
     // A few more columns on a phone's narrow screen.
     fontSize: opts.keypad ? 12 : 14,
     lineHeight: 1.1,
-    theme: TERM_THEME,
+    theme: opts.theme ?? TERM_THEME,
     cursorBlink: true,
     scrollback: 5000,
     allowProposedApi: true,
@@ -365,6 +372,9 @@ export function openTerminal(net: Net, workerId: string, onChanges?: () => void,
     find: (f) => {
       if (ready) jumpTo(f);
       else pendingFind = f;
+    },
+    retheme: (theme) => {
+      term.options.theme = theme;
     },
   };
   hideBtn.addEventListener('click', () => modal.close());
