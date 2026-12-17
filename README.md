@@ -131,7 +131,7 @@ The harness opens with your projects down the side. To add one, start with it (`
 
 ### Running it for a team
 
-- **Accounts.** Everyone can have their own account and run workers on their own Claude and GitHub sign-ins. Pair a phone with a 6-digit code.
+- **Accounts.** Everyone can have their own account and run workers on their own Claude and GitHub sign-ins. Pair a phone with a QR code.
 - **Office API and schedules.** With `AGENT_OFFICE_API_TOKEN` set, scripts list and hire workers over `/api/v1/`, and cron jobs hire a worker with a task when they come round ([docs/office-api.md](docs/office-api.md)).
 
 ## Extra: Agent Office (3D)
@@ -163,7 +163,9 @@ A 🧭 guided tour (English or Thai) runs the first time and from the ☰ menu. 
 
 ## Extra: the phone view
 
-`/lite` is the harness for a phone: your sessions and their terminals on a small screen. Open it on your phone, add it to the home screen and tap 🔔 for push notifications when an agent needs you. **Pair a phone** in the harness (or **☰ › 🔑 Pair a phone** in the 3D office) signs the phone in with a 6-digit code.
+`/lite` is the harness for a phone: your sessions and their terminals on a small screen, so you can leave the computer running and send its agents work from anywhere. **Pair a phone** in the harness (or **☰ › 🔑 Pair a phone** in the 3D office) shows a QR code: point the iPhone camera at it, tap the link, and the phone is signed in on the 2D view. Then Share → **Add to Home Screen** and tap 🔔 for push notifications when an agent needs you.
+
+The QR code needs an address the phone can reach. With [Tailscale](https://tailscale.com/download) (free) on the computer and the phone, signed in to the same account, **Put it on Tailscale** in the same window serves the office at `https://<computer>.<tailnet>.ts.net` with Tailscale Serve, which brings the https that the home-screen app and push need. The office itself still listens on this computer only, and the desktop app points Serve at its new port each time it starts. The first time, Tailscale may ask you to turn on HTTPS for your tailnet: the window links there. Details in [docs/features.md](docs/features.md).
 
 ## Agent support
 
