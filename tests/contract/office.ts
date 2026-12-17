@@ -64,6 +64,15 @@ function makeHome(): { home: string; office: string; agent: string } {
     mkdirSync(dir, { recursive: true });
     execFileSync('git', ['init', '-q', '-b', 'main', dir]);
     git(dir, 'commit', '-q', '--allow-empty', '-m', 'First');
+    // Something on beta's bookshelf (the docs scenario).
+    if (name === 'beta') {
+      mkdirSync(path.join(dir, 'docs'), { recursive: true });
+      writeFileSync(path.join(dir, 'README.md'), '# Beta\n\nSee [the guide](docs/guide.md).\n');
+      writeFileSync(path.join(dir, 'docs', 'guide.md'), '---\ntitle: The guide\n---\nText.\n');
+      writeFileSync(path.join(dir, 'docs', 'dot.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'));
+      git(dir, 'add', '.');
+      git(dir, 'commit', '-q', '-m', 'Docs');
+    }
     return { id: name, name, dir, palette: i, addedBy: 'contract', addedAt: 1700000000000 };
   });
   writeFileSync(path.join(office, '.agent-office', 'floors.json'), JSON.stringify(floors, null, 2));

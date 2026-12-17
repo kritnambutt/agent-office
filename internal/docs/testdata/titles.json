@@ -1,0 +1,134 @@
+{
+ "titles": [
+  [
+   "# Hello world\n\ntext",
+   "Hello world"
+  ],
+  [
+   "﻿#   Spaced   title  ##  \n",
+   "Spaced title"
+  ],
+  [
+   "---\ntitle: \"From front matter\"\nauthor: x\n---\n# Heading",
+   "From front matter"
+  ],
+  [
+   "---\ntitle: 'single'\n---\n",
+   "single"
+  ],
+  [
+   "---\nauthor: x\n---\n\nSetext title\n============\n",
+   "Setext title"
+  ],
+  [
+   "Setext two\n---\n",
+   "Setext two"
+  ],
+  [
+   "- a list item\n---\n# Real",
+   "Real"
+  ],
+  [
+   "```\n# not a heading\n```\n## After the fence",
+   "After the fence"
+  ],
+  [
+   "~~~md\n# no\n~~~\n<h1 align=\"center\">  <img src=\"x.png\"> Logo **Name** </h1>",
+   "Logo Name"
+  ],
+  [
+   "<h2>Second</h2>",
+   "Second"
+  ],
+  [
+   "<h1><img src=\"only.png\"></h1>\n# Fallback",
+   "Fallback"
+  ],
+  [
+   "# [Link text](https://x.y) and ![img](a.png) and `code` and _em_",
+   "Link text and and code and em"
+  ],
+  [
+   "#NoSpace\nplain text\n",
+   null
+  ],
+  [
+   "    # indented four\n",
+   null
+  ],
+  [
+   "   ### three spaces ok ###",
+   "three spaces ok"
+  ],
+  [
+   "# long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long ",
+   "long long long long long long long long long long long long long long long long long long long long long long long long "
+  ],
+  [
+   "",
+   null
+  ],
+  [
+   "just text\nmore text",
+   null
+  ],
+  [
+   "# 日本語のタイトル 🎉",
+   "日本語のタイトル 🎉"
+  ],
+  [
+   "\r\n# CRLF title\r\n",
+   "CRLF title"
+  ],
+  [
+   "Title\r\n=====\r\n",
+   "Title"
+  ],
+  [
+   "> quote\n===\n",
+   null
+  ],
+  [
+   "| table |\n---\n",
+   null
+  ]
+ ],
+ "paths": [
+  [
+   "README.md",
+   true
+  ],
+  [
+   "docs/a.MARKDOWN",
+   true
+  ],
+  [
+   "x.txt",
+   false
+  ],
+  [
+   "../up.md",
+   false
+  ],
+  [
+   "a/./b.md",
+   false
+  ],
+  [
+   ".hidden.md",
+   true
+  ],
+  [
+   "a/.git/x.md",
+   true
+  ],
+  [
+   "a/b.mdx",
+   false
+  ],
+  [
+   "notes.Md",
+   true
+  ]
+ ]
+}

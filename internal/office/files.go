@@ -118,3 +118,51 @@ func (o *Office) serveTermDrop(w http.ResponseWriter, r *http.Request) {
 	}
 	httpapi.Send(w, http.StatusOK, map[string]string{"path": file})
 }
+
+// serveDocs is the bookshelf: the project's Markdown files, one to read, and the pictures in it
+// (internal/docs).
+func (o *Office) serveDocs(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+	o.mu.Lock()
+	f := o.floor(q.Get("floor"))
+	o.mu.Unlock()
+	if f == nil {
+		httpapi.Send(w, http.StatusNotFound, map[string]string{"error": "No such floor"})
+		return
+	}
+	if r.URL.Path == "/api/docs" {
+		httpapi.Send(w, http.StatusOK, f.docs.List())
+		return
+	}
+	file := httpapi.Str(q.Get("path"), 4096)
+	if file == "" {
+		httpapi.Send(w, http.StatusBadRequest, map[string]string{"error": "Bad request"})
+		return
+	}
+	switch r.URL.Path {
+	case "/api/docs/file":
+		text, fail := f.docs.Read(file)
+		if fail != nil {
+			httpapi.Send(w, fail.Status, map[string]string{"error": fail.Error})
+			return
+		}
+		httpapi.Send(w, http.StatusOK, text)
+	case "/api/docs/picture":
+		typ, body, fail := f.docs.Picture(file)
+		if fail != nil {
+			httpapi.Send(w, fail.Status, map[string]string{"error": fail.Error})
+			return
+		}
+		h := w.Header()
+		h.Set("content-type", typ)
+		h.Set("content-length", strconv.Itoa(len(body)))
+		h.Set("cache-control", "no-store")
+		h.Set("x-content-type-options", "nosniff")
+		h.Set("content-security-policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox")
+		h.Set("cross-origin-resource-policy", "same-origin")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(body)
+	default:
+		httpapi.Send(w, http.StatusNotFound, map[string]string{"error": "Not found"})
+	}
+}

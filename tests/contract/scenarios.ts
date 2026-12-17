@@ -224,6 +224,25 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
+    // The bookshelf: a floor's Markdown files, one to read, and a picture one shows.
+    name: 'docs',
+    go: true,
+    async run(s) {
+      await s.step('ada comes in on beta', () => s.enter('ada', at('beta', 2, 2, 1)));
+      const mtime = { mask: ['mtime'] };
+      await s.step('ada looks at the bookshelf', () => s.http('ada', 'GET', '/api/docs?floor=beta'), mtime);
+      await s.step('alpha has none', () => s.http('ada', 'GET', '/api/docs?floor=alpha'));
+      await s.step('ada reads the guide', () => s.http('ada', 'GET', '/api/docs/file?floor=beta&path=docs%2Fguide.md'));
+      await s.step('only Markdown', () => s.http('ada', 'GET', '/api/docs/file?floor=beta&path=docs%2Fdot.png'));
+      await s.step('nothing outside the project', () => s.http('ada', 'GET', '/api/docs/file?floor=beta&path=..%2Falpha%2FREADME.md'));
+      await s.step('a doc that is not there', () => s.http('ada', 'GET', '/api/docs/file?floor=beta&path=gone.md'));
+      await s.step('no path', () => s.http('ada', 'GET', '/api/docs/file?floor=beta'));
+      await s.step('the picture in a doc', () => s.http('ada', 'GET', '/api/docs/picture?floor=beta&path=docs%2Fdot.png'));
+      await s.step('only pictures', () => s.http('ada', 'GET', '/api/docs/picture?floor=beta&path=README.md'));
+      await s.step('a floor that is not there', () => s.http('ada', 'GET', '/api/docs?floor=nope'));
+    },
+  },
+  {
     // ⚙️ Settings' team notifications: pointing the office at a webhook, and off again.
     name: 'notify',
     go: true,

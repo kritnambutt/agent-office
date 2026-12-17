@@ -106,3 +106,12 @@ var whiteboardFileRoute = Route{Paths: []string{"/api/whiteboard/file"}, Handle:
 	}
 	o.WhiteboardFile(r.W, r.R)
 }}
+
+// docsRoute is GET /api/docs[/file|/picture]?floor=&path=: the bookshelf.
+var docsRoute = Route{Method: "GET", Prefix: "/api/docs", Handle: func(o *Office, r *Request) {
+	if o.Docs == nil {
+		Send(r.W, 404, map[string]string{"error": "No such floor"})
+		return
+	}
+	o.Docs(r.W, r.R)
+}}

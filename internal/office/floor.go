@@ -14,6 +14,7 @@ import (
 
 	"github.com/kritnambutt/agent-office/internal/changes"
 	"github.com/kritnambutt/agent-office/internal/config"
+	"github.com/kritnambutt/agent-office/internal/docs"
 	"github.com/kritnambutt/agent-office/internal/github"
 	"github.com/kritnambutt/agent-office/internal/meetings"
 	"github.com/kritnambutt/agent-office/internal/project"
@@ -51,6 +52,8 @@ type Floor struct {
 	toys floorToys
 	// The whiteboard (whiteboard.go); it has a lock of its own.
 	whiteboard *toys.Whiteboard
+	// The bookshelf: the project's Markdown files (files.go).
+	docs *docs.Docs
 }
 
 // openFloor opens a floor of the building, or says in the log why it can't.
@@ -80,6 +83,7 @@ func (o *Office) openFloor(def FloorDef) *Floor {
 	o.openMeetings(f)
 	openToys(f)
 	f.whiteboard = toys.OpenWhiteboard(data)
+	f.docs = docs.New(def.Dir)
 	o.floors = append(o.floors, f)
 	return f
 }
