@@ -32,11 +32,30 @@ You can also [build from source](#build-from-source).
 
 These links always fetch the newest release (all versions are on the [releases page](https://github.com/kritnambutt/hive-deck/releases)). Each one is the whole app, the office built in: download, install, open, and the harness starts, with no Go, Node or commands. The app checks for a newer release when it opens and every few hours (or **Check for Updates…** in its menu), downloads it, checks it against the release's `SHA256SUMS`, and restarts into it; your workers keep running through the restart.
 
-- **macOS:** open the `.dmg` and drag **Hive Deck** to Applications. It isn't notarized yet, so the first time macOS says it can't check it: open it from **System Settings › Privacy & Security › Open Anyway**.
+- **macOS:** open the `.dmg` and drag **Hive Deck** to Applications. It isn't notarized yet, so the first time macOS says it can't check it: open it from **System Settings › Privacy & Security › Open Anyway**. Or skip that warning by installing it from the terminal instead ([below](#install-on-macos-from-the-terminal)).
 - **Windows:** run the installer (no admin rights needed). It isn't signed yet, so SmartScreen may ask first: **More info › Run anyway**. The Windows build is new and less tested than macOS and Linux.
 - **Linux:** unpack it and run `hive-deck-desktop`. It needs GTK 4 and WebKitGTK 6 (`sudo apt install libgtk-4-1 libwebkitgtk-6.0-4` on Ubuntu 24.04). Builds after v0.0.1 include an optional menu icon. Run `./hive-deck-desktop --install-launcher` once from the folder where you keep the app.
 
 You still need **git**, the **GitHub CLI** (`gh auth login`) and at least one agent CLI signed in as you (`claude`, `codex`, `agy`, …); the app finds them through your login shell's `PATH`. More in [docs/desktop.md](docs/desktop.md).
+
+### Install on macOS from the terminal
+
+The app isn't notarized yet, and macOS refuses to open an app it can't check once a browser has marked it as downloaded ("Apple could not verify…"). Installed either of these ways, it opens straight away.
+
+**curl** installs the newest release into `/Applications` (`~/Applications` if you can't write there), checked against the release's `SHA256SUMS`, and opens it:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/kritnambutt/hive-deck/main/install-app.sh | bash
+```
+
+**Homebrew** (this repository is its own tap):
+
+```bash
+brew tap kritnambutt/hive-deck https://github.com/kritnambutt/hive-deck
+brew install --cask kritnambutt/hive-deck/hive-deck
+```
+
+Homebrew 6 and later asks you to trust a tap that isn't Homebrew's own; installing by the full name above trusts just this cask. After either one the app updates itself, as above. Already installed from the `.dmg` and macOS won't open it? Run `xattr -dr com.apple.quarantine "/Applications/Hive Deck.app"`, or the curl line.
 
 ### Build from source
 
@@ -72,7 +91,7 @@ The installer adds both `hive-deck` and `agent-office` to the same bin directory
 
 ### Updating
 
-- **The desktop app:** updates itself (above), or **Check for Updates…** in its menu.
+- **The desktop app:** updates itself (above), or **Check for Updates…** in its menu. Installed with Homebrew, `brew upgrade --cask --greedy hive-deck` also works, but isn't needed.
 - **From source:** `git pull`, then `make start` (or `make desktop` again) rebuilds what changed.
 - **From `install.sh`:** run the same line again.
 - **On a server** set up with `deploy/provision.sh` or `deploy/aws.sh`: the office looks upstream every 15 minutes and offers to upgrade itself from its UI, with agents carrying on through it.
