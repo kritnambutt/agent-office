@@ -21,6 +21,15 @@
         <button type="submit" id="submit">Come on in</button>
         <p id="error" class="error" role="alert"></p>
       </form>
+      <!-- Pairing a phone: a 6-digit code made on a computer that's signed in (ui/pairphone.ts). -->
+      <form id="pair-form">
+        <p class="note" id="pair-open"><a href="#" id="pair-show">Have a code from your computer? Pair this device</a></p>
+        <div id="pair-row" hidden>
+          <label>6-digit code<input id="pair-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" /></label>
+          <button type="submit" id="pair-submit">Pair</button>
+          <p id="pair-error" class="error" role="alert"></p>
+        </div>
+      </form>
     </main>
     <script type="module" src="./login.ts"></script>
   </body>

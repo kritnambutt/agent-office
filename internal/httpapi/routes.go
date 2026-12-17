@@ -13,6 +13,7 @@ var Routes = []Route{
 	claimableRoute,
 	claimRoute,
 	linkRoute,
+	pairUseRoute,
 	logoutRoute,
 	healthRoute,
 	assetsRoute,
@@ -28,6 +29,7 @@ var Routes = []Route{
 	page([]string{"/sw.js"}, "sw.js", true),
 	// Signed in.
 	whoamiRoute,
+	pairRoute,
 	modelsRoute,
 	replayRoute,
 	profilesRoute,

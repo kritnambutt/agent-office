@@ -53,6 +53,7 @@ type Auth struct {
 	mu       sync.Mutex
 	attempts map[string]*attempt
 	links    []string // hashes of the sign-in links' keys not used yet, oldest first
+	pairing  pairing
 }
 
 // New makes the sign-in of an office with this password verifier, salt and session secret.

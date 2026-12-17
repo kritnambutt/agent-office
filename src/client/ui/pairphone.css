@@ -1,0 +1,6 @@
+/* Pair a phone with a 6-digit code (ui/pairphone.ts) */
+.modal.pairphone { width: min(440px, 100%); }
+.pair-code { margin: 6px 0 4px; text-align: center; font: 800 44px/1.1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .18em; }
+.pair-left { text-align: center; color: var(--muted); font-size: 13px; }
+.pair-steps { margin: 14px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.5; }
+.pair-steps code { overflow-wrap: anywhere; font: 12px ui-monospace, Menlo, monospace; }

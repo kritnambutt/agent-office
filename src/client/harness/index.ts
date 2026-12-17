@@ -25,6 +25,7 @@ import { renderSessions } from './sessions';
 import { composer } from './composer';
 import { openHarnessSettings, routeSettingsMessage } from './settings';
 import { routeTeamMessage } from './team';
+import { openPairPhone } from '../ui/pairphone';
 
 const saved = loadProfile();
 store.profile = { name: saved?.name ?? 'Guest', color: saved?.color ?? AVATAR_COLORS[1], look: saved?.look ?? randomLook() };
@@ -197,6 +198,7 @@ function showMeeting(preset?: MeetingPreset) {
 $('hx-issues').addEventListener('click', () => openBoard('issues', net, boardActions()));
 $('hx-pulls').addEventListener('click', () => openBoard('pulls', net, boardActions()));
 $('hx-queue').addEventListener('click', () => openQueue(net, { openTerminal: open }));
+$('hx-pair').addEventListener('click', () => openPairPhone());
 $('hx-settings').addEventListener('click', () => openHarnessSettings(net));
 $('hx-new').addEventListener('click', () => {
   closeTerminal();

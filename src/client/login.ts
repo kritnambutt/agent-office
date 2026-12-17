@@ -77,3 +77,33 @@ form.addEventListener('submit', async (e) => {
     submit.disabled = false;
   }
 });
+
+// Pairing with a 6-digit code made on a computer that's signed in: it signs this device in as the
+// same person, once, within 2 minutes. /login?pair opens straight onto it (the code's window links there).
+const pairForm = document.getElementById('pair-form') as HTMLFormElement;
+const pairRow = document.getElementById('pair-row') as HTMLDivElement;
+const pairCode = document.getElementById('pair-code') as HTMLInputElement;
+const pairError = document.getElementById('pair-error') as HTMLParagraphElement;
+const pairSubmit = document.getElementById('pair-submit') as HTMLButtonElement;
+const showPair = () => {
+  pairRow.hidden = false;
+  (document.getElementById('pair-open') as HTMLElement).hidden = true;
+  pairCode.focus();
+};
+document.getElementById('pair-show')!.addEventListener('click', (e) => (e.preventDefault(), showPair()));
+if (new URLSearchParams(location.search).has('pair')) showPair();
+pairForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  pairError.textContent = '';
+  pairSubmit.disabled = true;
+  try {
+    const res = await fetch('/api/pair/use', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: pairCode.value.replace(/\D/g, '') }) });
+    if (res.ok) return location.replace(NEXT);
+    pairError.textContent = ((await res.json().catch(() => ({}))) as { error?: string }).error ?? 'Could not pair';
+    pairCode.select();
+  } catch {
+    pairError.textContent = 'Server unreachable';
+  } finally {
+    pairSubmit.disabled = false;
+  }
+});

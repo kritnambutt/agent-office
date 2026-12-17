@@ -22,6 +22,7 @@ import { openSettings, type SettingsPane } from '../../ui/settings';
 import { needsSigningIn, openSignIns } from '../../ui/signins';
 import { openTeam } from '../../ui/team';
 import { openUpgrade } from '../../ui/upgrade';
+import { openPairPhone } from '../../ui/pairphone';
 import { openWhiteboard } from '../whiteboard/ui';
 import { describeSky } from '../../world/sky';
 
@@ -97,6 +98,7 @@ export function installHud(ctx: Ctx, core: CoreState, parts: HudParts) {
       { id: 'help', icon: '❓', label: 'Controls', section: 'Office', key: 'H', run: openHelp },
       { id: 'tour', icon: '🧭', label: 'Guided tour', section: 'Office', title: () => 'A two-minute walk round the office: what everything is, and which keys do what', run: () => parts.tour.start() },
       { id: 'lite', icon: '📱', label: '2D view', section: 'Office', title: () => 'The workers, their terminals and the boards without the 3D: for a phone or a slow computer', run: () => location.assign('/lite') },
+      { id: 'pair', icon: '🔑', label: 'Pair a phone', section: 'Office', title: () => 'A 6-digit code that signs a phone in as you, once, for 2 minutes', run: () => openPairPhone() },
       {
         id: 'upgrade',
         icon: '⬆️',
