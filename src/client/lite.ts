@@ -5,6 +5,7 @@
 // anywhere in it.
 
 import { Net } from './net';
+import './shared/appearance';
 import { AVATAR_COLORS, loadProfile, loadSettings, saveProfile, store } from './state';
 import { randomLook } from '../shared/avatar';
 import { cloneLabel } from '../shared/floors';
@@ -32,9 +33,11 @@ import { repoChoices } from './shared/hiring';
 // The tab title counts the workers waiting on someone, on every floor, as the 3D office's does.
 import { renderTitle } from './shared/title';
 import { leaveDesktop } from './shared/outside';
+import { plainLabels } from './ui/plain';
 
 // In the desktop app's window the 2D view opens in the browser instead (shared/outside.ts).
 if (leaveDesktop()) await new Promise(() => {});
+plainLabels(document.body);
 
 // Sent here because this browser can't draw the 3D office (see noWebGL in core/scene.ts).
 if (new URLSearchParams(location.search).get('why') === 'webgl') {
@@ -392,9 +395,9 @@ function askName(done: (name: string) => void) {
   const form = h(
     'form.modal.lite-name',
     {},
-    h('header', {}, h('h2', {}, '👋 Who is it?')),
+    h('header', {}, h('h2', {}, 'Your name')),
     h('div.body', {}, h('p', {}, 'Your teammates see this name on what you type and send.'), input),
-    h('footer', {}, h('button.btn.primary', { type: 'submit' }, 'Come on in')),
+    h('footer', {}, h('button.btn.primary', { type: 'submit' }, 'Continue')),
   );
   const modal = openModal(form, { escCloses: false, backdropCloses: false });
   form.addEventListener('submit', (e) => {

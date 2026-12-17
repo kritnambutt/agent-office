@@ -4,21 +4,21 @@
 .modal.tour-card { position: relative; z-index: 2; width: min(620px, 100%); max-height: min(56vh, 480px); }
 .tour-card header { padding: 10px 12px 10px 16px; }
 .tour-card .tour-icon { font-size: 22px; line-height: 1; }
-.tour-card .body { padding: 14px 16px; font-size: 14.5px; line-height: 1.5; font-weight: 600; }
+.tour-card .body { padding: 14px 16px; font-size: 14.5px; line-height: 1.5; font-weight: 500; }
 .tour-card .body p { margin: 0 0 10px; }
 .tour-card .body p:last-child { margin-bottom: 0; }
-.tour-card .body b { font-weight: 900; }
+.tour-card .body b { font-weight: 600; }
 .tour-card[lang=th] .body { line-height: 1.65; }
 
-.tour-langs { display: flex; border: 3px solid var(--ink); border-radius: 10px; overflow: hidden; flex: none; }
-.tour-lang { padding: 3px 9px; border: 0; background: #fff; color: var(--ink); font-size: 12px; font-weight: 900; cursor: pointer; }
-.tour-lang + .tour-lang { border-left: 3px solid var(--ink); }
+.tour-langs { display: flex; border: 1px solid var(--line-2); border-radius: 7px; overflow: hidden; flex: none; }
+.tour-lang { padding: 3px 9px; border: 0; background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer; }
+.tour-lang + .tour-lang { border-left: 1px solid var(--line-2); }
 .tour-lang[aria-pressed=true] { background: var(--ink); color: var(--paper); }
 
 /* A key (or a name) and what pressing it does. */
 .tour-keys { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 9px 12px; align-items: start; margin: 0 0 10px; }
 .tour-keys:last-child { margin-bottom: 0; }
-.tour-key { justify-self: start; max-width: 11em; padding: 2px 8px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; box-shadow: 0 2px 0 var(--ink); font-size: 13px; font-weight: 900; line-height: 1.35; }
+.tour-key { justify-self: start; max-width: 11em; padding: 2px 8px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface); box-shadow: none; font-size: 13px; font-weight: 600; line-height: 1.35; }
 .tour-card .body .tour-foot { color: var(--muted); font-size: 13px; }
 
 .tour-progress { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
@@ -26,17 +26,17 @@
 .tour-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(43, 45, 66, .18); }
 .tour-dots i.seen { background: rgba(43, 45, 66, .5); }
 .tour-dots i.on { background: var(--accent); transform: scale(1.3); }
-.tour-skip { border: 0; background: none; padding: 6px 4px; color: var(--muted); font: inherit; font-size: 13px; font-weight: 800; text-decoration: underline; cursor: pointer; }
+.tour-skip { border: 0; background: none; padding: 6px 4px; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; }
 .tour-skip:hover { color: var(--ink); }
 
 /* Round the thing on screen a step is about: everything else dims. */
-.tour-spot { position: fixed; z-index: 1; border-radius: 18px; pointer-events: none; box-shadow: 0 0 0 4px var(--accent), 0 0 0 9999px rgba(43, 45, 66, .5); transition: left .25s, top .25s, width .25s, height .25s; }
+.tour-spot { position: fixed; z-index: 1; border-radius: 12px; pointer-events: none; box-shadow: 0 0 0 4px var(--accent), 0 0 0 9999px rgba(43, 45, 66, .5); transition: left .25s, top .25s, width .25s, height .25s; }
 
 /* Over the thing in the building a step is about: its tip is the spot itself. */
 .tour-pin { position: fixed; left: 0; top: 0; z-index: 1; width: 0; height: 0; pointer-events: none; }
-.tour-pin-label { position: absolute; left: 0; bottom: 30px; transform: translateX(-50%); padding: 4px 10px; border: 3px solid var(--ink); border-radius: 12px; background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--ink); font-size: 13px; font-weight: 900; white-space: nowrap; animation: tour-bob 1.2s ease-in-out infinite; }
+.tour-pin-label { position: absolute; left: 0; bottom: 30px; transform: translateX(-50%); padding: 4px 10px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--accent); color: #fff; box-shadow: none; font-size: 13px; font-weight: 600; white-space: nowrap; animation: tour-bob 1.2s ease-in-out infinite; }
 .tour-pin-label::after { content: ''; position: absolute; left: 50%; top: 100%; margin-left: -7px; border: 7px solid transparent; border-top-color: var(--ink); }
-.tour-pin i { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border: 4px solid var(--accent); border-radius: 50%; box-shadow: 0 0 0 2px var(--ink), inset 0 0 0 2px var(--ink); animation: tour-ring 1.2s ease-out infinite; }
+.tour-pin i { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border: 1px solid var(--accent); border-radius: 50%; box-shadow: 0 0 0 2px var(--ink), inset 0 0 0 2px var(--ink); animation: tour-ring 1.2s ease-out infinite; }
 @keyframes tour-bob { 50% { transform: translate(-50%, -6px); } }
 @keyframes tour-ring { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
 

@@ -5,13 +5,13 @@
 .office-spend .sp-ranges { display: flex; gap: 6px; margin-left: auto; margin-right: 36px; }
 .office-spend .sp-ranges .on { background: var(--ink); color: #fff; }
 .office-spend .sp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 12px; }
-.office-spend .sp-tile, .office-spend .sp-card { padding: 10px 12px; background: #fff; border: 2px solid var(--ink); border-radius: var(--radius); }
+.office-spend .sp-tile, .office-spend .sp-card { padding: 10px 12px; background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--radius); }
 .office-spend .sp-tile { display: flex; flex-direction: column; gap: 2px; }
-.office-spend .sp-label, .office-spend .sp-card h3 { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 8px; }
+.office-spend .sp-label, .office-spend .sp-card h3 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 8px; }
 .office-spend .sp-value { font-size: 22px; }
 .office-spend .sp-sub, .office-spend .sp-foot, .office-spend .sp-empty { font-size: 12px; color: var(--muted); }
 .office-spend .sp-card { margin-bottom: 12px; overflow-x: auto; }
 .office-spend .sp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.office-spend .sp-table th { text-align: left; font-size: 11px; font-weight: 900; text-transform: uppercase; color: var(--muted); padding: 4px 8px; border-bottom: 2px solid var(--ink); white-space: nowrap; }
-.office-spend .sp-table td { padding: 5px 8px; border-bottom: 1px solid #eee3d6; }
+.office-spend .sp-table th { text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--muted); padding: 4px 8px; border-bottom: 1px solid var(--line-2); white-space: nowrap; }
+.office-spend .sp-table td { padding: 5px 8px; border-bottom: 1px solid var(--surface-2); }
 .office-spend .sp-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }

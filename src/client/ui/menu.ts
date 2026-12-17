@@ -106,8 +106,8 @@ export function mountHud(actions: HudAction[], settings: Settings, save: () => v
         title: blocked ?? a.title?.() ?? `${labelOf(a)}${keyOf(a) ? ` (${keyOf(a)})` : ''}`,
         onclick: () => a.run(),
       },
-      iconOf(a),
-      chip ? h('span.lbl', {}, chip) : null,
+      // Words, not an emoji: the top bar is plain UI over the cartoon office.
+      h('span.lbl', {}, chip || labelOf(a)),
       badge(a.count?.()),
     );
   }
@@ -118,7 +118,6 @@ export function mountHud(actions: HudAction[], settings: Settings, save: () => v
     return h(
       'button.btn.dock-btn.dock-panel',
       { type: 'button', 'aria-pressed': String(on), title: `${title}${on ? ' · click to hide' : ' · click to show'}`, onclick: () => setPanel(id, !settings.hud[id]) },
-      icon,
       h('span.lbl', {}, label),
       n ? h('span.n', {}, String(n)) : null,
     );

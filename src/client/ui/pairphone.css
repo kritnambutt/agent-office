@@ -1,9 +1,9 @@
 /* Pair a phone with a QR code and a 6-digit code (ui/pairphone.ts) */
 .modal.pairphone { width: min(460px, 100%); }
-.pair-qr { width: 216px; margin: 4px auto 6px; padding: 0; border-radius: 10px; overflow: hidden; background: #fff; transition: opacity .2s; }
+.pair-qr { width: 216px; margin: 4px auto 6px; padding: 0; border-radius: 7px; overflow: hidden; background: var(--surface); transition: opacity .2s; }
 /* More specific than the harness's icon rule (body.harness svg), which would shrink and outline it. */
 .modal.pairphone .pair-qr svg { display: block; width: 100%; height: auto; stroke: none; }
-.pair-code { margin: 6px 0 4px; text-align: center; font: 800 44px/1.1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .18em; }
+.pair-code { margin: 6px 0 4px; text-align: center; font: 600 44px/1.1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .18em; }
 .pair-qr:not([hidden]) + .pair-code { font-size: 28px; }
 .pair-left { text-align: center; color: var(--muted); font-size: 13px; }
 .pair-where { margin: 14px 0 0; padding: 10px 12px; border-radius: 8px; background: rgba(127, 127, 127, .1); font-size: 13px; line-height: 1.5; }
