@@ -1,6 +1,15 @@
-/* Pair a phone with a 6-digit code (ui/pairphone.ts) */
-.modal.pairphone { width: min(440px, 100%); }
+/* Pair a phone with a QR code and a 6-digit code (ui/pairphone.ts) */
+.modal.pairphone { width: min(460px, 100%); }
+.pair-qr { width: 216px; margin: 4px auto 6px; padding: 0; border-radius: 10px; overflow: hidden; background: #fff; transition: opacity .2s; }
+/* More specific than the harness's icon rule (body.harness svg), which would shrink and outline it. */
+.modal.pairphone .pair-qr svg { display: block; width: 100%; height: auto; stroke: none; }
 .pair-code { margin: 6px 0 4px; text-align: center; font: 800 44px/1.1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .18em; }
+.pair-qr:not([hidden]) + .pair-code { font-size: 28px; }
 .pair-left { text-align: center; color: var(--muted); font-size: 13px; }
+.pair-where { margin: 14px 0 0; padding: 10px 12px; border-radius: 8px; background: rgba(127, 127, 127, .1); font-size: 13px; line-height: 1.5; }
+.pair-where .btn { margin-left: 4px; padding: 3px 10px; font-size: 12px; }
+.pair-where a { color: inherit; text-decoration: underline; }
+.pair-note { margin: 6px 0 0; }
+.pair-note.error { color: var(--danger, #e5484d); }
 .pair-steps { margin: 14px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.5; }
 .pair-steps code { overflow-wrap: anywhere; font: 12px ui-monospace, Menlo, monospace; }

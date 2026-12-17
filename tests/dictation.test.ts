@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HOLD_MS, PushToTalk, QUIET_MS, Transcript, cleanSpoken, listen, prepareOnDevice, speechProblem, spliceSpoken, type RecResults, type Recognizer, type RecognizerCtor } from '../src/client/ui/speech.js';
+import { Levels } from '../src/client/ui/micwave.js';
+import { HOLD_MS, PushToTalk, QUIET_MS, START_MS, STOP_MS, type Timers, Transcript, cleanSpoken, listen, prepareOnDevice, speechProblem, spliceSpoken, type RecResults, type Recognizer, type RecognizerCtor } from '../src/client/ui/speech.js';
 
 /** A recognizer's results so far: [words, whether it has settled on them]. */
 const results = (...rs: [string, boolean][]): RecResults => Object.assign(rs.map(([transcript, isFinal]) => Object.assign([{ transcript }], { isFinal })), { length: rs.length });
@@ -107,17 +108,88 @@ class FakeRec implements Recognizer {
 }
 const Fake = FakeRec as unknown as RecognizerCtor;
 
+/** Timers that go off when the test moves the clock on. */
+function handTimers(clock: { now: number }) {
+  let pending: { at: number; fn: () => void; id: number }[] = [];
+  let next = 0;
+  const timers: Timers = {
+    set: (fn, ms) => {
+      pending.push({ at: clock.now + ms, fn, id: ++next });
+      return next;
+    },
+    clear: (id) => {
+      pending = pending.filter((t) => t.id !== id);
+    },
+  };
+  const advance = (ms: number) => {
+    clock.now += ms;
+    for (const t of pending.filter((t) => t.at <= clock.now)) {
+      pending = pending.filter((p) => p !== t);
+      t.fn();
+    }
+  };
+  return { timers, advance };
+}
+
+/** A recognizer that says when it starts listening, as the browsers' do; `quiet` ones never do, nor end when stopped. */
+class StartingRec extends FakeRec {
+  static quiet = false;
+  onstart: (() => void) | null = null;
+  override start() {
+    super.start();
+    if (!StartingRec.quiet) this.onstart?.();
+  }
+}
+
 /** Listens with a fake recognizer, and writes down what comes of it. */
-function listening(opts: { phone?: boolean } = {}) {
+function listening(opts: { phone?: boolean; Ctor?: RecognizerCtor } = {}) {
   FakeRec.made = [];
   const clock = { now: 0 };
+  const { timers, advance } = handTimers(clock);
   const log: string[] = [];
   const l = listen(
     { interim: (t) => t && log.push(`interim: ${t}`), said: (t) => log.push(`said: ${t}`), end: (problem) => log.push(problem ? `end: ${problem}` : 'end') },
-    { Ctor: Fake, lang: 'en-US', now: () => clock.now, phone: opts.phone ?? false },
+    { Ctor: opts.Ctor ?? Fake, lang: 'en-US', now: () => clock.now, phone: opts.phone ?? false, timers },
   );
-  return { l, rec: FakeRec.made[0], log, clock };
+  return { l, rec: FakeRec.made[0], log, clock, advance };
 }
+
+test('a recognizer that never ends when stopped is ended for it, keeping what it heard', () => {
+  const { l, rec, log, advance } = listening({ Ctor: StartingRec as unknown as RecognizerCtor });
+  rec.hear(['open the', false]);
+  l.stop();
+  advance(STOP_MS - 1);
+  assert.deepEqual(log, ['interim: open the']);
+  advance(1);
+  assert.deepEqual(rec.calls, ['start', 'stop', 'abort']);
+  assert.deepEqual(log, ['interim: open the', 'said: open the', 'end']);
+  rec.onend?.();
+  assert.equal(log.length, 3, 'it ends once');
+});
+
+test('a recognizer that never starts listening is ended, saying where to allow the microphone', () => {
+  StartingRec.quiet = true;
+  try {
+    const stopped = listening({ Ctor: StartingRec as unknown as RecognizerCtor });
+    stopped.l.stop();
+    assert.deepEqual([stopped.rec.calls, stopped.log], [['start', 'abort'], ['end']], 'a press to stop ends it at once');
+
+    const waited = listening({ Ctor: StartingRec as unknown as RecognizerCtor });
+    waited.advance(START_MS);
+    assert.equal(waited.log.length, 1);
+    assert.match(waited.log[0], /^end: Dictation couldn't reach the microphone.*Privacy & Security/);
+  } finally {
+    StartingRec.quiet = false;
+  }
+});
+
+test('an error the recognizer never ends after still ends it', () => {
+  const { rec, log, advance } = listening({ Ctor: StartingRec as unknown as RecognizerCtor });
+  rec.onerror?.({ error: 'network' });
+  advance(STOP_MS);
+  assert.equal(log.length, 1);
+  assert.match(log[0], /speech service didn't answer/);
+});
 
 test('listening hands over the phrases as they settle, and ends once when stopped', () => {
   const { l, rec, log } = listening();
@@ -252,4 +324,13 @@ test('an unavailable on-device language is never installed', async () => {
     install: async () => assert.fail('must not install an unavailable pack'),
   });
   assert.equal(await prepareOnDevice('tlh', Ctor), false);
+});
+
+test('the waveform draws silence flat and speech tall, newest on the right', () => {
+  const l = new Levels(4);
+  l.push(new Float32Array(256));
+  l.push(Float32Array.from({ length: 256 }, (_, i) => 0.003 * Math.sin(i)));
+  l.push(Float32Array.from({ length: 256 }, (_, i) => 0.3 * Math.sin(i)));
+  assert.deepEqual(l.bars.slice(0, 3), [0, 0, 0], 'room hum is silence');
+  assert.ok(l.bars[3] > 0.5 && l.bars[3] <= 1, `speech ${l.bars[3]}`);
 });
