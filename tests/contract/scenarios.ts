@@ -198,6 +198,32 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
+    // A floor's whiteboard: who has it open, drawing on it (merged by version), and a picture on it.
+    name: 'whiteboard',
+    go: true,
+    async run(s) {
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      await s.step('bob comes in too', () => s.enter('bob', at('alpha', 2, 2, 2)));
+      await s.step('ada opens the whiteboard', () => s.send('ada', { t: 'wb.open' }));
+      await s.step('bob opens it too', () => s.send('bob', { t: 'wb.open' }));
+      const rect = { id: 'r1', type: 'rectangle', version: 2, versionNonce: 50, index: 'a1', x: 10, y: 20, width: 30.5, height: 40, strokeColor: '#1e1e1e', groupIds: [], boundElements: null, isDeleted: false, updated: 1 };
+      await s.step('ada draws a rectangle, and things that are not elements', () =>
+        s.send('ada', { t: 'wb.update', elements: [rect, { id: 'bad id!', type: 'x', version: 1, versionNonce: 1 }, { id: 's', type: 'selection', version: 1, versionNonce: 1 }, { id: 'v0', type: 'line', version: 0, versionNonce: 1 }] }),
+      );
+      await s.step('an older copy changes nothing', () => s.send('bob', { t: 'wb.update', elements: [{ ...rect, version: 1, x: 99 }] }));
+      await s.step('bob moves it, and the tie goes to the lower nonce', () => s.send('bob', { t: 'wb.update', elements: [{ ...rect, versionNonce: 10, x: 15 }, { id: 't1', type: 'text', version: 1, versionNonce: 3, text: 'hello', index: 'a0' }] }));
+      await s.step('ada points with the laser', () => s.send('ada', { t: 'wb.pointer', x: 5, y: 6, tool: 'laser', button: 'down', selected: ['r1', 'x'.repeat(150)] }));
+      const png = { id: 'f1', mimeType: 'image/png', dataURL: 'data:image/png;base64,iVBORw0KGgo=', created: 5 };
+      await s.step('a picture that is not one', () => s.http('ada', 'POST', '/api/whiteboard/file?floor=alpha', { ...png, mimeType: 'text/plain', dataURL: 'data:text/plain,hi' }));
+      await s.step('ada puts a picture on it', () => s.http('ada', 'POST', '/api/whiteboard/file?floor=alpha', png));
+      await s.step('bob fetches the picture', () => s.http('bob', 'GET', '/api/whiteboard/file?floor=alpha&id=f1'));
+      await s.step('a picture that is not there', () => s.http('bob', 'GET', '/api/whiteboard/file?floor=alpha&id=f2'));
+      await s.step('carol comes in and finds the drawing', () => s.enter('carol', at('alpha', 4, 4, 3)));
+      await s.step('bob rides to beta, and alpha hears he has put it down', () => s.send('bob', { t: 'floor.go', floor: 'beta' }), elevator);
+      await s.step('ada closes it', () => s.send('ada', { t: 'wb.close' }));
+    },
+  },
+  {
     // ⚙️ Settings' team notifications: pointing the office at a webhook, and off again.
     name: 'notify',
     go: true,

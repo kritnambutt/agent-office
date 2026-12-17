@@ -28,6 +28,7 @@ func (o *Office) floorView(f *Floor) floorView {
 		v.Meeting = f.meetings.State()
 		v.Ball, v.Cars, v.Jukebox, v.Jail = f.toys.court.State(), f.toys.garage.State(), f.toys.jukebox.State(), f.toys.jail.State()
 		v.Decor = f.toys.decor.List()
+		v.Whiteboard = wbView{Elements: f.whiteboard.Scene(), People: o.drawing(f)}
 	}
 	return v
 }

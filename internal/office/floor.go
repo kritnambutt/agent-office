@@ -22,6 +22,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/queue"
 	"github.com/kritnambutt/agent-office/internal/serial"
 	"github.com/kritnambutt/agent-office/internal/shared"
+	"github.com/kritnambutt/agent-office/internal/toys"
 	"github.com/kritnambutt/agent-office/internal/workers"
 )
 
@@ -48,6 +49,8 @@ type Floor struct {
 	meetings *meetings.Room
 	// The ball, the cars and the jukebox (toys.go).
 	toys floorToys
+	// The whiteboard (whiteboard.go); it has a lock of its own.
+	whiteboard *toys.Whiteboard
 }
 
 // openFloor opens a floor of the building, or says in the log why it can't.
@@ -76,6 +79,7 @@ func (o *Office) openFloor(def FloorDef) *Floor {
 	o.openChanges(f)
 	o.openMeetings(f)
 	openToys(f)
+	f.whiteboard = toys.OpenWhiteboard(data)
 	o.floors = append(o.floors, f)
 	return f
 }

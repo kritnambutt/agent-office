@@ -19,6 +19,7 @@ import { LOUNGE } from '../src/server/dog.js';
 import { DRIVE, PAVEMENT, parked } from '../src/shared/garage.js';
 import { LOOP_PAVED, PATH } from '../src/shared/scenic.js';
 import { CEILING_GAP, CORNER_GAP, FLOOR_GAP, FRAMES, FRAME_BORDER, MAX_DECOR, PICTURE_MAX, PICTURE_MIN, ZONES } from '../src/shared/decor.js';
+import { WB_IMAGE_TYPES, WB_MAX_BYTES, WB_MAX_ELEMENTS, WB_MAX_ELEMENT_BYTES, WB_MAX_FILES_BYTES, WB_MAX_FILE_BYTES } from '../src/shared/whiteboard.js';
 import { BUILTIN_MAPS, OFFICE_PLAN, planOf } from '../src/shared/maps/index.js';
 import { SEATING } from '../src/shared/layout.js';
 import { BALL } from '../src/shared/hoop.js';
@@ -158,6 +159,17 @@ const (
 \tFrames          = ${FRAMES.length}
 \tMaxDecor        = ${MAX_DECOR}
 )
+
+// How much a floor's whiteboard holds, and the pictures it takes (src/shared/whiteboard.ts).
+const (
+\tWbMaxElements     = ${WB_MAX_ELEMENTS}
+\tWbMaxElementBytes = ${WB_MAX_ELEMENT_BYTES}
+\tWbMaxBytes        = ${WB_MAX_BYTES}
+\tWbMaxFileBytes    = ${WB_MAX_FILE_BYTES}
+\tWbMaxFilesBytes   = ${WB_MAX_FILES_BYTES}
+)
+
+var WbImageTypes = ${strings(WB_IMAGE_TYPES)}
 
 // JukeboxTunes are the jukebox's tunes as [id, title], in order, and JukeboxStream the track of a
 // stream someone pasted (src/shared/jukebox.ts).

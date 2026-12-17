@@ -17,6 +17,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/prompts"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/shared"
+	"github.com/kritnambutt/agent-office/internal/toys"
 )
 
 // officeLater is the building-wide parts of the welcome that aren't ported yet.
@@ -105,7 +106,7 @@ type floorLater struct {
 	Cars       []protocol.CarState     `json:"cars"`
 	Jail       protocol.JailState      `json:"jail"`
 	Jukebox    protocol.JukeboxState   `json:"jukebox"`
-	Whiteboard protocol.WhiteboardView `json:"whiteboard"`
+	Whiteboard wbView                  `json:"whiteboard"`
 	Meeting    protocol.MeetingState   `json:"meeting"`
 	Cabinet    protocol.CabinetView    `json:"cabinet"`
 }
@@ -131,7 +132,7 @@ func (o *Office) floorLater(f *Floor) floorLater {
 		Cars:       []protocol.CarState{},
 		Jail:       protocol.JailState{Prisoners: []protocol.Prisoner{}},
 		Jukebox:    lobbyJukebox(),
-		Whiteboard: protocol.WhiteboardView{Elements: []protocol.WbElement{}, People: []string{}},
+		Whiteboard: wbView{Elements: []toys.Element{}, People: []string{}},
 		Meeting:    protocol.MeetingState{Past: []protocol.MeetingRecord{}},
 		Cabinet:    protocol.CabinetView{Scores: []protocol.HighScore{}},
 	}

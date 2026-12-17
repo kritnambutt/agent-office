@@ -39,8 +39,10 @@ type Client struct {
 	attached map[string]bool
 	// afterArrive is what to tell the floor they just left once they've arrived on the next (toys.go).
 	afterArrive []func()
-	typingAt    map[string]time.Time
-	stale       map[string]bool
+	// drawing: they have their floor's whiteboard open (whiteboard.go).
+	drawing  bool
+	typingAt map[string]time.Time
+	stale    map[string]bool
 
 	box outbox
 }

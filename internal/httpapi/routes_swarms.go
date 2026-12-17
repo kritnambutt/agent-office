@@ -97,3 +97,12 @@ var imageRoute = Route{Method: "GET", Paths: []string{"/api/image"}, Handle: fun
 	r.W.WriteHeader(200)
 	_, _ = r.W.Write(img.Body)
 }}
+
+// whiteboardFileRoute is /api/whiteboard/file?floor=&id=: the pictures on a floor's whiteboard.
+var whiteboardFileRoute = Route{Paths: []string{"/api/whiteboard/file"}, Handle: func(o *Office, r *Request) {
+	if o.WhiteboardFile == nil {
+		Send(r.W, 404, map[string]string{"error": "No such floor"})
+		return
+	}
+	o.WhiteboardFile(r.W, r.R)
+}}

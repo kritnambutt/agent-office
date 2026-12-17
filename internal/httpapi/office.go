@@ -41,6 +41,8 @@ type Office struct {
 	// (/api/term/drop); the live office sets them.
 	Search   http.HandlerFunc
 	TermDrop http.HandlerFunc
+	// WhiteboardFile serves and keeps the pictures on a floor's whiteboard (/api/whiteboard/file).
+	WhiteboardFile http.HandlerFunc
 	// Swarms reads the swarms Antigravity runs on this machine (~/.gemini).
 	Swarms *agyswarm.Reader
 	// AccountsChanged tells the office someone joined with an invite; the live office sets it.

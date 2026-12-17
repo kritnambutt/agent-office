@@ -121,6 +121,17 @@ const (
 	MaxDecor        = 200
 )
 
+// How much a floor's whiteboard holds, and the pictures it takes (src/shared/whiteboard.ts).
+const (
+	WbMaxElements     = 20000
+	WbMaxElementBytes = 524288
+	WbMaxBytes        = 16777216
+	WbMaxFileBytes    = 6291456
+	WbMaxFilesBytes   = 67108864
+)
+
+var WbImageTypes = []string{"image/png", "image/jpeg", "image/gif", "image/webp", "image/svg+xml", "image/bmp", "image/x-icon", "image/avif", "image/jfif"}
+
 // JukeboxTunes are the jukebox's tunes as [id, title], in order, and JukeboxStream the track of a
 // stream someone pasted (src/shared/jukebox.ts).
 var JukeboxTunes = [][2]string{{"rainy-window", "Rainy Window"}, {"coffee-break", "Coffee Break"}, {"late-commit", "Late Commit"}, {"green-build", "Green Build"}}

@@ -130,7 +130,7 @@ func (o *Office) goToRoof(c *Client) {
 // leave takes c off the floor (or the roof) they were on, to at on the next one, or into its elevator car.
 func (o *Office) leave(c *Client, at *spot) {
 	was := o.floorOf(c)
-	c.afterArrive = o.toysLeft(c, was)
+	c.afterArrive = append(o.toysLeft(c, was), o.whiteboardLeft(c, was)...)
 	o.leftFloor(c, was)
 	s := spot{}
 	if at != nil {
@@ -255,6 +255,7 @@ func (o *Office) closeFloor(f *Floor, who string) {
 // office's lock on their way out.
 func (f *Floor) shutdown(keep bool) {
 	f.meetings.Shutdown()
+	f.whiteboard.Flush()
 	f.closeChanges()
 	f.closeGitHub()
 	f.queue.Shutdown()

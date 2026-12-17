@@ -135,6 +135,7 @@ func New(h *httpapi.Office) *Office {
 	h.GitHub = o.serveGitHub
 	h.Changes = o.serveChangedFile
 	h.Search = o.serveSearch
+	h.WhiteboardFile = o.serveWhiteboardFile
 	h.TermDrop = o.serveTermDrop
 	h.AccountsChanged = func() {
 		o.mu.Lock()
@@ -354,6 +355,9 @@ func (o *Office) disconnect(c *Client) {
 			o.clients = append(o.clients[:i:i], o.clients[i+1:]...)
 			break
 		}
+	}
+	if c.drawing {
+		o.drawingChanged(o.floorOf(c))
 	}
 	for _, then := range o.toysLeft(c, o.floorOf(c)) {
 		then()

@@ -83,10 +83,43 @@ func roundTripKept(side, typ string, in []byte) error {
 	var a, b any
 	json.Unmarshal(in, &a)
 	json.Unmarshal(again, &b)
+	openElements(a)
 	if d := diff("", a, keep(a, b)); len(d) > 0 {
 		return fmt.Errorf("comes back different at %v", d)
 	}
 	return nil
+}
+
+// wbKnown are the whiteboard element's fields WbElement has. The rest of an element is Excalidraw's
+// own and open-ended ([k: string]: unknown in src/shared/whiteboard.ts): the Go office keeps
+// elements whole as JSON (internal/toys.Element), not through this type, so only these are compared.
+var wbKnown = map[string]bool{"id": true, "type": true, "version": true, "versionNonce": true, "isDeleted": true, "index": true, "updated": true, "fileId": true}
+
+// openElements takes what WbElement doesn't name out of a message's whiteboard elements.
+func openElements(m any) {
+	obj, ok := m.(map[string]any)
+	if !ok {
+		return
+	}
+	lists := []any{obj["elements"]}
+	if wb, ok := obj["whiteboard"].(map[string]any); ok {
+		lists = append(lists, wb["elements"])
+	}
+	if obj["t"] != "wb.update" && obj["whiteboard"] == nil {
+		return
+	}
+	for _, l := range lists {
+		items, _ := l.([]any)
+		for _, it := range items {
+			if el, ok := it.(map[string]any); ok {
+				for k := range el {
+					if !wbKnown[k] {
+						delete(el, k)
+					}
+				}
+			}
+		}
+	}
 }
 
 // keep is b with only the keys a has, all the way down.
