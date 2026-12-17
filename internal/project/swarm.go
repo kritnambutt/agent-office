@@ -230,6 +230,9 @@ func (p *Project) spentLocked(run *protocol.ProjectRun) float64 {
 			ids = append(ids, r.Worker.Id)
 		}
 	}
+	for _, f := range run.Forks {
+		ids = append(ids, f.Worker.Id)
+	}
 	if len(ids) == 0 {
 		return 0
 	}

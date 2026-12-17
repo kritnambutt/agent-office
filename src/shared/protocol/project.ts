@@ -72,6 +72,19 @@ export interface ProjectRun extends ProjectRequest {
   plan?: ProjectPlan;
   /** What its workers have spent so far, in US dollars, as of the last look (with a budget). */
   spent?: number;
+  /** Helpers its members hired for side tasks with the board's fork tool. */
+  forks?: ProjectFork[];
+}
+
+/** A helper a team's or swarm's member hired for a side task: its handoff goes on the board for
+ * the member who forked it. */
+export interface ProjectFork {
+  /** The member who forked it, by worker name, and that member's role. */
+  by: string;
+  role: string;
+  task: string;
+  worker: { id: string; name: string; branch?: string };
+  report?: string;
 }
 
 export type ProjectClientMsg =

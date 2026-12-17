@@ -3,9 +3,11 @@ package board
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -140,6 +142,9 @@ func TestCommand(t *testing.T) {
 	if code, _, _ := run("", env, "post", "@Byte", "go"); code != 0 || got.body != "@Byte go" {
 		t.Fatalf("post args: %+v", got)
 	}
+	if code, out, _ := run("", env, "post", "--control", "stop"); code != 0 || out != "Posted #7.\n" || got.query != "kind=control&worker=w1" || got.body != "stop" {
+		t.Fatalf("control: %d %q %+v", code, out, got)
+	}
 	if code, out, _ := run("", env, "wait", "--timeout=5"); code != 0 || out != "Nobody mentioned you in 5 s.\nNothing new on the board.\n" || got.path != "/office/board/wait" || got.query != "timeout=5&worker=w1" {
 		t.Fatalf("wait: %d %q %+v", code, out, got)
 	}
@@ -161,5 +166,55 @@ func TestCommand(t *testing.T) {
 		if code != c.code || !strings.HasPrefix(errOut, c.want) {
 			t.Errorf("%v: %d %q", c.args, code, errOut)
 		}
+	}
+}
+
+// Posts from many members at once each get a seq of their own, and every line stays whole.
+func TestConcurrentPosts(t *testing.T) {
+	b, err := Create(t.TempDir(), "t", "g")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var wg sync.WaitGroup
+	for i := range 20 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			name := fmt.Sprintf("W%d", i%4)
+			if _, err := b.Post(name, "", strings.Repeat("x", 500)+fmt.Sprint(i)); err != nil {
+				t.Error(err)
+			}
+		}()
+	}
+	wg.Wait()
+	posts := b.Read("nobody", 0)
+	seen := map[int64]bool{}
+	for _, p := range posts {
+		if seen[p.Seq] || len(p.Text) < 501 {
+			t.Fatalf("post %+v collided", p)
+		}
+		seen[p.Seq] = true
+	}
+	if len(posts) != 20 || !seen[1] || !seen[20] {
+		t.Fatalf("%d posts", len(posts))
+	}
+}
+
+func TestMentionsNamesOfMoreThanOneWord(t *testing.T) {
+	for _, c := range []struct {
+		text string
+		want bool
+	}{
+		{"@Worker 2 over to you", true},
+		{"thanks @worker 2.", true},
+		{"@Worker 21 not you", false},
+		{"@Worker", false},
+	} {
+		if got := Mentions(agyswarm.Post{Agent: "x", Text: c.text}, "Worker 2"); got != c.want {
+			t.Errorf("%q: %v", c.text, got)
+		}
+	}
+	if !Mentions(agyswarm.Post{Agent: "x", Kind: Control, Text: "stop"}, "Worker 2") {
+		t.Error("a control post didn't call on everyone")
 	}
 }

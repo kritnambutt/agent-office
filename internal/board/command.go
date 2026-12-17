@@ -29,7 +29,12 @@ const Usage = `Usage:
   office-board post "a short note"      the same, from the command line
   office-board wait [--timeout S]       wait until someone @mentions you (default 100 s, at most 600);
                                         the office holds the wait, so it costs no tokens
+  office-board post --control "…"       a control post (planner or lead only): steers everyone, wakes all
   office-board team                     who is on the project: roles, phases and focus
+  office-board swarm                    where the run stands: plan, parts, budget and forks
+  office-board fork <<'EOF'             hand a side task to a helper of your own; its handoff comes
+  …the task…                            back to you on the board (at most 2 going at once)
+  EOF
   office-board mcp                      serve the board to an agent over MCP`
 
 // DefaultWait and MaxWait are how long a wait holds, in seconds.
@@ -78,8 +83,17 @@ func (cmd Command) run() error {
 	timeout := 15 * time.Second
 	switch verb {
 	case "read", "post", "wait":
-	case "team":
-		out, err := cmd.remote().Tool("team", nil)
+	case "team", "swarm", "fork":
+		args := map[string]any{}
+		if verb == "fork" {
+			task := strings.Join(rest, " ")
+			if len(rest) == 0 && !cmd.StdinIsTTY {
+				raw, _ := io.ReadAll(io.LimitReader(cmd.Stdin, MaxForkTask*4))
+				task = string(raw)
+			}
+			args["task"] = task
+		}
+		out, err := cmd.remote().Tool(verb, args)
 		if err != nil {
 			return err
 		}
@@ -89,6 +103,10 @@ func (cmd Command) run() error {
 		return usageError("Unknown command: " + verb)
 	}
 	if verb == "post" {
+		if len(rest) > 0 && rest[0] == "--control" {
+			q.Set("kind", Control)
+			rest = rest[1:]
+		}
 		body = strings.Join(rest, " ")
 		if len(rest) == 0 {
 			if cmd.StdinIsTTY {

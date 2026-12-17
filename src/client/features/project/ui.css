@@ -84,6 +84,6 @@
 .pc-sizes .on { text-decoration: underline; font-weight: 800; }
 .pc-budget { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .pc-budget input { width: 90px; }
-.pc-plan { border: 1px solid #d9cfc6; border-radius: 8px; padding: 8px 10px; margin: 8px 0; font-size: 13px; }
+.pc-plan, .pc-forks { border: 1px solid #d9cfc6; border-radius: 8px; padding: 8px 10px; margin: 8px 0; font-size: 13px; }
 .pc-plan p { margin: 4px 0; }
-.pc-plan ul { margin: 4px 0; padding-left: 18px; }
+.pc-plan ul, .pc-forks ul { margin: 4px 0; padding-left: 18px; }

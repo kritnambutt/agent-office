@@ -1,6 +1,6 @@
 import test, { type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import { budgetNote, doers, fitsMode, kindOf, laneNote, projectCommand, roleStage, rolesFrom, sizedSwarm, suggestedRoles, SWARM_SIZES } from '../src/shared/project.js';
+import { budgetNote, doers, forkLines, fitsMode, kindOf, laneNote, projectCommand, roleStage, rolesFrom, sizedSwarm, suggestedRoles, SWARM_SIZES } from '../src/shared/project.js';
 import type { AgentProvider, ProjectRequest, WorkerInfo } from '../src/shared/protocol.js';
 
 const providers: AgentProvider[] = ['claude', 'opencode', 'codex', 'gemini'];
@@ -62,4 +62,7 @@ test('a swarm resizes to 3, 5 or 9 workers, keeping its planner, lead, builders 
   assert.deepEqual(sizedSwarm(nine, 3).map((r) => r.role), ['Planner', 'Developer A', 'Lead', 'Verifier']);
   assert.equal(budgetNote({}), '');
   assert.equal(budgetNote({ budget: 5, spent: 1.234 }), '$1.23 of $5.00 spent');
+  assert.deepEqual(forkLines({}), []);
+  assert.deepEqual(forkLines({ forks: [{ by: 'Pixel', task: 'Fixtures', worker: { name: 'Lumen' }, report: 'done' }, { by: 'Pixel', task: 'x'.repeat(200), worker: { name: 'Byte' } }] }),
+    ['✓ Lumen for Pixel: Fixtures', '… Byte for Pixel: ' + 'x'.repeat(119) + '…']);
 });

@@ -165,15 +165,23 @@ func (o *Office) serveOfficeProject(w http.ResponseWriter, r *http.Request) {
 }
 
 // serveOfficeBoard is a team's or swarm's board for its own workers: GET reads what's new (or
-// what's after ?after=), POST posts the body, and GET /office/board/wait holds until someone
-// mentions the worker or ?timeout= seconds pass (internal/board).
+// what's after ?after=), POST posts the body (?kind=control for the planner or lead), GET
+// /office/board/wait holds until someone mentions the worker or ?timeout= seconds pass, GET
+// /office/board/swarm is where the run stands, and POST /office/board/fork hires a helper for the
+// body's task (internal/board, internal/project/fork.go).
 func (o *Office) serveOfficeBoard(w http.ResponseWriter, r *http.Request) {
 	reply := func(status int, v any) {
 		body, _ := json.Marshal(v)
 		hookReply(w, status, string(body))
 	}
 	wait, team := r.URL.Path == "/office/board/wait", r.URL.Path == "/office/board/team"
-	if (wait || team) && r.Method != http.MethodGet || !wait && r.Method != http.MethodGet && r.Method != http.MethodPost {
+	status, fork := r.URL.Path == "/office/board/swarm", r.URL.Path == "/office/board/fork"
+	if r.URL.Path != "/office/board" && !wait && !team && !status && !fork {
+		reply(http.StatusNotFound, map[string]string{"error": "No such board call."})
+		return
+	}
+	if (wait || team || status) && r.Method != http.MethodGet || fork && r.Method != http.MethodPost ||
+		r.Method != http.MethodGet && r.Method != http.MethodPost {
 		reply(http.StatusMethodNotAllowed, map[string]string{"error": "GET or POST the board"})
 		return
 	}
@@ -203,9 +211,29 @@ func (o *Office) serveOfficeBoard(w http.ResponseWriter, r *http.Request) {
 	case team:
 		roster := bd.Roster()
 		reply(http.StatusOK, map[string]any{"team": roster})
+	case status:
+		text, _ := f.runs.Status(id)
+		reply(http.StatusOK, map[string]string{"status": text})
+	case fork:
+		raw, _ := io.ReadAll(io.LimitReader(r.Body, teamboard.MaxForkTask*4))
+		helper, why := f.runs.Fork(id, string(raw))
+		if why != "" {
+			reply(http.StatusBadRequest, map[string]string{"error": why})
+			return
+		}
+		reply(http.StatusOK, map[string]string{"fork": helper})
 	case r.Method == http.MethodPost:
+		kind := q.Get("kind")
+		if kind != "" && kind != teamboard.Control {
+			reply(http.StatusBadRequest, map[string]string{"error": "A post's kind is control, or none."})
+			return
+		}
+		if kind == teamboard.Control && !f.runs.Controls(id) {
+			reply(http.StatusForbidden, map[string]string{"error": "Only the planner or the lead posts control: @mention them instead."})
+			return
+		}
 		raw, _ := io.ReadAll(io.LimitReader(r.Body, teamboard.MaxPost*4))
-		seq, err := bd.Post(name, "", string(raw))
+		seq, err := bd.Post(name, kind, string(raw))
 		if err != nil {
 			reply(http.StatusBadRequest, map[string]string{"error": err.Error()})
 			return

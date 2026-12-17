@@ -34,6 +34,10 @@ func TestHookServerAnswersAsNodeDoes(t *testing.T) {
 		{"GET", "/office/board?worker=w-1", "", 401, `{"error":"Run office-board inside your own worker terminal."}`},
 		{"DELETE", "/office/board?worker=w-1", "", 405, `{"error":"GET or POST the board"}`},
 		{"POST", "/office/board/wait?worker=w-1", "", 405, `{"error":"GET or POST the board"}`},
+		{"GET", "/office/board/fork?worker=w-1", "", 405, `{"error":"GET or POST the board"}`},
+		{"POST", "/office/board/swarm?worker=w-1", "", 405, `{"error":"GET or POST the board"}`},
+		{"GET", "/office/board/nope?worker=w-1", "", 404, `{"error":"No such board call."}`},
+		{"GET", "/office/board/swarm?worker=w-1", "", 401, `{"error":"Run office-board inside your own worker terminal."}`},
 		// The code tools (Go's office only).
 		{"POST", "/office/code?worker=w-1", `{"tool":"outline","file":"a.go"}`, 401, `{"error":"Send your own AGENT_OFFICE_WORKER_ID as ?worker= and AGENT_OFFICE_HOOK_TOKEN as the bearer token"}`},
 	} {

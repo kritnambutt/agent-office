@@ -203,17 +203,44 @@ func (b *Board) readLocked(agent string, after int64) []agyswarm.Post {
 	return posts
 }
 
-// Mentions says whether a post calls on agent: by name (any case), or @all.
+// Control is the kind of a post that steers the whole team (stop, change course): only the office
+// and a run's planner or lead post one, and it wakes everyone.
+const Control = "control"
+
+// Mentions says whether a post calls on agent: by name (any case), @all, or a control post.
 func Mentions(p agyswarm.Post, agent string) bool {
 	if p.Agent == agent {
 		return false
+	}
+	if p.Kind == Control {
+		return true
 	}
 	for _, m := range mention.FindAllStringSubmatch(p.Text, -1) {
 		if strings.EqualFold(m[1], agent) || strings.EqualFold(m[1], "all") {
 			return true
 		}
 	}
+	// A name of more than one word ("@Worker 2"), up to a character a name doesn't go on with.
+	text, at := strings.ToLower(p.Text), "@"+strings.ToLower(agent)
+	for i := strings.Index(text, at); i >= 0; i = nextIndex(text, at, i) {
+		end := i + len(at)
+		if end == len(text) || !nameChar(rune(text[end])) {
+			return true
+		}
+	}
 	return false
+}
+
+func nextIndex(s, sub string, i int) int {
+	j := strings.Index(s[i+1:], sub)
+	if j < 0 {
+		return -1
+	}
+	return i + 1 + j
+}
+
+func nameChar(r rune) bool {
+	return r == '_' || r == '-' || r >= '0' && r <= '9' || r >= 'a' && r <= 'z' || r >= 0x80
 }
 
 // Wait holds until a post after after (after < 0: after what agent last read) mentions agent, or

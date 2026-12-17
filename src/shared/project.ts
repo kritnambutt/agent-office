@@ -120,3 +120,9 @@ export function budgetNote(run: { budget?: number; spent?: number }): string {
   if (run.budget === undefined) return '';
   return `$${(run.spent ?? 0).toFixed(2)} of $${run.budget.toFixed(2)} spent`;
 }
+
+/** A run's helpers, one line each, for the project window: who forked it, its task and whether it
+ * handed off. */
+export function forkLines(run: { forks?: { by: string; task: string; worker: { name: string }; report?: string }[] }): string[] {
+  return (run.forks ?? []).map((f) => `${f.report ? '✓' : '…'} ${f.worker.name} for ${f.by}: ${f.task.length > 120 ? f.task.slice(0, 119) + '…' : f.task}`);
+}

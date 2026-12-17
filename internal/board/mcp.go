@@ -30,7 +30,10 @@ const Instructions = "Your team's shared board, for a /team or /swarm project. r
 	"(who joined, plans, handoffs, notes, the office's summaries and checks). post_message posts a short note: " +
 	"@Name wakes a teammate, @all everyone. wait_for_mention waits until someone mentions you while the office " +
 	"holds the call, so waiting uses no tokens. team shows who is on the project, their roles and focus. " +
-	"Keep posts short summaries, not transcripts: the lead reads them instead of your whole session."
+	"swarm shows where the run stands: its plan, each part, the budget and any forks. fork hands a side task to a " +
+	"helper of your own, whose handoff comes back to you on the board. A control post (planner or lead only) " +
+	"steers everyone and wakes them all. Keep posts short summaries, not transcripts: the lead reads them " +
+	"instead of your whole session."
 
 type mcpTool struct {
 	Name        string         `json:"name"`
@@ -49,13 +52,21 @@ func object(props map[string]any, required ...string) map[string]any {
 var mcpTools = []mcpTool{
 	{"read_board", "What's new on your team's board since you last read it, or every post after post number `after`.",
 		object(map[string]any{"after": map[string]any{"type": "integer", "minimum": 0, "description": "Show the posts after this one."}})},
-	{"post_message", "Post a short note to your team's board. @Name wakes a teammate, @all everyone.",
-		object(map[string]any{"text": map[string]any{"type": "string", "maxLength": MaxPost, "description": "The note."}}, "text")},
+	{"post_message", "Post a short note to your team's board. @Name wakes a teammate, @all everyone. kind \"control\" (the planner or lead only) steers the whole team and wakes everyone.",
+		object(map[string]any{"text": map[string]any{"type": "string", "maxLength": MaxPost, "description": "The note."},
+			"kind": map[string]any{"type": "string", "enum": []string{"note", Control}, "description": "note (the default) or control."}}, "text")},
 	{"wait_for_mention", "Wait until someone on the board mentions you (or @all), then show what's new. The office holds the wait, so it uses no tokens.",
 		object(map[string]any{"timeout": map[string]any{"type": "integer", "minimum": 1, "maximum": MaxWait, "description": "Seconds to wait (100 if not set)."}})},
 	{"team", "Who is on your project: each member's role, phase (RUNNING or DONE) and focus, and the project's goal.",
 		object(map[string]any{})},
+	{"swarm", "Where your run stands: its status, plan and what done looks like, each part's worker and whether it handed off, the budget and what's spent, and any forks.",
+		object(map[string]any{})},
+	{"fork", "Hand a side task to a helper of your own: the office hires it at a free desk with your agent, it works in its own worktree, and its handoff is posted on the board for you. At most 2 going at once.",
+		object(map[string]any{"task": map[string]any{"type": "string", "maxLength": MaxForkTask, "description": "What the helper should do and hand back, on its own."}}, "task")},
 }
+
+// MaxForkTask is the most a fork's task may say, in bytes.
+const MaxForkTask = 2000
 
 // MCPCall runs one board tool for the worker this process runs as.
 type MCPCall func(tool string, args map[string]any) (string, error)
@@ -180,6 +191,21 @@ func (r Remote) Tool(tool string, args map[string]any) (string, error) {
 			return "", fmt.Errorf("Post 1 to %d bytes.", MaxPost)
 		}
 		method, body = http.MethodPost, text
+		switch kind, _ := args["kind"].(string); kind {
+		case "", "note":
+		case Control:
+			q.Set("kind", Control)
+		default:
+			return "", errors.New("kind is note or control.")
+		}
+	case "fork":
+		task, _ := args["task"].(string)
+		if task = strings.TrimSpace(task); task == "" || len(task) > MaxForkTask {
+			return "", fmt.Errorf("Give the fork a task of 1 to %d bytes.", MaxForkTask)
+		}
+		method, path, body = http.MethodPost, "/office/board/fork", task
+	case "swarm":
+		path = "/office/board/swarm"
 	case "wait_for_mention":
 		secs := DefaultWait
 		if n, ok := num("timeout"); ok && n >= 1 && n <= MaxWait {
@@ -216,6 +242,8 @@ func (r Remote) Tool(tool string, args map[string]any) (string, error) {
 		Posts  []agyswarm.Post `json:"posts"`
 		Called bool            `json:"called"`
 		Team   *Roster         `json:"team"`
+		Status string          `json:"status"`
+		Fork   string          `json:"fork"`
 	}
 	_ = json.NewDecoder(io.LimitReader(res.Body, 8<<20)).Decode(&reply)
 	if res.StatusCode < 200 || res.StatusCode >= 300 {
@@ -229,6 +257,10 @@ func (r Remote) Tool(tool string, args map[string]any) (string, error) {
 		if reply.Team != nil {
 			w.WriteString(reply.Team.Text())
 		}
+	case "swarm":
+		w.WriteString(reply.Status)
+	case "fork":
+		fmt.Fprintf(&w, "Hired %s for it. Its handoff will be posted on the board for you; wait_for_mention to hear it.", reply.Fork)
 	case "wait_for_mention":
 		if !reply.Called {
 			fmt.Fprintf(&w, "Nobody mentioned you in %s s.\n", q.Get("timeout"))

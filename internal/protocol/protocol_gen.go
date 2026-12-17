@@ -2961,6 +2961,22 @@ type ProjectPlan struct {
 	Assignments []ProjectAssignment `json:"assignments"`
 }
 
+type ProjectForkWorker struct {
+	Id     string  `json:"id"`
+	Name   string  `json:"name"`
+	Branch *string `json:"branch,omitzero"`
+}
+
+// A helper a team's or swarm's member hired for a side task: its handoff goes on the board for the member who forked it.
+type ProjectFork struct {
+	// The member who forked it, by worker name, and that member's role.
+	By     string            `json:"by"`
+	Role   string            `json:"role"`
+	Task   string            `json:"task"`
+	Worker ProjectForkWorker `json:"worker"`
+	Report *string           `json:"report,omitzero"`
+}
+
 type ProjectRun struct {
 	Mode  ProjectMode   `json:"mode"`
 	Goal  string        `json:"goal"`
@@ -2981,6 +2997,8 @@ type ProjectRun struct {
 	Plan *ProjectPlan `json:"plan,omitzero"`
 	// What its workers have spent so far, in US dollars, as of the last look (with a budget).
 	Spent *float64 `json:"spent,omitzero"`
+	// Helpers its members hired for side tasks with the board's fork tool.
+	Forks []ProjectFork `json:"forks,omitzero"`
 }
 
 type ProjectInfoMsg struct {

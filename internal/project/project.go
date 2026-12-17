@@ -223,7 +223,10 @@ func (p *Project) Report(worker, text string) string {
 	if run == nil || run.Status != "running" {
 		return "No active project here."
 	}
-	i := slices.IndexFunc(run.Roles, func(r protocol.ProjectStep) bool { return r.Worker != nil && r.Worker.Id == worker })
+	i, fi := memberOf(run, worker)
+	if fi >= 0 {
+		return p.forkReport(run, fi, text)
+	}
 	if i < 0 {
 		return "This worker has no assignment here."
 	}
@@ -536,7 +539,8 @@ func (p *Project) load() (*protocol.ProjectRun, string, string, string) {
 			steps[i].Verdict = &v
 		}
 	}
-	run := &protocol.ProjectRun{Mode: request.Mode, Goal: request.Goal, Roles: steps, Id: id, By: by, Status: status, Workflow: request.Workflow, Rounds: request.Rounds}
+	run := &protocol.ProjectRun{Mode: request.Mode, Goal: request.Goal, Roles: steps, Id: id, By: by, Status: status, Workflow: request.Workflow, Rounds: request.Rounds, Budget: request.Budget}
+	loadSwarm(run, s.Run)
 	if f, ok := s.Run["failed"].(bool); ok && f && status == "done" {
 		run.Failed = &f
 	}
@@ -557,6 +561,7 @@ func clone(r protocol.ProjectRun) protocol.ProjectRun {
 			r.Roles[i].Worker = &w
 		}
 	}
+	r.Forks = slices.Clone(r.Forks)
 	return r
 }
 
@@ -564,7 +569,8 @@ func clone(r protocol.ProjectRun) protocol.ProjectRun {
 const BoardNote = "\n\nYour team shares a board (the office-board MCP tools, or the office-board command). `office-board read` shows what's new on it (who joined, " +
 	"each handoff as it comes in, and notes). `office-board post <<'EOF'` … `EOF` posts a short note: " +
 	"@Name wakes a teammate, @all everyone. `office-board wait` waits until someone mentions you, " +
-	"without using tokens. Keep posts short; your handoff with office-project is posted there for you." + NarratorNote
+	"without using tokens. `office-board swarm` shows where the run stands, and `office-board fork` hands a side task " +
+	"to a helper of your own. Keep posts short; your handoff with office-project is posted there for you." + NarratorNote
 
 // boardBrief is the office's first post on a run's board.
 func boardBrief(run *protocol.ProjectRun) string {
@@ -582,10 +588,10 @@ func (p *Project) Board(worker string) (*board.Board, string) {
 	if p.run == nil || p.board == nil {
 		return nil, ""
 	}
-	for _, r := range p.run.Roles {
-		if r.Worker != nil && r.Worker.Id == worker {
-			return p.board, r.Worker.Name
-		}
+	if i, fi := memberOf(p.run, worker); i >= 0 {
+		return p.board, p.run.Roles[i].Worker.Name
+	} else if fi >= 0 {
+		return p.board, p.run.Forks[fi].Worker.Name
 	}
 	return nil, ""
 }

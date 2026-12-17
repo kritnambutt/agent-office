@@ -1,5 +1,5 @@
 import { SEATS, deskBuilt } from '../../../shared/layout';
-import { GOAL_LIMIT, MAX_BUDGET, MIN_BUDGET, PLAN_JSON_LIMIT, PLAN_LIMIT, REPORT_LIMIT, budgetNote, laneNote, projectCommand, roleStage, rolesFrom } from '../../../shared/project';
+import { GOAL_LIMIT, MAX_BUDGET, MIN_BUDGET, PLAN_JSON_LIMIT, PLAN_LIMIT, REPORT_LIMIT, budgetNote, forkLines, laneNote, projectCommand, roleStage, rolesFrom } from '../../../shared/project';
 import type { ProjectInfo, ProjectMode, ProjectRun, Workflow, WorkflowPick } from '../../../shared/protocol';
 import type { Ctx } from '../../core/context';
 import { store } from '../../state';
@@ -220,7 +220,8 @@ export function openProject(ctx: Ctx, floor: string, project: ProjectInfo, termi
     const flow = current.workflow ? ' · ' + (workflows.find((w) => w.name === current.workflow)?.label ?? current.workflow) : '';
     body.replaceChildren(h('div.pc-line', {}, h('strong', {}, current.mode.toUpperCase() + flow + ' · ' + current.by),
       h('small', {}, [roles.filter((r) => r.report).length + ' / ' + roles.length + ' reports', budgetNote(current)].filter(Boolean).join(' · '))),
-      h('pre.pc-goal', {}, current.goal), ...(current.plan ? [planSign(current.plan)] : []), list);
+      h('pre.pc-goal', {}, current.goal), ...(current.plan ? [planSign(current.plan)] : []), list,
+      ...(current.forks?.length ? [h('div.pc-forks', {}, h('strong', {}, '🧩 Helpers'), h('ul', {}, ...forkLines(current).map((l) => h('li', {}, l))))] : []));
     status.classList.toggle('pc-error', !!current.error);
     status.textContent = current.error || (active ? 'Workers hand off with office-project. You can close this window.' :
       current.status === 'done' ? (current.failed ? 'The checks still fail after the last round. Read the verdict before you use it.' : 'All reports received.') : 'Handoffs stopped. Existing workers stay at their desks.');

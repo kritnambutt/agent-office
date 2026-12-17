@@ -6588,6 +6588,51 @@
     }
    ]
   },
+  "ProjectFork": {
+   "type": "object",
+   "properties": {
+    "by": {
+     "type": "string",
+     "description": "The member who forked it, by worker name, and that member's role."
+    },
+    "role": {
+     "type": "string"
+    },
+    "task": {
+     "type": "string"
+    },
+    "worker": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "name": {
+       "type": "string"
+      },
+      "branch": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "name"
+     ],
+     "additionalProperties": false
+    },
+    "report": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "by",
+    "role",
+    "task",
+    "worker"
+   ],
+   "additionalProperties": false,
+   "description": "A helper a team's or swarm's member hired for a side task: its handoff goes on the board for the member who forked it."
+  },
   "ProjectInfo": {
    "type": "object",
    "properties": {
@@ -6792,6 +6837,13 @@
     "spent": {
      "type": "number",
      "description": "What its workers have spent so far, in US dollars, as of the last look (with a budget)."
+    },
+    "forks": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/ProjectFork"
+     },
+     "description": "Helpers its members hired for side tasks with the board's fork tool."
     }
    },
    "required": [

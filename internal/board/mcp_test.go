@@ -15,7 +15,7 @@ func TestMCPListsAndCalls(t *testing.T) {
 		asked = append(asked, tool+" "+string(b))
 		return "ok " + tool, nil
 	}
-	if r := HandleMCP([]byte(`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`), call); !strings.Contains(r, `"wait_for_mention"`) || !strings.Contains(r, `"team"`) {
+	if r := HandleMCP([]byte(`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`), call); !strings.Contains(r, `"wait_for_mention"`) || !strings.Contains(r, `"team"`) || !strings.Contains(r, `"swarm"`) || !strings.Contains(r, `"fork"`) {
 		t.Errorf("list: %s", r)
 	}
 	if r := HandleMCP([]byte(`{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"post_message","arguments":{"text":"hi @Ana"}}}`), call); !strings.Contains(r, `ok post_message`) {
@@ -39,6 +39,10 @@ func TestRemoteTools(t *testing.T) {
 		switch r.URL.Path {
 		case "/office/board/team":
 			_, _ = w.Write([]byte(`{"team":{"title":"ada's swarm","goal":"ship it","members":[{"name":"Pixel","role":"Lead","phase":"RUNNING","focus":"integrate"}]}}`))
+		case "/office/board/swarm":
+			_, _ = w.Write([]byte(`{"status":"swarm · running"}`))
+		case "/office/board/fork":
+			_, _ = w.Write([]byte(`{"fork":"Lumen"}`))
 		case "/office/board/wait":
 			_, _ = w.Write([]byte(`{"posts":[{"seq":3,"agent":"Ana","text":"@Pixel done"}],"called":true}`))
 		default:
@@ -66,7 +70,23 @@ func TestRemoteTools(t *testing.T) {
 	if out, err := r.Tool("read_board", map[string]any{"after": float64(2)}); err != nil || out != "Nothing new on the board." {
 		t.Errorf("read %q %v", out, err)
 	}
-	want := []string{"GET /office/board/team?worker=w1 Bearer tok", "GET /office/board/wait?timeout=5&worker=w1 Bearer tok", "POST /office/board?worker=w1 Bearer tok", "GET /office/board?after=2&worker=w1 Bearer tok"}
+	if out, err := r.Tool("post_message", map[string]any{"text": "stop", "kind": "control"}); err != nil || out != "Posted #4." {
+		t.Errorf("control %q %v", out, err)
+	}
+	if _, err := r.Tool("post_message", map[string]any{"text": "x", "kind": "shout"}); err == nil {
+		t.Error("an unknown kind went")
+	}
+	if out, err := r.Tool("swarm", nil); err != nil || out != "swarm · running" {
+		t.Errorf("swarm %q %v", out, err)
+	}
+	if out, err := r.Tool("fork", map[string]any{"task": "fixtures"}); err != nil || !strings.HasPrefix(out, "Hired Lumen") {
+		t.Errorf("fork %q %v", out, err)
+	}
+	if _, err := r.Tool("fork", map[string]any{"task": " "}); err == nil {
+		t.Error("an empty fork went")
+	}
+	want := []string{"GET /office/board/team?worker=w1 Bearer tok", "GET /office/board/wait?timeout=5&worker=w1 Bearer tok", "POST /office/board?worker=w1 Bearer tok", "GET /office/board?after=2&worker=w1 Bearer tok",
+		"POST /office/board?kind=control&worker=w1 Bearer tok", "GET /office/board/swarm?worker=w1 Bearer tok", "POST /office/board/fork?worker=w1 Bearer tok"}
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("requests:\n%s", strings.Join(got, "\n"))
 	}
