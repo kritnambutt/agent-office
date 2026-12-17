@@ -1,11 +1,11 @@
 import { SEATS, deskBuilt } from '../../../shared/layout';
-import { GOAL_LIMIT, PLAN_LIMIT, REPORT_LIMIT, projectCommand, roleStage } from '../../../shared/project';
-import type { ProjectInfo, ProjectMode, ProjectRun } from '../../../shared/protocol';
+import { GOAL_LIMIT, PLAN_LIMIT, REPORT_LIMIT, projectCommand, roleStage, rolesFrom } from '../../../shared/project';
+import type { ProjectInfo, ProjectMode, ProjectRun, Workflow, WorkflowPick } from '../../../shared/protocol';
 import type { Ctx } from '../../core/context';
 import { store } from '../../state';
 import { dictateField } from '../../ui/dictate';
 import { h, openModal, STATUS_LABEL } from '../../ui/dom';
-import { choiceLabel, PROVIDER_LABEL } from '../../ui/provider';
+import { choiceLabel, officeChoice, PROVIDER_LABEL } from '../../ui/provider';
 import { projectRoster } from './roster';
 import './ui.css';
 
@@ -35,16 +35,51 @@ export function openProject(ctx: Ctx, floor: string, project: ProjectInfo, termi
   let newCommand = false;
   let pending = false;
   let run: ProjectRun | undefined;
+  /** The workflow the roster came from, while it's the one on screen. */
+  let picked: { workflow: string; rounds: number } | undefined;
+  let workflows: Workflow[] = [];
   const buttons = modes.map(([key, name, note]) => h('button.pc-mode', { type: 'button', onclick: () => {
     goal.value = projectCommand(goal.value, mode).goal;
     select(key);
   } }, h('strong', {}, name), h('small', {}, note)));
+  const why = h('p.pc-why', { hidden: true });
+  const chooser = h('select.pc-workflow', { 'aria-label': 'Workflow', onchange: () => {
+    const w = workflows.find((x) => x.name === chooser.value);
+    if (w) apply({ workflow: w.name, mode: w.shape, roles: w.roles, rounds: w.rounds ?? 2, why: w.about });
+  } }) as HTMLSelectElement;
+  const ask = (draft: boolean) => {
+    const text = projectCommand(goal.value, mode).goal;
+    if (!text) return goal.focus();
+    why.hidden = false;
+    why.textContent = draft ? 'Drafting a team for this goal…' : 'Picking a team for this goal…';
+    net.send({ t: 'workflow.suggest', floor, goal: text, draft });
+  };
+  const auto = h('div.pc-auto', {},
+    h('button.pc-link', { type: 'button', onclick: () => ask(false), title: 'Picks a workflow, and one worker or a swarm, from what the goal says' }, '✨ Pick a team for this goal'),
+    h('button.pc-link', { type: 'button', onclick: () => ask(true), title: 'A small model reads the goal and writes the roles' }, 'Draft one with AI'),
+    chooser);
 
   function select(next: ProjectMode) {
     mode = next;
+    picked = undefined;
+    why.hidden = true;
+    chooser.value = '';
     buttons.forEach((btn, i) => btn.setAttribute('aria-pressed', String(modes[i][0] === mode)));
     roster?.show(mode);
   }
+
+  /** Puts the office's pick (or a chosen workflow) in the roster. */
+  function apply(pick: WorkflowPick) {
+    if (!roster || run) return;
+    mode = pick.mode;
+    buttons.forEach((btn, i) => btn.setAttribute('aria-pressed', String(modes[i][0] === mode)));
+    roster.load(mode, rolesFrom(pick.roles, roleInstalled, officeChoice(project)));
+    picked = { workflow: pick.workflow, rounds: pick.rounds };
+    chooser.value = workflows.some((w) => w.name === pick.workflow) ? pick.workflow : '';
+    why.hidden = false;
+    why.textContent = (pick.drafted ? 'Drafted for this goal. ' : '') + pick.why;
+  }
+  let roleInstalled: ProjectInfo['agentProviders'] = [];
 
   function update() {
     if (!roster) return;
@@ -70,7 +105,7 @@ export function openProject(ctx: Ctx, floor: string, project: ProjectInfo, termi
 
   function launch() {
     if (pending || !roster || submit.disabled || !roster.valid()) return;
-    const request = { ...projectCommand(goal.value, mode), roles: roster.roles() };
+    const request = { ...projectCommand(goal.value, mode), roles: roster.roles(), ...(picked ? picked : {}) };
     pending = true;
     update();
     net.send({ t: 'project.start', floor, request });
@@ -100,12 +135,20 @@ export function openProject(ctx: Ctx, floor: string, project: ProjectInfo, termi
       foot.replaceChildren(h('button.btn', { onclick: refresh }, 'Refresh'));
       return;
     }
-    roster = projectRoster(floor, project, installed, update);
+    roleInstalled = installed;
+    roster = projectRoster(floor, project, installed, update, () => {
+      picked = undefined;
+      why.hidden = true;
+      chooser.value = '';
+    });
+    net.send({ t: 'workflow.list', floor });
     const found = installed.map((p) => PROVIDER_LABEL[p]).join(' · ');
     body.replaceChildren(
       h('div.pc-line', {}, h('label', { for: 'pc-goal' }, 'What should we build?'), h('small', {}, 'Type or dictate a goal')),
       prompt,
       h('div.pc-modes', {}, ...buttons),
+      auto,
+      why,
       roster.element,
       h('div.pc-installed', { title: 'Installed on the office machine. Sign-in may still be required.' },
         h('b', {}, 'Installed  '), found, roster.copilotNote));
@@ -129,7 +172,7 @@ export function openProject(ctx: Ctx, floor: string, project: ProjectInfo, termi
     statuses = [];
     const list = h('div.pc-list');
     for (const [i, r] of roles.entries()) {
-      const stage = roleStage(roles.length, i);
+      const stage = roleStage(roles, i);
       const worker = r.worker;
       const state = h('span.pc-status');
       const desk = h('button.pc-link', { type: 'button', onclick: () => {
@@ -142,11 +185,13 @@ export function openProject(ctx: Ctx, floor: string, project: ProjectInfo, termi
       statuses.push(() => {
         const w = worker && store.workers.get(worker.id);
         desk.disabled = !w;
-        state.textContent = r.report ? 'Handed off' : !active ? 'Stopped' : !worker ? 'Waiting' : w ? STATUS_LABEL[w.status] : 'Left';
-        state.classList.toggle('reported', !!r.report);
+        const again = r.round ? ` · round ${r.round + 1}` : '';
+        state.textContent = (r.report ? (r.verdict ? r.verdict.toUpperCase() : 'Handed off') : !active ? 'Stopped' : !worker ? 'Waiting' : w ? STATUS_LABEL[w.status] : 'Left') + again;
+        state.classList.toggle('reported', !!r.report && r.verdict !== 'fail');
+        state.classList.toggle('failed', !!r.report && r.verdict === 'fail');
       });
       if (r.report) {
-        row.append(h('details', { open: i === roles.length - 1 }, h('summary', {}, stage === 'Plan' ? 'Read plan' : 'Read report'), h('pre', {}, r.report)));
+        row.append(h('details', { open: i === roles.length - 1 }, h('summary', {}, stage === 'Plan' ? 'Read plan' : stage === 'Verify' ? 'Read verdict' : 'Read report'), h('pre', {}, r.report)));
       } else if (active && worker) {
         const input = h('textarea', { rows: 3, 'aria-label': 'Manual handoff', placeholder: 'Paste the plan or work report here.', maxlength: stage === 'Plan' ? PLAN_LIMIT : REPORT_LIMIT });
         const pass = h('button.btn', { type: 'button', onclick: () => {
@@ -163,12 +208,13 @@ export function openProject(ctx: Ctx, floor: string, project: ProjectInfo, termi
       const replacement = [...list.querySelectorAll<HTMLDetailsElement>('details[data-worker]')].find((d) => d.dataset.worker === old.dataset.worker);
       if (replacement && old.open) replacement.replaceWith(old);
     }
-    body.replaceChildren(h('div.pc-line', {}, h('strong', {}, current.mode.toUpperCase() + ' · ' + current.by),
+    const flow = current.workflow ? ' · ' + (workflows.find((w) => w.name === current.workflow)?.label ?? current.workflow) : '';
+    body.replaceChildren(h('div.pc-line', {}, h('strong', {}, current.mode.toUpperCase() + flow + ' · ' + current.by),
       h('small', {}, roles.filter((r) => r.report).length + ' / ' + roles.length + ' reports')),
       h('pre.pc-goal', {}, current.goal), list);
     status.classList.toggle('pc-error', !!current.error);
     status.textContent = current.error || (active ? 'Workers hand off with office-project. You can close this window.' :
-      current.status === 'done' ? 'All reports received.' : 'Handoffs stopped. Existing workers stay at their desks.');
+      current.status === 'done' ? (current.failed ? 'The checks still fail after the last round. Read the verdict before you use it.' : 'All reports received.') : 'Handoffs stopped. Existing workers stay at their desks.');
     const stop = h('button.btn', { type: 'button', title: 'Stop future hires. Workers already hired stay at their desks.',
       onclick: () => net.send({ t: 'project.stop', floor, id }) }, 'Stop handoffs');
     const another = h('button.btn.pc-launch', { type: 'button', onclick: () => {
@@ -194,6 +240,19 @@ export function openProject(ctx: Ctx, floor: string, project: ProjectInfo, termi
       if (!run) update();
       status.textContent = m.error;
       status.classList.add('pc-error');
+    }),
+    messages.on('workflow.list', (m) => {
+      if (m.floor !== floor) return;
+      workflows = m.workflows;
+      const value = chooser.value;
+      chooser.replaceChildren(h('option', { value: '' }, 'Or choose a workflow…'), ...workflows.map((w) => h('option', { value: w.name, title: w.about }, w.label)));
+      chooser.value = value;
+    }),
+    messages.on('workflow.suggest', (m) => { if (m.floor === floor) apply(m.pick); }),
+    messages.on('workflow.error', (m) => {
+      if (m.floor !== floor) return;
+      why.hidden = false;
+      why.textContent = m.error;
     }),
     store.on('workers', () => {
       statuses.forEach((paint) => paint());

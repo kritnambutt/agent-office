@@ -61,6 +61,8 @@ type hire struct {
 type fakeWorkers struct {
 	mu       sync.Mutex
 	hires    []hire
+	prompts  []string
+	gone     map[string]bool
 	capacity int
 	fail     func(n int) string
 	trees    *worktrees.Trees
@@ -112,6 +114,16 @@ func (f *fakeWorkers) FreeSeats() int {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	return f.capacity - len(f.hires)
+}
+
+func (f *fakeWorkers) Prompt(id, text, by string) string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.gone[id] {
+		return "Worker is not running"
+	}
+	f.prompts = append(f.prompts, id+": "+text)
+	return ""
 }
 
 func (f *fakeWorkers) Installed(list []protocol.AgentProvider) []protocol.AgentProvider { return list }
@@ -198,10 +210,10 @@ func TestSwarm(t *testing.T) {
 	in := request("swarm")
 	dev := in["roles"].([]any)[2].(map[string]any)
 	dev["provider"], dev["model"] = "opencode", "github-copilot/gemini-4-neon"
-	if why := fl.p.Start(read(t, in), "Yo", "owner"); why != "" {
+	if why := fl.p.Start(read(t, in), "Yo", "owner", ""); why != "" {
 		t.Fatal(why)
 	}
-	if fl.p.Start(read(t, request("swarm")), "Yo", "") == "" {
+	if fl.p.Start(read(t, request("swarm")), "Yo", "", "") == "" {
 		t.Fatal("a second run started")
 	}
 	fl.settle()
@@ -256,16 +268,16 @@ func TestSwarm(t *testing.T) {
 func TestCapacityAndBudget(t *testing.T) {
 	fl := open(t, true)
 	fl.w.capacity = 2
-	if fl.p.Start(read(t, request("team")), "Yo", "") == "" {
+	if fl.p.Start(read(t, request("team")), "Yo", "", "") == "" {
 		t.Fatal("a team started without room")
 	}
 	fl.w.capacity = 4
 	fl.paused = "budget"
-	if why := fl.p.Start(read(t, request("swarm")), "Yo", ""); why != "budget" {
+	if why := fl.p.Start(read(t, request("swarm")), "Yo", "", ""); why != "budget" {
 		t.Fatalf("paused: %q", why)
 	}
 	fl.paused = ""
-	fl.p.Start(read(t, request("swarm")), "Yo", "")
+	fl.p.Start(read(t, request("swarm")), "Yo", "", "")
 	fl.settle()
 	fl.w.mu.Lock()
 	fl.w.fail = func(n int) string {
@@ -308,13 +320,13 @@ func TestCapacityAndBudget(t *testing.T) {
 
 func TestStopAndClosedFloor(t *testing.T) {
 	fl := open(t, true)
-	fl.p.Start(read(t, request("swarm")), "Yo", "")
+	fl.p.Start(read(t, request("swarm")), "Yo", "", "")
 	fl.p.Stop()
 	fl.settle()
 	if n := len(fl.w.list()); n != 0 {
 		t.Fatalf("%d hired after a stop", n)
 	}
-	fl.p.Start(read(t, request("swarm")), "Yo", "")
+	fl.p.Start(read(t, request("swarm")), "Yo", "", "")
 	fl.settle()
 	fl.mu.Lock()
 	fl.closed = true
@@ -328,7 +340,7 @@ func TestStopAndClosedFloor(t *testing.T) {
 
 func TestSoloWithoutGit(t *testing.T) {
 	fl := open(t, false)
-	fl.p.Start(read(t, request("solo")), "Yo", "")
+	fl.p.Start(read(t, request("solo")), "Yo", "", "")
 	fl.settle()
 	h := fl.w.list()
 	if len(h) != 1 || h[0].Worktree || !strings.Contains(h[0].Prompt, "do the work yourself") {
@@ -345,7 +357,7 @@ func TestOwnerAndRestore(t *testing.T) {
 	dir := t.TempDir()
 	fl := &floor{w: &fakeWorkers{capacity: 10, trees: worktrees.New(dir, dir)}}
 	fl.p = Open(fl.options(dir, true))
-	fl.p.Start(read(t, request("team")), "Yo", "owner")
+	fl.p.Start(read(t, request("team")), "Yo", "owner", "")
 	fl.settle()
 	if !fl.p.Manages("owner") || fl.p.Manages("someone-else") {
 		t.Fatal("wrong manager")
@@ -441,7 +453,7 @@ func TestBoard(t *testing.T) {
 	opts := fl.options(dir, true)
 	opts.Boards = filepath.Join(dir, "swarms")
 	fl.p = Open(opts)
-	fl.p.Start(read(t, request("team")), "Yo", "")
+	fl.p.Start(read(t, request("team")), "Yo", "", "")
 	fl.settle()
 	bd, name := fl.p.Board("1")
 	if bd == nil || name != "Worker 1" || !strings.HasSuffix(fl.w.list()[0].Prompt, BoardNote) {
@@ -469,7 +481,7 @@ func TestBoard(t *testing.T) {
 
 	solo := open(t, false)
 	solo.p.o.Boards = filepath.Join(dir, "solo")
-	solo.p.Start(read(t, request("solo")), "Yo", "")
+	solo.p.Start(read(t, request("solo")), "Yo", "", "")
 	solo.settle()
 	if b, _ := solo.p.Board("1"); b != nil || strings.Contains(solo.w.list()[0].Prompt, "office-board") {
 		t.Fatal("a solo got a board")

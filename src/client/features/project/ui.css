@@ -74,3 +74,8 @@
   .project-command header h2 { font-size: 15px; }
   .project-command .pc-floor { max-width: 24%; }
 }
+.pc-auto { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: -4px; }
+.pc-auto .pc-workflow { margin-left: auto; font: 700 12px inherit; border: 1.5px solid var(--ink); border-radius: 8px; padding: 3px 6px; background: white; }
+.pc-why { margin: -4px 0 0; font-size: 12.5px; line-height: 1.45; color: #3e4a63; background: #eef4ff; border-radius: 8px; padding: 7px 10px; }
+.pc-stage[data-stage=Verify] { background: #f3d6ff; }
+.pc-status.failed { color: #b3261e; font-weight: 900; }

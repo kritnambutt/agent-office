@@ -1,20 +1,32 @@
 import type { AgentChoice, AgentProvider } from './agents.js';
 
 export type ProjectMode = 'solo' | 'team' | 'swarm';
+/** What a role does in a run: plan first, build in parallel, the lead integrates, verifiers check.
+ * Left out, it comes from the role's place in the roster (first plans, last leads). */
+export type RoleKind = 'plan' | 'build' | 'lead' | 'verify';
 export interface ProjectRole extends AgentChoice {
   role: string;
   focus: string;
+  kind?: RoleKind;
 }
 
 export interface ProjectRequest {
   mode: ProjectMode;
   goal: string;
   roles: ProjectRole[];
+  /** The workflow the roster came from, by name. */
+  workflow?: string;
+  /** How many times a verifier's FAIL sends the work back before the run ends (1 to 5; 2 when left out). */
+  rounds?: number;
 }
 
 export interface ProjectStep extends ProjectRole {
   worker?: { id: string; name: string; branch?: string };
   report?: string;
+  /** How many times this role was sent back to fix or re-check. */
+  round?: number;
+  /** A verifier's last verdict. */
+  verdict?: 'pass' | 'fail';
 }
 
 export interface ProjectRun extends ProjectRequest {
@@ -23,6 +35,8 @@ export interface ProjectRun extends ProjectRequest {
   roles: ProjectStep[];
   status: 'running' | 'stopped' | 'done';
   error?: string;
+  /** Set when the run ended with a verifier's FAIL still standing. */
+  failed?: boolean;
 }
 
 export type ProjectClientMsg =

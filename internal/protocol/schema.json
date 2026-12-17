@@ -1401,6 +1401,9 @@
     },
     {
      "$ref": "#/definitions/OverviewClientMsg"
+    },
+    {
+     "$ref": "#/definitions/WorkflowClientMsg"
     }
    ]
   },
@@ -6266,6 +6269,14 @@
      "items": {
       "$ref": "#/definitions/ProjectRole"
      }
+    },
+    "workflow": {
+     "type": "string",
+     "description": "The workflow the roster came from, by name."
+    },
+    "rounds": {
+     "type": "number",
+     "description": "How many times a verifier's FAIL sends the work back before the run ends (1 to 5; 2 when left out)."
     }
    },
    "required": [
@@ -6293,6 +6304,9 @@
     },
     "focus": {
      "type": "string"
+    },
+    "kind": {
+     "$ref": "#/definitions/RoleKind"
     }
    },
    "required": [
@@ -6317,6 +6331,14 @@
       "$ref": "#/definitions/ProjectStep"
      }
     },
+    "workflow": {
+     "type": "string",
+     "description": "The workflow the roster came from, by name."
+    },
+    "rounds": {
+     "type": "number",
+     "description": "How many times a verifier's FAIL sends the work back before the run ends (1 to 5; 2 when left out)."
+    },
     "id": {
      "type": "string"
     },
@@ -6333,6 +6355,10 @@
     },
     "error": {
      "type": "string"
+    },
+    "failed": {
+     "type": "boolean",
+     "description": "Set when the run ended with a verifier's FAIL still standing."
     }
    },
    "required": [
@@ -6437,6 +6463,9 @@
     "focus": {
      "type": "string"
     },
+    "kind": {
+     "$ref": "#/definitions/RoleKind"
+    },
     "worker": {
      "type": "object",
      "properties": {
@@ -6458,6 +6487,18 @@
     },
     "report": {
      "type": "string"
+    },
+    "round": {
+     "type": "number",
+     "description": "How many times this role was sent back to fix or re-check."
+    },
+    "verdict": {
+     "type": "string",
+     "enum": [
+      "pass",
+      "fail"
+     ],
+     "description": "A verifier's last verdict."
     }
    },
    "additionalProperties": false,
@@ -6964,6 +7005,16 @@
    ],
    "additionalProperties": false,
    "description": "A repository the office's `gh` login can clone, for the elevator's \"add a project\"."
+  },
+  "RoleKind": {
+   "type": "string",
+   "enum": [
+    "plan",
+    "build",
+    "lead",
+    "verify"
+   ],
+   "description": "What a role does in a run: plan first, build in parallel, the lead integrates, verifiers check. Left out, it comes from the role's place in the roster (first plans, last leads)."
   },
   "RooftopClientMsg": {
    "anyOf": [
@@ -7499,6 +7550,9 @@
     },
     {
      "$ref": "#/definitions/OverviewServerMsg"
+    },
+    {
+     "$ref": "#/definitions/WorkflowServerMsg"
     }
    ]
   },
@@ -10127,6 +10181,305 @@
    ],
    "additionalProperties": false,
    "description": "What a worker is on, for the card above its head: \"Fix Login Redirect\" + what it's doing now."
+  },
+  "Workflow": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Short and unique: letters, digits and dashes."
+    },
+    "label": {
+     "type": "string"
+    },
+    "about": {
+     "type": "string"
+    },
+    "keywords": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Words in a goal that point to this workflow, in any language."
+    },
+    "shape": {
+     "$ref": "#/definitions/ProjectMode",
+     "description": "solo: one worker carries the whole job, so no context is lost between hands."
+    },
+    "roles": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/WorkflowRole"
+     }
+    },
+    "rounds": {
+     "type": "number",
+     "description": "How many times a verifier can send the work back."
+    },
+    "guidance": {
+     "type": "string",
+     "description": "Lines every worker in it is told, after its brief: how to think about this kind of job."
+    },
+    "source": {
+     "type": "string",
+     "enum": [
+      "built-in",
+      "machine",
+      "floor"
+     ],
+     "description": "Where it was written; only machine and floor ones can be changed."
+    }
+   },
+   "required": [
+    "name",
+    "label",
+    "about",
+    "keywords",
+    "shape",
+    "roles"
+   ],
+   "additionalProperties": false,
+   "description": "A way of working on one kind of job, as the user (or the office) wrote it down."
+  },
+  "WorkflowClientMsg": {
+   "anyOf": [
+    {
+     "type": "object",
+     "properties": {
+      "t": {
+       "type": "string",
+       "const": "workflow.list"
+      },
+      "floor": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "t",
+      "floor"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "t": {
+       "type": "string",
+       "const": "workflow.suggest"
+      },
+      "floor": {
+       "type": "string"
+      },
+      "goal": {
+       "type": "string"
+      },
+      "draft": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "t",
+      "floor",
+      "goal"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "t": {
+       "type": "string",
+       "const": "workflow.save"
+      },
+      "floor": {
+       "type": "string"
+      },
+      "scope": {
+       "$ref": "#/definitions/WorkflowScope"
+      },
+      "workflow": {
+       "$ref": "#/definitions/Workflow"
+      }
+     },
+     "required": [
+      "t",
+      "floor",
+      "scope",
+      "workflow"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "t": {
+       "type": "string",
+       "const": "workflow.delete"
+      },
+      "floor": {
+       "type": "string"
+      },
+      "scope": {
+       "$ref": "#/definitions/WorkflowScope"
+      },
+      "name": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "t",
+      "floor",
+      "scope",
+      "name"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "WorkflowPick": {
+   "type": "object",
+   "properties": {
+    "workflow": {
+     "type": "string"
+    },
+    "mode": {
+     "$ref": "#/definitions/ProjectMode"
+    },
+    "roles": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/WorkflowRole"
+     }
+    },
+    "rounds": {
+     "type": "number"
+    },
+    "why": {
+     "type": "string"
+    },
+    "drafted": {
+     "type": "boolean",
+     "description": "Set when a small model wrote the roster for this goal, not a saved workflow."
+    }
+   },
+   "required": [
+    "workflow",
+    "mode",
+    "roles",
+    "rounds",
+    "why"
+   ],
+   "additionalProperties": false,
+   "description": "The office's pick for a goal: a workflow, solo or a swarm, the roles, and why."
+  },
+  "WorkflowRole": {
+   "type": "object",
+   "properties": {
+    "role": {
+     "type": "string"
+    },
+    "focus": {
+     "type": "string"
+    },
+    "kind": {
+     "$ref": "#/definitions/RoleKind"
+    },
+    "prefer": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/AgentProvider"
+     },
+     "description": "CLIs to try first, in order; the office's own agent when none of them is installed."
+    }
+   },
+   "required": [
+    "role",
+    "focus",
+    "kind"
+   ],
+   "additionalProperties": false,
+   "description": "One role a workflow hires: who it is, what it looks at, and which CLIs suit it best."
+  },
+  "WorkflowScope": {
+   "type": "string",
+   "enum": [
+    "machine",
+    "floor"
+   ]
+  },
+  "WorkflowServerMsg": {
+   "anyOf": [
+    {
+     "type": "object",
+     "properties": {
+      "t": {
+       "type": "string",
+       "const": "workflow.list"
+      },
+      "floor": {
+       "type": "string"
+      },
+      "workflows": {
+       "type": "array",
+       "items": {
+        "$ref": "#/definitions/Workflow"
+       }
+      }
+     },
+     "required": [
+      "t",
+      "floor",
+      "workflows"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "t": {
+       "type": "string",
+       "const": "workflow.suggest"
+      },
+      "floor": {
+       "type": "string"
+      },
+      "goal": {
+       "type": "string"
+      },
+      "pick": {
+       "$ref": "#/definitions/WorkflowPick"
+      }
+     },
+     "required": [
+      "t",
+      "floor",
+      "goal",
+      "pick"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "t": {
+       "type": "string",
+       "const": "workflow.error"
+      },
+      "floor": {
+       "type": "string"
+      },
+      "error": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "t",
+      "floor",
+      "error"
+     ],
+     "additionalProperties": false
+    }
+   ]
   },
   "WorktreeCleanup": {
    "type": "string",

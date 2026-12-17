@@ -325,6 +325,16 @@ const (
 	ProjectModeSwarm ProjectMode = "swarm"
 )
 
+// What a role does in a run: plan first, build in parallel, the lead integrates, verifiers check. Left out, it comes from the role's place in the roster (first plans, last leads).
+type RoleKind string
+
+const (
+	RoleKindPlan   RoleKind = "plan"
+	RoleKindBuild  RoleKind = "build"
+	RoleKindLead   RoleKind = "lead"
+	RoleKindVerify RoleKind = "verify"
+)
+
 type ProjectRole struct {
 	Provider AgentProvider `json:"provider"`
 	// A model id its provider takes (a Claude model alias, an OpenCode provider/model, a Codex model id…); unset for the provider's own default.
@@ -332,12 +342,17 @@ type ProjectRole struct {
 	Effort *AgentEffort `json:"effort,omitzero"`
 	Role   string       `json:"role"`
 	Focus  string       `json:"focus"`
+	Kind   *RoleKind    `json:"kind,omitzero"`
 }
 
 type ProjectRequest struct {
 	Mode  ProjectMode   `json:"mode"`
 	Goal  string        `json:"goal"`
 	Roles []ProjectRole `json:"roles"`
+	// The workflow the roster came from, by name.
+	Workflow *string `json:"workflow,omitzero"`
+	// How many times a verifier's FAIL sends the work back before the run ends (1 to 5; 2 when left out).
+	Rounds *float64 `json:"rounds,omitzero"`
 }
 
 type ProjectStartMsg struct {
@@ -967,6 +982,67 @@ type DogCoatMsg struct {
 type OverviewWatchMsg struct {
 	T  string `json:"t"`
 	On bool   `json:"on"`
+}
+
+type ClientWorkflowListMsg struct {
+	T     string `json:"t"`
+	Floor string `json:"floor"`
+}
+
+type ClientWorkflowSuggestMsg struct {
+	T     string `json:"t"`
+	Floor string `json:"floor"`
+	Goal  string `json:"goal"`
+	Draft *bool  `json:"draft,omitzero"`
+}
+
+type WorkflowScope string
+
+const (
+	WorkflowScopeMachine WorkflowScope = "machine"
+	WorkflowScopeFloor   WorkflowScope = "floor"
+)
+
+// One role a workflow hires: who it is, what it looks at, and which CLIs suit it best.
+type WorkflowRole struct {
+	Role  string   `json:"role"`
+	Focus string   `json:"focus"`
+	Kind  RoleKind `json:"kind"`
+	// CLIs to try first, in order; the office's own agent when none of them is installed.
+	Prefer []AgentProvider `json:"prefer,omitzero"`
+}
+
+// A way of working on one kind of job, as the user (or the office) wrote it down.
+type Workflow struct {
+	// Short and unique: letters, digits and dashes.
+	Name  string `json:"name"`
+	Label string `json:"label"`
+	About string `json:"about"`
+	// Words in a goal that point to this workflow, in any language.
+	Keywords []string `json:"keywords"`
+	// solo: one worker carries the whole job, so no context is lost between hands.
+	Shape ProjectMode    `json:"shape"`
+	Roles []WorkflowRole `json:"roles"`
+	// How many times a verifier can send the work back.
+	Rounds *float64 `json:"rounds,omitzero"`
+	// Lines every worker in it is told, after its brief: how to think about this kind of job.
+	Guidance *string `json:"guidance,omitzero"`
+	// Where it was written; only machine and floor ones can be changed.
+	Source *string `json:"source,omitzero"`
+}
+
+type WorkflowSaveMsg struct {
+	T        string        `json:"t"`
+	Floor    string        `json:"floor"`
+	Scope    WorkflowScope `json:"scope"`
+	Workflow Workflow      `json:"workflow"`
+}
+
+type WorkflowDeleteMsg struct {
+	T     string        `json:"t"`
+	Floor string        `json:"floor"`
+	Scope WorkflowScope `json:"scope"`
+	Name  string        `json:"name"`
 }
 
 type ProjectInfo struct {
@@ -2806,18 +2882,29 @@ type ProjectStep struct {
 	Effort *AgentEffort       `json:"effort,omitzero"`
 	Role   string             `json:"role"`
 	Focus  string             `json:"focus"`
+	Kind   *RoleKind          `json:"kind,omitzero"`
 	Worker *ProjectStepWorker `json:"worker,omitzero"`
 	Report *string            `json:"report,omitzero"`
+	// How many times this role was sent back to fix or re-check.
+	Round *float64 `json:"round,omitzero"`
+	// A verifier's last verdict.
+	Verdict *string `json:"verdict,omitzero"`
 }
 
 type ProjectRun struct {
-	Mode   ProjectMode   `json:"mode"`
-	Goal   string        `json:"goal"`
-	Roles  []ProjectStep `json:"roles"`
-	Id     string        `json:"id"`
-	By     string        `json:"by"`
-	Status string        `json:"status"`
-	Error  *string       `json:"error,omitzero"`
+	Mode  ProjectMode   `json:"mode"`
+	Goal  string        `json:"goal"`
+	Roles []ProjectStep `json:"roles"`
+	// The workflow the roster came from, by name.
+	Workflow *string `json:"workflow,omitzero"`
+	// How many times a verifier's FAIL sends the work back before the run ends (1 to 5; 2 when left out).
+	Rounds *float64 `json:"rounds,omitzero"`
+	Id     string   `json:"id"`
+	By     string   `json:"by"`
+	Status string   `json:"status"`
+	Error  *string  `json:"error,omitzero"`
+	// Set when the run ended with a verifier's FAIL still standing.
+	Failed *bool `json:"failed,omitzero"`
 }
 
 type ProjectInfoMsg struct {
@@ -3419,6 +3506,36 @@ type OverviewMsg struct {
 	Floors []OverviewFloor `json:"floors"`
 }
 
+type ServerWorkflowListMsg struct {
+	T         string     `json:"t"`
+	Floor     string     `json:"floor"`
+	Workflows []Workflow `json:"workflows"`
+}
+
+// The office's pick for a goal: a workflow, solo or a swarm, the roles, and why.
+type WorkflowPick struct {
+	Workflow string         `json:"workflow"`
+	Mode     ProjectMode    `json:"mode"`
+	Roles    []WorkflowRole `json:"roles"`
+	Rounds   float64        `json:"rounds"`
+	Why      string         `json:"why"`
+	// Set when a small model wrote the roster for this goal, not a saved workflow.
+	Drafted *bool `json:"drafted,omitzero"`
+}
+
+type ServerWorkflowSuggestMsg struct {
+	T     string       `json:"t"`
+	Floor string       `json:"floor"`
+	Goal  string       `json:"goal"`
+	Pick  WorkflowPick `json:"pick"`
+}
+
+type WorkflowErrorMsg struct {
+	T     string `json:"t"`
+	Floor string `json:"floor"`
+	Error string `json:"error"`
+}
+
 // ClientMsgs makes the Go value of each message a browser sends, by its t.
 var ClientMsgs = map[string]func() any{
 	"move":              func() any { return new(MoveMsg) },
@@ -3538,6 +3655,10 @@ var ClientMsgs = map[string]func() any{
 	"dog.breed":         func() any { return new(DogBreedMsg) },
 	"dog.coat":          func() any { return new(DogCoatMsg) },
 	"overview.watch":    func() any { return new(OverviewWatchMsg) },
+	"workflow.list":     func() any { return new(ClientWorkflowListMsg) },
+	"workflow.suggest":  func() any { return new(ClientWorkflowSuggestMsg) },
+	"workflow.save":     func() any { return new(WorkflowSaveMsg) },
+	"workflow.delete":   func() any { return new(WorkflowDeleteMsg) },
 }
 
 // ServerMsgs makes the Go value of each message the office sends, by its t.
@@ -3617,4 +3738,7 @@ var ServerMsgs = map[string]func() any{
 	"wb.people":        func() any { return new(WbPeopleMsg) },
 	"wb.pointer":       func() any { return new(ServerWbPointerMsg) },
 	"overview":         func() any { return new(OverviewMsg) },
+	"workflow.list":    func() any { return new(ServerWorkflowListMsg) },
+	"workflow.suggest": func() any { return new(ServerWorkflowSuggestMsg) },
+	"workflow.error":   func() any { return new(WorkflowErrorMsg) },
 }

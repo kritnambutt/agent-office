@@ -32,6 +32,8 @@ type Workers interface {
 	FreeSeats() int
 	Installed(list []protocol.AgentProvider) []protocol.AgentProvider
 	Trees() *worktrees.Trees
+	// Prompt sends a running worker more to do; it returns what's wrong, if anything.
+	Prompt(id, text, by string) string
 }
 
 // Events is what a project tells the office, one at a time and in order, on a goroutine of its own.
@@ -60,6 +62,10 @@ type Options struct {
 	Open func() bool
 	// Boards is where a team's or swarm's board is kept (board.Root); "" for none.
 	Boards string
+	// Failed hears each verifier's FAIL, with the run as it stood, so the office can learn from it.
+	Failed func(run protocol.ProjectRun, verifier, report string)
+	// Ended hears a run that has finished, passed or not.
+	Ended func(run protocol.ProjectRun)
 }
 
 // Project is a floor's project runs.
@@ -76,6 +82,10 @@ type Project struct {
 	hiring bool
 	// board is the run's board, for a team or a swarm.
 	board *board.Board
+	// guidance is what the run's workflow tells every worker, after its brief.
+	guidance string
+	// notes are what a role hired again is told after its brief: what a verifier found.
+	notes map[int]string
 }
 
 // Open opens a floor's projects, with the run project-command.json kept. Loading one never
@@ -83,7 +93,7 @@ type Project struct {
 func Open(o Options) *Project {
 	p := &Project{o: o, file: filepath.Join(o.DataDir, "project-command.json"), out: serial.New()}
 	var boardID string
-	p.run, p.owner, boardID = p.load()
+	p.run, p.owner, boardID, p.guidance = p.load()
 	if p.run != nil && boardID != "" && o.Boards != "" {
 		p.board, _ = board.Open(o.Boards, boardID)
 	}
@@ -121,8 +131,9 @@ func (p *Project) Manages(account string) bool {
 	return account == p.owner
 }
 
-// Start starts a run of a checked request (see Read), as by and the account owner.
-func (p *Project) Start(request protocol.ProjectRequest, by, owner string) string {
+// Start starts a run of a checked request (see Read), as by and the account owner. guidance is
+// what its workflow tells every worker ("" for none).
+func (p *Project) Start(request protocol.ProjectRequest, by, owner, guidance string) string {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if p.run != nil && p.run.Status == "running" {
@@ -134,14 +145,14 @@ func (p *Project) Start(request protocol.ProjectRequest, by, owner string) strin
 	if p.room() < len(request.Roles) {
 		return "Not enough free desks or worker capacity for this team."
 	}
-	p.owner = owner
+	p.owner, p.guidance = owner, guidance
 	steps := make([]protocol.ProjectStep, len(request.Roles))
 	for i, r := range request.Roles {
-		steps[i] = protocol.ProjectStep{Provider: r.Provider, Model: r.Model, Effort: r.Effort, Role: r.Role, Focus: r.Focus}
+		steps[i] = protocol.ProjectStep{Provider: r.Provider, Model: r.Model, Effort: r.Effort, Role: r.Role, Focus: r.Focus, Kind: r.Kind}
 	}
 	b := make([]byte, 8)
 	_, _ = rand.Read(b)
-	p.run = &protocol.ProjectRun{Mode: request.Mode, Goal: request.Goal, Roles: steps, Id: hex.EncodeToString(b), By: by, Status: "running"}
+	p.run = &protocol.ProjectRun{Mode: request.Mode, Goal: request.Goal, Roles: steps, Id: hex.EncodeToString(b), By: by, Status: "running", Workflow: request.Workflow, Rounds: request.Rounds}
 	p.board = nil
 	if request.Mode != "solo" && p.o.Boards != "" {
 		if bd, err := board.Create(p.o.Boards, by+"'s "+string(request.Mode), request.Goal); err == nil {
@@ -186,11 +197,19 @@ func (p *Project) Report(worker, text string) string {
 	if step.Report != nil {
 		return "Already handed off."
 	}
-	max := limitOf(len(run.Roles), i)
+	max := limitOf(run.Roles, i)
 	if jsTrim(text) == "" || units(text) > max || strings.ContainsRune(text, 0) {
 		return "Send a handoff of 1 to " + strconv.Itoa(max) + " characters."
 	}
 	report := jsTrim(text)
+	verifying := KindOf(run.Roles, i) == protocol.RoleKindVerify
+	if verifying {
+		v := verdictOf(report)
+		if v == "" {
+			return "Start your handoff with PASS or FAIL on its first line."
+		}
+		step.Verdict = &v
+	}
 	step.Report = &report
 	if p.board != nil {
 		_, _ = p.board.Post(step.Worker.Name, "handoff", cutBytes(report, board.MaxPost))
@@ -200,9 +219,23 @@ func (p *Project) Report(worker, text string) string {
 		branch := w.Worktree.Branch
 		step.Worker.Branch = &branch
 	}
-	if !slices.ContainsFunc(run.Roles, func(r protocol.ProjectStep) bool { return r.Report == nil }) {
+	switch {
+	case verifying:
+		if step.Verdict != nil && *step.Verdict == "fail" && p.o.Failed != nil {
+			r, who := clone(*run), step.Role
+			p.out.Push(func() { p.o.Failed(r, who, report) })
+		}
+		p.checked(run)
+	case len(indexes(run.Roles, protocol.RoleKindVerify)) > 0 && slices.Contains(fixers(run.Roles), i):
+		p.recheck(run)
+	}
+	if run.Status == "running" && !slices.ContainsFunc(run.Roles, func(r protocol.ProjectStep) bool { return r.Report == nil }) {
 		run.Status = "done"
 		p.toast("All project reports received · J to review", "info")
+	}
+	if run.Status == "done" && p.o.Ended != nil {
+		r := clone(*run)
+		p.out.Push(func() { p.o.Ended(r) })
 	}
 	p.publish()
 	if run.Error == nil {
@@ -228,22 +261,10 @@ func (p *Project) advance() {
 		p.mu.Unlock()
 		return
 	}
-	roles := run.Roles
-	n := len(roles)
-	var next []int
-	switch {
-	case roles[0].Report == nil:
-		next = []int{0}
-	case !slices.ContainsFunc(roles[1:n-1], func(r protocol.ProjectStep) bool { return r.Report == nil }):
-		next = []int{n - 1}
-	default:
-		for i := 1; i < n-1; i++ {
-			next = append(next, i)
-		}
-	}
+	todo, _ := next(run.Roles)
 	var waiting []int
-	for _, i := range next {
-		if roles[i].Worker == nil {
+	for _, i := range todo {
+		if run.Roles[i].Worker == nil {
 			waiting = append(waiting, i)
 		}
 	}
@@ -304,6 +325,13 @@ func (p *Project) hire(run *protocol.ProjectRun, waiting []int) error {
 			return errors.New("No free desk.")
 		}
 		prompt := Brief(run, i, p.o.Git)
+		if note := p.notes[i]; note != "" {
+			prompt += "\n\n" + note
+			delete(p.notes, i)
+		}
+		if p.guidance != "" {
+			prompt += "\n\nHow this kind of work is done here (" + deref(run.Workflow) + ")\n" + p.guidance
+		}
 		if p.board != nil {
 			prompt += BoardNote
 		}
@@ -358,13 +386,14 @@ func (p *Project) publish() {
 }
 
 type saved struct {
-	Run   *protocol.ProjectRun `json:"run"`
-	Owner string               `json:"owner,omitempty"`
-	Board string               `json:"board,omitempty"`
+	Run      *protocol.ProjectRun `json:"run"`
+	Owner    string               `json:"owner,omitempty"`
+	Board    string               `json:"board,omitempty"`
+	Guidance string               `json:"guidance,omitempty"`
 }
 
 func (p *Project) save() error {
-	s := saved{Run: p.run, Owner: p.owner}
+	s := saved{Run: p.run, Owner: p.owner, Guidance: p.guidance}
 	if p.board != nil {
 		s.Board = p.board.ID
 	}
@@ -395,24 +424,25 @@ func (p *Project) save() error {
 
 // load is the run project-command.json kept, checked as a new request is: never arbitrary fields
 // from disk.
-func (p *Project) load() (*protocol.ProjectRun, string, string) {
+func (p *Project) load() (*protocol.ProjectRun, string, string, string) {
 	data, err := os.ReadFile(p.file)
 	if err != nil {
-		return nil, "", ""
+		return nil, "", "", ""
 	}
 	var s struct {
-		Run   map[string]any `json:"run"`
-		Owner any            `json:"owner"`
-		Board string         `json:"board"`
+		Run      map[string]any `json:"run"`
+		Owner    any            `json:"owner"`
+		Board    string         `json:"board"`
+		Guidance string         `json:"guidance"`
 	}
 	if json.Unmarshal(data, &s) != nil || s.Run == nil {
-		return nil, "", ""
+		return nil, "", "", ""
 	}
 	owner := ""
 	if s.Owner != nil {
 		o, ok := s.Owner.(string)
 		if !ok || o == "" {
-			return nil, "", ""
+			return nil, "", "", ""
 		}
 		owner = o
 	}
@@ -421,19 +451,19 @@ func (p *Project) load() (*protocol.ProjectRun, string, string) {
 	id, okID := s.Run["id"].(string)
 	status, _ := s.Run["status"].(string)
 	if why != "" || !okBy || !okID || !slices.Contains([]string{"running", "done", "stopped"}, status) {
-		return nil, "", ""
+		return nil, "", "", ""
 	}
 	raw, _ := s.Run["roles"].([]any)
 	steps := make([]protocol.ProjectStep, len(request.Roles))
 	for i, r := range request.Roles {
-		steps[i] = protocol.ProjectStep{Provider: r.Provider, Model: r.Model, Effort: r.Effort, Role: r.Role, Focus: r.Focus}
+		steps[i] = protocol.ProjectStep{Provider: r.Provider, Model: r.Model, Effort: r.Effort, Role: r.Role, Focus: r.Focus, Kind: r.Kind}
 		m, _ := raw[i].(map[string]any)
 		if w, has := m["worker"]; has && w != nil {
 			wm, _ := w.(map[string]any)
 			wid, ok1 := wm["id"].(string)
 			name, ok2 := wm["name"].(string)
 			if !ok1 || !ok2 {
-				return nil, "", ""
+				return nil, "", "", ""
 			}
 			steps[i].Worker = &protocol.ProjectStepWorker{Id: wid, Name: name}
 			if b, ok := wm["branch"].(string); ok {
@@ -442,20 +472,29 @@ func (p *Project) load() (*protocol.ProjectRun, string, string) {
 		}
 		if rep, has := m["report"]; has && rep != nil {
 			text, ok := rep.(string)
-			if steps[i].Worker == nil || !ok || jsTrim(text) == "" || units(text) > limitOf(len(steps), i) || strings.ContainsRune(text, 0) {
-				return nil, "", ""
+			if steps[i].Worker == nil || !ok || jsTrim(text) == "" || units(text) > limitOf(steps, i) || strings.ContainsRune(text, 0) {
+				return nil, "", "", ""
 			}
 			steps[i].Report = &text
 		}
+		if n, ok := m["round"].(float64); ok && n >= 1 && n <= MaxRounds+1 && n == float64(int(n)) {
+			steps[i].Round = &n
+		}
+		if v, ok := m["verdict"].(string); ok && (v == "pass" || v == "fail") && KindOf(steps, i) == protocol.RoleKindVerify {
+			steps[i].Verdict = &v
+		}
 	}
-	run := &protocol.ProjectRun{Mode: request.Mode, Goal: request.Goal, Roles: steps, Id: id, By: by, Status: status}
+	run := &protocol.ProjectRun{Mode: request.Mode, Goal: request.Goal, Roles: steps, Id: id, By: by, Status: status, Workflow: request.Workflow, Rounds: request.Rounds}
+	if f, ok := s.Run["failed"].(bool); ok && f && status == "done" {
+		run.Failed = &f
+	}
 	// If a hire was interrupted, the owner can retry it.
 	_, hadError := s.Run["error"].(string)
 	if status == "running" && (hadError || !slices.ContainsFunc(steps, func(r protocol.ProjectStep) bool { return r.Worker != nil && r.Report == nil })) {
 		why := "The office restarted before the next hire. Retry to continue."
 		run.Error = &why
 	}
-	return run, owner, s.Board
+	return run, owner, s.Board, s.Guidance
 }
 
 func clone(r protocol.ProjectRun) protocol.ProjectRun {

@@ -1,0 +1,68 @@
+# Workflows: who the office hires for a goal
+
+A workflow is a way of working on one kind of job. It says how many workers the job gets, what each one
+looks at, whether a checker can send the work back, and a few lines on how to think about that kind of
+job, which every worker in it reads after its brief. The office picks one from what a goal says, so the
+team fits the work instead of being the same three roles every time.
+
+## Picking a team for a goal
+
+- **3D office**: press **J**, type the goal and press **✨ Pick a team for this goal**. The office matches
+  the goal against every workflow's keywords (Thai or English) and fills the roster, with one line on why.
+  **Draft one with AI** asks a small model (`claude -p --model haiku`) to write roles for this goal
+  instead; when it can't run, you get the best saved workflow. You can still edit every role, or choose a
+  workflow from the list.
+- **Harness**: tick **Team** beside the CLI picker and start. The office picks the workflow and starts it
+  as a project on this floor without asking anything else.
+
+## One worker or a swarm
+
+The pick decides by the job, not by a setting:
+
+- A goal about one thread of work (a bug, a refactor, "keep the context", "ต่อจากเดิม") goes to **one
+  worker** who carries it from start to end, so nothing is lost between hands, with a checker beside it.
+- A goal with parts that can run side by side (a list of screens, "frontend and backend", "พร้อมกัน") goes
+  to a **swarm**: a planner, one builder per part (up to eight) and a lead who combines their work.
+- Anything else gets a **team**: a planner, a builder and a lead.
+
+## Checkers
+
+A role of kind `verify` runs after the builders and the lead. It reads the plan and their reports, checks
+the work and starts its handoff with `PASS` or `FAIL`. On a `FAIL` the office sends its report back to
+the lead (or the builders, when there's no lead) and runs the checkers again once they hand off. It does
+this up to `rounds` times (2 unless the workflow says otherwise, at most 5). If the last round still
+fails, the run ends marked as failed, and the project dialog says so beside the verdict.
+
+## The built-in workflows
+
+`general`, `web-app`, `mobile-app`, `bugfix`, `refactor`, `scope`, `film`, `animation`, `research` and
+`monitor`. Open **Settings › Workflows** in the harness to read them.
+
+## Writing your own
+
+Admins save workflows in **Settings › Workflows**, as JSON, for the whole machine (in the office's data
+folder, `workflows.json`) or for one project (its `.agent-office/workflows.json`). A floor's workflow
+replaces the machine's with the same name, and either replaces a built-in. **Copy as new** starts from the
+one you're reading.
+
+```json
+{
+  "name": "poems",
+  "label": "Poems",
+  "about": "Writing poems.",
+  "keywords": ["poem", "กลอน"],
+  "shape": "solo",
+  "roles": [
+    { "role": "Poet", "focus": "Write the poem.", "kind": "build" },
+    { "role": "Editor", "focus": "Check the metre. PASS or FAIL.", "kind": "verify", "prefer": ["claude"] }
+  ],
+  "rounds": 2,
+  "guidance": "Read the poem aloud before you hand it off."
+}
+```
+
+- `name`: letters, digits and dashes. `shape`: `solo`, `team` or `swarm`.
+- `kind`: `plan`, `build`, `lead` or `verify`, in that order. `solo` has one doer, `team` two or three, `swarm`
+  three or more, and there are at most two checkers.
+- `prefer`: CLIs to try first for that role; otherwise the office's own worker.
+- `guidance`: up to 2,000 characters.

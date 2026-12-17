@@ -10,6 +10,7 @@ import { providerPicker } from '../ui/provider';
 import { repoPicker, worktreePref } from '../ui/prompt';
 import { dictateField } from '../ui/dictate';
 import { repoChoices } from '../shared/hiring';
+import { startTeam } from './team';
 
 export interface Composer {
   /** Builds it again for the floor you're on now. */
@@ -40,6 +41,8 @@ export function composer(net: Net, started: (deskId: string) => void): Composer 
     const wtBox = h('input', { type: 'checkbox', id: 'hx-wt' }) as HTMLInputElement;
     wtBox.checked = worktreePref();
     const wtRow = p.branch ? h('label.hx-c-wt', { for: 'hx-wt', title: 'A branch of its own, so sessions running side by side never collide' }, wtBox, 'Own worktree') : null;
+    const teamBox = h('input', { type: 'checkbox', id: 'hx-team' }) as HTMLInputElement;
+    const teamRow = h('label.hx-c-wt', { for: 'hx-team', title: 'The office reads the task and hires one worker who keeps the whole context, a team, or a swarm, with a checker that can send the work back' }, teamBox, 'Team');
     const repos = repoPicker(p.branch ? repoChoices() : undefined, wtBox);
     const also = repos.element?.querySelector('span');
     if (also) also.textContent = 'Also work in';
@@ -51,12 +54,17 @@ export function composer(net: Net, started: (deskId: string) => void): Composer 
       {},
       h('h1.hx-c-title', {}, 'What should we work on?'),
       h('p.hx-c-where', {}, free ? `In ${floor.name}, at ${DESK_BY_ID.get(free.id)?.label ?? 'a free desk'}` : `Every desk in ${floor.name} is taken. End a session first.`),
-      h('div.hx-c-box', {}, dictateField(ta), h('div.hx-c-bar', {}, picker.element, wtRow, go)),
+      h('div.hx-c-box', {}, dictateField(ta), h('div.hx-c-bar', {}, picker.element, teamRow, wtRow, go)),
       h('div.hx-c-under', {}, h('span', {}, '⌘/Ctrl + Enter to start'), repos.element),
     );
     const submit = () => {
       const prompt = ta!.value.trim();
       if (!prompt) return ta!.focus();
+      if (teamBox.checked && store.floor) {
+        startTeam(net, store.floor, prompt, (said) => toast(said));
+        ta!.value = '';
+        return toast('Picking a team for this task…');
+      }
       if (!picker.valid()) return;
       const desk = nextFreeSeat((id) => !!store.workerAtDesk(id), store.floorPlan.wing)?.id;
       if (!desk) return toast('Every desk is taken. End a session first', 'warn');

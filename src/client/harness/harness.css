@@ -268,3 +268,5 @@ body.harness .avatar { border: 0; width: 22px; height: 22px; font-size: 10px; fo
   body.harness .modal { animation: none; }
 }
 body.harness textarea.hx-set-text { font: 12.5px/1.55 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+.hx-flows li { cursor: pointer; border-radius: 6px; padding: 4px 6px; }
+.hx-flows li.on { background: var(--hx-hover, rgba(127, 127, 127, 0.15)); }

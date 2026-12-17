@@ -24,6 +24,7 @@ import { renderTitle } from '../shared/title';
 import { renderSessions } from './sessions';
 import { composer } from './composer';
 import { openHarnessSettings, routeSettingsMessage } from './settings';
+import { routeTeamMessage } from './team';
 
 const saved = loadProfile();
 store.profile = { name: saved?.name ?? 'Guest', color: saved?.color ?? AVATAR_COLORS[1], look: saved?.look ?? randomLook() };
@@ -105,6 +106,7 @@ net.onMessage((msg) => {
   routePullMessage(msg);
   routeWorktreeMessage(msg);
   routeSettingsMessage(msg);
+  routeTeamMessage(net, msg);
   switch (msg.t) {
     case 'welcome': {
       if (store.floor === ROOF) {

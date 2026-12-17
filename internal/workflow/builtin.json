@@ -1,0 +1,147 @@
+[
+  {
+    "name": "general",
+    "label": "General",
+    "about": "Plan, build, review and check: the default when nothing else fits.",
+    "keywords": [],
+    "shape": "team",
+    "roles": [
+      { "role": "Planner", "focus": "Define the scope, boundaries and acceptance tests.", "kind": "plan", "prefer": ["claude", "codex"] },
+      { "role": "Developer", "focus": "Implement the plan and run the relevant tests.", "kind": "build", "prefer": ["codex", "opencode"] },
+      { "role": "Lead", "focus": "Review the changes, integrate and verify the result.", "kind": "lead", "prefer": ["claude", "codex"] }
+    ]
+  },
+  {
+    "name": "web-app",
+    "label": "Web app",
+    "about": "A site or web app: an agreed API contract first, front and back end in parallel, then a reviewer who runs it.",
+    "keywords": ["web", "website", "webapp", "frontend", "backend", "api", "react", "next.js", "vue", "dashboard", "landing", "เว็บ", "หน้าเว็บ", "เว็บไซต์", "แดชบอร์ด"],
+    "shape": "swarm",
+    "rounds": 2,
+    "guidance": "Agree the data shapes and routes before anyone builds. Every page has a loading, empty and error state. Run the app and click through the main path before you call it done.",
+    "roles": [
+      { "role": "Planner", "focus": "Scope the pages, the API contract and the acceptance tests.", "kind": "plan", "prefer": ["claude"] },
+      { "role": "Backend", "focus": "The API, data model and server tests.", "kind": "build", "prefer": ["codex", "opencode"] },
+      { "role": "Frontend", "focus": "The pages, states and client tests against the contract.", "kind": "build", "prefer": ["gemini", "opencode", "claude"] },
+      { "role": "Lead", "focus": "Integrate both halves and run the whole app.", "kind": "lead", "prefer": ["claude", "codex"] },
+      { "role": "Verifier", "focus": "Run the app, walk the main flows and the acceptance tests.", "kind": "verify", "prefer": ["claude", "codex"] }
+    ]
+  },
+  {
+    "name": "mobile-app",
+    "label": "Mobile app",
+    "about": "An iOS or Android app: screens and data in parallel, then a build and a run on a simulator.",
+    "keywords": ["mobile", "ios", "android", "flutter", "react native", "expo", "swift", "kotlin", "แอปมือถือ", "แอป", "มือถือ"],
+    "shape": "swarm",
+    "rounds": 2,
+    "guidance": "Keep screens small and state in one place. Build for the platform the goal names, and run it on a simulator or emulator before handing off.",
+    "roles": [
+      { "role": "Planner", "focus": "Scope the screens, navigation, data and acceptance tests.", "kind": "plan", "prefer": ["claude"] },
+      { "role": "Screens", "focus": "The screens, navigation and their states.", "kind": "build", "prefer": ["codex", "gemini", "opencode"] },
+      { "role": "Data", "focus": "Storage, networking and the logic tests.", "kind": "build", "prefer": ["codex", "opencode"] },
+      { "role": "Lead", "focus": "Integrate and build the app.", "kind": "lead", "prefer": ["claude", "codex"] },
+      { "role": "Verifier", "focus": "Build and run it, then try every acceptance test.", "kind": "verify", "prefer": ["claude"] }
+    ]
+  },
+  {
+    "name": "bugfix",
+    "label": "Bug fix",
+    "about": "One worker keeps the whole trail from reproduction to fix, so nothing is lost between hands; a verifier checks the fix.",
+    "keywords": ["bug", "fix", "error", "crash", "broken", "regression", "debug", "fails", "exception", "บั๊ก", "แก้บั๊ก", "พัง", "ไม่ทำงาน", "error", "แก้ปัญหา", "ค้าง"],
+    "shape": "solo",
+    "rounds": 3,
+    "guidance": "Reproduce it first and write down the steps. Find the root cause, not the symptom. Add a test that fails before the fix and passes after. Change as little as you can.",
+    "roles": [
+      { "role": "Debugger", "focus": "Reproduce, find the root cause, fix it with a test.", "kind": "build", "prefer": ["claude", "codex"] },
+      { "role": "Verifier", "focus": "Reproduce the original problem and confirm it is gone, with nothing else broken.", "kind": "verify", "prefer": ["codex", "claude"] }
+    ]
+  },
+  {
+    "name": "refactor",
+    "label": "Refactor",
+    "about": "A long change in one head: the same worker carries it so the plan stays whole; a verifier checks behaviour didn't change.",
+    "keywords": ["refactor", "restructure", "clean up", "cleanup", "migrate", "rename", "port", "รีแฟคเตอร์", "ปรับโครงสร้าง", "ย้าย", "จัดระเบียบโค้ด"],
+    "shape": "solo",
+    "rounds": 2,
+    "guidance": "Keep behaviour the same unless the goal says otherwise. Move in small steps that each pass the tests. Note anything you leave for later.",
+    "roles": [
+      { "role": "Engineer", "focus": "Plan the change, carry it out in steps and keep the tests passing.", "kind": "build", "prefer": ["claude", "codex"] },
+      { "role": "Verifier", "focus": "Run the full checks and compare behaviour before and after.", "kind": "verify", "prefer": ["codex", "claude"] }
+    ]
+  },
+  {
+    "name": "scope",
+    "label": "Define scope",
+    "about": "Turn an idea into a scope: questions and constraints first, then a written spec, then a reviewer looks for gaps.",
+    "keywords": ["scope", "spec", "requirements", "prd", "proposal", "design doc", "ขอบเขต", "สเปค", "ความต้องการ", "กำหนดขอบเขต", "เอกสาร"],
+    "shape": "team",
+    "rounds": 1,
+    "guidance": "Write for someone who wasn't in the room. Separate what is decided from what is open. Every requirement needs a way to tell it is met.",
+    "roles": [
+      { "role": "Analyst", "focus": "List the users, constraints, open questions and what is out of scope.", "kind": "plan", "prefer": ["claude"] },
+      { "role": "Writer", "focus": "Write the scope with acceptance criteria.", "kind": "build", "prefer": ["claude", "gemini"] },
+      { "role": "Reviewer", "focus": "Look for gaps, contradictions and untestable lines.", "kind": "verify", "prefer": ["codex", "claude"] }
+    ]
+  },
+  {
+    "name": "film",
+    "label": "Film",
+    "about": "A film or video: one story spine, then script and shot list in parallel, an editor pulls them together, a continuity check at the end.",
+    "keywords": ["film", "movie", "video", "short film", "screenplay", "script", "storyboard", "trailer", "หนัง", "ภาพยนตร์", "วิดีโอ", "บท", "บทภาพยนตร์", "สตอรี่บอร์ด", "คลิป"],
+    "shape": "swarm",
+    "rounds": 2,
+    "guidance": "Story first: one sentence spine, then beats, then shots. Every shot says what we see, hear and why it is there. Keep names, props and time of day consistent.",
+    "roles": [
+      { "role": "Director", "focus": "The story spine, beats, tone and the shot plan.", "kind": "plan", "prefer": ["claude"] },
+      { "role": "Writer", "focus": "The script, scene by scene.", "kind": "build", "prefer": ["claude", "gemini"] },
+      { "role": "Storyboard", "focus": "The shot list with framing, motion and timing.", "kind": "build", "prefer": ["gemini", "claude"] },
+      { "role": "Editor", "focus": "Fit script and shots together into the cut.", "kind": "lead", "prefer": ["claude"] },
+      { "role": "Continuity", "focus": "Check the cut against the spine: names, props, time, pacing.", "kind": "verify", "prefer": ["codex", "claude"] }
+    ]
+  },
+  {
+    "name": "animation",
+    "label": "Animation",
+    "about": "A cartoon or animation: characters and scenes in parallel after a plan, an animator integrates, a reviewer watches the render.",
+    "keywords": ["animation", "animate", "cartoon", "rig", "character", "stickman", "keyframe", "การ์ตูน", "แอนิเมชัน", "แอนิเมชั่น", "ตัวละคร", "ขยับ"],
+    "shape": "swarm",
+    "rounds": 2,
+    "guidance": "Lock the characters' look and the timing before animating. Render short previews early. Hand off with frames or a preview the next person can open.",
+    "roles": [
+      { "role": "Director", "focus": "The beats, the timing sheet and who does which scene.", "kind": "plan", "prefer": ["claude"] },
+      { "role": "Characters", "focus": "Character designs, rigs and poses.", "kind": "build", "prefer": ["codex", "claude"] },
+      { "role": "Scenes", "focus": "Backgrounds, layout and camera.", "kind": "build", "prefer": ["gemini", "codex"] },
+      { "role": "Animator", "focus": "Bring it together and render it.", "kind": "lead", "prefer": ["claude", "codex"] },
+      { "role": "Reviewer", "focus": "Watch the render against the timing sheet.", "kind": "verify", "prefer": ["claude"] }
+    ]
+  },
+  {
+    "name": "research",
+    "label": "Research",
+    "about": "Split the question, look in parallel, then one person writes it up and another checks every claim against its source.",
+    "keywords": ["research", "compare", "investigate", "survey", "analysis", "benchmark", "which is better", "วิจัย", "ค้นคว้า", "เปรียบเทียบ", "หาข้อมูล", "วิเคราะห์"],
+    "shape": "swarm",
+    "rounds": 1,
+    "guidance": "Every claim gets a source. Say what you couldn't find. Prefer primary sources and recent dates.",
+    "roles": [
+      { "role": "Planner", "focus": "Split the question into parts that don't overlap.", "kind": "plan", "prefer": ["claude"] },
+      { "role": "Researcher A", "focus": "The first half of the parts.", "kind": "build", "prefer": ["gemini", "claude"] },
+      { "role": "Researcher B", "focus": "The second half of the parts.", "kind": "build", "prefer": ["codex", "claude"] },
+      { "role": "Writer", "focus": "Write it up with the sources.", "kind": "lead", "prefer": ["claude"] },
+      { "role": "Fact checker", "focus": "Check each claim against its source.", "kind": "verify", "prefer": ["codex", "claude"] }
+    ]
+  },
+  {
+    "name": "monitor",
+    "label": "Monitor",
+    "about": "Watch something and report what changed: one worker keeps watching, a second confirms anything it raises.",
+    "keywords": ["monitor", "watch", "observe", "alert", "uptime", "logs", "เฝ้า", "ดูแล", "ติดตาม", "มอนิเตอร์"],
+    "shape": "solo",
+    "rounds": 1,
+    "guidance": "Look, don't change. Say what you looked at, when, and what is different from last time. Raise only what someone should act on.",
+    "roles": [
+      { "role": "Watcher", "focus": "Check the signals and report what changed.", "kind": "build", "prefer": ["claude", "codex"] },
+      { "role": "Verifier", "focus": "Confirm each finding before it is raised.", "kind": "verify", "prefer": ["codex", "claude"] }
+    ]
+  }
+]

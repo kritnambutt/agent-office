@@ -11,34 +11,38 @@ import (
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/providers"
 	"github.com/kritnambutt/agent-office/internal/shared"
+	"github.com/kritnambutt/agent-office/internal/workflow"
 )
 
 // The limits in src/shared/project.ts.
 const (
-	MaxBuilders = 4
-	GoalLimit   = 5000
-	PlanLimit   = 4000
-	ReportLimit = 2000
+	MaxBuilders = 8
+	// MaxVerifiers is how many verifiers a run can have.
+	MaxVerifiers = 2
+	GoalLimit    = 5000
+	PlanLimit    = 4000
+	ReportLimit  = 2000
 )
 
-// Stage is a role's part: Solo, Plan, Build or Review.
-func Stage(count, i int) string {
-	switch {
-	case count == 1:
-		return "Solo"
-	case i == 0:
-		return "Plan"
-	case i == count-1:
-		return "Review"
-	}
-	return "Build"
-}
-
-func limitOf(count, i int) int {
-	if Stage(count, i) == "Plan" {
+func limitOf(roles []protocol.ProjectStep, i int) int {
+	if KindOf(roles, i) == protocol.RoleKindPlan {
 		return PlanLimit
 	}
 	return ReportLimit
+}
+
+// sizeOK says whether a roster of roles fits mode: one doer for solo, two or three for a team,
+// three up to MaxBuilders+2 for a swarm, and at most MaxVerifiers checking any of them.
+func sizeOK(mode string, roles []protocol.ProjectRole) bool {
+	steps := make([]protocol.ProjectStep, len(roles))
+	for i, r := range roles {
+		steps[i] = protocol.ProjectStep{Kind: r.Kind}
+	}
+	if len(indexes(steps, protocol.RoleKindVerify)) > MaxVerifiers {
+		return false
+	}
+	n := doers(steps)
+	return mode == "solo" && n == 1 || mode == "team" && n >= 2 && n <= 3 || mode == "swarm" && n >= 3 && n <= MaxBuilders+2
 }
 
 // Read checks a request to start a project, as the browser sent it (decoded JSON), against the
@@ -55,8 +59,7 @@ func Read(input any, installed []protocol.AgentProvider) (protocol.ProjectReques
 		return protocol.ProjectRequest{}, "Choose a team."
 	}
 	mode, _ := in["mode"].(string)
-	n := len(roles)
-	if !(mode == "solo" && n == 1 || mode == "team" && n == 3 || mode == "swarm" && n >= 4 && n <= MaxBuilders+2) {
+	if len(roles) == 0 || len(roles) > MaxBuilders+2+MaxVerifiers {
 		return protocol.ProjectRequest{}, "Invalid team size or mode."
 	}
 	var team []protocol.ProjectRole
@@ -91,9 +94,38 @@ func Read(input any, installed []protocol.AgentProvider) (protocol.ProjectReques
 			e := protocol.AgentEffort(*effort)
 			step.Effort = &e
 		}
+		if k, has := r["kind"]; has && k != nil {
+			kind, _ := k.(string)
+			rk := protocol.RoleKind(kind)
+			if phaseOf(rk) < 0 {
+				return protocol.ProjectRequest{}, "Choose plan, build, lead or verify for " + role + "."
+			}
+			step.Kind = &rk
+		}
 		team = append(team, step)
 	}
-	return protocol.ProjectRequest{Mode: protocol.ProjectMode(mode), Goal: jsTrim(goal), Roles: team}, ""
+	if why := checkKinds(team); why != "" {
+		return protocol.ProjectRequest{}, why
+	}
+	if !sizeOK(mode, team) {
+		return protocol.ProjectRequest{}, "Invalid team size or mode."
+	}
+	out := protocol.ProjectRequest{Mode: protocol.ProjectMode(mode), Goal: jsTrim(goal), Roles: team}
+	if w, has := in["workflow"]; has && w != nil {
+		name, ok := w.(string)
+		if !ok || !workflow.ValidName(name) {
+			return protocol.ProjectRequest{}, "Unknown workflow."
+		}
+		out.Workflow = &name
+	}
+	if x, has := in["rounds"]; has && x != nil {
+		n, ok := x.(float64)
+		if !ok || n != float64(int(n)) || n < 1 || n > MaxRounds {
+			return protocol.ProjectRequest{}, "Choose 1 to " + strconv.Itoa(MaxRounds) + " rounds of checks."
+		}
+		out.Rounds = &n
+	}
+	return out, ""
 }
 
 // optional is a field that may be left out: a string, or what else it is as JSON, which no check
@@ -112,15 +144,14 @@ func optional(m map[string]any, key string) *string {
 }
 
 // Brief is what the worker in role index is told: the planner defines the split in the project's
-// own terms, and each builder sees the same contracts.
+// own terms, and each builder sees the same contracts; a verifier sees what was handed off and
+// checks it.
 func Brief(run *protocol.ProjectRun, index int, git bool) string {
 	roles, goal := run.Roles, run.Goal
-	stage := Stage(len(roles), index)
+	stage := StageOf(roles, index)
 	role := roles[index]
-	var builders []protocol.ProjectStep
-	if len(roles) > 2 {
-		builders = roles[1 : len(roles)-1]
-	}
+	builders := indexes(roles, protocol.RoleKindBuild)
+	verifiers := indexes(roles, protocol.RoleKindVerify)
 	focus := role.Focus
 	if focus == "" {
 		focus = role.Role
@@ -130,18 +161,41 @@ func Brief(run *protocol.ProjectRun, index int, git bool) string {
 		"Your focus is " + focus + " Follow the project instructions. Reply in the language of the goal.",
 		"Agent Office manages all hiring and handoffs. Do not hire other workers, send them home or delegate outside this roster.",
 	}
-	if stage == "Solo" {
+	branchOf := func(r protocol.ProjectStep) string {
+		if r.Worker != nil && r.Worker.Branch != nil {
+			return *r.Worker.Branch
+		}
+		return "shared folder"
+	}
+	plans := func() {
+		for _, i := range indexes(roles, protocol.RoleKindPlan) {
+			parts = append(parts, "Plan from "+roles[i].Role+"\n"+orUndefined(roles[i].Report))
+		}
+	}
+	switch stage {
+	case "Solo":
 		parts = append(parts, "Scope the goal, do the work yourself, run checks and summarize changes, evidence and open questions.")
-	} else {
+	case "Verify":
+		plans()
+		for _, i := range slices.Concat(builders, indexes(roles, protocol.RoleKindLead)) {
+			parts = append(parts, roles[i].Role+" ("+branchOf(roles[i])+")\n"+orUndefined(roles[i].Report))
+		}
+		where := ""
+		if git {
+			where = "Inspect the branches named above without committing to them. "
+		}
+		parts = append(parts, "Check the work against the goal and the plan yourself: read the changes, run the checks and try the result. Do not fix anything or edit files. "+where+
+			"Hand off with PASS or FAIL alone on the first line, then the evidence. On FAIL, list each problem, how to see it and what done looks like, so it can be fixed.")
+	default:
 		lines := make([]string, len(builders))
-		for i, r := range builders {
-			lines[i] = "- " + r.Role + " — " + r.Focus
+		for j, i := range builders {
+			lines[j] = "- " + roles[i].Role + " — " + roles[i].Focus
 		}
 		parts = append(parts, "Build assignments (one per person)\n"+strings.Join(lines, "\n"))
 		if stage == "Plan" {
 			parts = append(parts, "Inspect the project without editing. Scope the requested work, define acceptance criteria and give each builder above a concrete assignment by name. Specify disjoint files, interfaces, dependencies and tests. Resolve overlaps before handing off.")
 		} else {
-			parts = append(parts, "Plan from "+roles[0].Role+"\n"+orUndefined(roles[0].Report))
+			plans()
 			if stage == "Build" {
 				where := "This folder is shared. Touch only your assigned files and preserve others’ work."
 				if git {
@@ -149,12 +203,8 @@ func Brief(run *protocol.ProjectRun, index int, git bool) string {
 				}
 				parts = append(parts, "Implement only the assignment for "+role.Role+". Run relevant checks. "+where+" Report files, checks, results and blockers.")
 			} else {
-				for _, r := range builders {
-					branch := "shared folder"
-					if r.Worker != nil && r.Worker.Branch != nil {
-						branch = *r.Worker.Branch
-					}
-					parts = append(parts, r.Role+" ("+branch+")\n"+orUndefined(r.Report))
+				for _, i := range builders {
+					parts = append(parts, roles[i].Role+" ("+branchOf(roles[i])+")\n"+orUndefined(roles[i].Report))
 				}
 				integrate := ""
 				if git {
@@ -164,9 +214,19 @@ func Brief(run *protocol.ProjectRun, index int, git bool) string {
 			}
 		}
 	}
+	if len(verifiers) > 0 && stage != "Verify" && slices.Contains(fixers(roles), index) {
+		var names []string
+		for _, i := range verifiers {
+			names = append(names, roles[i].Role)
+		}
+		parts = append(parts, "After you hand off, "+strings.Join(names, " and ")+" will check the work and may send it back to you with what failed. Fix it, check again and hand off again.")
+	}
 	what, limit := "report", ReportLimit
-	if stage == "Plan" {
+	switch stage {
+	case "Plan":
 		what, limit = "plan", PlanLimit
+	case "Verify":
+		what = "verdict"
 	}
 	parts = append(parts, "When ready, you MUST run the following shell command once to hand off. Replace the example with your actual "+what+
 		" (up to "+strconv.Itoa(limit)+" characters). A chat reply alone will not advance the project.\n"+

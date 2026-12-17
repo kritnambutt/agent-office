@@ -86,7 +86,9 @@ Type the goal or use the microphone and select **ไทย** for Thai dictation.
 | --- | --- |
 | **Solo** or `/solo` | One worker plans, builds and checks the result. |
 | **Team** or `/team` (default) | A planner scopes the work. One developer implements the plan. A lead reviews, integrates and tests it. |
-| **Swarm** or `/swarm` | The planner assigns distinct tasks to two to four parallel builders. The lead starts after every builder reports. Each builder has a desk and a terminal. |
+| **Swarm** or `/swarm` | The planner assigns distinct tasks to two to eight parallel builders. The lead starts after every builder reports. Each builder has a desk and a terminal. |
+
+**✨ Pick a team for this goal** lets the office choose instead: it reads the goal, picks a [workflow](workflows.md) (one worker who keeps the whole context, a team, or a swarm) and fills the roster, with a line on why. **+ Add verifier** adds a checker that runs last and can send the work back with `FAIL`; see [Checkers](workflows.md#checkers).
 
 The office suggests providers from the installed CLIs. It favors the office default for planning and review, Codex for implementation and Gemini CLI or Antigravity for the second builder when available. Detection checks executables. A CLI may still ask you to sign in or approve a tool. Expand a role to edit its name, focus, provider, model or effort, including [GitHub Copilot via OpenCode](agents.md). The browser remembers the last launched roster per floor and mode. **Reset roles** restores suggestions.
 
@@ -94,6 +96,6 @@ Starting checks the team's total size against free seats, the office worker limi
 
 Press **J** again to see the latest run, read reports or click a worker's name to open its terminal. Each worker passes its plan or report to `office-project` on standard input. If a worker finishes without doing that, expand **Hand off manually** and paste its result. Plans accept 4,000 characters and other reports 2,000. **Retry** attempts pending hires after an interruption. **Stop handoffs** prevents future hires and leaves existing workers and files in place. Use **New command** after a run ends.
 
-In the Go office, a team's or swarm's workers also share a board. The office posts the goal, who joined and each handoff there, and the workers use `office-board`: `read` shows what's new, `post` leaves a short note (`@Name` wakes a teammate, `@all` everyone), and `wait` holds until someone mentions them, with the office holding the call so waiting costs no tokens. The board shows on the replay page's **🐝 swarms** tab, beside Antigravity's swarms.
+In the Go office, a team's or swarm's workers also share a board. The office posts the goal, who joined and each handoff there, and the workers use the `office-board` MCP server (Claude Code, Codex and OpenCode) or command: `read` shows what's new, `post` leaves a short note (`@Name` wakes a teammate, `@all` everyone), and `wait` holds until someone mentions them, with the office holding the call so waiting costs no tokens. The board shows on the replay page's **🐝 swarms** tab, beside Antigravity's swarms.
 
 One run can be active per floor. The office keeps the latest run and its reports in `project-command.json` beside `workers.json`. Closing the window leaves the run active. After a restart, check the most recent terminal if a worker was interrupted. Only the initiating account or an admin can submit manual handoffs, retry or stop.

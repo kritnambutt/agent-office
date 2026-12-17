@@ -97,7 +97,7 @@ func projectMsg(o *Office, c *Client, msg Msg) {
 			if o.floorOf(c) != f {
 				return
 			}
-			if why := runs.Start(request, c.peer.Name, c.accountID); why != "" {
+			if why := runs.Start(request, c.peer.Name, c.accountID, o.workflowGuidance(f, request.Workflow)); why != "" {
 				fail(why)
 			}
 		}, fail)

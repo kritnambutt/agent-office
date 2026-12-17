@@ -9,14 +9,16 @@ import { h, openModal, timeAgo } from '../ui/dom';
 import { agentFields, choiceLabel, officeChoice } from '../ui/provider';
 import { openPromptEditor, rewrittenPrompts } from '../ui/prompts';
 import { appearance, setAppearance, type Appearance } from './theme';
+import { closeWorkflows, routeWorkflowMessage, workflowsPane } from './workflows';
 
-type Pane = 'look' | 'worker' | 'rules' | 'skills' | 'mcp';
+type Pane = 'look' | 'worker' | 'rules' | 'skills' | 'mcp' | 'workflows';
 const PANES: { id: Pane; label: string }[] = [
   { id: 'look', label: 'Appearance' },
   { id: 'worker', label: 'Default worker' },
   { id: 'rules', label: 'Rules' },
   { id: 'skills', label: 'Skills' },
   { id: 'mcp', label: 'MCP servers' },
+  { id: 'workflows', label: 'Workflows' },
 ];
 const LOOKS: { id: Appearance; label: string }[] = [
   { id: 'system', label: 'System' },
@@ -31,6 +33,7 @@ let onCustom: ((state: CustomState) => void) | null = null;
 /** The harness feeds every server message through here, so an open Settings can take its state. */
 export function routeSettingsMessage(msg: ServerMsg) {
   if (msg.t === 'custom') onCustom?.(msg.state);
+  routeWorkflowMessage(msg);
 }
 
 export function openHarnessSettings(net: Net, first: Pane = 'look') {
@@ -127,17 +130,18 @@ export function openHarnessSettings(net: Net, first: Pane = 'look') {
 
   const paint = () => {
     tabs();
-    body.replaceChildren(...(pane === 'look' ? lookPane() : pane === 'worker' ? workerPane() : customPane()).filter((e): e is HTMLElement => !!e));
+    body.replaceChildren(...(pane === 'look' ? lookPane() : pane === 'worker' ? workerPane() : pane === 'workflows' ? workflowsPane(net, paint) : customPane()).filter((e): e is HTMLElement => !!e));
   };
   onCustom = (state) => {
     custom = state;
     if (!state.floor) scope = 'machine';
-    if (pane !== 'worker' && pane !== 'look') paint();
+    if (pane !== 'worker' && pane !== 'look' && pane !== 'workflows') paint();
   };
-  const offs = [store.on('prompts', () => pane === 'worker' && paint()), store.on('floor', () => net.send({ t: 'custom.get' }))];
+  const offs = [store.on('prompts', () => pane === 'worker' && paint()), store.on('floor', () => (net.send({ t: 'custom.get' }), closeWorkflows(), pane === 'workflows' && paint()))];
   openModal(el, {
     onClose: () => {
       onCustom = null;
+      closeWorkflows();
       offs.forEach((off) => off());
     },
   });

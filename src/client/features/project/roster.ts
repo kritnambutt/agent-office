@@ -1,22 +1,26 @@
-import { MAX_BUILDERS, roleStage, suggestedRoles } from '../../../shared/project';
-import type { AgentProvider, ProjectInfo, ProjectMode, ProjectRole } from '../../../shared/protocol';
+import { MAX_BUILDERS, MAX_VERIFIERS, fitsMode, kindOf, roleStage, suggestedRoles } from '../../../shared/project';
+import type { AgentProvider, ProjectInfo, ProjectMode, ProjectRole, RoleKind } from '../../../shared/protocol';
 import { isValidOpenCodeModel } from '../../../shared/providers';
 import { h } from '../../ui/dom';
 import { agentFields, catalogueModels, choiceLabel, officeChoice, type AgentFields } from '../../ui/provider';
 
-export function projectRoster(floor: string, project: ProjectInfo, installed: AgentProvider[], changed: () => void) {
+export function projectRoster(floor: string, project: ProjectInfo, installed: AgentProvider[], changed: () => void, reset?: () => void) {
   const key = 'agent-office.project.' + floor;
   const defaults = officeChoice(project);
   const filtered = { ...project, agentProviders: installed };
   const element = h('div.pc-roster');
   const list = h('div.pc-list');
-  const reset = h('button.pc-link', { type: 'button', onclick: () => draw(suggestedRoles(mode, installed, defaults)) }, 'Reset roles');
+  const again = h('button.pc-link', { type: 'button', onclick: () => (reset?.(), draw(suggestedRoles(mode, installed, defaults))) }, 'Reset roles');
   const add = h('button.pc-link', { type: 'button', onclick: addBuilder }, '+ Add builder');
-  element.append(h('div.pc-line', {}, h('strong', {}, 'Assignments'), add, reset), list);
+  const check = h('button.pc-link', { type: 'button', onclick: addVerifier, title: 'A verifier checks the result and sends it back with what failed' }, '+ Add verifier');
+  element.append(h('div.pc-line', {}, h('strong', {}, 'Assignments'), add, check, again), list);
   let mode: ProjectMode = 'team';
   const drafts = new Map<ProjectMode, ProjectRole[]>();
-  const rows: { role: HTMLInputElement; focus: HTMLInputElement; fields: AgentFields; details: HTMLDetailsElement }[] = [];
-  const roles = () => rows.map(({ role, focus, fields }) => ({ role: role.value.trim(), focus: focus.value.trim(), ...fields.choice() }));
+  const rows: { role: HTMLInputElement; focus: HTMLInputElement; fields: AgentFields; details: HTMLDetailsElement; kind?: RoleKind }[] = [];
+  const roles = (): ProjectRole[] => rows.map(({ role, focus, fields, kind }) => ({ role: role.value.trim(), focus: focus.value.trim(), ...fields.choice(), ...(kind ? { kind } : {}) }));
+  /** The roster with every role's part written out, so one can be added anywhere. */
+  const explicit = () => roles().map((r, i, all) => ({ ...r, kind: kindOf(all, i) }));
+  const count = (team: ProjectRole[], kind: RoleKind) => team.filter((_, i) => kindOf(team, i) === kind).length;
 
   // A Copilot selection is always an explicit OpenCode model. Never run a separate copilot binary.
   const copilot = installed.includes('opencode')
@@ -29,25 +33,46 @@ export function projectRoster(floor: string, project: ProjectInfo, installed: Ag
   });
 
   function addBuilder() {
-    const team = roles();
-    if (team.length >= MAX_BUILDERS + 2) return;
-    const next = team.length - 1;
+    const team = explicit();
+    if (count(team, 'build') >= MAX_BUILDERS) return;
+    const first = team.findIndex((r) => r.kind === 'lead' || r.kind === 'verify');
+    const next = first < 0 ? team.length : first;
+    const like = team.find((r) => r.kind === 'build') ?? team[0];
     let letter = 65;
     const names = new Set(team.map((r) => r.role));
     while (names.has('Developer ' + String.fromCharCode(letter))) letter++;
-    team.splice(next, 0, { ...team[1], role: 'Developer ' + String.fromCharCode(letter), focus: '' });
+    team.splice(next, 0, { ...like, role: 'Developer ' + String.fromCharCode(letter), focus: '', kind: 'build' });
     draw(team);
     rows[next].details.open = true;
     rows[next].role.select();
   }
 
+  function addVerifier() {
+    const team = explicit();
+    if (count(team, 'verify') >= MAX_VERIFIERS) return;
+    const names = new Set(team.map((r) => r.role));
+    let name = 'Verifier';
+    for (let n = 2; names.has(name); n++) name = 'Verifier ' + n;
+    const lead = [...team].reverse().find((r) => r.kind !== 'verify') ?? team[0];
+    team.push({ ...lead, role: name, focus: 'Run the checks, try the result and send it back with what failed.', kind: 'verify' });
+    draw(team);
+  }
+
+  /** Puts a roster in, as the office's pick or a workflow gave it. */
+  function load(next: ProjectMode, team: ProjectRole[]) {
+    mode = next;
+    drafts.set(mode, team);
+    draw(team);
+  }
+
   function draw(team: ProjectRole[]) {
     list.replaceChildren();
     rows.length = 0;
-    add.hidden = mode !== 'swarm' || team.length >= MAX_BUILDERS + 2;
+    add.hidden = mode !== 'swarm' || count(team, 'build') >= MAX_BUILDERS;
+    check.hidden = count(team, 'verify') >= MAX_VERIFIERS;
     for (const [i, r] of team.entries()) {
       const id = 'pc-role-' + i;
-      const stage = roleStage(team.length, i);
+      const stage = roleStage(team, i);
       const role = h('input', { 'aria-label': 'Role name', type: 'text', value: r.role, maxlength: 40, required: true });
       const focus = h('input', { 'aria-label': 'Role focus', type: 'text', value: r.focus, placeholder: 'Let the planner decide', maxlength: 240 });
       const fields = agentFields(filtered, id, r);
@@ -57,7 +82,7 @@ export function projectRoster(floor: string, project: ProjectInfo, installed: Ag
       const summary = h('summary', {}, h('span.pc-stage', { 'data-stage': stage }, stage), h('span.pc-what', {}, label, note), engine);
       const edit = h('div.pc-edit', {}, h('div.pc-names', {}, h('label', {}, 'Role', role), h('label', {}, 'Focus', focus)), fields.element);
       const details = h('details.pc-row', {}, summary, edit);
-      rows.push({ role, focus, fields, details });
+      rows.push({ role, focus, fields, details, kind: r.kind });
       list.append(details);
       const paint = () => {
         label.textContent = role.value || 'Name this role';
@@ -89,8 +114,9 @@ export function projectRoster(floor: string, project: ProjectInfo, installed: Ag
           paint();
         });
       }
-      if (stage === 'Build' && team.length > 4) {
-        edit.append(h('button.pc-link', { type: 'button', onclick: () => draw(roles().filter((_, j) => j !== i)) }, 'Remove builder'));
+      const left = explicit().filter((_, j) => j !== i);
+      if ((stage === 'Build' || stage === 'Verify') && fitsMode(mode, left)) {
+        edit.append(h('button.pc-link', { type: 'button', onclick: () => draw(left) }, stage === 'Verify' ? 'Remove verifier' : 'Remove builder'));
       }
     }
     changed();
@@ -103,7 +129,7 @@ export function projectRoster(floor: string, project: ProjectInfo, installed: Ag
     if (!team) {
       try {
         const saved: ProjectRole[] = JSON.parse(localStorage.getItem(key + '.' + mode) ?? 'null');
-        if (Array.isArray(saved) && (mode === 'solo' ? saved.length === 1 : mode === 'team' ? saved.length === 3 : saved.length >= 4 && saved.length <= MAX_BUILDERS + 2)
+        if (Array.isArray(saved) && fitsMode(mode, saved)
           && saved.every((r) => installed.includes(r.provider) && typeof r.role === 'string' && typeof r.focus === 'string')) team = saved;
       } catch {
         // Storage may be blocked or an old choice may no longer be usable.
@@ -135,5 +161,5 @@ export function projectRoster(floor: string, project: ProjectInfo, installed: Ag
       // This launch still works.
     }
   }
-  return { element, show, valid, save, roles, copilotNote };
+  return { element, show, load, valid, save, roles, copilotNote, mode: () => mode };
 }
