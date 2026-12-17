@@ -12,6 +12,7 @@ import { appearance, setAppearance, type Appearance } from './theme';
 import { closeWorkflows, routeWorkflowMessage, workflowsPane } from './workflows';
 import { closeLearning, learningPane, routeLearnMessage } from './learning';
 import { pluginsPane } from './plugins';
+import { closeImport, routeImportMessage } from './import';
 
 type Pane = 'look' | 'worker' | 'rules' | 'skills' | 'mcp' | 'plugins' | 'workflows' | 'learning';
 const PANES: { id: Pane; label: string }[] = [
@@ -37,6 +38,7 @@ let onCustom: ((state: CustomState) => void) | null = null;
 /** The harness feeds every server message through here, so an open Settings can take its state. */
 export function routeSettingsMessage(msg: ServerMsg) {
   if (msg.t === 'custom') onCustom?.(msg.state);
+  routeImportMessage(msg);
   routeWorkflowMessage(msg);
   routeLearnMessage(msg);
 }
@@ -147,6 +149,7 @@ export function openHarnessSettings(net: Net, first: Pane = 'look') {
   openModal(el, {
     onClose: () => {
       onCustom = null;
+      closeImport();
       closeWorkflows();
       closeLearning();
       offs.forEach((off) => off());

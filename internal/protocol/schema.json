@@ -1432,6 +1432,123 @@
    "additionalProperties": false,
    "description": "How far a new floor's clone has got, from git's progress."
   },
+  "CustomImportHook": {
+   "type": "object",
+   "properties": {
+    "event": {
+     "type": "string"
+    },
+    "command": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "event",
+    "command"
+   ],
+   "additionalProperties": false
+  },
+  "CustomImportPreview": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "The plugin name it suggests, free in the scope asked for."
+    },
+    "sources": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/CustomImportSource"
+     }
+    },
+    "rules": {
+     "type": "string",
+     "description": "The rules it would bring in, cut short past 4,000 characters."
+    },
+    "skipped": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "What it found but leaves out, and why."
+    }
+   },
+   "required": [
+    "name",
+    "sources",
+    "rules",
+    "skipped"
+   ],
+   "additionalProperties": false,
+   "description": "What an import would write, shown before anything is written."
+  },
+  "CustomImportServer": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "run": {
+     "type": "string"
+    },
+    "env": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "name",
+    "run",
+    "env"
+   ],
+   "additionalProperties": false
+  },
+  "CustomImportSource": {
+   "type": "object",
+   "properties": {
+    "cli": {
+     "type": "string",
+     "description": "Claude Code, Codex, Cursor or Gemini CLI."
+    },
+    "files": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "The files and folders it came from, as ~/… paths."
+    },
+    "skills": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "mcp": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/CustomImportServer"
+     },
+     "description": "MCP servers: what each runs (a command line or a url) and the names of its env, never their values."
+    },
+    "hooks": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/CustomImportHook"
+     }
+    }
+   },
+   "required": [
+    "cli",
+    "files",
+    "skills",
+    "mcp",
+    "hooks"
+   ],
+   "additionalProperties": false,
+   "description": "One agent CLI's setup an import found on the office's machine (Settings › Plugins › Import)."
+  },
   "CustomMap": {
    "type": "object",
    "properties": {
@@ -8456,6 +8573,52 @@
       "on"
      ],
      "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "t": {
+       "type": "string",
+       "const": "custom.import.preview"
+      },
+      "scope": {
+       "type": "string",
+       "enum": [
+        "machine",
+        "floor"
+       ]
+      }
+     },
+     "required": [
+      "t",
+      "scope"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "t": {
+       "type": "string",
+       "const": "custom.import"
+      },
+      "scope": {
+       "type": "string",
+       "enum": [
+        "machine",
+        "floor"
+       ]
+      },
+      "name": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "t",
+      "scope",
+      "name"
+     ],
+     "additionalProperties": false
     }
    ]
   },
@@ -8611,6 +8774,23 @@
      "required": [
       "t",
       "state"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "t": {
+       "type": "string",
+       "const": "custom.import.preview"
+      },
+      "preview": {
+       "$ref": "#/definitions/CustomImportPreview"
+      }
+     },
+     "required": [
+      "t",
+      "preview"
      ],
      "additionalProperties": false
     },

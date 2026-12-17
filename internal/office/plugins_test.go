@@ -39,3 +39,29 @@ func TestPluginTheme(t *testing.T) {
 		t.Fatalf("plugins.json: %s", b)
 	}
 }
+
+// Import shows the machine's agent setup first, and writes it as a plugin only on confirm.
+func TestImportSetup(t *testing.T) {
+	home, _ := filepath.Abs(filepath.Join("..", "custom", "testdata", "import-home"))
+	was := setupHome
+	setupHome = func() (string, error) { return home, nil }
+	t.Cleanup(func() { setupHome = was })
+	o, srv := building(t)
+
+	ada := enter(t, srv, "name=ada&floor=alpha")
+	ada.next("welcome")
+	ada.send(`{"t":"custom.import.preview","scope":"machine"}`)
+	preview := ada.next("custom.import.preview")["preview"].(map[string]any)
+	if preview["name"] != "imported" || len(preview["sources"].([]any)) != 4 || strings.Contains(toJSON(preview), "secret-value") {
+		t.Fatalf("preview: %s", toJSON(preview))
+	}
+	if _, err := os.Stat(filepath.Join(custom.Dir(o.cfg.DataDir), "plugins")); !os.IsNotExist(err) {
+		t.Fatal("the preview wrote something")
+	}
+
+	ada.send(`{"t":"custom.import","scope":"machine","name":"mine"}`)
+	plugins := ada.next("custom")["state"].(map[string]any)["machine"].(map[string]any)["plugins"].([]any)
+	if len(plugins) != 1 || plugins[0].(map[string]any)["name"] != "mine" || plugins[0].(map[string]any)["enabled"] != true {
+		t.Fatalf("plugins: %v", plugins)
+	}
+}

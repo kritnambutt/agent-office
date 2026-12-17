@@ -1,0 +1,1 @@
+{"numStartups": 40, "projects": {"/x": {"mcpServers": {"project-only": {"command": "no"}}}}, "mcpServers": {"Docs Server": {"type": "stdio", "command": "docs-mcp", "args": ["--stdio"], "env": {"DOCS_KEY": "secret-value"}}, "agent-office": {"command": "x"}}}

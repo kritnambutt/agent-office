@@ -654,6 +654,18 @@ such as Chrome DevTools' aren't bundled, since their licences and updates are th
 or whose frontmatter doesn't name it so, is left out and logged, and so is an MCP server named like
 one of the office's own.
 
+**Importing a setup** (Settings › Plugins, admins): **Look for a setup to import** reads, on the office's
+computer and without changing them, Claude Code's `~/.claude/CLAUDE.md`, `~/.claude/skills/`, the
+`mcpServers` in `~/.claude.json` and the hooks in `~/.claude/settings.json`; Codex's `AGENTS.md`,
+`skills/` and `[mcp_servers.*]` in `config.toml` (under `$CODEX_HOME`, or `~/.codex`); Cursor's
+`~/.cursor/mcp.json`; and Gemini CLI's `~/.gemini/GEMINI.md` and the `mcpServers` in its
+`settings.json`. It shows each CLI's files, skills, MCP servers (what they run and their env's names,
+never the values), hooks and rules, and what it leaves out (rules the same as ones before them, a
+skill or server whose name is taken, the first one winning, or one named like the office's own).
+Nothing is written until **Create the plugin**, which lays it all out as
+`plugins/<name>/` (`imported` unless you name it otherwise), on, in the machine's or this floor's
+folder. Env values are copied into its `mcp.json` so the servers work, in the office's data folder.
+
 As an agent starts (`internal/custom`), the office lays its set out once under
 `<floor data>/custom-built/<hash>/`, a folder named for what's in it so a running worker's never
 changes, and hands it over as its CLI takes it, for that session only:

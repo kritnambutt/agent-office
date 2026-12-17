@@ -5,6 +5,7 @@ import type { Net } from '../net';
 import { store } from '../state';
 import type { CustomPluginInfo, CustomScope, FloorColours } from '../../shared/protocol';
 import { h } from '../ui/dom';
+import { importSection } from './import';
 
 const HAS: Record<string, string> = { rules: 'Rules', skills: 'Skills', mcp: 'MCP servers', hooks: 'Hooks', theme: 'Theme' };
 
@@ -35,6 +36,6 @@ export function pluginsPane(net: Net, s: CustomScope, scope: 'machine' | 'floor'
       `A plugin is a folder in ${s.dir}/plugins/<name>/ with a plugin.json, and any of rules.md, skills/, mcp.json, hooks.json and a theme (its wall, floor and trim colours). New sessions get what's in the plugins that are on, ahead of the folder's own.`,
     ),
     s.plugins.length ? h('ul.hx-plugins', {}, ...s.plugins.map((p) => row(net, scope, p))) : h('p.hx-set-note', {}, 'None yet.'),
-    store.me.admin ? null : h('p.hx-set-note', {}, 'Admins can turn them on and off.'),
+    store.me.admin ? importSection(net, scope) : h('p.hx-set-note', {}, 'Admins can turn them on and off, and import a setup.'),
   ];
 }

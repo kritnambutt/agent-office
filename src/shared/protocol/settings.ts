@@ -226,6 +226,40 @@ export interface CustomState {
   builtin: CustomSkillInfo[];
 }
 
+/** One agent CLI's setup an import found on the office's machine (Settings › Plugins › Import). */
+export interface CustomImportSource {
+  /** Claude Code, Codex, Cursor or Gemini CLI. */
+  cli: string;
+  /** The files and folders it came from, as ~/… paths. */
+  files: string[];
+  skills: string[];
+  /** MCP servers: what each runs (a command line or a url) and the names of its env, never their values. */
+  mcp: CustomImportServer[];
+  hooks: CustomImportHook[];
+}
+
+export interface CustomImportServer {
+  name: string;
+  run: string;
+  env: string[];
+}
+
+export interface CustomImportHook {
+  event: string;
+  command: string;
+}
+
+/** What an import would write, shown before anything is written. */
+export interface CustomImportPreview {
+  /** The plugin name it suggests, free in the scope asked for. */
+  name: string;
+  sources: CustomImportSource[];
+  /** The rules it would bring in, cut short past 4,000 characters. */
+  rules: string;
+  /** What it found but leaves out, and why. */
+  skipped: string[];
+}
+
 export type SettingsClientMsg =
   /** Set the office's Slack / Discord webhook; '' removes it. */
   | { t: 'notify.webhook'; url: string }
@@ -252,7 +286,11 @@ export type SettingsClientMsg =
   /** Admins: the machine's or this floor's rules.md or mcp.json; '' takes the file away. */
   | { t: 'custom.set'; scope: 'machine' | 'floor'; rules?: string; mcp?: string }
   /** Admins: turn one of the machine's or this floor's plugins on or off. */
-  | { t: 'custom.plugin'; scope: 'machine' | 'floor'; name: string; on: boolean };
+  | { t: 'custom.plugin'; scope: 'machine' | 'floor'; name: string; on: boolean }
+  /** Admins: read the office machine's Claude Code, Codex, Cursor and Gemini CLI setup; a custom.import.preview comes back. */
+  | { t: 'custom.import.preview'; scope: 'machine' | 'floor' }
+  /** Admins: write that setup as the plugin `name` in the machine's or this floor's folder. */
+  | { t: 'custom.import'; scope: 'machine' | 'floor'; name: string };
 
 export type SettingsServerMsg =
   | { t: 'upgrade'; state: UpgradeState }
@@ -264,4 +302,5 @@ export type SettingsServerMsg =
   | { t: 'map'; state: MapState }
   | { t: 'prompts'; state: PromptsState }
   | { t: 'custom'; state: CustomState }
+  | { t: 'custom.import.preview'; preview: CustomImportPreview }
   | { t: 'leaveOnMerge'; state: LeaveOnMergeState };

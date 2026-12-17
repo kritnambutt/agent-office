@@ -1,0 +1,11 @@
+model = "gpt-5"
+
+[mcp_servers.linear]
+command = "npx"
+args = ["-y", "linear-mcp"]
+
+[mcp_servers.linear.env]
+LINEAR_TOKEN = "t"
+
+[mcp_servers.docs-server]
+command = "other-docs"
