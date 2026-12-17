@@ -186,6 +186,36 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
+    // The meeting room: meetings it won't call, one it does (its workers sit down in its worktree),
+    // stopping it, and clearing the table. The rounds themselves are left to the unit tests.
+    name: 'meeting',
+    go: true,
+    async run(s) {
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      await s.step('a meeting of a kind there is none of', () => s.send('ada', { t: 'meeting.start', pattern: 'party', prompt: 'x', roles: [] }));
+      await s.step('a meeting about nothing', () => s.send('ada', { t: 'meeting.start', pattern: 'debate', prompt: '  ', roles: [] }));
+      await s.step('a review panel with no pull request', () => s.send('ada', { t: 'meeting.start', pattern: 'review', prompt: 'Review it', roles: [] }));
+      await s.step('a red / blue meeting of three', () => s.send('ada', { t: 'meeting.start', pattern: 'redblue', prompt: 'Attack it', roles: ['a', 'b', 'c'] }));
+      await s.step('map-reduce with too few parts', () => s.send('ada', { t: 'meeting.start', pattern: 'mapreduce', prompt: 'Map it', roles: [], parts: ['one'] }));
+      await s.step('an output outside the project', () => s.send('ada', { t: 'meeting.start', pattern: 'debate', prompt: 'Pick', output: '../x.md', roles: [] }));
+      await s.step('an unknown provider', () => s.send('ada', { t: 'meeting.start', pattern: 'debate', prompt: 'Pick', roles: [], provider: 'nobody' }));
+      const meeting = () => (s.last('ada', 'meeting')?.state as { current?: { status: string; seats: { workerId?: string }[] } | null } | undefined)?.current;
+      const drop = (m: Record<string, unknown>) => m.t === 'screen' || m.t === 'worker.update' || m.t === 'floors' || m.t === 'term.data';
+      const mask = ['worktree', 'notes', 'path', 'branch', 'text'];
+      await s.step('ada calls a debate of two', () => s.send('ada', { t: 'meeting.start', pattern: 'debate', prompt: 'Pick a cache\nRedis or memory?', roles: ['Chair', 'chair'], rounds: 9, provider: 'claude' }), {
+        until: () => meeting()?.seats.every((x) => x.workerId) === true,
+        drop,
+        mask,
+      });
+      await s.step('a second meeting while one is on', () => s.send('ada', { t: 'meeting.start', pattern: 'debate', prompt: 'Again', roles: [] }), { drop });
+      await s.step('clearing the room while it is on', () => s.send('ada', { t: 'meeting.clear' }), { drop });
+      await s.step('ada stops it', () => s.send('ada', { t: 'meeting.stop' }), { until: () => meeting()?.status === 'stopped', drop, mask });
+      await s.step('and stops it again', () => s.send('ada', { t: 'meeting.stop' }), { drop });
+      await s.step('ada clears the table', () => s.send('ada', { t: 'meeting.clear' }), { until: () => s.all('ada', 'worker.remove').length === 2 && meeting() === null, drop, mask });
+      await s.step('and clears it again', () => s.send('ada', { t: 'meeting.clear' }), { drop });
+    },
+  },
+  {
     // ⚙️ Settings' holiday theme and the sky's clock.
     name: 'sky-theme',
     go: true,

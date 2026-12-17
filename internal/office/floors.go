@@ -246,6 +246,7 @@ func (o *Office) closeFloor(f *Floor, who string) {
 // running for the next office to pick up. Nothing may be locked: the workers' last events take the
 // office's lock on their way out.
 func (f *Floor) shutdown(keep bool) {
+	f.meetings.Shutdown()
 	f.closeChanges()
 	f.closeGitHub()
 	f.queue.Shutdown()

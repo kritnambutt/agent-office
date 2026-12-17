@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -742,4 +743,16 @@ func (g *GitHub) listPulls(state string, limit int) ([]obj, error) {
 		}
 		fields = slices.DeleteFunc(fields, func(f string) bool { return f == m[1] })
 	}
+}
+
+// Review posts a review that only comments (the meeting room's review panel) on a pull request,
+// its body read from file: the review's URL.
+func (g *GitHub) Review(n int, file string, as *As) (string, error) {
+	// -F reads @file's contents as the value; {owner}/{repo} are filled in from the checkout's remote.
+	out, err := g.run([]string{"api", "--method", "POST", "repos/{owner}/{repo}/pulls/" + strconv.Itoa(n) + "/reviews", "-F", "body=@" + file, "-f", "event=COMMENT", "--jq", ".html_url"}, g.dir, 60*time.Second, as.env())
+	if err != nil {
+		return "", err
+	}
+	go g.refreshPulls()
+	return strings.TrimSpace(out), nil
 }

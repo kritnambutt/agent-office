@@ -32,6 +32,7 @@ matches it.
 | The building overview: every floor's workers and what each has been through since the office started (tool calls by tool, failed calls, hooks, turns, the stretches of its work, every subagent it spawned), told again 400 ms after a worker changes | Ported (`internal/insight`, `internal/office/overview.go`) |
 | The 🔎 search (`/api/search`): chat lines and lines of a floor's terminals with the words in them | Ported (`internal/search`, `internal/pty/search.go`, `internal/office/files.go`). The Go emulator doesn't keep which rows the terminal wrapped, so a row filled to its last column is taken to go on into the next |
 | Files dropped or pasted into a terminal (`/api/term/drop`), kept in `drops/<worker>/` until the worker leaves | Ported (`internal/workers/drops.go`) |
+| The meeting room: calling a debate, lead & team, map-reduce, red / blue or review panel meeting, its rounds, stopping it and clearing the table; the output committed on the meeting's branch, or the panel's review posted on the PR (`meetings.json`) | Ported (`internal/meetings`, `internal/office/meetings.go`) |
 | A floor's plan: signs over its desks (`desk.label`) and building the back office out and back (`floor.expand`, `floor.shrink`), in `floorplan.json` | Ported (`internal/office/floorplan.go`) |
 | What the welcome says about parts not ported yet (boards, limits, most of the settings, the dog, the cars…) | Each as a new office has it (`internal/office/later.go`), until its part is ported |
 | Workers' terminals: the host process that keeps them running across restarts (`agent-office ptyhost`), the office's side of it, and the copy of each screen a browser is shown | Ported (`internal/pty`). The Go and Node offices and hosts speak the same messages, so a terminal started under one office carries on under the other |
@@ -716,6 +717,7 @@ for every real one, so nothing reaches the network or a real agent. The recordin
 | `notify` | a webhook that isn't one, setting a Slack one, the test message, taking it off | Passes |
 | `overview` | an empty building, a worker that reads a file and runs make, the overview after its turn, sending it home | Passes |
 | `search-drop` | searching chat, a worker's terminal and a floor there's none of; dropping a file into a terminal, into a worker there's none of, and with GET | Passes |
+| `meeting` | meetings it won't call (kind, prompt, PR, seats, parts, output, provider), a debate of two in its worktree, a second one while it's on, stopping it, clearing the table | Passes |
 | `building` | the folder picker, one that isn't there, adding a folder that isn't a checkout and something that isn't a repository, adding a checkout as a floor and again, riding to it, stopping a clone that isn't there, taking it off (riding to the next floor) | Passes |
 | `workers` | hiring a worker (the fake agent), opening its terminal, typing into it, closing it, sending it home | Passes |
 | `providers` | a model and an effort a provider doesn't take, hiring Codex and Gemini with a model, a provider's model list that fails and one that has none, sending them home | Passes |

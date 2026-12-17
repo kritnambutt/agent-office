@@ -58,7 +58,7 @@ export function collapse(msgs: Msg[]): Msg[] {
     else out[i] = m;
   };
   for (const m of msgs) {
-    if (m.t === 'floors' || m.t === 'overview') keep(m.t, m);
+    if (m.t === 'floors' || m.t === 'overview' || m.t === 'meeting') keep(m.t, m);
     else if (m.t === 'worker.update') keep(`worker.update ${(m.worker as { id: string }).id}`, m);
     else if (m.t === 'term.data') {
       const key = `term.data ${m.workerId}`;

@@ -386,6 +386,10 @@ type Hire struct {
 	Worktree bool
 	// Owner is the account that hires it, whose sign-ins it runs on: "" for the office's own.
 	Owner string
+	// Meeting is the meeting that seats it at the meeting table, and MeetingTree the meeting's
+	// worktree it works in, if it has one.
+	Meeting     string
+	MeetingTree *protocol.MeetingWorktree
 }
 
 // Spawn hires a worker at a desk. It returns the worker, or what's wrong.
@@ -432,8 +436,12 @@ func (m *Manager) Spawn(h Hire) (protocol.WorkerInfo, string) {
 		return protocol.WorkerInfo{}, "A board agent is always an agent, not a shell"
 	case seat.Station != "":
 		return protocol.WorkerInfo{}, "Board agents come with the boards" // the issues, pulls and queue boards
-	case seat.Room:
+	case seat.Room && h.Meeting == "":
 		return protocol.WorkerInfo{}, "Only a meeting seats workers at the meeting table: call one in the meeting room"
+	case !seat.Room && h.Meeting != "":
+		return protocol.WorkerInfo{}, "A meeting seats its workers at the meeting table"
+	case h.Meeting != "" && (kind != "agent" || h.Worktree):
+		return protocol.WorkerInfo{}, "A meeting seats agents, in its own worktree"
 	case kind == "shell" && provider != "":
 		return protocol.WorkerInfo{}, "Shell workers do not have an agent provider"
 	case kind == "agent" && provider == "custom" && m.o.DefaultProvider != "custom":
@@ -471,6 +479,9 @@ func (m *Manager) Spawn(h Hire) (protocol.WorkerInfo, string) {
 	_, _ = rand.Read(b)
 	id := hex.EncodeToString(b)
 	var wt *protocol.WorkerInfoWorktree
+	if t := h.MeetingTree; t != nil {
+		wt = &protocol.WorkerInfoWorktree{Path: t.Path, Branch: t.Branch, Base: t.Base, From: t.From}
+	}
 	if h.Worktree {
 		var err string
 		if wt, err = m.newWorktree(name, id); err != "" {
@@ -514,6 +525,10 @@ func (m *Manager) Spawn(h Hire) (protocol.WorkerInfo, string) {
 	if prompt != "" {
 		a := truncate(prompt, 80)
 		info.Activity = &a
+	}
+	if h.Meeting != "" {
+		mt := h.Meeting
+		info.Meeting = &mt
 	}
 	w := m.newWorker(info, "")
 	if h.Owner != "" {

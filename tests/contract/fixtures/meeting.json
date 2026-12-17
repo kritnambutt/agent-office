@@ -1,0 +1,808 @@
+{
+ "scenario": "meeting",
+ "steps": [
+  {
+   "step": "ada comes in on alpha",
+   "sent": [],
+   "http": [
+    {
+     "who": "ada",
+     "method": "POST",
+     "path": "/api/login",
+     "body": {
+      "password": "<id1>"
+     },
+     "status": 200,
+     "type": "application/json",
+     "cookie": "ao_session_<port>=<cookie>; HttpOnly; Max-Age=1209600; Path=/; SameSite=Lax",
+     "reply": {
+      "ok": true
+     }
+    }
+   ],
+   "got": {
+    "ada": [
+     {
+      "ball": {},
+      "cabinet": {
+       "frame": null,
+       "player": null,
+       "scores": []
+      },
+      "cars": [
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": -14.4,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": -8,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 1.6,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 11.2,
+        "z": -10.3
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": -14.4,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": -4.8,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 4.8,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 14.4,
+        "z": 10.5
+       },
+       {
+        "rotY": 1.5707963267948966,
+        "speed": 0,
+        "steer": 0,
+        "x": 9,
+        "z": 18.2
+       }
+      ],
+      "chat": [],
+      "decor": [],
+      "dog": {},
+      "floor": "alpha",
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "ice": [
+       {
+        "urls": [
+         "stun:stun.l.google.com:19302",
+         "stun:stun1.l.google.com:19302"
+        ]
+       }
+      ],
+      "invites": false,
+      "issues": {},
+      "jail": {
+       "bones": 0,
+       "prisoners": []
+      },
+      "jukebox": {
+       "elapsed": 0,
+       "on": false,
+       "startedAt": 0,
+       "track": "rainy-window"
+      },
+      "leaveOnMerge": {
+       "on": false
+      },
+      "limits": {
+       "at": 0,
+       "windows": []
+      },
+      "machine": {
+       "cpu": 0,
+       "cores": 0,
+       "memUsed": 0,
+       "memTotal": 0,
+       "history": [],
+       "workers": 0
+      },
+      "map": {
+       "custom": [],
+       "pick": "office"
+      },
+      "me": {
+       "admin": true
+      },
+      "meeting": {
+       "current": null,
+       "past": []
+      },
+      "notify": {},
+      "peers": [
+       {
+        "color": "#3366cc",
+        "floor": "alpha",
+        "id": "<id2>",
+        "look": {
+         "hair": 1,
+         "skin": 1,
+         "style": 1
+        },
+        "moving": false,
+        "muted": true,
+        "name": "ada",
+        "rotY": 0,
+        "sharing": false,
+        "voice": false,
+        "x": 2,
+        "y": 0,
+        "z": 2
+       }
+      ],
+      "plan": {
+       "labels": {},
+       "wing": 0
+      },
+      "project": {
+       "agentCmd": "<home>/bin/claude",
+       "agentProviders": [
+        "claude",
+        "opencode",
+        "codex",
+        "antigravity",
+        "grok",
+        "muse",
+        "dsh",
+        "pi",
+        "cursor",
+        "gemini"
+       ],
+       "branch": "main",
+       "defaultProvider": "claude",
+       "dir": "<home>/projects/alpha",
+       "name": "alpha"
+      },
+      "projectsDir": {
+       "custom": false,
+       "dir": "~/office"
+      },
+      "prompts": {
+       "custom": {}
+      },
+      "pulls": {},
+      "queue": {
+       "maxWorkers": 3,
+       "tasks": []
+      },
+      "services": {
+       "items": [],
+       "port": 4600
+      },
+      "sky": {
+       "intensity": 0,
+       "lat": 40,
+       "lon": 0,
+       "utcOffset": 0,
+       "weather": "clear"
+      },
+      "t": "welcome",
+      "theme": {
+       "active": "*",
+       "pick": "auto"
+      },
+      "upgrade": {
+       "available": false,
+       "current": {
+        "sha": "*",
+        "subject": "*",
+        "date": "*"
+       },
+       "phase": "*"
+      },
+      "usage": {
+       "day": "*",
+       "pauseHiring": false,
+       "today": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "calls": 0,
+        "cost": 0,
+        "input": 0,
+        "output": 0
+       },
+       "total": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "calls": 0,
+        "cost": 0,
+        "input": 0,
+        "output": 0
+       }
+      },
+      "version": "*",
+      "whiteboard": {
+       "elements": [],
+       "people": []
+      },
+      "workers": [],
+      "you": "<id2>"
+     },
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     }
+    ]
+   }
+  },
+  {
+   "step": "a meeting of a kind there is none of",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "pattern": "party",
+      "prompt": "x",
+      "roles": [],
+      "t": "meeting.start"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "warn",
+      "t": "toast",
+      "text": "Unknown meeting pattern"
+     }
+    ]
+   }
+  },
+  {
+   "step": "a meeting about nothing",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "pattern": "debate",
+      "prompt": "  ",
+      "roles": [],
+      "t": "meeting.start"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "warn",
+      "t": "toast",
+      "text": "Say what the meeting is about"
+     }
+    ]
+   }
+  },
+  {
+   "step": "a review panel with no pull request",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "pattern": "review",
+      "prompt": "Review it",
+      "roles": [],
+      "t": "meeting.start"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "warn",
+      "t": "toast",
+      "text": "A review panel needs a pull request to review"
+     }
+    ]
+   }
+  },
+  {
+   "step": "a red / blue meeting of three",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "pattern": "redblue",
+      "prompt": "Attack it",
+      "roles": [
+       "a",
+       "b",
+       "c"
+      ],
+      "t": "meeting.start"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "warn",
+      "t": "toast",
+      "text": "A Red / blue meeting seats 2 workers"
+     }
+    ]
+   }
+  },
+  {
+   "step": "map-reduce with too few parts",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "parts": [
+       "one"
+      ],
+      "pattern": "mapreduce",
+      "prompt": "Map it",
+      "roles": [],
+      "t": "meeting.start"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "warn",
+      "t": "toast",
+      "text": "List at least 2 parts for the mappers, one per line (or seat fewer workers)"
+     }
+    ]
+   }
+  },
+  {
+   "step": "an output outside the project",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "output": "../x.md",
+      "pattern": "debate",
+      "prompt": "Pick",
+      "roles": [],
+      "t": "meeting.start"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "warn",
+      "t": "toast",
+      "text": "The output path can’t have empty, . or .. parts"
+     }
+    ]
+   }
+  },
+  {
+   "step": "an unknown provider",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "pattern": "debate",
+      "prompt": "Pick",
+      "provider": "nobody",
+      "roles": [],
+      "t": "meeting.start"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "warn",
+      "t": "toast",
+      "text": "Unknown agent provider"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada calls a debate of two",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "pattern": "debate",
+      "prompt": "Pick a cache\nRedis or memory?",
+      "provider": "claude",
+      "roles": [
+       "Chair",
+       "chair"
+      ],
+      "rounds": 9,
+      "t": "meeting.start"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "*"
+     },
+     {
+      "state": {
+       "current": {
+        "calledBy": "ada",
+        "cost": 0,
+        "costKnown": true,
+        "id": "<id3>",
+        "notes": "*",
+        "output": "docs/decisions/pick-a-cache.md",
+        "pattern": "debate",
+        "prompt": "Pick a cache\nRedis or memory?",
+        "provider": "claude",
+        "round": 1,
+        "rounds": 4,
+        "seats": [
+         {
+          "deskId": "meeting-1",
+          "role": "Chair 1",
+          "workerId": "<id4>",
+          "workerName": "Pixel"
+         },
+         {
+          "deskId": "meeting-2",
+          "role": "chair 2",
+          "workerId": "<id5>",
+          "workerName": "Byte"
+         }
+        ],
+        "startedAt": 1111111111111,
+        "status": "running",
+        "step": 1,
+        "title": "Pick a cache",
+        "tokens": 0,
+        "turns": [
+         {
+          "doing": "proposing",
+          "file": ".meeting/r1-1-chair-1.md",
+          "seat": 0,
+          "sentAt": 1111111111111,
+          "state": "sent"
+         },
+         {
+          "doing": "proposing",
+          "file": ".meeting/r1-2-chair-2.md",
+          "seat": 1,
+          "sentAt": 1111111111111,
+          "state": "sent"
+         }
+        ],
+        "worktree": {
+         "path": "*",
+         "branch": "*",
+         "base": "*",
+         "from": "*"
+        }
+       },
+       "past": []
+      },
+      "t": "meeting"
+     }
+    ]
+   }
+  },
+  {
+   "step": "a second meeting while one is on",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "pattern": "debate",
+      "prompt": "Again",
+      "roles": [],
+      "t": "meeting.start"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "warn",
+      "t": "toast",
+      "text": "The meeting room is busy with “Pick a cache”: stop that meeting first"
+     }
+    ]
+   }
+  },
+  {
+   "step": "clearing the room while it is on",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "t": "meeting.clear"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "warn",
+      "t": "toast",
+      "text": "The meeting is still on: stop it first"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada stops it",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "t": "meeting.stop"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "warn",
+      "t": "toast",
+      "text": "*"
+     },
+     {
+      "state": {
+       "current": {
+        "calledBy": "ada",
+        "cost": 0,
+        "costKnown": true,
+        "finishedAt": 1111111111111,
+        "id": "<id3>",
+        "notes": "*",
+        "output": "docs/decisions/pick-a-cache.md",
+        "pattern": "debate",
+        "prompt": "Pick a cache\nRedis or memory?",
+        "provider": "claude",
+        "reason": "stopped by ada",
+        "round": 1,
+        "rounds": 4,
+        "seats": [
+         {
+          "deskId": "meeting-1",
+          "role": "Chair 1",
+          "workerId": "<id4>",
+          "workerName": "Pixel"
+         },
+         {
+          "deskId": "meeting-2",
+          "role": "chair 2",
+          "workerId": "<id5>",
+          "workerName": "Byte"
+         }
+        ],
+        "startedAt": 1111111111111,
+        "status": "stopped",
+        "step": 1,
+        "title": "Pick a cache",
+        "tokens": 0,
+        "turns": [
+         {
+          "doing": "proposing",
+          "file": ".meeting/r1-1-chair-1.md",
+          "seat": 0,
+          "sentAt": 1111111111111,
+          "state": "sent"
+         },
+         {
+          "doing": "proposing",
+          "file": ".meeting/r1-2-chair-2.md",
+          "seat": 1,
+          "sentAt": 1111111111111,
+          "state": "sent"
+         }
+        ],
+        "worktree": {
+         "path": "*",
+         "branch": "*",
+         "base": "*",
+         "from": "*"
+        }
+       },
+       "past": []
+      },
+      "t": "meeting"
+     }
+    ]
+   }
+  },
+  {
+   "step": "and stops it again",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "t": "meeting.stop"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "warn",
+      "t": "toast",
+      "text": "No meeting is on"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada clears the table",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "t": "meeting.clear"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "*"
+     },
+     {
+      "state": {
+       "current": null,
+       "past": [
+        {
+         "branch": "*",
+         "calledBy": "ada",
+         "finishedAt": 1111111111111,
+         "id": "<id3>",
+         "output": "docs/decisions/pick-a-cache.md",
+         "pattern": "debate",
+         "status": "stopped",
+         "summary": "🗣️ Debate · in round 1 of 4 · 0 tokens · $0.00 · ⛔ stopped by ada",
+         "title": "Pick a cache"
+        }
+       ]
+      },
+      "t": "meeting"
+     },
+     {
+      "t": "worker.remove",
+      "workerId": "<id4>"
+     },
+     {
+      "t": "worker.remove",
+      "workerId": "<id5>"
+     }
+    ]
+   }
+  },
+  {
+   "step": "and clears it again",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "t": "meeting.clear"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "warn",
+      "t": "toast",
+      "text": "Nobody is in the meeting room"
+     }
+    ]
+   }
+  }
+ ]
+}
