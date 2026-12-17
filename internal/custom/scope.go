@@ -80,7 +80,7 @@ func SetMCP(dir, text string) error {
 			return fmt.Errorf("That isn't JSON like {\"mcpServers\": {\"name\": {\"command\": …}}}: %v", err)
 		}
 		for name, s := range raw.MCPServers {
-			if !skillName.MatchString(name) || name == providers.MCPName || name == providers.CodeMCPName || name == providers.BoardMCPName || name == providers.HandsMCPName || (s.Command == "") == (s.URL == "") {
+			if !skillName.MatchString(name) || name == providers.MCPName || name == providers.CodeMCPName || name == providers.BoardMCPName || name == providers.HandsMCPName || name == providers.WebMCPName || (s.Command == "") == (s.URL == "") {
 				return fmt.Errorf("The MCP server %q needs a lower-case name of its own and either a command or a url", name)
 			}
 		}

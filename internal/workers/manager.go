@@ -83,8 +83,12 @@ type Options struct {
 	CodeTools func() bool
 	// Hands is whether new sessions get the computer-use tools (internal/hands); nil is no. Only a
 	// worker on the machine owner's own sign-ins gets them, never one run as someone else.
-	Hands  func() bool
-	Events Events
+	Hands func() bool
+	// Web is whether new sessions get the web tools (internal/webtools); nil is no. WebCookies is the
+	// browser their downloads take cookies from, given only to the machine owner's own workers.
+	Web        func() bool
+	WebCookies func() string
+	Events     Events
 	// How many rows the floor's back office is built out.
 	Wing func() int
 	// Full says why the office can't take another worker (it's at its worker limit), if it can't.
@@ -1071,6 +1075,15 @@ func (m *Manager) launch(w *worker, prompt, resumeSession string) {
 	// Computer use, when the machine has it on: the office-hands MCP server lists its tools.
 	if m.o.Hands != nil && w.owner() == "" && m.o.Hands() {
 		env["AGENT_OFFICE_HANDS"] = "on"
+	}
+	// The web tools, when the machine has them on; a browser's cookies only for the owner's workers.
+	if m.o.Web != nil && m.o.Web() {
+		env["AGENT_OFFICE_WEB"] = "on"
+		if m.o.WebCookies != nil && w.owner() == "" {
+			if c := m.o.WebCookies(); c != "" {
+				env["AGENT_OFFICE_WEB_COOKIES"] = c
+			}
+		}
 	}
 	if owner := w.owner(); owner != "" && m.o.RunAs != nil {
 		if a != nil && a.SignIn != "" && !m.o.RunAs.ClaudeReady(owner) {

@@ -126,6 +126,7 @@ The harness opens with your projects down the side. To add one, start with it (`
 - **Your rules, skills, MCP servers, hooks and plugins** for the whole machine or one project, in `custom/` (or **Settings** in the harness). Each worker gets them as its CLI takes them, for that session only, and nothing is written into your project. Settings › Plugins can import what Claude Code, Codex, Cursor and Gemini CLI already have on the machine.
 - **Squeeze.** Test, build, install, `git` and `grep` output is cut down to what the agent needs before it reaches its context, with the whole output kept for `agent-office recall <id>`.
 - **Code tools.** `office-code` gives agents a file's outline, one function, references, a project-wide rename and more through a language server, instead of reading whole files.
+- **Web tools (off by default).** `agent-office office-web on` gives new workers `search` (DuckDuckGo, no key), `fetch` (a page as text, a YouTube video as its captions) and `download` (videos through yt-dlp, picture posts through gallery-dl, files judged by their bytes), with cookies from one of your browsers if you choose ([docs/web-tools.md](docs/web-tools.md)).
 - **Computer use (macOS, off by default).** `agent-office office-hands on` gives new workers tools to look at the screen, click, type, press keys and open apps, through macOS's own input events and Accessibility with no helper app. `office-hands check` asks macOS for the access it needs ([docs/computer-use.md](docs/computer-use.md)).
 - **The guard.** Rules in `guard.json` allow, ask about, rewrite or deny a tool call before it runs (`rm -rf /` denied, `npm` rewritten to `pnpm`).
 
@@ -193,7 +194,7 @@ More in [docs/agents.md](docs/agents.md).
 | `make doctor` | Versions of node, pnpm, go, git, gh, claude, codex and agy |
 | `make clean` | Remove `dist/` |
 
-The binary also has subcommands: `agent-office setup` (add floors from the terminal), `accounts`, `prune` (clear leftover worktrees), `tunnel` (open workers' dev servers on your own computer), `run -- <command>` and `recall <id>` (squeeze), and the helpers workers call (`office-workers`, `office-board`, `office-project`, `office-code`, `office-hands`).
+The binary also has subcommands: `agent-office setup` (add floors from the terminal), `accounts`, `prune` (clear leftover worktrees), `tunnel` (open workers' dev servers on your own computer), `run -- <command>` and `recall <id>` (squeeze), and the helpers workers call (`office-workers`, `office-board`, `office-project`, `office-code`, `office-hands`, `office-web`).
 
 ## Where things are kept
 

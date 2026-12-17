@@ -2,6 +2,7 @@ package providers
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -62,6 +63,11 @@ var codex = register(&Adapter{
 		args = append(args, codexHookArgs(s.Exe)...)
 		if s.MCP {
 			args = append(args, codexMCPArgs(s.Exe)...)
+			// Codex searches a cached index of the web unless told to search it live; a worker's own
+			// --agent-args or config can still say otherwise.
+			if !slices.ContainsFunc(l.Args, func(a string) bool { return a == "--search" || strings.Contains(a, "web_search") }) {
+				args = append(args, "-c", `web_search="live"`)
+			}
 		}
 		args = append(args, codexCustomArgs(l.Custom)...)
 		args = append(args, "--no-alt-screen")
