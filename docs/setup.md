@@ -32,6 +32,23 @@ Anyone signed in can look; only whoever runs the office installs.
 
 Optional ones never open the window by themselves and aren't in **Install everything missing**. Installs run one at a time (Homebrew can't run twice at once); **Cancel** stops one, and **Details** shows the last of what it printed. Homebrew runs with `HOMEBREW_NO_AUTO_UPDATE=1` so an install doesn't wait on an update first.
 
+## Marketplace
+
+**Settings › Marketplace** installs what a kind of work needs in one go. Each topic preset lists its tools, agent skills and MCP servers, ticked or not to start with; untick what you don't want and press **Install**. Below the presets, every skill and MCP server can be installed (or removed) on its own.
+
+![Settings › Marketplace](images/marketplace.png)
+
+| Preset | What it installs |
+| --- | --- |
+| Video editing and short films (`video-editing`) | ffmpeg, Node.js 22+, [HyperFrames](https://github.com/heygen-com/hyperframes)' skills (HTML to video, Apache-2.0), [Remotion](https://github.com/remotion-dev/skills)'s skills (React to video; free for one person or a company of up to three); yt-dlp unticked |
+| 3D modelling (`3d-modelling`) | Blender (Homebrew cask), uv, Blender's MCP add-on (turned on with Blender closed; Blender has to have been opened once), and the [Blender MCP server](https://github.com/ahujasid/blender-mcp) with its usage data turned off |
+
+- **Tools** install the way Setup's do, and need Homebrew on a Mac. They stay when a preset is removed, since other things may use them.
+- **Skills** come from the newest commit of their GitHub repository, as a shallow, sparse clone of only their folders (git, from Apple's command line tools on a Mac), and **MCP servers** are written with their command's full path. Both go into a plugin per topic, `<office data>/custom/plugins/<preset>/`, so every new session gets them, and **Settings › Plugins** turns them off. **Remove** takes them out again, and the plugin once it's empty.
+- From a terminal, `agent-office deps install video-editing` installs a preset as it's ticked to start with, and `agent-office deps install skills-remotion` one item.
+
+The catalog is `internal/deps/catalog.json`: `presets` (an id, a title, why, and its items, each a need's id and `"off": true` for unticked), `skills` (a GitHub repository and the skill folders in it) and `servers` (a command and its args and env, or an https url). Tools that take code to install (Blender, Node, uv) are needs in `internal/deps/presets.go`. `GET /api/setup/market` is the marketplace; `/api/setup/install` takes a preset's or an item's id, and `POST /api/setup/remove` (`{"ids": [...]}`) takes skills and servers away.
+
 ## Adding a need
 
 A feature that needs something new adds a `Need` to `All()` in `internal/deps/needs.go`: its id, the feature it's for, why, how big, a `Check`, and an `Install` (or an `Open` with its label, for what the person does themselves). The window shows whatever the office lists, and opens by itself the first time someone sees the new one missing. `internal/deps/env.go` has the pieces an install is made of: `Run` (a command, its output and the percentages it prints as progress), `BrewInstall`, `Download` (resumable, SHA-256 checked), `Untar` and `Place`.

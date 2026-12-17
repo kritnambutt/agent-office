@@ -39,7 +39,7 @@ func Main(argv []string, dataDir string, stdout, stderr io.Writer) int {
 		time.Sleep(200 * time.Millisecond)
 	}
 	failed := 0
-	for _, it := range m.List() {
+	for _, it := range m.items() {
 		if it.Job != nil && it.Job.State == Failed {
 			failed++
 			fmt.Fprintf(stderr, "✕ %s: %s\n", it.Title, it.Job.Error)
