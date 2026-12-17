@@ -186,6 +186,12 @@ func TestHireTypeAndSendHome(t *testing.T) {
 	if _, err := m.Spawn(Hire{DeskID: "desk-1", By: "ada", Prompt: "", Kind: "shell"}); err != "That desk is taken" {
 		t.Fatalf("taken desk: %q", err)
 	}
+	path := os.Getenv("PATH")
+	os.Setenv("PATH", filepath.Dir(m.agentPath)) // only the fake claude
+	if _, err := m.Spawn(Hire{DeskID: "desk-2", By: "ada", Prompt: "", Kind: "agent", Provider: "codex"}); err != "Codex isn't installed on this machine: install it, or hire with another CLI" {
+		t.Fatalf("codex not installed: %q", err)
+	}
+	os.Setenv("PATH", path)
 	id := info.Id
 	waitFor(t, "its screen", func() bool { return strings.Contains(rec.screenText(id), "fake agent ready\n>") })
 	waitFor(t, "its task named", func() bool {

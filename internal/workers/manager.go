@@ -416,6 +416,10 @@ func (m *Manager) Spawn(h Hire) (protocol.WorkerInfo, string) {
 	case kind == "agent" && provider == "custom" && m.o.DefaultProvider != "custom":
 		return protocol.WorkerInfo{}, "Custom is not the configured agent provider"
 	}
+	if kind == "agent" && len(m.Installed([]protocol.AgentProvider{protocol.AgentProvider(provider)})) == 0 && provider != "custom" {
+		// Caught here rather than as a terminal that dies at once.
+		return protocol.WorkerInfo{}, shared.ProviderNames[provider] + " isn't installed on this machine: install it, or hire with another CLI"
+	}
 	if kind == "agent" && m.o.Ledger != nil {
 		if paused := m.o.Ledger.HiringPaused(); paused != "" {
 			return protocol.WorkerInfo{}, paused
