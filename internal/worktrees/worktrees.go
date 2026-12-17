@@ -583,3 +583,71 @@ func within(root, p string) bool {
 	rel, err := filepath.Rel(root, p)
 	return err == nil && rel != "." && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) && !filepath.IsAbs(rel)
 }
+
+// Listed is a worktree under the worktrees folder, as git lists it: Path is relative to the
+// project, Branch "" when it's detached at Head.
+type Listed struct {
+	Path, Branch, Head string
+}
+
+// List is what the office has made in this project: the worktrees under its worktrees folder,
+// every office/* branch, the folders there git doesn't list as worktrees (strays), and this
+// project's office/* branches checked out somewhere else (elsewhere, branch to folder).
+func (t *Trees) List() (trees []Listed, branches, strays []string, elsewhere map[string]string, err error) {
+	home := real(t.Home)
+	elsewhere = map[string]string{}
+	out, err := t.git(t.dir, "worktree", "list", "--porcelain")
+	if err != nil {
+		return nil, nil, nil, nil, err
+	}
+	cur, abs := -1, ""
+	for _, line := range strings.Split(out, "\n") {
+		switch {
+		case strings.HasPrefix(line, "worktree "):
+			abs, cur = real(strings.TrimPrefix(line, "worktree ")), -1
+			if within(home, abs) {
+				rel, _ := filepath.Rel(t.root, abs)
+				trees = append(trees, Listed{Path: rel})
+				cur = len(trees) - 1
+			}
+		case cur >= 0 && strings.HasPrefix(line, "HEAD "):
+			trees[cur].Head = strings.TrimPrefix(line, "HEAD ")
+		case strings.HasPrefix(line, "branch "):
+			branch := strings.TrimPrefix(strings.TrimPrefix(line, "branch "), "refs/heads/")
+			if cur >= 0 {
+				trees[cur].Branch = branch
+			} else if strings.HasPrefix(branch, BranchPrefix) {
+				elsewhere[branch] = abs
+			}
+		}
+	}
+	refs, err := t.git(t.dir, "for-each-ref", "--format=%(refname:short)", "refs/heads/"+BranchPrefix)
+	if err != nil {
+		return nil, nil, nil, nil, err
+	}
+	for _, b := range strings.Split(refs, "\n") {
+		if b != "" {
+			branches = append(branches, b)
+		}
+	}
+	entries, _ := os.ReadDir(home)
+	for _, e := range entries {
+		p := filepath.Join(home, e.Name())
+		if !e.IsDir() {
+			continue
+		}
+		known := false
+		for _, w := range trees {
+			k := filepath.Join(t.root, w.Path)
+			if k == p || within(p, k) {
+				known = true
+				break
+			}
+		}
+		if !known {
+			rel, _ := filepath.Rel(t.root, p)
+			strays = append(strays, rel)
+		}
+	}
+	return trees, branches, strays, elsewhere, nil
+}

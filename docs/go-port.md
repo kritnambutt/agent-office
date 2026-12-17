@@ -61,7 +61,8 @@ matches it.
 | The floor's workers for the agents (below): `agent-office office-workers` on every worker's PATH, the same as an MCP server for Claude Code, Codex and OpenCode, and `/office/workers` on the hook server (list, hire, send home, tell) | Ported (`internal/officeworkers`, `internal/office/officeworkers.go`), with saying which pull request is a worker's (`/pr`) and sending home everyone whose work merged (`home --merged`) |
 | Accounts from ⚙️ Settings (`accounts.*`: listing, inviting, cancelling an invite, roles, revoking, the shared password) and `agent-office accounts` | Ported (`internal/accounts`, `internal/office/accounts.go`) |
 | Everyone's own Claude and GitHub sign-ins (below): signing in from the office (`claude auth login`, `gh auth login --web`), a pasted token, an admin on the office's own, and their workers, commits, pull requests and GitHub clicks running as them | Ported (`internal/signins`, `internal/office/signins.go`). Each account's Claude plan limits aren't yet: everyone sees the office's |
-| Everything else: files, docs, tunnels, `setup`, `prune`, `tunnel` | Not yet. The Go office says so and exits for the subcommands |
+| `agent-office prune`: worktrees and office/* branches no worker uses any more, keeping anything that holds work | Ported (`internal/prune`, `Trees.List`). Its output matches the Node office's line for line |
+| Everything else: the 3D office's files (wall pictures, the whiteboard, the bookshelf) and board agents (step 17), workers across repositories, `setup`, `tunnel` and the services it forwards | Not yet. The Go office says so and exits for the subcommands |
 
 ### Trying it
 

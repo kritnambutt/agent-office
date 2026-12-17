@@ -33,6 +33,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/officeworkers"
 	"github.com/kritnambutt/agent-office/internal/project"
 	"github.com/kritnambutt/agent-office/internal/providers"
+	"github.com/kritnambutt/agent-office/internal/prune"
 	"github.com/kritnambutt/agent-office/internal/pty"
 	"github.com/kritnambutt/agent-office/internal/squeeze"
 	"github.com/kritnambutt/agent-office/internal/version"
@@ -41,7 +42,6 @@ import (
 
 // notYet are the Node office's commands the Go one doesn't have yet.
 var notYet = map[string]string{
-	"prune":  "PR 7",
 	"setup":  "PR 4",
 	"tunnel": "PR 12",
 }
@@ -76,6 +76,10 @@ func main() {
 		case "accounts":
 			// Who can sign in to the office: list, invite, revoke, change roles (internal/accounts).
 			os.Exit(accounts.Command(args[1:], config.OfficeHome(config.OSEnv), os.Stdout, os.Stderr))
+		case "prune":
+			// Worktrees and branches no worker uses any more (internal/prune).
+			cwd, _ := os.Getwd()
+			os.Exit(prune.Run(args[1:], cwd, config.OfficeHome(config.OSEnv), os.Stdout, os.Stderr))
 		case "office-project":
 			// A /solo, /team or /swarm worker's plan or report, piped to the office (internal/project).
 			os.Exit(project.RunCommand())
