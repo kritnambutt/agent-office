@@ -204,7 +204,7 @@ make check    # before every change lands
 - **New features** plug in through the registries as modules of their own, never in the middle of `main.ts`, `internal/office/office.go`, the store or `protocol.ts`; `tests/size.test.ts` keeps big files from growing back. See [docs/code-layout.md](docs/code-layout.md).
 - **pnpm only.** `pnpm add <pkg>` and commit `pnpm-lock.yaml`.
 - **Blender models** (the cubicles) are built by scripts in `blender/`, never by hand. The people are built in code in `src/client/world/character/`.
-- **Releases.** CI checks pushes and PRs. To publish, run [Release](https://github.com/kritnambutt/hive-deck/actions/workflows/release.yml) on `main`, enter a new version and approve publication. Leave approval unchecked to preview the plan. [Desktop and 3D web releases](docs/desktop.md#release-approval) have separate versions.
+- **Releases.** CI checks pushes and PRs. To publish, run [Release](https://github.com/kritnambutt/hive-deck/actions/workflows/release.yml) on `main`, enter a new version and approve publication. Leave approval unchecked to preview the plan. If the configured release Mac is offline, select the GitHub-hosted macOS option before dispatch. [Desktop and 3D web releases](docs/desktop.md#release-approval) have separate versions.
 - Rules for coding agents working on this repo are in [`AGENTS.md`](AGENTS.md).
 
 ## More docs
