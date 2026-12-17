@@ -34,7 +34,7 @@ Optional ones never open the window by themselves and aren't in **Install everyt
 
 ## Marketplace
 
-**Settings › Marketplace** installs what a kind of work needs in one go. Each topic preset lists its tools, agent skills and MCP servers, ticked or not to start with; untick what you don't want and press **Install**. Below the presets, every skill and MCP server can be installed (or removed) on its own.
+**Settings › Marketplace** installs what a kind of work needs in one go. It keeps one line per entry so it stays short as the catalog grows: hover an entry (or the ⓘ by the title) for what it does, type in the search box to narrow it down, and use the tabs to see only presets, skills or MCP servers. Press **Install** on a preset for what it ticks to start with, or open it with › to see its tools, agent skills and MCP servers and untick what you don't want. Below the presets, every skill and MCP server can be installed (or removed) on its own.
 
 ![Settings › Marketplace](images/marketplace.png)
 
