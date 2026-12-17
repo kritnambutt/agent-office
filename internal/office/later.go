@@ -40,6 +40,7 @@ func (o *Office) officeLater() officeLater {
 		Upgrade:      protocol.UpgradeState{Current: o.current, Phase: "idle"},
 		Usage:        o.ledger.State(),
 		Limits:       protocol.PlanLimits{Windows: []protocol.PlanWindow{}},
+		Notify:       o.webhook.State(),
 		Machine:      o.machine.state(),
 		Sky:          o.sky.get(),
 		Theme:        o.themeState(),

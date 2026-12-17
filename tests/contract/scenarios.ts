@@ -118,6 +118,20 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
+    // ⚙️ Settings' team notifications: pointing the office at a webhook, and off again.
+    name: 'notify',
+    go: true,
+    async run(s) {
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      await s.step('something that is not a link', () => s.send('ada', { t: 'notify.webhook', url: 'not a link' }));
+      await s.step('a link that is not http', () => s.send('ada', { t: 'notify.webhook', url: 'ftp://example.com/hook' }));
+      await s.step('ada sets up a Slack webhook', () => s.send('ada', { t: 'notify.webhook', url: ' https://hooks.slack.com/services/T0/B0/abcdefgh ' }));
+      await s.step('bob comes in and sees where it goes, never the link', () => s.enter('bob', at('alpha', 2, 2, 2)));
+      await s.step('ada turns it off', () => s.send('ada', { t: 'notify.webhook', url: '' }));
+      await s.step('a test with none set', () => s.send('ada', { t: 'notify.test' }), { until: () => !!s.last('ada', 'toast') });
+    },
+  },
+  {
     // ⚙️ Settings' holiday theme and the sky's clock.
     name: 'sky-theme',
     go: true,

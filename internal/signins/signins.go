@@ -264,6 +264,24 @@ func Why(which string) string {
 // Why is the package's Why, for whoever holds a SignIns.
 func (s *SignIns) Why(which string) string { return Why(which) }
 
+// ClaudeKey says which Claude sign-in id's workers run on, so its plan limits are read again when
+// it changes: "" when it's the office's own.
+func (s *SignIns) ClaudeKey(id string) string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	sv := s.load(id)
+	how := s.how(id, sv, Claude)
+	if how == HowOffice {
+		return ""
+	}
+	tail := ""
+	if u := sv.of(Claude); u != nil && u.Use == "token" {
+		t := utf16.Encode([]rune(u.Token))
+		tail = string(utf16.Decode(t[max(0, len(t)-12):]))
+	}
+	return how + ":" + tail + ":" + sv.seenAs(Claude)
+}
+
 // GithubLogin is the GitHub login id acts as (for "you" on comments); "" when it's the office's own or none.
 func (s *SignIns) GithubLogin(id string) string {
 	s.mu.Lock()

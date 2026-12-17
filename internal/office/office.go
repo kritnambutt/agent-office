@@ -22,6 +22,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/code"
 	"github.com/kritnambutt/agent-office/internal/config"
 	"github.com/kritnambutt/agent-office/internal/httpapi"
+	"github.com/kritnambutt/agent-office/internal/limits"
 	"github.com/kritnambutt/agent-office/internal/prompts"
 	"github.com/kritnambutt/agent-office/internal/protocol"
 	"github.com/kritnambutt/agent-office/internal/serial"
@@ -29,6 +30,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/signins"
 	"github.com/kritnambutt/agent-office/internal/usage"
 	"github.com/kritnambutt/agent-office/internal/version"
+	"github.com/kritnambutt/agent-office/internal/webhook"
 )
 
 // maxPayload is the most a browser may send in one message.
@@ -53,7 +55,11 @@ type Office struct {
 	sky     *skyKeeper
 	themes  *themes
 	machine *machine
-	chat    *chatLog
+	// The Claude plan limits: the office's, and each account's with a Claude sign-in of its own (limits.go).
+	webhook       *webhook.Webhook
+	limits        *limits.Reader
+	accountLimits map[string]*accountLimits
+	chat          *chatLog
 	// prompts are the office's prompts and default worker, as ⚙️ Settings has them (settings.go).
 	prompts *prompts.Store
 	// current is the commit the office was built from, for the upgrade state.
@@ -106,6 +112,8 @@ func New(h *httpapi.Office) *Office {
 	o.leaveOnMerge = openLeaveOnMerge(cfg.DataDir)
 	o.openSignins()
 	o.machine = openMachine(cfg.DataDir, cfg.MaxWorkers)
+	o.openLimits()
+	o.openWebhook()
 	// The hook server already answers the workers still running from the last office as the floors open.
 	o.hookURL = o.startHooks()
 	// Started in a project: it's a floor too (the one it has always been).
@@ -183,6 +191,8 @@ func (o *Office) Close(keep bool) {
 	if o.hooks != nil {
 		_ = o.hooks.Close()
 	}
+	o.webhook.Stop()
+	o.closeLimits()
 	o.closeSignins()
 	o.ledger.Close()
 }
@@ -287,11 +297,14 @@ func (o *Office) connect(conn *websocket.Conn, q url.Values, session *auth.Sessi
 	if onRoof {
 		view = o.roofView()
 	}
+	later := o.officeLater()
+	later.Limits = o.limitsOf(c).State()
 	o.sendTo(c, welcome{
 		T: "welcome", You: id, Peers: o.peers(), Floors: o.floorInfos(), ProjectsDir: o.building.projectsDirState(),
 		Ice: o.ice(), Chat: o.chat.recent(50), Version: version.Version, Me: me,
-		officeLater: o.officeLater(), floorView: view,
+		officeLater: later, floorView: view,
 	})
+	o.limitsOf(c).Refresh()
 	o.screensOf(c, floor)
 	o.broadcast(protocol.PeerJoinMsg{T: "peer.join", Peer: c.peer}, id, false)
 	if accountID != "" {

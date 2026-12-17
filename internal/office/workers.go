@@ -66,6 +66,7 @@ func (e floorEvents) Update(info protocol.WorkerInfo) {
 	e.o.toFloor(e.f, protocol.WorkerUpdateMsg{T: "worker.update", Worker: info}, false)
 	e.o.floorsChanged()
 	e.f.queue.OnWorker(info)
+	e.o.webhook.OnWorker(info, e.f.def.Name)
 	e.o.countWorkers()
 	// Its turn ended, or whoever had its terminal open closed it: it may be free to go now.
 	e.o.sendLandedHome(e.f)
@@ -78,6 +79,7 @@ func (e floorEvents) Remove(id string, _ protocol.WorkerInfo) {
 	e.o.floorsChanged()
 	e.f.queue.OnWorkerGone(id)
 	e.f.changes.Forget(id)
+	e.o.webhook.OnWorkerGone(id)
 	e.o.countWorkers()
 }
 
