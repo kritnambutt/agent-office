@@ -1,6 +1,6 @@
 // Package voice is the office's ears: speech to text on this computer with whisper.cpp, which works
 // out the language by itself (Thai, English, or both in one sentence). The office runs
-// whisper.cpp's own server (`whisper-server`, from `brew install whisper-cpp`) on loopback when
+// whisper.cpp's own server (`whisper-server`, which the Setup window builds: internal/deps) on loopback when
 // someone first dictates, and stops it after a while of quiet to give the memory back. The page
 // records the microphone, cuts it into phrases where you pause, and sends each one here as a WAV
 // (src/client/ui/ears.ts).
@@ -30,7 +30,7 @@ import (
 	"time"
 )
 
-// Model is the whisper.cpp model the office downloads: large-v3-turbo, quantized. It's the
+// Model is the whisper.cpp model the Setup window downloads (internal/deps): large-v3-turbo, quantized. It's the
 // smallest that hears Thai well, and fast on Apple silicon.
 const Model = "ggml-large-v3-turbo-q5_0.bin"
 
@@ -60,15 +60,10 @@ type Status struct {
 	Server string `json:"server"`
 	// Model is the model file, "" until there is one.
 	Model string `json:"model"`
-	// Downloading the model: how far, 0..1.
-	Downloading bool    `json:"downloading"`
-	Progress    float64 `json:"progress"`
 	// Running is whether the server is up now.
 	Running bool `json:"running"`
 	// Error is what went wrong last, for the person to read.
 	Error string `json:"error,omitempty"`
-	// Install is how to get whisper-server, when there's none.
-	Install string `json:"install,omitempty"`
 }
 
 // Heard is one phrase as text.
@@ -86,18 +81,16 @@ type Ears struct {
 	Env func(string) string
 	// LookPath finds a command; exec.LookPath when nil.
 	LookPath func(string) (string, error)
-	// Client downloads the model and talks to the server; http.DefaultClient when nil.
+	// Client talks to the server; http.DefaultClient when nil.
 	Client *http.Client
 
-	mu          sync.Mutex
-	downloading bool
-	progress    float64
-	lastErr     string
-	cmd         *exec.Cmd
-	base        string // http://127.0.0.1:port/secret: every path the server answers is under it
-	exited      chan struct{}
-	idle        *time.Timer
-	starting    chan struct{}
+	mu       sync.Mutex
+	lastErr  string
+	cmd      *exec.Cmd
+	base     string // http://127.0.0.1:port/secret: every path the server answers is under it
+	exited   chan struct{}
+	idle     *time.Timer
+	starting chan struct{}
 }
 
 // New is the ears for an office whose data is in dataDir.
@@ -132,8 +125,10 @@ func (e *Ears) server() string {
 	if p, err := look("whisper-server"); err == nil {
 		return p
 	}
-	// Homebrew's, for an office started from somewhere without it on the PATH (the desktop app).
-	for _, p := range []string{"/opt/homebrew/bin/whisper-server", "/usr/local/bin/whisper-server"} {
+	// The one the Setup window builds (internal/deps), and Homebrew's, for an office started from
+	// somewhere without them on the PATH (the desktop app).
+	home, _ := os.UserHomeDir()
+	for _, p := range []string{filepath.Join(home, ".local", "bin", "whisper-server"), "/opt/homebrew/bin/whisper-server", "/usr/local/bin/whisper-server"} {
 		if st, err := os.Stat(p); err == nil && !st.IsDir() {
 			return p
 		}
@@ -160,84 +155,9 @@ func (e *Ears) model() string {
 func (e *Ears) Status() Status {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	s := Status{Server: e.server(), Model: e.model(), Downloading: e.downloading, Progress: e.progress, Running: e.cmd != nil, Error: e.lastErr}
+	s := Status{Server: e.server(), Model: e.model(), Running: e.cmd != nil, Error: e.lastErr}
 	s.Ready = s.Server != "" && s.Model != ""
-	if s.Server == "" {
-		s.Install = "brew install whisper-cpp"
-	}
 	return s
-}
-
-// Setup downloads the model, in the background; Status follows it.
-func (e *Ears) Setup() Status {
-	e.mu.Lock()
-	if e.downloading || e.model() != "" || strings.TrimSpace(e.env(ModelEnv)) != "" {
-		e.mu.Unlock()
-		return e.Status()
-	}
-	e.downloading, e.progress, e.lastErr = true, 0, ""
-	e.mu.Unlock()
-	go func() {
-		err := e.download()
-		e.mu.Lock()
-		e.downloading = false
-		if err != nil {
-			e.lastErr = "Couldn't download the speech model: " + err.Error()
-		}
-		e.mu.Unlock()
-	}()
-	return e.Status()
-}
-
-func (e *Ears) download() error {
-	if err := os.MkdirAll(e.Dir, 0o700); err != nil {
-		return err
-	}
-	resp, err := e.client().Get(ModelURL)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != 200 {
-		return fmt.Errorf("%s answered %s", ModelURL, resp.Status)
-	}
-	tmp, err := os.CreateTemp(e.Dir, Model+".*.part")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(tmp.Name())
-	total := resp.ContentLength
-	var got int64
-	buf := make([]byte, 1<<20)
-	for {
-		n, rerr := resp.Body.Read(buf)
-		if n > 0 {
-			if _, err := tmp.Write(buf[:n]); err != nil {
-				tmp.Close()
-				return err
-			}
-			got += int64(n)
-			if total > 0 {
-				e.mu.Lock()
-				e.progress = float64(got) / float64(total)
-				e.mu.Unlock()
-			}
-		}
-		if rerr == io.EOF {
-			break
-		}
-		if rerr != nil {
-			tmp.Close()
-			return rerr
-		}
-	}
-	if err := tmp.Close(); err != nil {
-		return err
-	}
-	if got < minModel || (total > 0 && got != total) {
-		return fmt.Errorf("the download stopped at %d MB", got>>20)
-	}
-	return os.Rename(tmp.Name(), filepath.Join(e.Dir, Model))
 }
 
 // start brings the server up (once), and waits until it has loaded the model.
@@ -261,7 +181,7 @@ func (e *Ears) start(ctx context.Context) (string, error) {
 	server, model := e.server(), e.model()
 	if server == "" {
 		e.mu.Unlock()
-		return "", errors.New("whisper-server isn't installed: run `brew install whisper-cpp`, then try again")
+		return "", errors.New("whisper-server isn't installed: install Whisper in Settings › Setup, then try again")
 	}
 	if model == "" {
 		e.mu.Unlock()

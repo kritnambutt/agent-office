@@ -22,9 +22,9 @@ Only workers on the machine owner's own sign-ins get the cookies. A worker that 
 | --- | --- | --- |
 | Search | DuckDuckGo's plain-HTML results page | nothing |
 | Reading a page | the page's HTML, turned into Markdown-ish text | nothing |
-| Reading a YouTube video | its details and captions, through yt-dlp | `brew install yt-dlp` |
-| Videos and sound (YouTube, TikTok, Vimeo, Facebook, SoundCloud…) | yt-dlp, mp4 up to 1080p by default | `brew install yt-dlp ffmpeg` |
-| Picture posts and galleries (Instagram, Pinterest, X, Reddit, Tumblr, Flickr…) | gallery-dl | `brew install gallery-dl` |
+| Reading a YouTube video | its details and captions, through yt-dlp | [Setup](setup.md), or `brew install yt-dlp` |
+| Videos and sound (YouTube, TikTok, Vimeo, Facebook, SoundCloud…) | yt-dlp, mp4 up to 1080p by default | [Setup](setup.md), or `brew install yt-dlp ffmpeg` |
+| Picture posts and galleries (Instagram, Pinterest, X, Reddit, Tumblr, Flickr…) | gallery-dl | [Setup](setup.md), or `brew install gallery-dl` |
 | A file's own address, or a page's pictures | a plain download, judged by its first bytes | nothing |
 
 The downloaders are found on `PATH`, then in `/opt/homebrew/bin`, `/usr/local/bin` and `~/.local/bin`, so the desktop app finds them even when started from the Dock.
@@ -87,7 +87,7 @@ The server's instructions tell the agent to act by number, read again after each
 
 ## In the harness
 
-**Settings › Browser & web** has the same switches as the commands above: web tools on or off, whose browser's cookies to use, the office browser on or off, which program, and whether it shows a window. It also says which of yt-dlp, gallery-dl and ffmpeg the machine has, with the `brew install` line for the missing ones.
+**Settings › Browser & web** has the same switches as the commands above: web tools on or off, whose browser's cookies to use, the office browser on or off, which program, and whether it shows a window. It also says which of yt-dlp, gallery-dl and ffmpeg the machine has, with the `brew install` line for the missing ones; **Settings › Setup** installs them for you ([setup.md](setup.md)).
 
 The **Browser** button at the bottom of the harness opens the office browser right inside the app: every tab with whose it is (a worker's name, or yours), back, forward, reload, an address bar (an address opens, anything else searches Google), and the page itself, live. Click, scroll, type and paste in it as in any browser, to watch what a worker does, to help it past a sign-in or a captcha, or to browse yourself. The page comes as a stream of frames from Chrome's screencast over `/api/browser/live`, and your clicks and keys go back the same way. Esc or ✕ closes it; the browser keeps running.
 

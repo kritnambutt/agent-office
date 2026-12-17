@@ -45,7 +45,7 @@ func (t *Tools) ExportCookies(ctx context.Context, from string) ([]Cookie, error
 	}
 	bin, err := t.look("yt-dlp")
 	if err != nil {
-		return nil, fmt.Errorf("reading a browser's cookies needs yt-dlp: brew install yt-dlp")
+		return nil, fmt.Errorf("reading a browser's cookies needs yt-dlp: install it in Settings › Setup")
 	}
 	dir, err := os.MkdirTemp("", "office-cookies-")
 	if err != nil {

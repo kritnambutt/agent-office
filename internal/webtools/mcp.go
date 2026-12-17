@@ -371,7 +371,7 @@ func Main(argv []string, dataDir string, stdin io.Reader, stdout, stderr io.Writ
 		for _, name := range []string{"yt-dlp", "gallery-dl", "ffmpeg"} {
 			where, err := t.look(name)
 			if err != nil {
-				where = "not installed (brew install " + name + ")"
+				where = "not installed (agent-office deps install " + name + ")"
 			}
 			fmt.Fprintf(stdout, "%s: %s\n", name, where)
 		}

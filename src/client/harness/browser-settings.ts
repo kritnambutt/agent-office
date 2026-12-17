@@ -5,6 +5,7 @@
 import { store } from '../state';
 import { h, toast } from '../ui/dom';
 import { openBrowser } from './browser';
+import { openSetup } from '../ui/setup';
 import { dropdown } from './choice';
 
 interface BrowserState {
@@ -75,7 +76,7 @@ export function browserPane(repaint: () => void): HTMLElement[] {
     h('p.hx-set-note', {}, 'search (DuckDuckGo, no key), fetch (a page as text, a YouTube video as its captions) and download (videos with yt-dlp, picture posts with gallery-dl, files by their own address) for every new session.'),
     onOff('Web tools', s.web, (on) => change({ web: on })),
     missing.length
-      ? h('p.hx-set-note', {}, `Not installed: ${missing.join(', ')}. In a terminal: brew install ${missing.join(' ')}`)
+      ? h('div.hx-set-actions', {}, h('p.hx-set-note', { style: 'flex:1' }, `Not installed: ${missing.join(', ')}.`), h('button.btn', { type: 'button', onclick: () => openSetup('Downloads') }, 'Install them'))
       : h('p.hx-set-note', {}, 'yt-dlp, gallery-dl and ffmpeg are installed.'),
     h('h3', {}, 'Your sign-ins'),
     h('p.hx-set-note', {}, 'For sites you have to be signed in to (a private Instagram, an age-gated video), downloads use the cookies of a browser you’re signed in with, and the office’s browser can bring them in below. Only your own workers get them. macOS may ask for your password the first time.'),

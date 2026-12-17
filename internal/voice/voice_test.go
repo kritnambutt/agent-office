@@ -5,7 +5,6 @@ import (
 	"encoding/binary"
 	"fmt"
 	"net/http"
-	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -69,10 +68,10 @@ func newEars(t *testing.T, env map[string]string) *Ears {
 func TestStatusSaysWhatsMissing(t *testing.T) {
 	e := newEars(t, map[string]string{ServerEnv: "/nowhere/whisper-server"})
 	s := e.Status()
-	if s.Ready || s.Server != "" || s.Model != "" || s.Install != "brew install whisper-cpp" {
+	if s.Ready || s.Server != "" || s.Model != "" {
 		t.Errorf("status %+v", s)
 	}
-	if _, err := e.Hear(context.Background(), wav(10)); err == nil || !strings.Contains(err.Error(), "brew install whisper-cpp") {
+	if _, err := e.Hear(context.Background(), wav(10)); err == nil || !strings.Contains(err.Error(), "Settings › Setup") {
 		t.Errorf("hearing with no server: %v", err)
 	}
 	if _, err := e.Hear(context.Background(), []byte("not a wav")); err == nil {
@@ -113,44 +112,6 @@ func TestHearsAPhraseThroughWhisperServer(t *testing.T) {
 	if e.Status().Running {
 		t.Error("still running after Close")
 	}
-}
-
-func TestSetupDownloadsTheModel(t *testing.T) {
-	body := strings.Repeat("x", minModel+10)
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("Content-Length", fmt.Sprint(len(body)))
-		fmt.Fprint(w, body)
-	}))
-	defer srv.Close()
-	e := newEars(t, map[string]string{})
-	e.Client = srv.Client()
-	e.Client.Transport = rewrite{srv.URL, http.DefaultTransport}
-	if s := e.Setup(); !s.Downloading {
-		t.Fatalf("setup %+v", s)
-	}
-	deadline := time.Now().Add(10 * time.Second)
-	for e.Status().Downloading && time.Now().Before(deadline) {
-		time.Sleep(20 * time.Millisecond)
-	}
-	s := e.Status()
-	if s.Model != filepath.Join(e.Dir, Model) || s.Error != "" || s.Progress != 1 {
-		t.Errorf("after the download %+v", s)
-	}
-}
-
-// rewrite sends every request to the test server.
-type rewrite struct {
-	to   string
-	next http.RoundTripper
-}
-
-func (r rewrite) RoundTrip(req *http.Request) (*http.Response, error) {
-	u := *req.URL
-	u.Scheme, u.Host = "http", strings.TrimPrefix(r.to, "http://")
-	req = req.Clone(req.Context())
-	req.URL = &u
-	req.Host = u.Host
-	return r.next.RoundTrip(req)
 }
 
 func TestCleanTakesOutSilence(t *testing.T) {
