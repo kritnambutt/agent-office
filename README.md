@@ -121,6 +121,8 @@ The harness opens with your projects down the side. To add one, start with it (`
 - **An event log per worker.** Everything a worker does (prompts, tool calls, permissions, subagents, tokens) is appended to its own JSON-lines log in one vocabulary for every CLI, with secrets taken out.
 - **Replay, Agents and Spend.** `/replay` scrubs back through any worker's log. Its **🧠 Agents** tab shows each worker's context, tokens over time and tools; **💰 Spend** adds up cost per worker, model and CLI with the daily budget and what the token savers saved; **🐝 swarms** shows the boards of the office's runs and Antigravity's own swarms.
 
+- **Artifacts.** Agents publish a plan, a report or a playable page with `office-artifact`; it opens under **Artifacts** in the harness, sandboxed, and can be shared privately with the office or by a public link, which Tailscale Funnel can put on the internet from a Mac ([docs/artifacts.md](docs/artifacts.md)).
+
 ### Shaping the workers
 
 - **Your rules, skills, MCP servers, hooks and plugins** for the whole machine or one project, in `custom/` (or **Settings** in the harness). Each worker gets them as its CLI takes them, for that session only, and nothing is written into your project. Settings › Plugins can import what Claude Code, Codex, Cursor and Gemini CLI already have on the machine.
@@ -193,11 +195,11 @@ More in [docs/agents.md](docs/agents.md).
 | `make doctor` | Versions of node, pnpm, go, git, gh, claude, codex and agy |
 | `make clean` | Remove `dist/` |
 
-The binary also has subcommands: `agent-office setup` (add floors from the terminal), `accounts`, `prune` (clear leftover worktrees), `tunnel` (open workers' dev servers on your own computer), `run -- <command>` and `recall <id>` (squeeze), and the helpers workers call (`office-workers`, `office-board`, `office-project`, `office-code`, `office-hands`).
+The binary also has subcommands: `agent-office setup` (add floors from the terminal), `accounts`, `prune` (clear leftover worktrees), `tunnel` (open workers' dev servers on your own computer), `run -- <command>` and `recall <id>` (squeeze), and the helpers workers call (`office-workers`, `office-board`, `office-project`, `office-code`, `office-hands`, `office-artifact`).
 
 ## Where things are kept
 
-- **The office's data:** `~/agent-office/.agent-office/` (move it with `--home`): password and accounts, `floors.json`, the spend ledger (`usage.json`), the office chat (`chat.jsonl`), workflows, schedules, your machine-wide `custom/`, the skill versions the learning loop keeps, and the swarm boards.
+- **The office's data:** `~/agent-office/.agent-office/` (move it with `--home`): password and accounts, `floors.json`, the spend ledger (`usage.json`), the office chat (`chat.jsonl`), workflows, schedules, your machine-wide `custom/`, the skill versions the learning loop keeps, the swarm boards, and the artifacts agents made (`artifacts/`).
 - **Each floor's data:** `~/agent-office/.agent-office/floors/<floor>/` for floors added since data moved out of projects (older floors keep it in the project's own `.agent-office/`): saved workers, worktrees, the task queue, the floor's `custom/`, `guard.json`, the learning cases (`learn/cases.json`) and the event logs in `events/<worker>.jsonl`.
 - **Projects:** wherever they already are, or cloned to `~/agent-office/<owner>/<repo>`.
 
@@ -231,6 +233,7 @@ make check    # before every change lands
 
 - [User guide](docs/knowledge/README.md): what the harness does, how to run it and how it works, also under **Guide** in the harness (Thai)
 - [Features](docs/features.md): everything in the office, room by room
+- [Artifacts](docs/artifacts.md): pages agents make, and sharing them
 - [Agents](docs/agents.md): providers, models and effort, and what shows inside a worker
 - [Workflows](docs/workflows.md) and [Learning](docs/learning.md): teams, swarms, checkers and the skill loop
 - [How it works](docs/how-it-works.md): architecture and security notes

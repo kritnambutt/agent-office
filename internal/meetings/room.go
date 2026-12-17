@@ -432,7 +432,11 @@ func (r *Room) Clear(who string) string {
 }
 
 // OnWorker: a worker changed. Cheap unless it's at the table.
+// A floor's workers come back from the last office before its room is open: nil until then.
 func (r *Room) OnWorker(info protocol.WorkerInfo) {
+	if r == nil {
+		return
+	}
 	r.mu.Lock()
 	at := info.Meeting != nil && r.current != nil && *info.Meeting == r.current.Id
 	r.mu.Unlock()

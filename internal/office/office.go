@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/kritnambutt/hive-deck/internal/arcade"
+	"github.com/kritnambutt/hive-deck/internal/artifacts"
 	"github.com/kritnambutt/hive-deck/internal/github"
 	"github.com/kritnambutt/hive-deck/internal/push"
 	"github.com/kritnambutt/hive-deck/internal/schedule"
@@ -54,6 +55,8 @@ const heartbeatEvery = 20 * time.Second
 type Office struct {
 	http *httpapi.Office
 	cfg  *config.Config
+	// artifactsPublic answers artifacts' public links for Tailscale Funnel (artifacts.go).
+	artifactsPublic *artifacts.Public
 	// gh runs the GitHub CLI for the boards: nil is the one on the PATH (tests fake it).
 	gh github.Runner
 	// schedules is the scheduled jobs that hire workers (officeapi.go).
@@ -160,6 +163,7 @@ func New(h *httpapi.Office) *Office {
 	h.Docs = o.serveDocs
 	h.Push = o.push
 	h.TermDrop = o.serveTermDrop
+	o.openArtifacts()
 	h.AccountsChanged = func() {
 		o.mu.Lock()
 		defer o.mu.Unlock()
@@ -209,6 +213,7 @@ func (o *Office) Close(keep bool) {
 	o.stop()
 	o.upgrader.Stop()
 	o.services.Stop()
+	o.artifactsPublic.Close()
 	o.tailnet.Stop()
 	o.sky.stop()
 	defer o.code.Close()
