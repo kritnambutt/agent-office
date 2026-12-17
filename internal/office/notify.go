@@ -4,6 +4,7 @@ package office
 // when a worker needs input or finishes (src/server/ws/handlers/settings.ts).
 
 import (
+	"github.com/kritnambutt/agent-office/internal/push"
 	"log"
 	"path/filepath"
 
@@ -24,6 +25,8 @@ type notifyMsg struct {
 }
 
 func (o *Office) openWebhook() {
+	// Web push to the phones that turned notifications on in /lite: the same moments the webhook posts.
+	o.push = push.Open(o.cfg.DataDir)
 	o.webhook = webhook.Open(o.cfg.DataDir, func(state protocol.NotifyState) {
 		o.mu.Lock()
 		defer o.mu.Unlock()

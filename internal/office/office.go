@@ -11,6 +11,7 @@ import (
 	"errors"
 	"github.com/kritnambutt/agent-office/internal/arcade"
 	"github.com/kritnambutt/agent-office/internal/github"
+	"github.com/kritnambutt/agent-office/internal/push"
 	"log"
 	"net/http"
 	"net/url"
@@ -67,6 +68,7 @@ type Office struct {
 	machine *machine
 	// The Claude plan limits: the office's, and each account's with a Claude sign-in of its own (limits.go).
 	webhook       *webhook.Webhook
+	push          *push.Push
 	insight       *insight.Insight
 	overviewTimer *time.Timer
 	limits        *limits.Reader
@@ -149,6 +151,7 @@ func New(h *httpapi.Office) *Office {
 	h.Search = o.serveSearch
 	h.WhiteboardFile = o.serveWhiteboardFile
 	h.Docs = o.serveDocs
+	h.Push = o.push
 	h.TermDrop = o.serveTermDrop
 	h.AccountsChanged = func() {
 		o.mu.Lock()
@@ -223,6 +226,7 @@ func (o *Office) Close(keep bool) {
 		_ = o.hooks.Close()
 	}
 	o.webhook.Stop()
+	o.push.Stop()
 	o.closeLimits()
 	o.closeSignins()
 	o.ledger.Close()

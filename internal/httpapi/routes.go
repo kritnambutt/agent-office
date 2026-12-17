@@ -20,6 +20,12 @@ var Routes = []Route{
 	page([]string{"/claim", "/claim.html"}, "claim.html", true),
 	page([]string{"/join", "/join.html"}, "join.html", true),
 	page([]string{"/favicon.svg"}, "favicon.svg", true),
+	// The 2D view as an app on a phone's home screen: its manifest, icons and service worker.
+	page([]string{"/manifest.webmanifest"}, "manifest.webmanifest", true),
+	page([]string{"/icon-180.png"}, "icon-180.png", true),
+	page([]string{"/icon-192.png"}, "icon-192.png", true),
+	page([]string{"/icon-512.png"}, "icon-512.png", true),
+	page([]string{"/sw.js"}, "sw.js", true),
 	// Signed in.
 	whoamiRoute,
 	modelsRoute,
@@ -34,6 +40,7 @@ var Routes = []Route{
 	whiteboardFileRoute,
 	docsRoute,
 	termDropRoute,
+	pushRoute,
 	page([]string{"/", "/index.html"}, "index.html", false),
 	// The 2D view: the workers, their terminals and the boards, without the 3D office.
 	page([]string{"/lite", "/lite.html"}, "lite.html", false),

@@ -11,19 +11,20 @@ import (
 )
 
 var mime = map[string]string{
-	".html":  "text/html; charset=utf-8",
-	".js":    "text/javascript; charset=utf-8",
-	".css":   "text/css; charset=utf-8",
-	".svg":   "image/svg+xml",
-	".png":   "image/png",
-	".jpg":   "image/jpeg",
-	".ico":   "image/x-icon",
-	".json":  "application/json",
-	".woff2": "font/woff2",
-	".wasm":  "application/wasm",
-	".mp3":   "audio/mpeg",
-	".ogg":   "audio/ogg",
-	".glb":   "model/gltf-binary",
+	".html":        "text/html; charset=utf-8",
+	".js":          "text/javascript; charset=utf-8",
+	".css":         "text/css; charset=utf-8",
+	".svg":         "image/svg+xml",
+	".png":         "image/png",
+	".jpg":         "image/jpeg",
+	".ico":         "image/x-icon",
+	".json":        "application/json",
+	".webmanifest": "application/manifest+json",
+	".woff2":       "font/woff2",
+	".wasm":        "application/wasm",
+	".mp3":         "audio/mpeg",
+	".ogg":         "audio/ogg",
+	".glb":         "model/gltf-binary",
 }
 
 // FindPublic is the client bundle on disk: dist/public next to the binary's checkout or in the

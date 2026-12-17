@@ -15,11 +15,13 @@ import (
 )
 
 var bundle = fstest.MapFS{
-	"index.html":       {Data: []byte("<!doctype html><title>office</title>")},
-	"login.html":       {Data: []byte("<!doctype html><title>login</title>")},
-	"lite.html":        {Data: []byte("<!doctype html><title>lite</title>")},
-	"assets/app-1.js":  {Data: []byte("console.log(1)")},
-	"assets/style.css": {Data: []byte("body{}")},
+	"index.html":           {Data: []byte("<!doctype html><title>office</title>")},
+	"login.html":           {Data: []byte("<!doctype html><title>login</title>")},
+	"lite.html":            {Data: []byte("<!doctype html><title>lite</title>")},
+	"assets/app-1.js":      {Data: []byte("console.log(1)")},
+	"assets/style.css":     {Data: []byte("body{}")},
+	"manifest.webmanifest": {Data: []byte(`{"name":"Agent Office"}`)},
+	"sw.js":                {Data: []byte("self.addEventListener('push', () => {})")},
 }
 
 func office(t *testing.T) (*Office, *httptest.Server) {

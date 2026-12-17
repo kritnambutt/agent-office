@@ -4,6 +4,7 @@ package httpapi
 
 import (
 	"context"
+	"github.com/kritnambutt/agent-office/internal/push"
 	"io/fs"
 	"net/http"
 	"os"
@@ -54,6 +55,8 @@ type Office struct {
 	Forwards func() any
 	// AccountsChanged tells the office someone joined with an invite; the live office sets it.
 	AccountsChanged func()
+	// Push sends web push notifications to the browsers that turned them on in /lite.
+	Push *push.Push
 
 	done context.Context
 	stop context.CancelFunc

@@ -27,6 +27,7 @@ import { insideRows } from './ui/inside';
 import { modelBadge, providerLabel } from './ui/provider';
 import { byUrgency, waitingInOrder, waitingLabel } from './nextup';
 import { askNotifyPermission, DesktopNotifier, notifyPermission, waitingOnSomeone } from './notify';
+import { pushOn, pushSupported, registerServiceWorker, turnOnPush, workerFromUrl } from './push';
 import { repoChoices } from './shared/hiring';
 // The tab title counts the workers waiting on someone, on every floor, as the 3D office's does.
 import { renderTitle } from './shared/title';
@@ -197,9 +198,15 @@ function noticeWorkers() {
   notifier.sync(store.workers);
 }
 
+/** The worker a tapped notification is about, to open once it's here. */
+let tapped = workerFromUrl();
 store.on('workers', () => {
   noticeWorkers();
   renderWorkers();
+  if (tapped && store.workers.has(tapped)) {
+    openWorker(tapped);
+    tapped = null;
+  }
 });
 store.on('project', renderWorkers);
 // "3m ago" moves on by itself.
@@ -354,13 +361,25 @@ onModalChange(() => sendDoing());
 onDoingChange(() => sendDoing());
 
 // ---- Notifications ------------------------------------------------------------------------------
-// The browser only asks from a tap, so there's a button for it while it hasn't been asked.
+// The browser only asks from a tap, so there's a button for it while it hasn't been asked. Where
+// the browser takes web push, the office's own notifications reach it with the page closed too.
 const bell = h('button.btn', { type: 'button', title: 'Get a notification when a worker needs input or is done', 'aria-label': 'Turn on notifications' }, '🔔');
 bell.addEventListener('click', async () => {
-  await askNotifyPermission();
+  if (!pushSupported() && notifyPermission() !== 'unsupported') {
+    await askNotifyPermission();
+    return bell.remove();
+  }
+  const why = await turnOnPush();
+  if (why) return toast(why, 'warn');
   bell.remove();
 });
-if (notifyPermission() === 'default' && settings.notify) $('to-3d').before(bell);
+void registerServiceWorker();
+void (async () => {
+  // Safari on an iPhone, outside the home screen: the bell says how to get them there.
+  const homeScreenFirst = window.isSecureContext && (navigator as { standalone?: boolean }).standalone === false && !pushSupported();
+  if (!settings.notify || (notifyPermission() === 'denied' && !homeScreenFirst)) return;
+  if (homeScreenFirst || notifyPermission() === 'default' || (pushSupported() && !(await pushOn()))) $('to-3d').before(bell);
+})();
 
 // ---- In ----------------------------------------------------------------------------------------
 /** Your name, the first time this browser comes in on the shared password. */
