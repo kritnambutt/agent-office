@@ -51,6 +51,7 @@ var Routes = []Route{
 	browserLiveRoute,
 	artifactsRoute,
 	artifactPageRoute,
+	voiceRoute,
 	page([]string{"/", "/index.html"}, "index.html", false),
 	// The 2D view: the workers, their terminals and the boards, without the 3D office.
 	page([]string{"/lite", "/lite.html"}, "lite.html", false),

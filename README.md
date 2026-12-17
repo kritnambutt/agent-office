@@ -159,7 +159,7 @@ It also keeps everything from the base office it started as: shared live termina
 | I | Building overview |
 | N | Next worker waiting on you |
 | X | Send a worker home |
-| Ctrl + Space | Dictate (English or Thai) |
+| Ctrl + Space | Dictate (English or Thai; with Whisper on the office's computer the language is detected by itself) |
 | Esc | Close a window; the worker keeps running |
 
 A 🧭 guided tour (English or Thai) runs the first time and from the ☰ menu. All keys: [docs/controls.md](docs/controls.md).

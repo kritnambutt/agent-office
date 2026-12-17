@@ -6,7 +6,8 @@
 import './dictate.css';
 import { h, onModalChange, toast } from './dom';
 import { chooseMic, chosenMic, mics, wave } from './micwave';
-import { checkOnDevice, listen, onDeviceReady, prepareOnDevice, PushToTalk, speechLang, speechSupport, spliceSpoken, type Listening } from './speech';
+import { earsReady, earsStatus, hearWithWhisper, setUpEars, warmEars, type EarsStatus } from './ears';
+import { checkOnDevice, listen, onDeviceReady, prepareOnDevice, PushToTalk, speechLang, speechSupport, spliceSpoken, type ListenHandlers, type Listening } from './speech';
 
 export interface DictateTarget {
   /** Puts a phrase where the cursor is. */
@@ -68,16 +69,47 @@ function micMenu(): HTMLElement {
     h('option', { value: THAI_OFFLINE, lang: 'th' }, 'ไทย Offline'),
   ) as HTMLSelectElement;
   const note = h('p.dictate-menu-note', {});
+  const langLabel = h('label', {}, 'Language', langSelect);
+  const earsText = h('span', {});
+  const earsBtn = h('button.btn.dictate-ears-setup', { type: 'button' }, 'Set up') as HTMLButtonElement;
+  const earsLine = h('div.dictate-ears', {}, earsText, earsBtn);
   const pop = h(
     'div.dictate-menu.hidden',
     { role: 'dialog', 'aria-label': 'Dictation settings' },
     h('label', {}, 'Microphone', micSelect),
-    h('label', {}, 'Language', langSelect),
+    langLabel,
+    earsLine,
     note,
   );
+  let poll: ReturnType<typeof setTimeout> | undefined;
+  /** Whisper on the office's computer: ready, downloading, or what it takes to set up. */
+  const showEars = (st: EarsStatus | undefined) => {
+    clearTimeout(poll);
+    if (!st) {
+      earsLine.classList.add('hidden');
+      return;
+    }
+    earsLine.classList.remove('hidden');
+    langLabel.classList.toggle('hidden', st.ready);
+    earsBtn.classList.toggle('hidden', st.ready || st.downloading || !st.server);
+    if (st.ready) earsText.textContent = 'Language: detected by itself, with Whisper on this computer.';
+    else if (st.downloading) earsText.textContent = `Downloading Whisper's speech model… ${Math.round(st.progress * 100)}%`;
+    else if (!st.server) earsText.textContent = `To detect the language by itself, run \`${st.install ?? 'brew install whisper-cpp'}\` on the office's computer, then open this again.`;
+    else earsText.textContent = `Detect the language by itself with Whisper on this computer (a 550 MB download, once).${st.error ? ` ${st.error}` : ''}`;
+    if (st.downloading && !pop.classList.contains('hidden')) poll = setTimeout(() => void earsStatus().then(showEars), 1000);
+  };
+  earsBtn.addEventListener('click', () => {
+    earsBtn.disabled = true;
+    void setUpEars().then((r) => {
+      earsBtn.disabled = false;
+      if (typeof r === 'string') toast(r, 'warn');
+      else showEars(r);
+    });
+  });
   const toggle = h('button.btn.dictate-more', { type: 'button', title: 'Pick the microphone and language', 'aria-label': 'Dictation settings', 'aria-expanded': 'false' }, '⌄');
   const wrap = h('span.dictate-menu-wrap', {}, toggle, pop);
   const close = () => {
+    clearTimeout(poll);
     pop.classList.add('hidden');
     toggle.setAttribute('aria-expanded', 'false');
     document.removeEventListener('pointerdown', outside, true);
@@ -100,6 +132,7 @@ function micMenu(): HTMLElement {
     toggle.setAttribute('aria-expanded', 'true');
     document.addEventListener('pointerdown', outside, true);
     void fill();
+    void earsStatus().then(showEars);
   });
   pop.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
@@ -129,6 +162,9 @@ async function prepareThaiOffline() {
     thaiOfflinePreparing = false;
   }
 }
+
+// Whether the office has Whisper set up, so the first press already knows where to send the sound.
+void earsStatus();
 
 /** The one that's listening now: there's one microphone, so a second 🎤 cuts off the first. */
 let active: { button: HTMLElement; abort(): void } | null = null;
@@ -175,13 +211,14 @@ export function dictation(target: DictateTarget, opts: { label?: string } = {}):
       toast('Dictation needs HTTPS (or localhost), like voice. Ask whoever runs the office to enable TLS.', 'warn');
       return;
     }
-    const local = selectedLanguage === THAI_OFFLINE;
+    const local = !earsReady() && selectedLanguage === THAI_OFFLINE;
     if (local && !onDeviceReady(THAI)) {
       void prepareThaiOffline();
       return;
     }
     active?.abort();
     const lang = selectedLanguage ? THAI : speechLang();
+    if (earsReady()) warmEars();
     opening = true;
     let cancelled = false;
     active = {
@@ -199,23 +236,22 @@ export function dictation(target: DictateTarget, opts: { label?: string } = {}):
       if (cancelled) return meter.stop();
       opening = false;
       let over = false;
-      const mine = listen(
-        {
-          interim: (text) => paint(text),
-          said: (text) => target.insert(text),
-          end: (problem) => {
-            over = true;
-            if (listening && listening === mine) {
-              listening = null;
-              active = null;
-              watchers.forEach((fn) => fn(false));
-            }
-            paint();
-            if (problem) toast(problem, 'warn');
-          },
+      const handlers: ListenHandlers = {
+        interim: (text) => paint(text),
+        said: (text) => target.insert(text),
+        end: (problem) => {
+          over = true;
+          if (listening && listening === mine) {
+            listening = null;
+            active = null;
+            watchers.forEach((fn) => fn(false));
+          }
+          paint();
+          if (problem) toast(problem, 'warn');
         },
-        { lang, local, track: chosenMic() ? track : undefined },
-      );
+      };
+      // Whisper on the office's computer when it has it (it tells the language itself), else the browser's own.
+      const mine: Listening = earsReady() && track && !local ? hearWithWhisper(handlers, track) : listen(handlers, { lang, local, track: chosenMic() ? track : undefined });
       // It couldn't even start.
       if (over) {
         active = null;
