@@ -6,8 +6,6 @@ import { parked } from '../../src/shared/garage.js';
 
 export interface Scenario {
   name: string;
-  /** The Go office plays it too: what it does has been ported (see docs/go-port.md). */
-  go?: true;
   run(s: Session): Promise<void>;
 }
 
@@ -20,7 +18,6 @@ const elevator = { mask: ['x', 'z'] };
 export const SCENARIOS: Scenario[] = [
   {
     name: 'sign-in',
-    go: true,
     async run(s) {
       await s.step('health and the sign-in options, signed out', async () => {
         await s.http('ada', 'GET', '/api/health');
@@ -50,7 +47,6 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     name: 'presence',
-    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       await s.step('bob comes in on alpha', () => s.enter('bob', at('alpha', 4, 2, 2)));
@@ -67,7 +63,6 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     name: 'floors',
-    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       await s.step('bob comes in on beta', () => s.enter('bob', at('beta', 2, 2, 2)));
@@ -86,7 +81,6 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     name: 'desk-signs',
-    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       // The building's outside shows how far each floor's back office goes.
@@ -107,7 +101,6 @@ export const SCENARIOS: Scenario[] = [
   {
     // ⚙️ Settings' worker limit: hiring past it is refused until it's taken off.
     name: 'worker-limit',
-    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       await s.step('a limit that is not one', () => s.send('ada', { t: 'machine.limit', limit: 0 }));
@@ -121,7 +114,6 @@ export const SCENARIOS: Scenario[] = [
   {
     // The 3D office's toys on a floor: the basketball, the cars and the jukebox.
     name: 'toys',
-    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       await s.step('bob comes in too', () => s.enter('bob', at('alpha', 2, 2, 2)));
@@ -154,7 +146,6 @@ export const SCENARIOS: Scenario[] = [
   {
     // The building's map: sitting down on it, picking another, and the castle keeping a worker sent home.
     name: 'maps',
-    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       await s.step('bob comes in too', () => s.enter('bob', at('alpha', 2, 2, 2)));
@@ -179,7 +170,6 @@ export const SCENARIOS: Scenario[] = [
   {
     // Pictures on a floor's walls, and the office fetching one for the 3D view.
     name: 'decor',
-    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       const pic = { url: ' https://Pics.Example/cat.png ', wall: 'north', u: 30, y: 9, w: 2, h: 1, title: '  Our\tcat ', frame: 2 };
@@ -200,7 +190,6 @@ export const SCENARIOS: Scenario[] = [
   {
     // A floor's whiteboard: who has it open, drawing on it (merged by version), and a picture on it.
     name: 'whiteboard',
-    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       await s.step('bob comes in too', () => s.enter('bob', at('alpha', 2, 2, 2)));
@@ -226,7 +215,6 @@ export const SCENARIOS: Scenario[] = [
   {
     // The agents standing by the boards: asking one hires it there, and asking again types into its session.
     name: 'stations',
-    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       type W = { id: string; deskId?: string; status?: string; activity?: string };
@@ -250,7 +238,6 @@ export const SCENARIOS: Scenario[] = [
   {
     // The dog: what everyone on its floor hears when someone names it, or makes it another breed or coat.
     name: 'dog',
-    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       await s.step('bob comes in too', () => s.enter('bob', at('alpha', 2, 2, 2)));
@@ -266,7 +253,6 @@ export const SCENARIOS: Scenario[] = [
   {
     // The arcade cabinet: one player at a time, the office following the game, and the high scores.
     name: 'cabinet',
-    go: true,
     async run(s) {
       const cells = '0'.repeat(200);
       const frame = (score: number, pieces: number, state = 'play') => ({ cells, next: 2, hold: 0, score, lines: 0, level: 1, pieces, state });
@@ -291,7 +277,6 @@ export const SCENARIOS: Scenario[] = [
   {
     // The bookshelf: a floor's Markdown files, one to read, and a picture one shows.
     name: 'docs',
-    go: true,
     async run(s) {
       await s.step('ada comes in on beta', () => s.enter('ada', at('beta', 2, 2, 1)));
       const mtime = { mask: ['mtime'] };
@@ -310,7 +295,6 @@ export const SCENARIOS: Scenario[] = [
   {
     // ⚙️ Settings' team notifications: pointing the office at a webhook, and off again.
     name: 'notify',
-    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       await s.step('something that is not a link', () => s.send('ada', { t: 'notify.webhook', url: 'not a link' }));
@@ -325,7 +309,6 @@ export const SCENARIOS: Scenario[] = [
     // The building overview: what each worker has been through (its tool calls, turns, hooks and
     // subagents). Its stretches of work hang on how long each took, so they're left to the unit tests.
     name: 'overview',
-    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       await s.step('ada opens the overview of an empty building', () => s.send('ada', { t: 'overview.watch', on: true }));
@@ -355,7 +338,6 @@ export const SCENARIOS: Scenario[] = [
   {
     // The 🔎 search across chat and a floor's terminals, and a file dropped into a terminal.
     name: 'search-drop',
-    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       await s.step('ada says something', () => s.send('ada', { t: 'chat', text: 'the Build   is green' }));
@@ -379,7 +361,6 @@ export const SCENARIOS: Scenario[] = [
     // The meeting room: meetings it won't call, one it does (its workers sit down in its worktree),
     // stopping it, and clearing the table. The rounds themselves are left to the unit tests.
     name: 'meeting',
-    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       await s.step('a meeting of a kind there is none of', () => s.send('ada', { t: 'meeting.start', pattern: 'party', prompt: 'x', roles: [] }));
@@ -408,7 +389,6 @@ export const SCENARIOS: Scenario[] = [
   {
     // ⚙️ Settings' holiday theme and the sky's clock.
     name: 'sky-theme',
-    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       await s.step('ada dresses the office up for Halloween', () => s.send('ada', { t: 'theme.set', pick: 'halloween' }));
@@ -424,7 +404,6 @@ export const SCENARIOS: Scenario[] = [
   {
     // Adding a checkout already on the machine as a floor, looking through its folders, and taking it off.
     name: 'building',
-    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       await s.step('ada looks through the projects folder', () => s.send('ada', { t: 'floor.browse', dir: '~/projects' }), { until: () => !!s.last('ada', 'floor.folders') });
@@ -446,7 +425,6 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     name: 'workers',
-    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       type W = { id: string; task?: { name: string } };
@@ -465,7 +443,6 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     name: 'providers',
-    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       await s.step('a model its provider does not take is turned down', () => s.send('ada', { t: 'worker.spawn', deskId: 'desk-1', provider: 'codex', model: 'gpt 5' }));
@@ -493,7 +470,6 @@ export const SCENARIOS: Scenario[] = [
   {
     // An agent's hooks report on the office's loopback hook server, and its card follows its turn.
     name: 'hooks',
-    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       type W = { id: string; status?: string; activity?: string; action?: string };
@@ -517,7 +493,6 @@ export const SCENARIOS: Scenario[] = [
   {
     // A worker manages the floor's other workers with office-workers, which the office puts on its PATH.
     name: 'office-workers',
-    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       type W = { id: string; name: string; deskId?: string; status?: string; activity?: string };
@@ -545,7 +520,6 @@ export const SCENARIOS: Scenario[] = [
   {
     // A worker in a git worktree of its own: what it holds, and it goes with the worker when that's nothing.
     name: 'worktrees',
-    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       type W = { id: string; status?: string; worktree?: { branch: string } };
@@ -563,7 +537,6 @@ export const SCENARIOS: Scenario[] = [
   {
     // The Changes window at a desk: what a worker changed, its diff, committing it, and a pull request with nowhere to push.
     name: 'changes',
-    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       type W = { id: string; worktree?: { branch: string } };
@@ -590,7 +563,6 @@ export const SCENARIOS: Scenario[] = [
   {
     // The 📋 task queue seats a worker per task, in a worktree of its own, and the task finishes with its turn.
     name: 'queue',
-    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       type T = { id: string; title: string; status: string; workerId?: string };
@@ -633,7 +605,6 @@ export const SCENARIOS: Scenario[] = [
   {
     // ⚙️ Settings: the office's prompts and the worker everyone starts on.
     name: 'prompts',
-    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       const told = () => !!s.last('ada', 'prompts');
@@ -657,7 +628,6 @@ export const SCENARIOS: Scenario[] = [
     // ⚙️ Settings' accounts window: inviting, roles, the shared password, revoking. Someone's own
     // Claude and GitHub sign-ins are looked up with whatever gh the machine has, so they're left out.
     name: 'accounts',
-    go: true,
     async run(s) {
       const quiet = { drop: (m: Record<string, unknown>) => m.t === 'signins' };
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
@@ -677,7 +647,6 @@ export const SCENARIOS: Scenario[] = [
   {
     // A /solo project: its worker is hired with the brief, and the run ends with its handoff.
     name: 'project',
-    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       type Run = { id: string; status: string; roles: { worker?: { id: string }; report?: string }[] };
@@ -714,7 +683,6 @@ export const SCENARIOS: Scenario[] = [
   {
     // DeepSeek Harness has no terminal: the office talks ACP to it and draws what it says itself.
     name: 'dsh',
-    go: true,
     async run(s) {
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       type W = { id: string; provider?: string; status?: string };

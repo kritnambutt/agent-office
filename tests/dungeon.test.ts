@@ -1,11 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
 import { NavGrid, type Pt } from '../src/shared/nav.js';
 import { checkCustomMaps, dungeonClear, levelRoute, planOf, prisonSeat, wasting } from '../src/shared/maps/index.js';
-import { Jail, MAX_PRISONERS } from '../src/server/jail.js';
 
 /** Every step along `way` is walkable: in the hall on `hall`, down in the dungeon (below `ceiling`, by `level`) on `vault`, and on the stairs, on them. */
 function walkable(way: Pt[], ok: (x: number, z: number) => boolean, what: string) {
@@ -149,31 +145,4 @@ test('a dungeon has to fit: under the hall, its stairs clear of the tables, its 
   for (const s of d.cells[0].spots) assert.ok(s.x > -11.4 && s.x < -6.8 && s.z > 13.6 && s.z < 17.6, 'every seat inside the cell');
   assert.ok(!dungeonClear(d, -9.1, 15.6), 'inside a cell isn’t somewhere to walk');
   assert.ok(dungeonClear(d, -9.1, 19), 'in front of it is');
-});
-
-test('the jail remembers everyone locked up, keeps the latest by name, and survives a restart', () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'jail-'));
-  let now = 1000;
-  const jail = new Jail(dir, () => now);
-  assert.deepEqual(jail.state(), { prisoners: [], bones: 0 });
-  jail.add({ id: 'w1', name: 'Pixel', color: '#ef476f', workedMs: 60_000 });
-  now = 2000;
-  const s = jail.add({ id: 'w2', name: 'Byte', color: '#06d6a0' });
-  assert.deepEqual(s.prisoners, [
-    { id: 'w1', name: 'Pixel', color: '#ef476f', at: 1000, workedMs: 60_000 },
-    { id: 'w2', name: 'Byte', color: '#06d6a0', at: 2000 },
-  ]);
-  // Back after a restart, just as it was.
-  assert.deepEqual(new Jail(dir).state(), s);
-  // Past the most kept by name, the oldest are only counted: bones on the heap.
-  for (let i = 0; i < MAX_PRISONERS; i++) jail.add({ id: `x${i}`, name: `X${i}`, color: '#000000' });
-  const full = jail.state();
-  assert.equal(full.prisoners.length, MAX_PRISONERS);
-  assert.equal(full.bones, 2);
-  assert.equal(full.prisoners[0].id, 'x0');
-  // A broken file is an empty dungeon, not a broken office.
-  const bad = mkdtempSync(path.join(tmpdir(), 'jail-'));
-  const j2 = new Jail(bad);
-  j2.add({ id: 'a', name: 'A', color: '#111111' });
-  assert.ok(readFileSync(path.join(bad, 'jail.json'), 'utf8').includes('"A"'));
 });

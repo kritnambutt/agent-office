@@ -7,8 +7,6 @@ import { STATION } from '../src/shared/maps/station.js';
 import { DESK_BY_ID } from '../src/shared/layout.js';
 import { NavGrid, pathLength } from '../src/shared/nav.js';
 import { BUILTIN_MAPS, DEFAULT_DAIS, OFFICE_PLAN, checkCustomMaps, mapChoices, planMap, planOf, seatHereOn, type MapConfig } from '../src/shared/maps/index.js';
-import { clockWork, workedMs } from '../src/server/workers.js';
-import type { WorkerInfo } from '../src/shared/protocol.js';
 
 test('every built-in map places every seat the office has, by the same ids', () => {
   for (const config of BUILTIN_MAPS) {
@@ -134,25 +132,6 @@ test('a custom map takes away what it extends with null, and merges no prototype
   const p = planOf('low', [low]);
   assert.deepEqual(p.dais, DEFAULT_DAIS);
   assert.equal(p.throne!.y, DEFAULT_DAIS.height);
-});
-
-test('a worker keeps count of how long it has worked, over every stretch', () => {
-  const info = { status: 'idle' } as WorkerInfo;
-  clockWork(info, 'working', 1000);
-  assert.equal(info.workingSince, 1000);
-  // Still working: the stretch keeps going.
-  clockWork(info, 'working', 5000);
-  assert.equal(info.workingSince, 1000);
-  assert.equal(workedMs(info, 7000), 6000);
-  clockWork(info, 'done', 11_000);
-  assert.equal(info.workedMs, 10_000);
-  assert.equal(info.workingSince, undefined);
-  clockWork(info, 'working', 20_000);
-  clockWork(info, 'needs_input', 25_000);
-  assert.equal(info.workedMs, 15_000);
-  // Asleep, it doesn't count.
-  clockWork(info, 'offline', 90_000);
-  assert.equal(workedMs(info, 100_000), 15_000);
 });
 
 /** Numbers to 4 places, so the JSON reads like someone wrote it. */

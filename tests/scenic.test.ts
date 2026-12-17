@@ -4,7 +4,6 @@ import { CAR, DRIVE, onPavement, paved, steerLimit } from '../src/shared/garage.
 import { FLOOR, GOLF_HOLE, ROAD, WALL_T } from '../src/shared/layout.js';
 import { CHECKPOINTS, FARM, FOOTHILLS, LAKE, LIGHTHOUSE, LOOP, LOOP_HALF, LOOP_LENGTH, LOOP_PAVED, MOUNTAINS, STREET_END, STREET_Z, TUNNEL, nearLoop, placeAt, shoreX } from '../src/shared/scenic.js';
 import { LapTimer, lapTime } from '../src/client/features/cars/laps.js';
-import { Garage } from '../src/server/garage.js';
 
 test('the loop leaves one end of the street and comes back to the other, dead straight and in one piece', () => {
   const first = LOOP[0];
@@ -106,14 +105,6 @@ test('each bit of the loop is somewhere: the farm, the pines, the mountains and 
   assert.equal(placeAt(-20, TUNNEL.z), 'tunnel');
   assert.equal(placeAt(-218, 250), 'beach');
   assert.equal(placeAt(0, -300), null);
-});
-
-test('the office takes a driver out on the loop at their word, and nowhere off it', () => {
-  const g = new Garage();
-  assert.ok(g.enter('ada', 8, 'driver'));
-  const p = LOOP[Math.floor(LOOP.length / 2)];
-  assert.ok(g.drive('ada', 8, { x: p.x, z: p.z, rotY: 0, speed: 12, steer: 0 }), 'out on the loop');
-  assert.equal(g.drive('ada', 8, { x: p.x, z: p.z + 30, rotY: 0, speed: 12, steer: 0 }), undefined, 'not off across the grass');
 });
 
 test('a lap is timed from the line in front of the office all the way round, past every checkpoint', () => {

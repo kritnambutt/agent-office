@@ -27,17 +27,13 @@ export interface Office {
   stop(): Promise<void>;
 }
 
-/** The office under test: CONTRACT_OFFICE=node (the default), go (dist/go/agent-office) or a path to a binary. */
-/** Whether the office under test is the Node one (else the Go one, built or at a path). */
-export const onNode = () => (process.env.CONTRACT_OFFICE || 'node') === 'node';
-
+/** The office under test: dist/go/agent-office (make build), or the binary CONTRACT_OFFICE names. */
 export function target(): string {
-  const t = process.env.CONTRACT_OFFICE || 'node';
+  const t = process.env.CONTRACT_OFFICE || 'go';
   return t === 'go' ? path.join(root, 'dist', 'go', 'agent-office') : t;
 }
 
 function command(t: string, args: string[]): [string, string[]] {
-  if (t === 'node') return [process.execPath, ['--import', import.meta.resolve('tsx'), path.join(root, 'src', 'server', 'cli.ts'), ...args]];
   return [t, args];
 }
 
@@ -88,7 +84,7 @@ function makeHome(): { home: string; office: string; agent: string } {
   // provider's hook route, as its hooks would (the hooks scenario), and one typed as `ow <args>` it runs
   // as `office-workers <args>`, the command the office puts on every worker's PATH (office-workers), and one
   // typed as `sh <command>` it runs in its checkout (changes). Asked to name a task (-p, see
-  // src/server/tasks.ts), it answers at once with a fixed name. Every other agent CLI gets the same
+  // internal/workers), it answers at once with a fixed name. Every other agent CLI gets the same
   // stand-in, ahead of any real one on PATH, so nothing a run does can reach a real agent.
   const bin = path.join(home, 'bin');
   mkdirSync(bin, { recursive: true });

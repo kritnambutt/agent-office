@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CAR, CARS, DRIVE, PAVEMENT, carFits, carPoint, drive, onPavement, overlaps, parked, paved, steerLimit, type CarPose, type Pedals } from '../src/shared/garage.js';
 import { ELEVATOR, ELEVATOR_FRONT, FLOOR, ROAD } from '../src/shared/layout.js';
-import { Garage } from '../src/server/garage.js';
 
 const GAS: Pedals = { gas: 1, turn: 0, brake: false };
 const COAST: Pedals = { gas: 0, turn: 0, brake: false };
@@ -101,45 +100,4 @@ test("a car's turned footprint only overlaps what it really touches", () => {
   assert.ok(overlaps(diag, { minX: side.x - 0.2, maxX: side.x + 0.2, minZ: side.z - 0.2, maxZ: side.z + 0.2 }));
   assert.ok(!carFits(still(CARS[0].x, 0), [{ minX: CARS[0].x - 0.25, maxX: CARS[0].x + 0.25, minZ: -0.25, maxZ: 0.25 }]), 'a column in the way');
   assert.ok(carFits(still(CARS[0].x, 0), []), 'the aisle, with nothing there');
-});
-
-test('the garage: one driver and one passenger a car, and only the driver moves it', () => {
-  const g = new Garage();
-  assert.deepEqual(g.state(), parked(), 'everything in its spot to start with');
-  assert.ok(g.enter('ann', 1, 'driver'));
-  assert.ok(!g.enter('bob', 1, 'driver'), "Ann's driving");
-  assert.ok(g.enter('bob', 1, 'passenger'));
-  assert.ok(!g.enter('cat', 1, 'passenger'), 'full');
-  assert.deepEqual(g.seatOf('bob'), { car: 1, seat: 'passenger' });
-  const pose = { x: 0, z: 18, rotY: 1, speed: 12, steer: 0.1 };
-  assert.ok(!g.drive('bob', 1, pose), "the passenger doesn't steer");
-  assert.deepEqual(g.drive('ann', 1, pose), pose);
-  assert.deepEqual({ ...g.state()[1], driver: undefined, passenger: undefined }, { ...pose, driver: undefined, passenger: undefined });
-  assert.ok(!g.drive('ann', 1, { ...pose, x: -60 }), 'not off onto the grass');
-  assert.ok(!g.drive('ann', 1, { ...pose, speed: Number.NaN }), 'nor any nonsense');
-  assert.equal(g.drive('ann', 1, { ...pose, speed: 999 })?.speed, DRIVE.top, 'no faster than a car goes');
-  assert.ok(!g.enter('ann', 1, 'bogus' as never));
-  // Ann gets out: it stops where she left it, with Bob still in it.
-  assert.ok(g.leave('ann'));
-  assert.ok(!g.leave('ann'), 'already out');
-  const left = g.state()[1];
-  assert.equal(left.driver, undefined);
-  assert.equal(left.passenger, 'bob');
-  assert.deepEqual([left.x, left.z, left.speed, left.steer], [0, 18, 0, 0]);
-  // Bob slides over behind the wheel (out of the passenger seat into it), then leaves for good.
-  assert.ok(g.enter('bob', 1, 'driver'));
-  assert.equal(g.state()[1].passenger, undefined);
-  assert.ok(g.leave('bob'));
-  assert.ok(!g.enter('ann', 99, 'driver'), 'no such car');
-});
-
-test("the garage: a horn only from inside a car, and not faster than a person can press it", () => {
-  let now = 1_000_000;
-  const g = new Garage(() => now);
-  assert.equal(g.honk('ann'), undefined, 'not in a car');
-  g.enter('ann', 3, 'passenger');
-  assert.equal(g.honk('ann'), 3);
-  assert.equal(g.honk('ann'), undefined, 'leaning on it');
-  now += 300;
-  assert.equal(g.honk('ann'), 3);
 });

@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BALL, HOOP, SWEET, backboard, idealSpeed, launch, lookAtRim, meter, outOfReach, shotSpeed, simulate, throwOk, throwPitch, underCeiling, type BallHit, type Solid } from '../src/shared/hoop.js';
 import { FLOOR, LOFT, WALL_HEIGHT } from '../src/shared/layout.js';
-import { Court } from '../src/server/court.js';
 
 // The floor, the wall behind the hoop, the ceiling and the backboard: all a shot at the hoop meets.
 const room: Solid[] = [
@@ -78,39 +77,4 @@ test('the office only passes on throws from inside the building, no faster than 
   assert.ok(!throwOk({ ...ok, vx: -BALL.maxSpeed, vy: 5 }), 'too fast');
   assert.ok(!throwOk({ ...ok, x: Number.NaN }), 'not a number');
   assert.ok(!throwOk({ ...ok, x: 60 }), 'out in the street');
-});
-
-test('the court: one person has the ball at a time, and only they can throw it', () => {
-  let now = 1_000_000;
-  const c = new Court(() => now);
-  assert.deepEqual(c.state(), {}, 'under the hoop to start with');
-  assert.ok(c.take('ann'));
-  assert.ok(!c.take('bob'), 'Ann has it');
-  assert.deepEqual(c.state(), { holder: 'ann' });
-  const throwAt = { x: -12, y: 1.4, z: 10, vx: -5, vy: 6, vz: 0 };
-  assert.ok(!c.throw('bob', throwAt), "it isn't Bob's to throw");
-  assert.ok(c.throw('ann', throwAt));
-  now += 400;
-  assert.deepEqual(c.state(), { shot: { ...throwAt, by: 'ann', elapsed: 400 } });
-  assert.ok(c.take('bob'), 'Bob catches the rebound');
-  assert.ok(!c.throw('bob', { ...throwAt, vx: 1e6 }), 'not that fast');
-});
-
-test('the court: leaving the floor with the ball puts it back under the hoop', () => {
-  const c = new Court();
-  assert.ok(c.take('ann'));
-  assert.ok(!c.left('bob'), "Bob didn't have it");
-  assert.ok(c.left('ann'));
-  assert.deepEqual(c.state(), {});
-});
-
-test('the court: nobody grabs the ball over and over faster than a person could', () => {
-  let now = 1_000_000;
-  const c = new Court(() => now);
-  const drop = { x: -12, y: 1.4, z: 10, vx: 0, vy: 0, vz: 0 };
-  assert.ok(c.take('ann'));
-  assert.ok(c.throw('ann', drop));
-  assert.ok(!c.take('ann'), 'straight back again is too soon');
-  now += 200;
-  assert.ok(c.take('ann'));
 });

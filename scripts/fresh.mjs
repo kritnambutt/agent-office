@@ -12,7 +12,7 @@ const at = (...p) => path.join(root, ...p);
 /** Written after every build (`pnpm run build` ends with `fresh.mjs --stamp`). */
 const STAMP = at('dist', '.built');
 /** What the build reads: the sources, and the files that say how they're built. */
-const INPUTS = ['src', 'vite.config.ts', 'tsconfig.base.json', 'tsconfig.client.json', 'tsconfig.server.json', 'package.json', 'pnpm-lock.yaml', 'cmd', 'internal', 'go.mod', 'go.sum'];
+const INPUTS = ['src', 'vite.config.ts', 'tsconfig.base.json', 'tsconfig.client.json', 'package.json', 'pnpm-lock.yaml', 'cmd', 'internal', 'go.mod', 'go.sum'];
 /** The client the build copies into the office binary: what the build writes, not what it reads. */
 const OUTPUTS = new Set([at('internal', 'web', 'public')]);
 

@@ -1,12 +1,11 @@
 // Runs the contract scenarios against an office and compares, or records, their fixtures.
 //
-//   node --import tsx tests/contract/run.ts                  compare the Node office with the fixtures
-//   CONTRACT_OFFICE=go node --import tsx tests/contract/run.ts   the same for the Go office (make build-go first)
-//   node --import tsx tests/contract/run.ts --update         record the fixtures again (from the Node office)
-//   ... run.ts presence floors                               only those scenarios
+//   node --import tsx tests/contract/run.ts             compare the office (make build first) with the fixtures
+//   node --import tsx tests/contract/run.ts --update    record the fixtures again, after a deliberate change
+//   ... run.ts presence floors                          only those scenarios
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { onNode, startOffice } from './office.js';
+import { startOffice } from './office.js';
 import { Session, type Recording } from './recorder.js';
 import { SCENARIOS, type Scenario } from './scenarios.js';
 
@@ -77,10 +76,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const update = process.argv.includes('--update');
   const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
   let failed = false;
-  // On the Go office, the scenarios it plays: the ones whose part of the office it has ported.
-  const go = !onNode();
-  const todo = SCENARIOS.filter((x) => (only.length ? only.includes(x.name) : !go || x.go));
-  if (go && !only.length) console.log(`not ported to Go yet: ${SCENARIOS.filter((x) => !x.go).map((x) => x.name).join(', ')}`);
+  const todo = SCENARIOS.filter((x) => !only.length || only.includes(x.name));
   for (const sc of todo) {
     const got = await record(sc);
     if (update) {

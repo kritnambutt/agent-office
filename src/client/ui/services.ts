@@ -27,7 +27,7 @@ export function serviceTunnel(s: ServicesState, port: number, os: Os): string {
 
 /**
  * The command that opens every worker's server on someone's own computer by itself, as each one
- * starts (`agent-office tunnel`, src/server/tunnel/). It reaches the office the way this page did.
+ * starts (`agent-office tunnel`, internal/tunnel). It reaches the office the way this page did.
  */
 export function autoTunnel(origin = location.origin): string {
   return origin === 'http://localhost:4600' ? 'agent-office tunnel' : `agent-office tunnel ${origin}`;
