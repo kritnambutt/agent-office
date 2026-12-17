@@ -221,7 +221,7 @@ func serverName(name string) string {
 func (s *Setup) addServer(src *protocol.CustomImportSource, file, name string, srv providers.MCPServer) {
 	n := serverName(name)
 	switch {
-	case !skillName.MatchString(n) || n == providers.MCPName || n == providers.CodeMCPName || n == providers.BoardMCPName:
+	case !skillName.MatchString(n) || n == providers.MCPName || n == providers.CodeMCPName || n == providers.BoardMCPName || n == providers.HandsMCPName:
 		s.Skipped = append(s.Skipped, "the MCP server "+name+" in "+file+": the office has one of that name")
 		return
 	case (srv.Command == "") == (srv.URL == ""):

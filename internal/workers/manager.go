@@ -81,7 +81,10 @@ type Options struct {
 	Customize func() custom.Set
 	// CodeTools is whether new sessions get the office's code tools (internal/code); nil is yes.
 	CodeTools func() bool
-	Events    Events
+	// Hands is whether new sessions get the computer-use tools (internal/hands); nil is no. Only a
+	// worker on the machine owner's own sign-ins gets them, never one run as someone else.
+	Hands  func() bool
+	Events Events
 	// How many rows the floor's back office is built out.
 	Wing func() int
 	// Full says why the office can't take another worker (it's at its worker limit), if it can't.
@@ -1064,6 +1067,10 @@ func (m *Manager) launch(w *worker, prompt, resumeSession string) {
 	// A floor with the code tools off: the office-code MCP server lists none, and its command says so.
 	if !m.codeTools() {
 		env["AGENT_OFFICE_CODE_TOOLS"] = "off"
+	}
+	// Computer use, when the machine has it on: the office-hands MCP server lists its tools.
+	if m.o.Hands != nil && w.owner() == "" && m.o.Hands() {
+		env["AGENT_OFFICE_HANDS"] = "on"
 	}
 	if owner := w.owner(); owner != "" && m.o.RunAs != nil {
 		if a != nil && a.SignIn != "" && !m.o.RunAs.ClaudeReady(owner) {

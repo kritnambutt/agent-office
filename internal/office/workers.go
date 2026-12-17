@@ -13,6 +13,7 @@ import (
 
 	"github.com/kritnambutt/hive-deck/internal/custom"
 	"github.com/kritnambutt/hive-deck/internal/guard"
+	"github.com/kritnambutt/hive-deck/internal/hands"
 	"github.com/kritnambutt/hive-deck/internal/protocol"
 	"github.com/kritnambutt/hive-deck/internal/pty"
 	"github.com/kritnambutt/hive-deck/internal/workers"
@@ -46,6 +47,7 @@ func (o *Office) openWorkers(f *Floor) {
 		HookURL: o.hookURL, Ledger: o.ledger, Guard: o.guardFor(f), Prompts: o.prompts, Gh: o.ghRunner(), RunAs: o.signins, SignedOut: o.signedOut, Wing: f.plan.wing, Full: o.machine.Full,
 		Customize: func() custom.Set { return custom.Load(custom.Dir(o.cfg.DataDir), custom.Dir(f.def.dataDir())) },
 		CodeTools: func() bool { return custom.CodeToolsOn(custom.Dir(o.cfg.DataDir), custom.Dir(f.def.dataDir())) },
+		Hands:     func() bool { return hands.Enabled(o.cfg.DataDir) },
 	})
 	// The queue watches the workers from the first update on, as they wake at their desks.
 	o.openQueue(f)
