@@ -2,6 +2,7 @@
 // floors, alpha and beta, and a fake agent), and its recording is kept in fixtures/<name>.json.
 // A step's name says what it does; keep them in plain words, since a failing step is named by it.
 import type { Session } from './recorder.js';
+import { parked } from '../../src/shared/garage.js';
 
 export interface Scenario {
   name: string;
@@ -115,6 +116,39 @@ export const SCENARIOS: Scenario[] = [
       await s.step('ada hires a shell at desk 1', () => s.send('ada', { t: 'worker.spawn', deskId: 'desk-1', kind: 'shell' }), { until: () => !!s.last('ada', 'worker.update'), drop });
       await s.step('another is over the limit', () => s.send('ada', { t: 'worker.spawn', deskId: 'desk-2', kind: 'shell' }), { until: () => !!s.last('ada', 'toast'), drop });
       await s.step('ada takes the limit off', () => s.send('ada', { t: 'machine.limit', limit: null }), { drop });
+    },
+  },
+  {
+    // The 3D office's toys on a floor: the basketball, the cars and the jukebox.
+    name: 'toys',
+    go: true,
+    async run(s) {
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      await s.step('bob comes in too', () => s.enter('bob', at('alpha', 2, 2, 2)));
+      await s.step('ada picks up the ball', () => s.send('ada', { t: 'ball.take' }));
+      await s.step('bob cannot take it from her', () => s.send('bob', { t: 'ball.take' }));
+      await s.step('a throw far too hard is not one', () => s.send('ada', { t: 'ball.throw', x: 0, y: 1, z: 0, vx: 90, vy: 0, vz: 0 }));
+      await s.step('ada throws it', () => s.send('ada', { t: 'ball.throw', x: 0, y: 1.5, z: 0, vx: 2, vy: 4, vz: 1 }));
+      await s.step('bob picks it up and rides to beta, and alpha hears it is back by the hoop', () => s.send('bob', { t: 'ball.take' }));
+      await s.step('bob takes the elevator', () => s.send('bob', { t: 'floor.go', floor: 'beta' }), elevator);
+      const car = parked()[0];
+      await s.step('ada gets in the first car', () => s.send('ada', { t: 'car.enter', car: 0, seat: 'driver' }));
+      await s.step('a seat that is not one', () => s.send('ada', { t: 'car.enter', car: 1, seat: 'roof' }));
+      await s.step('bob comes back and gets in beside her', () => s.send('bob', { t: 'floor.go', floor: 'alpha', at: { x: 3, y: 0, z: 3, rotY: 0 } }));
+      await s.step('bob takes the passenger seat', () => s.send('bob', { t: 'car.enter', car: 0, seat: 'passenger' }));
+      await s.step('bob cannot drive it', () => s.send('bob', { t: 'car.drive', car: 0, x: car.x, z: car.z, rotY: 0, speed: 3, steer: 0 }));
+      await s.step('ada drives off flat out', () => s.send('ada', { t: 'car.drive', car: 0, x: car.x, z: car.z + 0.5, rotY: 7, speed: 99, steer: 2 }));
+      await s.step('not off the pavement', () => s.send('ada', { t: 'car.drive', car: 0, x: 5000, z: 5000, rotY: 0, speed: 1, steer: 0 }));
+      await s.step('ada honks', () => s.send('ada', { t: 'car.honk' }));
+      await s.step('ada gets out', () => s.send('ada', { t: 'car.leave' }));
+      await s.step('ada puts on a tune', () => s.send('ada', { t: 'jukebox.play', track: 'coffee-break' }));
+      await s.step('a tune it does not have', () => s.send('ada', { t: 'jukebox.play', track: 'nope' }));
+      await s.step('a link that is not one', () => s.send('ada', { t: 'jukebox.play', url: 'ftp://radio.example/a.mp3' }));
+      await s.step('bob tunes it to a stream', () => s.send('bob', { t: 'jukebox.play', url: ' https://Radio.Example/live/late%20show.mp3 ' }));
+      await s.step('ada skips to the next tune', () => s.send('ada', { t: 'jukebox.skip' }));
+      await s.step('ada turns it off', () => s.send('ada', { t: 'jukebox.stop' }));
+      await s.step('it is off already', () => s.send('ada', { t: 'jukebox.stop' }));
+      await s.step('carol comes in and hears it is off', () => s.enter('carol', at('alpha', 4, 4, 3)));
     },
   },
   {

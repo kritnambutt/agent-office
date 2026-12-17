@@ -37,6 +37,8 @@ type Client struct {
 	// The workers whose terminals they have open; when they last said they're typing in each; and
 	// the ones whose output they fell behind on, to send afresh once they catch up.
 	attached map[string]bool
+	// afterArrive is what to tell the floor they just left once they've arrived on the next (toys.go).
+	afterArrive []func()
 	typingAt map[string]time.Time
 	stale    map[string]bool
 

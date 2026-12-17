@@ -16,8 +16,11 @@ import { FLOOR_PALETTES, MAX_FLOORS } from '../src/shared/floors.js';
 import { ROOF } from '../src/shared/rooftop.js';
 import { DEALT, DEALT_COATS, DOG_NAMES } from '../src/shared/dog.js';
 import { LOUNGE } from '../src/server/dog.js';
-import { parked } from '../src/shared/garage.js';
-import { JUKEBOX_TUNES } from '../src/shared/jukebox.js';
+import { DRIVE, PAVEMENT, parked } from '../src/shared/garage.js';
+import { LOOP_PAVED, PATH } from '../src/shared/scenic.js';
+import { BALL } from '../src/shared/hoop.js';
+import { BALCONY, FLOOR, WALL_HEIGHT } from '../src/shared/layout.js';
+import { JUKEBOX_TUNES, STREAM } from '../src/shared/jukebox.js';
 import { DESK_BY_ID, STATION_AGENT } from '../src/shared/layout.js';
 import { FLAG_BOLD, FLAG_DIM, FLAG_INVERSE, RGB_FLAG } from '../src/shared/protocol/workers.js';
 import { PROMPTS, PROMPT_MAX, fillPrompt } from '../src/shared/prompts.js';
@@ -126,6 +129,40 @@ const ParkedCars = ${q(JSON.stringify(parked()))}
 
 // FirstTune is the jukebox's first tune (src/shared/jukebox.ts), which a floor's starts on.
 const FirstTune = ${q(JUKEBOX_TUNES[0].id)}
+
+// JukeboxTunes are the jukebox's tunes as [id, title], in order, and JukeboxStream the track of a
+// stream someone pasted (src/shared/jukebox.ts).
+var JukeboxTunes = [][2]string{${JUKEBOX_TUNES.map((t) => `{${q(t.id)}, ${q(t.title)}}`).join(', ')}}
+
+const JukeboxStream = ${q(STREAM)}
+
+// Where a car may be (paved() in src/shared/garage.ts): Pavement's boxes as [minX, maxX, minZ, maxZ],
+// or within LoopPaved of the scenic loop's middle, LoopPath's stretches (PATH in src/shared/scenic.ts).
+var Pavement = [][4]float64{${PAVEMENT.map((b) => `{${num(b.minX)}, ${num(b.maxX)}, ${num(b.minZ)}, ${num(b.maxZ)}}`).join(', ')}}
+
+const LoopPaved = ${num(LOOP_PAVED)}
+
+// LoopPath is the loop's middle as JSON [[x, z], ...].
+const LoopPath = ${q(JSON.stringify(PATH.map((p) => [p.x, p.z])))}
+
+// How fast and how sharply a car may go (DRIVE in src/shared/garage.ts).
+const (
+	DriveTop     = ${num(DRIVE.top)}
+	DriveReverse = ${num(DRIVE.reverse)}
+	DriveSteer   = ${num(DRIVE.steer)}
+)
+
+// Where a thrown ball may start from and how fast (throwOk in src/shared/hoop.ts): the room
+// (FLOOR) or the balcony (BALCONY), under WALL_HEIGHT.
+var (
+	RoomBox    = [4]float64{${num(FLOOR.minX)}, ${num(FLOOR.maxX)}, ${num(FLOOR.minZ)}, ${num(FLOOR.maxZ)}}
+	BalconyBox = [4]float64{${num(BALCONY.minX)}, ${num(BALCONY.maxX)}, ${num(BALCONY.minZ)}, ${num(BALCONY.maxZ)}}
+)
+
+const (
+	WallHeight   = ${num(WALL_HEIGHT)}
+	BallMaxSpeed = ${num(BALL.maxSpeed)}
+)
 
 // Seats is every seat a worker can be hired at (DESK_BY_ID in src/shared/layout.ts), as JSON:
 // id, label, and station, room, beanbag or wing where it is one.

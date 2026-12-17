@@ -46,6 +46,8 @@ type Floor struct {
 	plan *floorPlan
 	// The meeting room (meetings.go).
 	meetings *meetings.Room
+	// The ball, the cars and the jukebox (toys.go).
+	toys floorToys
 }
 
 // openFloor opens a floor of the building, or says in the log why it can't.
@@ -73,6 +75,7 @@ func (o *Office) openFloor(def FloorDef) *Floor {
 	o.openGitHub(f)
 	o.openChanges(f)
 	o.openMeetings(f)
+	openToys(f)
 	o.floors = append(o.floors, f)
 	return f
 }

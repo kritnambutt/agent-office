@@ -118,14 +118,6 @@ type board[T any] struct {
 	Loading   bool    `json:"loading"`
 }
 
-var parkedCars = func() []protocol.CarState {
-	var cars []protocol.CarState
-	if err := json.Unmarshal([]byte(shared.ParkedCars), &cars); err != nil {
-		panic(err)
-	}
-	return cars
-}()
-
 // floorLater is floor f's (nil: the lobby's, or the roof's).
 func (o *Office) floorLater(f *Floor) floorLater {
 	l := floorLater{
@@ -138,7 +130,7 @@ func (o *Office) floorLater(f *Floor) floorLater {
 		Services:   protocol.ServicesState{Items: []protocol.ServiceInfo{}, Port: float64(o.cfg.Port)},
 		Cars:       []protocol.CarState{},
 		Jail:       protocol.JailState{Prisoners: []protocol.Prisoner{}},
-		Jukebox:    protocol.JukeboxState{Track: shared.FirstTune},
+		Jukebox:    lobbyJukebox(),
 		Whiteboard: protocol.WhiteboardView{Elements: []protocol.WbElement{}, People: []string{}},
 		Meeting:    protocol.MeetingState{Past: []protocol.MeetingRecord{}},
 		Cabinet:    protocol.CabinetView{Scores: []protocol.HighScore{}},
@@ -151,7 +143,6 @@ func (o *Office) floorLater(f *Floor) floorLater {
 	}
 	if f != nil {
 		l.Dog = restingDog(f.id)
-		l.Cars = append(l.Cars, parkedCars...)
 	}
 	return l
 }

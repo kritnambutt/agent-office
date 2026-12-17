@@ -352,6 +352,9 @@ func (o *Office) disconnect(c *Client) {
 			break
 		}
 	}
+	for _, then := range o.toysLeft(c, o.floorOf(c)) {
+		then()
+	}
 	o.leftFloor(c, o.floorOf(c))
 	o.broadcast(protocol.PeerLeaveMsg{T: "peer.leave", Id: c.id}, "", false)
 	if c.accountID != "" {

@@ -26,6 +26,7 @@ func (o *Office) floorView(f *Floor) floorView {
 		v.Pulls = board[protocol.GhPull](f.github.Pulls())
 		v.Plan = f.plan.state()
 		v.Meeting = f.meetings.State()
+		v.Ball, v.Cars, v.Jukebox = f.toys.court.State(), f.toys.garage.State(), f.toys.jukebox.State()
 	}
 	return v
 }

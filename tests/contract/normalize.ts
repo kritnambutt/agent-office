@@ -29,6 +29,10 @@ const MASK = [
   // The jukebox plays on a clock of its own.
   '*/jukebox/startedAt',
   '*/jukebox/elapsed',
+  'jukebox/state/startedAt',
+  'jukebox/state/elapsed',
+  // How long ago the ball was thrown.
+  '*/ball/shot/elapsed',
   // The weather's strength is drawn at random.
   '*/sky/intensity',
   'sky/*/intensity',

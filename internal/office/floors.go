@@ -129,7 +129,9 @@ func (o *Office) goToRoof(c *Client) {
 
 // leave takes c off the floor (or the roof) they were on, to at on the next one, or into its elevator car.
 func (o *Office) leave(c *Client, at *spot) {
-	o.leftFloor(c, o.floorOf(c))
+	was := o.floorOf(c)
+	c.afterArrive = o.toysLeft(c, was)
+	o.leftFloor(c, was)
 	s := spot{}
 	if at != nil {
 		s = *at
@@ -146,6 +148,12 @@ func (o *Office) leave(c *Client, at *spot) {
 
 func (o *Office) arrived(c *Client) {
 	o.broadcast(protocol.PeerUpdateMsg{T: "peer.update", Peer: c.peer}, c.id, false)
+	// What they let go of on the floor they left, now they're off it.
+	after := c.afterArrive
+	c.afterArrive = nil
+	for _, then := range after {
+		then()
+	}
 }
 
 func floorGo(o *Office, c *Client, msg Msg) {

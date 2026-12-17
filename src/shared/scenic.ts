@@ -171,7 +171,7 @@ export const LOOP_LENGTH = LOOP[LOOP.length - 1].d;
  * the street's narrower pavement where the two meet.
  */
 const OVERLAP = 8;
-const PATH: RoadPoint[] = [
+export const PATH: RoadPoint[] = [
   { x: STREET_END - OVERLAP, z: STREET_Z, d: -OVERLAP, tx: 1, tz: 0, place: 'farm' },
   ...LOOP,
   { x: -STREET_END + OVERLAP, z: STREET_Z, d: LOOP_LENGTH + OVERLAP, tx: 1, tz: 0, place: 'town' },
