@@ -28,7 +28,9 @@ const Usage = `Usage:
   EOF
   office-board post "a short note"      the same, from the command line
   office-board wait [--timeout S]       wait until someone @mentions you (default 100 s, at most 600);
-                                        the office holds the wait, so it costs no tokens`
+                                        the office holds the wait, so it costs no tokens
+  office-board team                     who is on the project: roles, phases and focus
+  office-board mcp                      serve the board to an agent over MCP`
 
 // DefaultWait and MaxWait are how long a wait holds, in seconds.
 const (
@@ -76,6 +78,13 @@ func (cmd Command) run() error {
 	timeout := 15 * time.Second
 	switch verb {
 	case "read", "post", "wait":
+	case "team":
+		out, err := cmd.remote().Tool("team", nil)
+		if err != nil {
+			return err
+		}
+		fmt.Fprintln(cmd.Stdout, out)
+		return nil
 	default:
 		return usageError("Unknown command: " + verb)
 	}
@@ -174,6 +183,12 @@ func (cmd Command) run() error {
 	return nil
 }
 
+func (cmd Command) remote() Remote {
+	r, _ := RemoteFromEnv(cmd.Getenv)
+	r.Client = cmd.Client
+	return r
+}
+
 func printPosts(w io.Writer, posts []agyswarm.Post) {
 	if len(posts) == 0 {
 		fmt.Fprintln(w, "Nothing new on the board.")
@@ -197,6 +212,9 @@ func cmpOr(a, b string) string {
 
 // RunCommand is office-board on this process's own arguments, stdin, stdout and environment.
 func RunCommand(args []string) int {
+	if len(args) > 0 && args[0] == "mcp" {
+		return MainMCP(os.Stdin, os.Stdout, os.Getenv)
+	}
 	tty := false
 	if info, err := os.Stdin.Stat(); err == nil {
 		tty = info.Mode()&os.ModeCharDevice != 0

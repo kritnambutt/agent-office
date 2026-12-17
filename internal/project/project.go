@@ -470,7 +470,7 @@ func clone(r protocol.ProjectRun) protocol.ProjectRun {
 }
 
 // BoardNote is what a team's or swarm's worker is told of its board, after its brief.
-const BoardNote = "\n\nYour team shares a board. `office-board read` shows what's new on it (who joined, " +
+const BoardNote = "\n\nYour team shares a board (the office-board MCP tools, or the office-board command). `office-board read` shows what's new on it (who joined, " +
 	"each handoff as it comes in, and notes). `office-board post <<'EOF'` … `EOF` posts a short note: " +
 	"@Name wakes a teammate, @all everyone. `office-board wait` waits until someone mentions you, " +
 	"without using tokens. Keep posts short; your handoff with office-project is posted there for you."

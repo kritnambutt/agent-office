@@ -167,8 +167,8 @@ func (o *Office) serveOfficeBoard(w http.ResponseWriter, r *http.Request) {
 		body, _ := json.Marshal(v)
 		hookReply(w, status, string(body))
 	}
-	wait := r.URL.Path == "/office/board/wait"
-	if wait && r.Method != http.MethodGet || !wait && r.Method != http.MethodGet && r.Method != http.MethodPost {
+	wait, team := r.URL.Path == "/office/board/wait", r.URL.Path == "/office/board/team"
+	if (wait || team) && r.Method != http.MethodGet || !wait && r.Method != http.MethodGet && r.Method != http.MethodPost {
 		reply(http.StatusMethodNotAllowed, map[string]string{"error": "GET or POST the board"})
 		return
 	}
@@ -195,6 +195,9 @@ func (o *Office) serveOfficeBoard(w http.ResponseWriter, r *http.Request) {
 		after = a
 	}
 	switch {
+	case team:
+		roster := bd.Roster()
+		reply(http.StatusOK, map[string]any{"team": roster})
 	case r.Method == http.MethodPost:
 		raw, _ := io.ReadAll(io.LimitReader(r.Body, teamboard.MaxPost*4))
 		seq, err := bd.Post(name, "", string(raw))

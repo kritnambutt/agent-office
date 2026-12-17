@@ -19,6 +19,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -281,4 +282,58 @@ func uuid() string {
 	b[6] = b[6]&0x0f | 0x40
 	b[8] = b[8]&0x3f | 0x80
 	return fmt.Sprintf("%x-%x-%x-%x-%x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:])
+}
+
+// Roster is who is on a board: its goal, and each member's role, phase and focus.
+type Roster struct {
+	Title   string         `json:"title"`
+	Goal    string         `json:"goal"`
+	Members []RosterMember `json:"members"`
+}
+
+// RosterMember is one member of a Roster.
+type RosterMember struct {
+	Name  string `json:"name"`
+	Role  string `json:"role,omitempty"`
+	Phase string `json:"phase"`
+	Model string `json:"model,omitempty"`
+	Focus string `json:"focus,omitempty"`
+	Read  int64  `json:"lastReadSeq"`
+}
+
+// Roster is the board's members, by name.
+func (b *Board) Roster() Roster {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	r := Roster{Title: b.members.Title, Goal: b.plan.Goal.Title, Members: []RosterMember{}}
+	for name, m := range b.members.Members {
+		r.Members = append(r.Members, RosterMember{Name: name, Role: m.Role, Phase: m.Phase, Model: m.Model, Focus: b.plan.Tasks[name], Read: m.LastReadSeq})
+	}
+	slices.SortFunc(r.Members, func(a, b RosterMember) int { return strings.Compare(a.Name, b.Name) })
+	return r
+}
+
+// Seq is the number of the board's latest post.
+func (b *Board) Seq() int64 {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.seq
+}
+
+// Text is the roster as an agent reads it.
+func (r Roster) Text() string {
+	var w strings.Builder
+	fmt.Fprintf(&w, "%s\nGoal: %s\n", r.Title, r.Goal)
+	for _, m := range r.Members {
+		fmt.Fprintf(&w, "- %s", m.Name)
+		if m.Role != "" {
+			fmt.Fprintf(&w, " (%s)", m.Role)
+		}
+		fmt.Fprintf(&w, " %s", m.Phase)
+		if m.Focus != "" {
+			fmt.Fprintf(&w, ": %s", m.Focus)
+		}
+		w.WriteString("\n")
+	}
+	return w.String()
 }

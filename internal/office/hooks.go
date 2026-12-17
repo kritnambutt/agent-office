@@ -73,7 +73,7 @@ func (o *Office) serveHook(w http.ResponseWriter, r *http.Request) {
 		o.serveOfficeQueue(w, r)
 		return
 	}
-	if r.URL.Path == "/office/board" || r.URL.Path == "/office/board/wait" {
+	if r.URL.Path == "/office/board" || r.URL.Path == "/office/board/wait" || r.URL.Path == "/office/board/team" {
 		o.serveOfficeBoard(w, r)
 		return
 	}

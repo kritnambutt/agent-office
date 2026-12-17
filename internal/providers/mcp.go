@@ -23,13 +23,20 @@ const CodeMCPName = "office-code"
 
 func codeMCPArgs() []string { return []string{"office-code", "mcp"} }
 
+// BoardMCPName is the third, a /team or /swarm worker's board (`<Exe> office-board mcp`,
+// internal/board); its tools say so when the worker has no board.
+const BoardMCPName = "office-board"
+
+func boardMCPArgs() []string { return []string{"office-board", "mcp"} }
+
 // writeClaudeMCPConfig writes Claude Code's --mcp-config file for the server and returns its path.
 // The same for every worker: each one's identity is in its environment, which Claude Code hands its
 // MCP servers.
 func writeClaudeMCPConfig(f Floor) string {
 	file := filepath.Join(f.DataDir, "agent-office-mcp.json")
 	config := obj("mcpServers", obj(MCPName, obj("type", "stdio", "command", f.Exe, "args", mcpArgs()),
-		CodeMCPName, obj("type", "stdio", "command", f.Exe, "args", codeMCPArgs())))
+		CodeMCPName, obj("type", "stdio", "command", f.Exe, "args", codeMCPArgs()),
+		BoardMCPName, obj("type", "stdio", "command", f.Exe, "args", boardMCPArgs())))
 	if writePrivate(file, jsonText(config, "  ")) != nil {
 		return ""
 	}
@@ -43,7 +50,7 @@ func codexMCPArgs(exe string) []string {
 	for _, server := range []struct {
 		name string
 		args []string
-	}{{MCPName, mcpArgs()}, {CodeMCPName, codeMCPArgs()}} {
+	}{{MCPName, mcpArgs()}, {CodeMCPName, codeMCPArgs()}, {BoardMCPName, boardMCPArgs()}} {
 		key := "mcp_servers." + server.name
 		out = append(out, "-c", key+".command="+jsonText(exe, ""), "-c", key+".args="+jsonText(server.args, ""), "-c", key+".env_vars="+jsonText(mcpEnv, ""))
 	}
@@ -53,8 +60,9 @@ func codexMCPArgs(exe string) []string {
 // openCodeMCP is OpenCode's `mcp` config entry for the server; OpenCode hands it its environment.
 func openCodeMCP(exe string) map[string]any {
 	return map[string]any{
-		MCPName:     obj("type", "local", "command", append([]string{exe}, mcpArgs()...), "enabled", true),
-		CodeMCPName: obj("type", "local", "command", append([]string{exe}, codeMCPArgs()...), "enabled", true),
+		MCPName:      obj("type", "local", "command", append([]string{exe}, mcpArgs()...), "enabled", true),
+		CodeMCPName:  obj("type", "local", "command", append([]string{exe}, codeMCPArgs()...), "enabled", true),
+		BoardMCPName: obj("type", "local", "command", append([]string{exe}, boardMCPArgs()...), "enabled", true),
 	}
 }
 
