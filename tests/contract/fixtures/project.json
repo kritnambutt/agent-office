@@ -502,8 +502,8 @@
        "rows": 30,
        "status": "starting",
        "task": {
-        "name": "Developer · Add a",
-        "summary": "Developer · Add a health check Your focus is Plan, implement and verify the goal. Follow the project instruct…"
+        "name": "Greeter",
+        "summary": "Saying hello"
        },
        "viewerIds": [],
        "viewers": [],
@@ -547,37 +547,6 @@
       "error": "A project is already running on this floor.",
       "floor": "alpha",
       "t": "project.error"
-     },
-     {
-      "t": "worker.update",
-      "worker": {
-       "acked": true,
-       "activity": "Developer · Add a health check Your focus is Plan, implement and verify the goa…",
-       "color": "*",
-       "cols": 100,
-       "createdAt": 1111111111111,
-       "createdBy": "ada",
-       "deskId": "desk-1",
-       "id": "<id4>",
-       "kind": "agent",
-       "name": "Pixel",
-       "prompt": "Developer · Add a health check\n\nYour focus is Plan, implement and verify the goal. Follow the project instructions. Reply in the language of the goal.\n\nHive Deck manages all hiring and handoffs. Do not hire other workers, send them home or delegate outside this roster.\n\nScope the goal, do the work yourself, run checks and summarize changes, evidence and open questions.\n\nWhen ready, you MUST run the following shell command once to hand off. Replace the example with your actual report (up to 2000 characters). A chat reply alone will not advance the project.\noffice-project <<'OFFICE_REPORT'\nYour handoff here\nOFFICE_REPORT",
-       "provider": "claude",
-       "rows": 30,
-       "status": "starting",
-       "task": {
-        "name": "Greeter",
-        "summary": "Saying hello"
-       },
-       "viewerIds": [],
-       "viewers": [],
-       "worktree": {
-        "base": "<id5>",
-        "branch": "office/pixel-<wt>",
-        "from": "main",
-        "path": ".agent-office/worktrees/pixel-<wt>"
-       }
-      }
      }
     ]
    }

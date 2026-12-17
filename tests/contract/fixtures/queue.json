@@ -632,8 +632,8 @@
        "rows": 30,
        "status": "starting",
        "task": {
-        "name": "Second task You're in",
-        "summary": "Second task You're in your own git worktree, on a fresh branch made for this task. Commit there, push it, and…"
+        "name": "Greeter",
+        "summary": "Saying hello"
        },
        "viewerIds": [],
        "viewers": [],
