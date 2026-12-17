@@ -92,7 +92,9 @@ install_release() {
     cp "$tarball" "$STAGE/agent-office.tgz"
   else
     step "Downloading Hive Deck $tag for $TARGET"
-    curl -fSL --progress-bar -o "$STAGE/agent-office.tgz" "https://github.com/$REPO/releases/download/$tag/agent-office-$TARGET.tar.gz" ||
+    # Hive Deck CLI tarballs are hive-deck-cli-<os>-<arch>.tar.gz; releases up to v0.0.2 named them agent-office-*.
+    curl -fSL --progress-bar -o "$STAGE/agent-office.tgz" "https://github.com/$REPO/releases/download/$tag/hive-deck-cli-$TARGET.tar.gz" ||
+      curl -fSL --progress-bar -o "$STAGE/agent-office.tgz" "https://github.com/$REPO/releases/download/$tag/agent-office-$TARGET.tar.gz" ||
       die "couldn't download release $tag (is that a release of https://github.com/$REPO/releases ?)"
   fi
   mkdir -p "$STAGE/package"
