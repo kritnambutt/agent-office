@@ -98,7 +98,7 @@ The installer adds both `hive-deck` and `agent-office` to the same bin directory
 
 ### First run
 
-The harness opens **Setup** first when something its features need is missing (Whisper for dictation, yt-dlp, gallery-dl and ffmpeg for downloads, macOS's permissions): **Install everything missing** installs it for you with its progress, no terminal needed, and **Settings › Setup** has it later ([docs/setup.md](docs/setup.md)). The harness opens with your projects down the side. To add one, start with it (`make start ARGS="~/code/my-project"`), run `agent-office setup` in a terminal, or open **Agent Office (3D)** at the foot of the harness and press **📂 Choose folders** in its elevator: tick projects already on your machine (each one is used where it is, nothing cloned or moved) or pick a GitHub repository to clone. Then pick the project, type what to do, choose the CLI and press start. Every option is in [docs/configuration.md](docs/configuration.md).
+The harness opens **Setup** first when something its features need is missing (Whisper for dictation, yt-dlp, gallery-dl and ffmpeg for downloads, macOS's permissions): **Install everything missing** installs it for you with its progress, no terminal needed, and **Settings › Setup** has it later ([docs/setup.md](docs/setup.md)). The harness opens with your projects down the side. To add one, start with it (`make start ARGS="~/code/my-project"`), run `agent-office setup` in a terminal, or press **+** beside **Projects** in the harness (the same picker as **📂 Choose folders** in the 3D office's elevator): tick projects already on your machine (each one is used where it is, nothing cloned or moved) or pick a GitHub repository to clone. Then pick the project, type what to do, choose the CLI and press start. Every option is in [docs/configuration.md](docs/configuration.md).
 
 ## What the harness does
 
@@ -140,7 +140,7 @@ The harness opens **Setup** first when something its features need is missing (W
 
 ## Extra: Agent Office (3D)
 
-Agent Office is the same harness drawn as a building, at `/` (or **Agent Office (3D)** at the foot of the harness). Each project is a floor and each agent is a person at a desk: typing while it edits, waving when it needs you, with its subagents standing behind its chair. Walk around with W A S D, sit at a desk to open its terminal, and press **I** for the building overview, a floor from above or every floor at once, where clicking an agent shows its task, steps, tools, tokens and cost.
+Agent Office is the same harness drawn as a building, at `/` (or **Agent Office** at the foot of the harness, which opens it in a new tab; from the desktop app it opens in your browser, signed in, while the app stays on your sessions). Each project is a floor and each agent is a person at a desk: typing while it edits, waving when it needs you, with its subagents standing behind its chair. Walk around with W A S D, sit at a desk to open its terminal, and press **I** for the building overview, a floor from above or every floor at once, where clicking an agent shows its task, steps, tools, tokens and cost.
 
 It also keeps everything from the base office it started as: shared live terminals, issue and PR boards, the task queue, meetings, voice, chat, screen sharing, a whiteboard and the dog ([docs/features.md](docs/features.md)).
 

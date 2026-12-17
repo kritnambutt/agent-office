@@ -14,10 +14,22 @@ the Go office running behind it. It is built with [Wails](https://wails.io) v3 a
   shell's `PATH` and variables, so it asks your login shell for them once (`$SHELL -l -i -c 'env
   -0'`, 10 seconds at most) and starts the office with them. That is how the office finds
   `claude`, `codex`, `agy`, `gh` and the rest.
-- **On a port of its own.** The office listens on `127.0.0.1` on a free port, with `--no-open`,
+- **On a port of its own.** The office listens on `127.0.0.1`, on port 4319 when that's free and
+  on any free port when it isn't, with `--no-open`,
   and with `AGENT_OFFICE_DESKTOP=1` it prints one line, `agent-office desktop ready: <url>`, once
   it's listening. The window then opens that URL: the harness, or, when the office has a shared
   password, a sign-in link that goes on to the harness so you never type it.
+- **Keeps the window on the harness.** The window is the harness and nothing else. **Agent
+  Office** at the foot of the harness (or **Go › Open Agent Office in Browser**, ⌘⇧O) opens the 3D
+  office in your browser, already signed in as you: the page asks the office for a one-time pairing
+  code, the same one **Pair a phone** makes, and hands `/login?pair#code=…` to the browser. The 2D
+  view, the 2D/3D links on Replay, and links to other sites (a pull request on GitHub) open in the
+  browser too. The page asks through the window's script bridge with one message,
+  `hive-deck:open:<url>` (`src/client/shared/outside.ts`); the app (`desktop/outside.go`) only
+  opens http and https URLs, and only for the office's own page in the main frame. If the window
+  lands on the office's page anyway, the page sends itself to the browser and the window goes back
+  to the harness. **Go › Sessions** (⌘⇧H) and **Go › Back** (⌘[) bring the window back from
+  anywhere else.
 - **Keeps it running.** If the office stops by itself the window says so and starts it again, a
   second later at first and backing off to 30 seconds, back to a second after it has run for a
   minute.

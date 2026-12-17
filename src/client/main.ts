@@ -70,6 +70,10 @@ import { installWalking } from './features/walking';
 import { installWhiteboard } from './features/whiteboard';
 import { installWorkerActions } from './features/workers/actions';
 import { installWorkerViews } from './features/workers/views';
+import { leaveDesktop } from './shared/outside';
+
+// In the desktop app's window the office opens in the browser instead (shared/outside.ts).
+if (leaveDesktop()) await new Promise(() => {});
 
 // The loading screen stays up until there's an office to see (see boot and whoami at the end).
 const loading = loadingScreen(onModelsProgress);

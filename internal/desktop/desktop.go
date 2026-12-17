@@ -186,7 +186,16 @@ func (d *Office) end(signal func(*exec.Cmd), grace time.Duration) {
 	<-d.done
 }
 
+// PreferredPort is the port the office takes when it's free, so the Agent Office open in the
+// browser (and a bookmark of it) is at the same address every time the app starts it.
+const PreferredPort = 4319
+
+// freePort is PreferredPort when nothing has it, else any free port.
 func freePort() (int, error) {
+	if l, err := net.Listen("tcp", "127.0.0.1:"+strconv.Itoa(PreferredPort)); err == nil {
+		l.Close()
+		return PreferredPort, nil
+	}
 	l, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		return 0, err

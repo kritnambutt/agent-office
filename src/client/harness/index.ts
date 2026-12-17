@@ -21,6 +21,8 @@ import { openQueue } from '../ui/queue';
 import { openMeeting, type MeetingPreset } from '../ui/meeting';
 import { openSignIns } from '../ui/signins';
 import { renderTitle } from '../shared/title';
+import { installOutside } from '../shared/outside';
+import { installAddProject, routeAddProjectMessage } from './add-project';
 import { renderSessions } from './sessions';
 import { composer } from './composer';
 import { openHarnessSettings, routeSettingsMessage } from './settings';
@@ -118,6 +120,7 @@ net.onMessage((msg) => {
   routeSettingsMessage(msg);
   routeTeamMessage(net, msg);
   routeRunMessage(msg, render);
+  routeAddProjectMessage(msg);
   switch (msg.t) {
     case 'welcome': {
       inspectRun(net);
@@ -266,4 +269,7 @@ render();
 renderNav();
 
 // Debug handle for quick checks from the console / headless screenshots.
+// In the desktop app, the Agent Office and other sites open in the browser (shared/outside.ts).
+installOutside();
+installAddProject(net);
 (window as any).__harness = { store, net };

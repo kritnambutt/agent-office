@@ -93,6 +93,10 @@ body.harness svg { width: 16px; height: 16px; flex: none; fill: none; stroke: cu
 .hx-item svg { color: var(--fg-2); }
 .hx-item .n:not(:empty) { margin-left: auto; color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; }
 .hx-label { margin: 16px 10px 4px; font-size: 12px; font-weight: 500; color: var(--faint); }
+.hx-label-row { display: flex; align-items: center; margin: 16px 2px 4px 0; }
+.hx-label-row .hx-label { flex: 1; margin: 0 10px; }
+.hx-add { width: 24px; height: 24px; }
+.hx-add svg { width: 14px; height: 14px; }
 
 .hx-floors { flex: 1; min-height: 0; overflow-y: auto; }
 .hx-floor { display: flex; align-items: center; gap: 6px; width: 100%; padding: 6px 10px; border: 0; border-radius: 7px; background: none; color: var(--fg); font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; }
@@ -125,6 +129,8 @@ body.harness svg { width: 16px; height: 16px; flex: none; fill: none; stroke: cu
 .hx-s-when { flex: none; margin-top: 1px; font-size: 11.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
 
 .hx-foot { display: flex; flex-direction: column; gap: 1px; padding-top: 8px; border-top: 1px solid var(--line); }
+/* A link that opens in the browser (the Agent Office): an arrow out at the end. */
+.hx-out .hx-out-arrow { width: 13px; height: 13px; margin-left: auto; color: var(--faint); }
 
 /* ---- The pane: a session's terminal, or the composer ------------------------------------------ */
 .hx-main { position: relative; min-width: 0; min-height: 0; overflow: auto; background: var(--bg); }

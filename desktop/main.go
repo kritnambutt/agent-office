@@ -1,5 +1,5 @@
-// The Hive Deck desktop app: a window on the harness, with the office running behind it. It
-// starts the agent-office binary (beside it in the .app, or on the PATH a login shell gives) on a
+// The Hive Deck desktop app: a window on the harness, with the office running behind it; the Agent
+// Office itself opens in the browser (outside.go). It starts the agent-office binary (beside it in the .app, or on the PATH a login shell gives) on a
 // free port, opens /harness signed in once the office says it's ready, starts it again if it
 // dies, and stops it, workers and all, when the app quits. See docs/desktop.md.
 package main
@@ -65,12 +65,15 @@ func main() {
 	env := desktop.LoginEnv()
 	bin := officeBinary(env)
 
-	app := application.New(application.Options{
+	var app *application.App
+	app = application.New(application.Options{
 		Name:        "Hive Deck",
 		Icon:        appIcon,
 		Linux:       application.LinuxOptions{ApplicationID: linuxID},
 		Description: "Run and watch your coding agents",
 		Mac:         application.MacOptions{ApplicationShouldTerminateAfterLastWindowClosed: true},
+		// The Agent Office and other sites open in the browser (outside.go).
+		RawMessageHandler: onMessage(func() *application.App { return app }),
 	})
 	win := app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title:     "Hive Deck",
@@ -81,7 +84,7 @@ func main() {
 		HTML:      page("Starting Hive Deck…", "Your sessions open here in a moment."),
 	})
 	show := func(fn func()) { application.InvokeAsync(fn) }
-	app.Menu.Set(menu(app, updates(app)))
+	app.Menu.Set(menu(app, updates(app), win))
 
 	if bin == "" {
 		win.SetHTML(page("agent-office isn't installed", "Put the agent-office binary next to this app, or on your PATH, and open the app again."))
@@ -94,7 +97,10 @@ func main() {
 				Binary: bin,
 				Args:   os.Args[1:],
 				Env:    env,
-				Ready:  func(url string) { show(func() { win.SetURL(url) }) },
+				Ready: func(url string) {
+					setOffice(url)
+					show(func() { win.SetURL(url) })
+				},
 				Down: func(why string) {
 					log.Print(why)
 					show(func() { win.SetHTML(page("The office stopped", why+". Starting it again…")) })
