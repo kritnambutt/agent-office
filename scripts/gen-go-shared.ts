@@ -18,6 +18,7 @@ import { DEALT, DEALT_COATS, DOG_NAMES } from '../src/shared/dog.js';
 import { LOUNGE } from '../src/server/dog.js';
 import { DRIVE, PAVEMENT, parked } from '../src/shared/garage.js';
 import { LOOP_PAVED, PATH } from '../src/shared/scenic.js';
+import { CEILING_GAP, CORNER_GAP, FLOOR_GAP, FRAMES, FRAME_BORDER, MAX_DECOR, PICTURE_MAX, PICTURE_MIN, ZONES } from '../src/shared/decor.js';
 import { BUILTIN_MAPS, OFFICE_PLAN, planOf } from '../src/shared/maps/index.js';
 import { SEATING } from '../src/shared/layout.js';
 import { BALL } from '../src/shared/hoop.js';
@@ -139,6 +140,24 @@ const FirstTune = ${q(JUKEBOX_TUNES[0].id)}
 const OfficeSeating = ${q(JSON.stringify(Object.fromEntries(SEATING.map((s) => [s.id, [s.places.length, !!s.roof]]))))}
 
 const Maps = ${q(JSON.stringify([OFFICE_PLAN, ...BUILTIN_MAPS.map((m) => planOf(m.id))].map((p) => ({ id: p.id, name: p.name, icon: p.icon, style: p.style, keeps: !!p.sendHome?.keeps, seats: Object.fromEntries([...p.seatingById.values()].map((s) => [s.id, s.places.length])) }))))}
+
+// Where pictures can hang on a floor's walls (src/shared/decor.ts): each wall's stretches as
+// [u0, u1, y0, y1], the gaps a frame keeps, its border, how big a picture can be, how many frames
+// there are to pick and how many pictures a floor's walls hold.
+var DecorZones = map[string][][4]float64{
+${Object.entries(ZONES).map(([w, zs]) => `\t${`${q(w)}:`.padEnd(Math.max(...Object.keys(ZONES).map((k) => q(k).length)) + 1)} {${zs.map((z) => `{${num(z.u0)}, ${num(z.u1)}, ${num(z.y0)}, ${num(z.y1)}}`).join(', ')}},`).join('\n')}
+}
+
+const (
+\tDecorFloorGap   = ${num(FLOOR_GAP)}
+\tDecorCeilingGap = ${num(CEILING_GAP)}
+\tDecorCornerGap  = ${num(CORNER_GAP)}
+\tFrameBorder     = ${num(FRAME_BORDER)}
+\tPictureMin      = ${num(PICTURE_MIN)}
+\tPictureMax      = ${num(PICTURE_MAX)}
+\tFrames          = ${FRAMES.length}
+\tMaxDecor        = ${MAX_DECOR}
+)
 
 // JukeboxTunes are the jukebox's tunes as [id, title], in order, and JukeboxStream the track of a
 // stream someone pasted (src/shared/jukebox.ts).

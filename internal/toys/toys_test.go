@@ -124,3 +124,47 @@ func TestJukebox(t *testing.T) {
 		t.Fatal(why)
 	}
 }
+
+func TestDecorMatchesNode(t *testing.T) {
+	b, _ := os.ReadFile("testdata/toys.json")
+	var v struct {
+		Placements [][2]json.RawMessage `json:"placements"`
+		Images     [][2]json.RawMessage `json:"images"`
+	}
+	if err := json.Unmarshal(b, &v); err != nil {
+		t.Fatal(err)
+	}
+	for _, pc := range v.Placements {
+		var in map[string]any
+		_ = json.Unmarshal(pc[0], &in)
+		p, why := SanitizePlacement(in)
+		var got any = why
+		if why == "" {
+			got = p
+		}
+		have, _ := json.Marshal(got)
+		var want, gotV any
+		_ = json.Unmarshal(pc[1], &want)
+		_ = json.Unmarshal(have, &gotV)
+		// The id, who and when are the store's, not the placement's.
+		if m, ok := gotV.(map[string]any); ok {
+			delete(m, "id")
+			delete(m, "by")
+			delete(m, "at")
+		}
+		w, _ := json.Marshal(want)
+		g, _ := json.Marshal(gotV)
+		if string(w) != string(g) {
+			t.Errorf("SanitizePlacement(%s)\n got %s\nwant %s", pc[0], g, w)
+		}
+	}
+	for _, im := range v.Images {
+		var link string
+		var want struct{ URL, Error string }
+		_ = json.Unmarshal(im[0], &link)
+		_ = json.Unmarshal(im[1], &want)
+		if u, why := CheckImageURL(link); u != want.URL || why != want.Error {
+			t.Errorf("CheckImageURL(%.40q) = %q %q, Node %q %q", link, u, why, want.URL, want.Error)
+		}
+	}
+}

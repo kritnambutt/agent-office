@@ -202,12 +202,17 @@ func TrackTitle(track, streamURL string) string {
 }
 
 // CheckStreamURL is a pasted link as the jukebox keeps it, or why it can't play it
-// (checkStreamUrl in src/shared/jukebox.ts). The link comes back the way a browser writes it out.
+// (checkStreamUrl in src/shared/jukebox.ts).
 func CheckStreamURL(raw any) (string, string) {
+	return webLink(raw, "Paste a link to a stream or an audio file", "Only http and https links can play on the jukebox")
+}
+
+// webLink is a pasted http(s) link the way a browser writes it out, or why it isn't one.
+func webLink(raw any, empty, notHTTP string) (string, string) {
 	s, _ := raw.(string)
 	s = strings.TrimSpace(s)
 	if s == "" {
-		return "", "Paste a link to a stream or an audio file"
+		return "", empty
 	}
 	if utf16Len(s) > 2048 {
 		return "", "That link is too long"
@@ -218,7 +223,7 @@ func CheckStreamURL(raw any) (string, string) {
 	}
 	scheme := strings.ToLower(u.Scheme)
 	if scheme != "http" && scheme != "https" {
-		return "", "Only http and https links can play on the jukebox"
+		return "", notHTTP
 	}
 	if u.Host == "" {
 		return "", "That isn't a web link. Paste an address that starts with https://"

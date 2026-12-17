@@ -44,10 +44,10 @@ export const FRAME_BORDER = 0.07;
 export const PICTURE_MIN = 0.3;
 export const PICTURE_MAX = 3.4;
 export const MAX_DECOR = 200;
-const FLOOR_GAP = 0.4;
-const CEILING_GAP = 0.05;
+export const FLOOR_GAP = 0.4;
+export const CEILING_GAP = 0.05;
 /** Keeps a frame clear of the frames on the wall around the corner. */
-const CORNER_GAP = 0.15;
+export const CORNER_GAP = 0.15;
 
 /** Each wall's inside face: the way it faces and how far it runs along u. (ZONES say where it's tall enough.) */
 export const WALLS: Record<WallId, { rotY: number; min: number; max: number }> = {
@@ -72,7 +72,7 @@ const LOFT_UNDERSIDE = LOFT.y - 0.25;
  * Where pictures can hang; each one fits inside one of its wall's zones. The loft fills the
  * south-east corner, so the south and east walls run on under its floor and again up inside it.
  */
-const ZONES: Record<WallId, Zone[]> = {
+export const ZONES: Record<WallId, Zone[]> = {
   north: [{ u0: FLOOR.minX, u1: FLOOR.maxX, y0: 0, y1: WALL_HEIGHT }],
   west: [{ u0: FLOOR.minZ, u1: FLOOR.maxZ, y0: 0, y1: WALL_HEIGHT }],
   south: [

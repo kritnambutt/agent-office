@@ -100,6 +100,27 @@ const OfficeSeating = "{\"couch\":[3,false],\"lounge-beanbag-1\":[1,false],\"lou
 
 const Maps = "[{\"id\":\"office\",\"name\":\"Office\",\"icon\":\"🏢\",\"style\":\"office\",\"keeps\":false,\"seats\":{\"couch\":3,\"lounge-beanbag-1\":1,\"lounge-beanbag-2\":1,\"loft-couch\":2,\"boss-chair\":1,\"bench\":2,\"stool-1\":1,\"stool-2\":1,\"roof-stool-1\":1,\"roof-stool-2\":1,\"roof-stool-3\":1,\"roof-stool-4\":1,\"roof-stool-5\":1,\"roof-stool-6\":1,\"roof-sofa-1\":3,\"roof-sofa-2\":2,\"roof-sofa-3\":2,\"roof-lounger-1\":1,\"roof-lounger-2\":1,\"roof-lounger-3\":1}},{\"id\":\"castle\",\"name\":\"Castle\",\"icon\":\"🏰\",\"style\":\"castle\",\"keeps\":true,\"seats\":{\"throne\":1}},{\"id\":\"station\",\"name\":\"Space station\",\"icon\":\"🚀\",\"style\":\"station\",\"keeps\":true,\"seats\":{\"throne\":1}}]"
 
+// Where pictures can hang on a floor's walls (src/shared/decor.ts): each wall's stretches as
+// [u0, u1, y0, y1], the gaps a frame keeps, its border, how big a picture can be, how many frames
+// there are to pick and how many pictures a floor's walls hold.
+var DecorZones = map[string][][4]float64{
+	"north": {{-18, 18, 0, 6.8}},
+	"west":  {{-13, 13, 0, 6.8}},
+	"south": {{-18, 18, 0, 2.75}, {-18, 9, 0, 6.8}, {9, 18, 3, 5.8}},
+	"east":  {{-13, 13, 0, 2.75}, {-13, 8, 0, 6.8}, {8, 13, 3, 5.8}},
+}
+
+const (
+	DecorFloorGap   = 0.4
+	DecorCeilingGap = 0.05
+	DecorCornerGap  = 0.15
+	FrameBorder     = 0.07
+	PictureMin      = 0.3
+	PictureMax      = 3.4
+	Frames          = 6
+	MaxDecor        = 200
+)
+
 // JukeboxTunes are the jukebox's tunes as [id, title], in order, and JukeboxStream the track of a
 // stream someone pasted (src/shared/jukebox.ts).
 var JukeboxTunes = [][2]string{{"rainy-window", "Rainy Window"}, {"coffee-break", "Coffee Break"}, {"late-commit", "Late Commit"}, {"green-build", "Green Build"}}

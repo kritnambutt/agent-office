@@ -23,6 +23,9 @@ func init() {
 		"jukebox.play": jukeboxPlay,
 		"jukebox.skip": jukeboxSkip,
 		"jukebox.stop": jukeboxStop,
+		"decor.add":    decorAdd,
+		"decor.update": decorUpdate,
+		"decor.remove": decorRemove,
 	})
 }
 
@@ -33,10 +36,12 @@ type floorToys struct {
 	jukebox *toys.Jukebox
 	// Everyone sent home on a map that keeps them (maps.go).
 	jail *toys.Jail
+	// The pictures on its walls.
+	decor *toys.Decor
 }
 
 func openToys(f *Floor) {
-	f.toys = floorToys{court: toys.NewCourt(nil), garage: toys.NewGarage(nil), jukebox: toys.OpenJukebox(f.def.dataDir(), nil), jail: toys.OpenJail(f.def.dataDir(), nil)}
+	f.toys = floorToys{court: toys.NewCourt(nil), garage: toys.NewGarage(nil), jukebox: toys.OpenJukebox(f.def.dataDir(), nil), jail: toys.OpenJail(f.def.dataDir(), nil), decor: toys.OpenDecor(f.def.dataDir())}
 }
 
 func (o *Office) ballChanged(f *Floor) {
@@ -182,4 +187,57 @@ func jukeboxStop(o *Office, c *Client, _ Msg) {
 // lobbyJukebox is what the lobby and the roof show: off, on the first tune.
 func lobbyJukebox() protocol.JukeboxState {
 	return protocol.JukeboxState{Track: shared.FirstTune, StartedAt: float64(time.Now().UnixMilli())}
+}
+
+func (o *Office) decorChanged(f *Floor) {
+	o.toFloor(f, protocol.DecorMsg{T: "decor", Items: f.toys.decor.List()}, false)
+}
+
+// pictureName is how a toast names a picture: its title, or "a picture".
+func pictureName(d protocol.Decoration) string {
+	if d.Title != nil {
+		return "“" + *d.Title + "”"
+	}
+	return "a picture"
+}
+
+func decorAdd(o *Office, c *Client, msg Msg) {
+	who := c.peer.Name
+	f := o.here(c)
+	if f == nil {
+		return
+	}
+	d, why := f.toys.decor.Add(msg["decor"], who)
+	if why != "" {
+		o.warn(c, why)
+		return
+	}
+	o.decorChanged(f)
+	o.toastFloor(f, "🖼️ "+who+" hung "+pictureName(d), "info")
+}
+
+func decorUpdate(o *Office, c *Client, msg Msg) {
+	f := o.here(c)
+	if f == nil {
+		return
+	}
+	if _, why := f.toys.decor.Update(str(msg["id"], 32), msg["decor"]); why != "" {
+		o.warn(c, why)
+		return
+	}
+	o.decorChanged(f)
+}
+
+func decorRemove(o *Office, c *Client, msg Msg) {
+	who := c.peer.Name
+	f := o.here(c)
+	if f == nil {
+		return
+	}
+	d, ok := f.toys.decor.Remove(str(msg["id"], 32))
+	if !ok {
+		return
+	}
+	o.decorChanged(f)
+	o.toastFloor(f, who+" took down "+pictureName(d), "info")
 }

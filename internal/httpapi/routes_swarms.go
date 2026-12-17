@@ -4,9 +4,11 @@ package httpapi
 // shown as they are: the office takes no part in them. New in the Go office.
 
 import (
+	"strconv"
 	"strings"
 
 	"github.com/kritnambutt/agent-office/internal/agyswarm"
+	"github.com/kritnambutt/agent-office/internal/toys"
 )
 
 // agySwarmsRoute is GET /api/agy-swarms (every swarm found, the latest first) and
@@ -71,4 +73,27 @@ var termDropRoute = Route{Paths: []string{"/api/term/drop"}, Handle: func(o *Off
 		return
 	}
 	o.TermDrop(r.W, r.R)
+}}
+
+// images are the pictures on the walls, fetched for the 3D view (internal/toys/images.go).
+var images = toys.NewImages()
+
+// imageRoute is GET /api/image?url=: a picture on a wall, fetched by the office so the 3D view can
+// draw it.
+var imageRoute = Route{Method: "GET", Paths: []string{"/api/image"}, Handle: func(o *Office, r *Request) {
+	img := images.Get(r.R.URL.Query().Get("url"))
+	if img.Status != 0 {
+		Send(r.W, img.Status, map[string]string{"error": img.Error})
+		return
+	}
+	h := r.W.Header()
+	h.Set("content-type", img.Type)
+	h.Set("content-length", strconv.Itoa(len(img.Body)))
+	h.Set("cache-control", "private, max-age=3600")
+	h.Set("x-content-type-options", "nosniff")
+	// Opened on its own (an SVG, say), it still can't run anything on the office's origin.
+	h.Set("content-security-policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox")
+	h.Set("cross-origin-resource-policy", "same-origin")
+	r.W.WriteHeader(200)
+	_, _ = r.W.Write(img.Body)
 }}

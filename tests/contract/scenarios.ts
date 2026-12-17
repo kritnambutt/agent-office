@@ -177,6 +177,27 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
+    // Pictures on a floor's walls, and the office fetching one for the 3D view.
+    name: 'decor',
+    go: true,
+    async run(s) {
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      const pic = { url: ' https://Pics.Example/cat.png ', wall: 'north', u: 30, y: 9, w: 2, h: 1, title: '  Our\tcat ', frame: 2 };
+      const id = { mask: ['id', 'at'] };
+      await s.step('a picture with no link', () => s.send('ada', { t: 'decor.add', decor: { ...pic, url: '' } }));
+      await s.step('a picture on no wall', () => s.send('ada', { t: 'decor.add', decor: { ...pic, wall: 'ceiling' } }));
+      await s.step('a picture with no size', () => s.send('ada', { t: 'decor.add', decor: { ...pic, w: 0 } }));
+      await s.step('ada hangs a picture past the end of the wall, and it slides back on', () => s.send('ada', { t: 'decor.add', decor: pic }), id);
+      const hung = (s.last('ada', 'decor')?.items as { id: string }[])[0].id;
+      await s.step('ada moves it to the west wall', () => s.send('ada', { t: 'decor.update', id: hung, decor: { wall: 'west', u: 0, y: 2 } }), id);
+      await s.step('a picture taken down already', () => s.send('ada', { t: 'decor.update', id: 'gone', decor: { u: 1 } }));
+      await s.step('bob comes in and sees it', () => s.enter('bob', at('alpha', 2, 2, 2)), id);
+      await s.step('bob takes it down', () => s.send('bob', { t: 'decor.remove', id: hung }), id);
+      await s.step('the office will not fetch a link that is not one', () => s.http('ada', 'GET', '/api/image?url=ftp%3A%2F%2Fx%2Fy.png'));
+      await s.step('or nothing at all', () => s.http('ada', 'GET', '/api/image'));
+    },
+  },
+  {
     // ⚙️ Settings' team notifications: pointing the office at a webhook, and off again.
     name: 'notify',
     go: true,

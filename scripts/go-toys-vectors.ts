@@ -8,6 +8,7 @@ import path from 'node:path';
 import { paved } from '../src/shared/garage.js';
 import { throwOk } from '../src/shared/hoop.js';
 import { checkStreamUrl, trackTitle } from '../src/shared/jukebox.js';
+import { checkImageUrl, sanitizePlacement } from '../src/shared/decor.js';
 
 // A deterministic spread of points over the whole map, and a fine grid round the building.
 let seed = 7;
@@ -38,6 +39,23 @@ const jukebox = links.map((l) => {
   return { link: l, ...r, ...('url' in r ? { title: trackTitle({ track: 'stream', url: r.url }) } : {}) };
 });
 
+const walls = ['north', 'south', 'east', 'west', 'up', undefined];
+const placements: [unknown, unknown][] = [];
+for (let i = 0; i < 600; i++) {
+  const p: Record<string, unknown> = {
+    url: i % 37 === 0 ? 'ftp://x/y.png' : i % 41 === 0 ? '' : 'https://Pics.Example/a b.png?x=1',
+    wall: walls[Math.floor(rnd() * walls.length)],
+    u: r2((rnd() - 0.5) * 44),
+    y: r2(rnd() * 8 - 1),
+    w: i % 53 === 0 ? 0 : r2(rnd() * 5),
+    h: i % 59 === 0 ? 'x' : r2(rnd() * 5),
+    frame: [0, 1, 2, 3, 7, 1.5, -1, '2'][i % 8],
+  };
+  if (i % 3 === 0) p.title = i % 6 === 0 ? `  Sunset\u0007 over\tthe bay ${'é'.repeat(i % 90)}  ` : '   ';
+  placements.push([p, sanitizePlacement(p)]);
+}
+const images = links.map((l) => [l, checkImageUrl(l)]);
+
 const out = path.join(import.meta.dirname, '..', 'internal', 'toys', 'testdata');
 mkdirSync(out, { recursive: true });
-writeFileSync(path.join(out, 'toys.json'), JSON.stringify({ points, throws, jukebox }) + '\n');
+writeFileSync(path.join(out, 'toys.json'), JSON.stringify({ points, throws, jukebox, placements, images }) + '\n');
