@@ -12,6 +12,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/arcade"
 	"github.com/kritnambutt/agent-office/internal/github"
 	"github.com/kritnambutt/agent-office/internal/push"
+	"github.com/kritnambutt/agent-office/internal/schedule"
 	"log"
 	"net/http"
 	"net/url"
@@ -53,6 +54,8 @@ type Office struct {
 	cfg  *config.Config
 	// gh runs the GitHub CLI for the boards: nil is the one on the PATH (tests fake it).
 	gh github.Runner
+	// schedules is the scheduled jobs that hire workers (officeapi.go).
+	schedules *schedule.Store
 
 	mu       sync.Mutex
 	clients  []*Client
@@ -133,6 +136,7 @@ func New(h *httpapi.Office) *Office {
 	o.machine = openMachine(cfg.DataDir, cfg.MaxWorkers)
 	o.openLimits()
 	o.openWebhook()
+	o.openSchedules()
 	o.insight = insight.New()
 	// The hook server already answers the workers still running from the last office as the floors open.
 	o.hookURL = o.startHooks()

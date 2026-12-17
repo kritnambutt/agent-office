@@ -56,6 +56,10 @@ type Office struct {
 	AccountsChanged func()
 	// Push sends web push notifications to the browsers that turned them on in /lite.
 	Push *push.Push
+	// APIToken is the Office API's bearer token, from AGENT_OFFICE_API_TOKEN: "" turns the API
+	// (/api/v1/*) off. OfficeAPI answers it once the token checks out; the live office sets it.
+	APIToken  string
+	OfficeAPI http.HandlerFunc
 
 	done context.Context
 	stop context.CancelFunc
@@ -90,7 +94,7 @@ func New(cfg *config.Config, public fs.FS) *Office {
 		// The office's own /team and /swarm boards (internal/board), laid out as Antigravity's.
 		swarms.Roots[board.App] = board.Root(cfg.DataDir)
 	}
-	return &Office{Swarms: swarms, Cfg: cfg, Accounts: acc, Auth: auth.New(cfg.Verifier, cfg.Salt, cfg.Secret, acc), Public: public, OfficeName: name, Models: providers.Catalogues(cli, cfg.Dir), done: done, stop: stop}
+	return &Office{Swarms: swarms, Cfg: cfg, Accounts: acc, Auth: auth.New(cfg.Verifier, cfg.Salt, cfg.Secret, acc), Public: public, OfficeName: name, Models: providers.Catalogues(cli, cfg.Dir), APIToken: strings.TrimSpace(os.Getenv(APITokenEnv)), done: done, stop: stop}
 }
 
 // Close ends what the routes keep open (the replay streams), as the office closes.

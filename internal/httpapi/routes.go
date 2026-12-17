@@ -5,7 +5,8 @@ import "github.com/kritnambutt/agent-office/internal/relay"
 // Routes is every HTTP route the Go office answers so far, in the order they're tried. The public ones are tried first, then the sign-in check, then
 // the rest; the last one answers every path left with the client bundle, or a 404.
 var Routes = []Route{
-	// Anyone.
+	// Anyone; the Office API checks its own token.
+	officeAPIRoute,
 	loginRoute,
 	loginOptionsRoute,
 	joinRoute,
