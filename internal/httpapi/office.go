@@ -19,6 +19,7 @@ import (
 	"github.com/kritnambutt/hive-deck/internal/config"
 	"github.com/kritnambutt/hive-deck/internal/providers"
 	"github.com/kritnambutt/hive-deck/internal/relay"
+	"github.com/kritnambutt/hive-deck/internal/voice"
 )
 
 // Office is what the routes share. It grows a part at a time as the server is ported.
@@ -70,6 +71,8 @@ type Office struct {
 	// Funnel that takes their public links to the internet; the live office starts that one.
 	Artifacts       *artifacts.Store
 	ArtifactsFunnel *artifacts.Funnel
+	// Voice is the ears: dictation as text on this computer, with whisper.cpp (internal/voice).
+	Voice *voice.Ears
 
 	done context.Context
 	stop context.CancelFunc
@@ -106,14 +109,21 @@ func New(cfg *config.Config, public fs.FS) *Office {
 	}
 	home, _ := os.UserHomeDir()
 	var arts *artifacts.Store
+	var ears *voice.Ears
 	if cfg.DataDir != "" {
 		arts = artifacts.Open(filepath.Join(cfg.DataDir, "artifacts"))
+		ears = voice.New(cfg.DataDir)
 	}
-	return &Office{Artifacts: arts, Phone: phone.New(cfg.DataDir, cfg.Host, cfg.Port, cfg.Tailnet), Ready: providers.NewChecker(cli, cfg.Dir, os.Getenv, home, nil), Swarms: swarms, Cfg: cfg, Accounts: acc, Auth: auth.New(cfg.Verifier, cfg.Salt, cfg.Secret, acc), Public: public, OfficeName: name, Models: providers.Catalogues(cli, cfg.Dir), APIToken: strings.TrimSpace(os.Getenv(APITokenEnv)), done: done, stop: stop}
+	return &Office{Artifacts: arts, Voice: ears, Phone: phone.New(cfg.DataDir, cfg.Host, cfg.Port, cfg.Tailnet), Ready: providers.NewChecker(cli, cfg.Dir, os.Getenv, home, nil), Swarms: swarms, Cfg: cfg, Accounts: acc, Auth: auth.New(cfg.Verifier, cfg.Salt, cfg.Secret, acc), Public: public, OfficeName: name, Models: providers.Catalogues(cli, cfg.Dir), APIToken: strings.TrimSpace(os.Getenv(APITokenEnv)), done: done, stop: stop}
 }
 
 // Close ends what the routes keep open (the replay streams), as the office closes.
-func (o *Office) Close() { o.stop() }
+func (o *Office) Close() {
+	o.stop()
+	if o.Voice != nil {
+		o.Voice.Close()
+	}
+}
 
 func (o *Office) closing() context.Context { return o.done }
 

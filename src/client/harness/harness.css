@@ -302,3 +302,5 @@ body.harness textarea.hx-set-text { font: 12.5px/1.55 ui-monospace, 'SF Mono', M
 .hx-learn-versions li { display: flex; flex-direction: column; gap: 2px; }
 .hx-learn-why { font-style: italic; }
 .hx-learn-busy { font-weight: 600; }
+body.harness .dictate-ears { color: var(--fg-2); }
+body.harness .dictate-ears .btn { border: 1px solid var(--line-2); border-radius: 7px; box-shadow: none; background: var(--surface-2); color: var(--fg); }
