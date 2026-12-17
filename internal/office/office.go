@@ -137,6 +137,7 @@ func New(h *httpapi.Office) *Office {
 	o.openLimits()
 	o.openWebhook()
 	o.openSchedules()
+	o.openReadiness()
 	o.insight = insight.New()
 	// The hook server already answers the workers still running from the last office as the floors open.
 	o.hookURL = o.startHooks()

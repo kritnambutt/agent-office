@@ -15,7 +15,7 @@ Leave **Model** or **Effort** on **Default** to use the CLI settings. Some provi
 | Grok | one of the models `grok models` lists (`--model`) | `--effort` |
 | Muse | a model id, typed (`--model`) | `--reasoning-effort` |
 | DeepSeek Harness | a model id from its catalog, typed | its `reasoning_effort` option |
-| Pi | a model name or `provider/model`, typed (`--model`) | **Thinking** (`--thinking`) |
+| Pi | a `provider/model` picked from the ones `pi --list-models` lists, or typed (`--model`) | **Thinking** (`--thinking`), offered only for the models whose row says they think |
 
 The efforts are low, medium, high, extra high and max. Where a harness's own catalog says which of them a model supports (Codex and OpenCode do), the ones it doesn't are greyed out once that model is picked. A harness whose models can't be listed (its CLI isn't installed, or isn't signed in) still takes a model id typed in. A **Custom** `--agent` is run as it is, so it has neither field: set its model and effort in `--agent-args`.
 
@@ -76,6 +76,21 @@ Codex uses its interactive CLI with `--no-alt-screen`, preserves native sandbox 
 OpenCode metrics come from assistant-message token/cost records exposed by its plugin SDK. Updated messages replace prior values so streaming updates do not add the same call twice; existing root and child sessions are loaded on resume. History that is still loading or unavailable is labeled as partial. These snapshots update usage only, so a report cannot dismiss a permission request. The daily budget and historical ledger remain Claude-only.
 
 DeepSeek Harness metrics come from ACP `usage_update`: tokens in context and the window's size, shown per worker and for the current desks, plus a session cost only when the harness reports one. The daily budget and historical ledger remain Claude-only.
+
+## Installed and signed in
+
+Before a hire, the office checks that the CLI is installed on its machine, and that it's signed in. It asks each CLI itself, in the background, as the office opens and again at most once a minute, so a hire never waits on one:
+
+| Agent | Asks | Signs in with |
+| --- | --- | --- |
+| Claude Code | `claude auth status --json`, after `ANTHROPIC_API_KEY`, `CLAUDE_CODE_OAUTH_TOKEN`, `CLAUDE_CODE_USE_BEDROCK`/`_VERTEX`/`_FOUNDRY`, `ANTHROPIC_BASE_URL` and an `apiKeyHelper` in its settings | `claude auth login` |
+| Codex | `codex login status`, after `CODEX_API_KEY` and `OPENAI_API_KEY` | `codex login` |
+| Cursor | `cursor-agent status`, after `CURSOR_API_KEY` | `cursor-agent login` |
+| OpenCode | `opencode auth list` (it can also run on keys it doesn't list, so it's never refused) | `opencode auth login` |
+| Gemini CLI, Antigravity | `GEMINI_API_KEY`, `GOOGLE_API_KEY`, Vertex, or a Google sign-in in `~/.gemini` | `gemini` |
+| Grok, DeepSeek Harness | their API key in the environment | |
+
+A hire on the office's own sign-in is refused, with the command to run, only when the CLI says it's signed out. When the office can't tell (a gateway, a cloud, a key it can't see, a CLI that doesn't say), the hire goes ahead as before. A worker hired on someone's own sign-in ([Your own Claude and GitHub](features.md)) goes by theirs instead. The hire dialog says under a provider when its CLI isn't installed or isn't signed in. `GET /api/agents/status` (signed in) and `GET /api/v1/providers` (the [Office API](office-api.md)) list each CLI with `installed`, `signedIn` (`null` when the office can't tell), the `route` it signs in by (`subscription`, `api-key`, `bedrock`, `vertex`, `foundry`, `gateway` or `google`) and `signInWith`. Set `AGENT_OFFICE_LOGIN_CHECK=off` to hire without the check.
 
 ## The office's prompts
 

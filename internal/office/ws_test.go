@@ -22,6 +22,12 @@ import (
 // building is an office with one floor, alpha (a git checkout), served by a test server.
 func building(t *testing.T) (*Office, *httptest.Server) {
 	t.Helper()
+	return buildingWith(t)
+}
+
+// buildingWith is building with more of the office's own flags, such as --agent.
+func buildingWith(t *testing.T, flags ...string) (*Office, *httptest.Server) {
+	t.Helper()
 	home := t.TempDir()
 	alpha := filepath.Join(home, "alpha")
 	for _, args := range [][]string{{"init", "-q", "-b", "main", alpha}, {"-C", alpha, "-c", "user.name=T", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "first"}} {
@@ -29,7 +35,7 @@ func building(t *testing.T) (*Office, *httptest.Server) {
 			t.Fatalf("git %v: %v %s", args, err, out)
 		}
 	}
-	cfg, err := config.Load([]string{"--home", home, "--password", "hunter2"}, config.Env(func(string) (string, bool) { return "", false }), home)
+	cfg, err := config.Load(append([]string{"--home", home, "--password", "hunter2"}, flags...), config.Env(func(string) (string, bool) { return "", false }), home)
 	if err != nil {
 		t.Fatal(err)
 	}

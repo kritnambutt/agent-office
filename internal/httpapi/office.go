@@ -30,6 +30,8 @@ type Office struct {
 	OfficeName string
 	// Models are the models each provider's own CLI lists, for the ones that list them.
 	Models map[string]*providers.Catalogue
+	// Ready is each provider's CLI: installed, signed in, and by which route.
+	Ready *providers.Checker
 	// Journals are the open floors' event logs, for replaying; the live office sets it.
 	Journals func() []Journal
 	// Ledger is the office's ledger of spend, for the spend route; the live office sets it.
@@ -94,7 +96,8 @@ func New(cfg *config.Config, public fs.FS) *Office {
 		// The office's own /team and /swarm boards (internal/board), laid out as Antigravity's.
 		swarms.Roots[board.App] = board.Root(cfg.DataDir)
 	}
-	return &Office{Swarms: swarms, Cfg: cfg, Accounts: acc, Auth: auth.New(cfg.Verifier, cfg.Salt, cfg.Secret, acc), Public: public, OfficeName: name, Models: providers.Catalogues(cli, cfg.Dir), APIToken: strings.TrimSpace(os.Getenv(APITokenEnv)), done: done, stop: stop}
+	home, _ := os.UserHomeDir()
+	return &Office{Ready: providers.NewChecker(cli, cfg.Dir, os.Getenv, home, nil), Swarms: swarms, Cfg: cfg, Accounts: acc, Auth: auth.New(cfg.Verifier, cfg.Salt, cfg.Secret, acc), Public: public, OfficeName: name, Models: providers.Catalogues(cli, cfg.Dir), APIToken: strings.TrimSpace(os.Getenv(APITokenEnv)), done: done, stop: stop}
 }
 
 // Close ends what the routes keep open (the replay streams), as the office closes.

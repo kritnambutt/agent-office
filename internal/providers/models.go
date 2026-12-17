@@ -276,8 +276,48 @@ func fetchCursor(run ModelRunner, command, cwd string) ([]ModelOption, error) {
 	return unique(models), nil
 }
 
+// fetchPi reads `pi --list-models`: a table of provider, model, context, max output, thinking
+// and images under a heading row. A model that doesn't think takes no effort.
+func fetchPi(run ModelRunner, command, cwd string) ([]ModelOption, error) {
+	out, err := run(command, []string{"--list-models"}, cwd, modelCommandMax)
+	if err != nil {
+		return nil, errors.New("Pi model catalogue unavailable")
+	}
+	thinking, columns := -1, 0
+	var models []ModelOption
+	for _, raw := range lines(out) {
+		f := strings.Fields(raw)
+		if len(f) >= 2 && strings.EqualFold(f[0], "provider") && strings.EqualFold(f[1], "model") {
+			thinking = slices.IndexFunc(f, func(s string) bool { return strings.EqualFold(s, "thinking") })
+			columns = len(f)
+			continue
+		}
+		// Only the table's own rows: none before its heading, and a row has every column.
+		if columns == 0 || len(f) != columns {
+			continue
+		}
+		id := f[0] + "/" + f[1]
+		if !ValidModel("pi", id) {
+			continue
+		}
+		m := ModelOption{ID: id}
+		if thinking > 0 && thinking < len(f) {
+			switch strings.ToLower(f[thinking]) {
+			case "no", "false", "-":
+				m.effortsKnown = true
+			}
+		}
+		models = append(models, m)
+	}
+	if len(models) == 0 {
+		return nil, errors.New("Pi model catalogue unavailable")
+	}
+	return unique(models), nil
+}
+
 // listers are the providers whose CLI lists its models, and how each is asked.
 var listers = map[string]func(ModelRunner, string, string) ([]ModelOption, error){
+	"pi":       fetchPi,
 	"opencode": fetchOpenCode,
 	"codex":    fetchCodex,
 	"grok":     fetchGrok,

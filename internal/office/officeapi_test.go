@@ -4,9 +4,13 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/kritnambutt/agent-office/internal/providers"
 )
 
 func apiDo(t *testing.T, url, method, body string) (int, map[string]any) {
@@ -26,9 +30,37 @@ func apiDo(t *testing.T, url, method, body string) (int, map[string]any) {
 	return res.StatusCode, m
 }
 
+// fakeClaude is a stand-in Claude Code: `auth status --json` says whether it's signed in (not when
+// a file named signed-out sits beside it), and anything else waits like an agent.
+func fakeClaude(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	script := filepath.Join(dir, "claude")
+	body := "#!/bin/sh\nif [ \"$1 $2\" = \"auth status\" ]; then\n" +
+		"  if [ -e \"$(dirname \"$0\")/signed-out\" ]; then echo '{\"loggedIn\":false,\"authMethod\":\"none\",\"apiProvider\":\"firstParty\"}'; else echo '{\"loggedIn\":true,\"authMethod\":\"claude.ai\",\"apiProvider\":\"firstParty\",\"email\":\"me@example.com\"}'; fi\n" +
+		"  exit 0\nfi\nprintf 'fake agent ready\\r\\n> '\nexec sleep 300\n"
+	if err := os.WriteFile(script, []byte(body), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	return script
+}
+
 func TestOfficeAPI(t *testing.T) {
-	o, srv := building(t)
+	claude := fakeClaude(t)
+	o, srv := buildingWith(t, "--agent", claude)
 	o.http.APIToken = "tok-123"
+	// The office's own environment can sign Claude Code in some other way: go by the CLI alone.
+	ready := func() *providers.Checker {
+		c := providers.NewChecker(func(p string) string {
+			if p == "claude" {
+				return claude
+			}
+			return ""
+		}, t.TempDir(), func(string) string { return "" }, t.TempDir(), nil)
+		c.Check("claude")
+		return c
+	}
+	o.http.Ready = ready()
 	api := srv.URL + "/api/v1/"
 
 	code, m := apiDo(t, api+"floors", "GET", "")
@@ -84,6 +116,18 @@ func TestOfficeAPI(t *testing.T) {
 			t.Fatalf("hired: %v", ws)
 		}
 	}
+	_, m = apiDo(t, api+"providers", "GET", "")
+	if first := m["providers"].([]any)[0].(map[string]any); first["provider"] != "claude" || first["installed"] != true || first["signedIn"] != true || first["route"] != "subscription" {
+		t.Fatalf("providers: %v", m)
+	}
+	// Signed out, Claude Code can't take a hire: the office says how to sign in.
+	os.WriteFile(filepath.Join(filepath.Dir(claude), "signed-out"), nil, 0o600)
+	o.http.Ready = ready()
+	if code, m = apiDo(t, api+"workers", "POST", `{"floor":"alpha","prompt":"Say hi","worktree":false}`); code < 400 || !strings.Contains(toJSON(m), "claude auth login") {
+		t.Fatalf("signed out: %d %v", code, m)
+	}
+	os.Remove(filepath.Join(filepath.Dir(claude), "signed-out"))
+	o.http.Ready = ready()
 	code, m = apiDo(t, api+"workers", "POST", `{"floor":"alpha","prompt":"Say hi","worktree":false}`)
 	if code != 200 || m["worker"].(map[string]any)["hiredBy"] != "The Office API" {
 		t.Fatalf("hire: %d %v", code, m)

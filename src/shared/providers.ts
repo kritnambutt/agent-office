@@ -312,6 +312,7 @@ export const PROVIDER_META: Record<AgentProvider, ProviderMeta> = {
     invalidModel: 'Invalid Pi model (expected a model name or provider/model without whitespace)',
     models: {
       pick: 'typed',
+      catalog: true,
       unset: 'Default (Pi settings)',
       max: PI_MODEL_MAX,
       hint: 'Optional model name or provider/model; leave Default to use Pi settings.',

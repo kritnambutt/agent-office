@@ -37,6 +37,7 @@ agent-office [dir] [options]
       --weather <kind>    Pin the weather: clear, cloudy, rain, storm, snow or fog
       --real-time-sky     Start the sky on the real clock, not a day an hour (env AGENT_OFFICE_SKY_CLOCK=real; ⚙️ Settings can switch it)
 
+  env AGENT_OFFICE_LOGIN_CHECK=off     Hires without first checking that the agent CLI is signed in (docs/agents.md)
   env AGENT_OFFICE_API_TOKEN=<token>   Turns on the Office API at /api/v1/ and its scheduled jobs (docs/office-api.md)
 
 agent-office setup [--projects <dir>] [--project <owner/repo>]... [--local <dir>]... [--home <dir>]

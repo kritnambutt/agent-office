@@ -94,6 +94,9 @@ type Options struct {
 	Ledger Ledger
 	// Guard is the rules a tool call is checked against before it runs: nil for none.
 	Guard *guard.Rules
+	// SignedOut is why provider's CLI can't start a worker on the office's own sign-in, "" when it
+	// can or that isn't known: nil checks nothing.
+	SignedOut func(provider string) string
 	// RunAs is everyone's own sign-ins, for workers hired by an account: nil runs every worker on
 	// the office's own.
 	RunAs RunAs
@@ -476,6 +479,11 @@ func (m *Manager) Spawn(h Hire) (protocol.WorkerInfo, string) {
 	if kind == "agent" && len(m.Installed([]protocol.AgentProvider{protocol.AgentProvider(provider)})) == 0 && provider != "custom" {
 		// Caught here rather than as a terminal that dies at once.
 		return protocol.WorkerInfo{}, shared.ProviderNames[provider] + " isn't installed on this machine: install it, or hire with another CLI"
+	}
+	if kind == "agent" && h.Owner == "" && m.o.SignedOut != nil {
+		if why := m.o.SignedOut(provider); why != "" {
+			return protocol.WorkerInfo{}, why
+		}
 	}
 	if a := providers.Get(selected); h.Owner != "" && a != nil && a.SignIn != "" && m.o.RunAs != nil && !m.o.RunAs.ClaudeReady(h.Owner) {
 		return protocol.WorkerInfo{}, m.o.RunAs.Why(a.SignIn)

@@ -3,6 +3,7 @@ package office
 import (
 	"encoding/json"
 	"errors"
+	"github.com/kritnambutt/agent-office/internal/providers"
 	"io"
 	"net/http"
 	"slices"
@@ -271,7 +272,14 @@ func (o *Office) serveOfficeAPI(w http.ResponseWriter, r *http.Request) {
 		}
 		send(200, map[string]any{"schedule": j})
 
+	case len(parts) == 1 && parts[0] == "providers" && r.Method == http.MethodGet:
+		var rows []providers.Readiness
+		if o.http.Ready != nil {
+			rows = o.http.Ready.All()
+		}
+		send(200, map[string]any{"providers": rows})
+
 	default:
-		fail(http.StatusNotFound, "No such call: GET /api/v1/floors, GET or POST /api/v1/workers, POST /api/v1/workers/<name or id>/prompt, GET or POST /api/v1/schedules, PATCH or DELETE /api/v1/schedules/<id>")
+		fail(http.StatusNotFound, "No such call: GET /api/v1/floors, GET /api/v1/providers, GET or POST /api/v1/workers, POST /api/v1/workers/<name or id>/prompt, GET or POST /api/v1/schedules, PATCH or DELETE /api/v1/schedules/<id>")
 	}
 }

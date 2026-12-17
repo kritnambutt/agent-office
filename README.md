@@ -112,7 +112,7 @@ The same commands work without make as `pnpm install`, `pnpm start`, `pnpm dev`,
 
 It asks nothing in the terminal: it opens the office in your browser, already signed in. With no projects yet, the office opens on its elevator. Press **📂 Choose folders**, look through the folders on your machine and tick the projects that are already there (any number, wherever they are), and each becomes a floor as it is, with nothing cloned or moved. Or pick one of your GitHub repositories for the office to clone. Each floor's workers, chat and worktrees are kept in `~/agent-office/.agent-office/floors/<project>/`, not in your project. (`agent-office setup` does the same from the terminal.) The terminal also prints the office password so you can sign in from another browser.
 
-Walk to an empty desk, press **E** and hire a worker. Pick **Claude Code**, **Codex** or **Antigravity**, and optionally a model and effort.
+Walk to an empty desk, press **E** and hire a worker. Pick **Claude Code**, **Codex** or **Antigravity**, and optionally a model and effort. The office checks first that the CLI is installed and signed in, and says which command signs it in when it isn't ([docs/agents.md](docs/agents.md#installed-and-signed-in)).
 
 ```bash
 make start ARGS="~/code/my-project"     # use a project you already have as the first floor

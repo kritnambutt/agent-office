@@ -1,0 +1,14 @@
+
+┌  Credentials ~/.local/share/opencode/auth.json
+│
+●  Anthropic oauth
+│
+●  GitHub Copilot oauth
+│
+└  2 credentials
+
+┌  Environment
+│
+●  OpenAI OPENAI_API_KEY
+│
+└  1 environment variable

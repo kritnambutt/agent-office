@@ -4,6 +4,7 @@ import { AGENT_EFFORTS, isAgentEffort } from '../../shared/protocol';
 import { AGENT_PROVIDERS, CLAUDE_MODEL_NAMES, PROVIDER_META, claudeModelName, isAgentProvider, isClaudeModel, takesEffort, type ModelOption } from '../../shared/providers';
 import { store } from '../state';
 import { h } from './dom';
+import { loadReadiness, readinessNote } from './readiness';
 
 export const PROVIDER_LABEL = Object.fromEntries(AGENT_PROVIDERS.map((p) => [p, PROVIDER_META[p].label])) as Record<AgentProvider, string>;
 
@@ -217,7 +218,7 @@ export function agentFields(project: ProjectInfo | null, id: string, initial: Ag
     const m = meta();
     const field = m.models;
     const catalogue = catalogues.get(value());
-    note.textContent = providerUsageNote(value());
+    note.textContent = [readinessNote(value()), providerUsageNote(value())].filter(Boolean).join(' ');
     modelLabel.classList.toggle('hidden', !field);
     modelSelect.classList.toggle('hidden', !field || typed());
     modelInput.classList.toggle('hidden', !field || !typed());
@@ -259,6 +260,7 @@ export function agentFields(project: ProjectInfo | null, id: string, initial: Ag
     load();
   };
   set(initial);
+  void loadReadiness()?.then(paint);
   // Another provider's model and effort mean nothing to this one: it starts on its own defaults.
   select.addEventListener('change', () => set({ provider: value() }));
   modelSelect.addEventListener('change', () => {

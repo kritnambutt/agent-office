@@ -1,0 +1,7 @@
+provider   model                       context  max-out  thinking  images
+anthropic  claude-sonnet-4-5           200K     64K      yes       yes
+anthropic  claude-haiku-4-5            200K     64K      yes       yes
+openai     gpt-4o-mini                 128K     16.4K    no        yes
+anthropic  claude-sonnet-4-5           200K     64K      yes       yes
+
+Showing 3 models

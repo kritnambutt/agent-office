@@ -27,6 +27,7 @@ password. Behind a public address, serve the office over HTTPS.
 | Call | What it does |
 | --- | --- |
 | `GET /api/v1/floors` | The floors: `id`, `name`, `repo` and the agent CLIs installed there. |
+| `GET /api/v1/providers` | Each agent CLI on the office's machine: `installed`, `signedIn` (`null` when the office can't tell), the `route` it signs in by and the command that signs it in ([docs/agents.md](agents.md#installed-and-signed-in)). A hire with a CLI that says it's signed out is refused with that command. |
 | `GET /api/v1/workers[?floor=<id>]` | Every worker, with its floor, status, task and pull request. |
 | `POST /api/v1/workers` | Hires a worker: `{"floor", "prompt", "provider", "model", "effort", "worktree", "desk"}`. Only `prompt` is needed; `floor` is the first floor when left out. |
 | `POST /api/v1/workers/<name or id>/prompt` | Sends a worker a message: `{"prompt"}`. One that has stopped wakes up with it. |
