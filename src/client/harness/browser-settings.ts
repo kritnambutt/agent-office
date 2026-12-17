@@ -5,6 +5,8 @@
 import { store } from '../state';
 import { h, toast } from '../ui/dom';
 import { openBrowser } from './browser';
+import { openSetup } from '../ui/setup';
+import { dropdown } from './choice';
 
 interface BrowserState {
   browser: { on: boolean; app?: string; window?: boolean };
@@ -56,14 +58,8 @@ export function browserPane(repaint: () => void): HTMLElement[] {
   if (!state) return [h('p.hx-set-note', {}, problem)];
   const s = state;
   const change = (body: Record<string, unknown>) => void load(body).then(repaint);
-  const seg = (label: string, options: { id: string; label: string; disabled?: boolean }[], now: string, pick: (id: string) => void) =>
-    h(
-      'div.hx-seg',
-      { role: 'group', 'aria-label': label },
-      ...options.map((o) => h('button', { type: 'button', class: now === o.id ? 'on' : '', 'aria-pressed': now === o.id ? 'true' : 'false', disabled: o.disabled, onclick: () => pick(o.id) }, o.label)),
-    );
   const onOff = (label: string, on: boolean, pick: (on: boolean) => void) =>
-    seg(label, [{ id: 'on', label: 'On' }, { id: 'off', label: 'Off' }], on ? 'on' : 'off', (id) => pick(id === 'on'));
+    dropdown(label, [{ id: 'on', label: 'On' }, { id: 'off', label: 'Off' }], on ? 'on' : 'off', (id) => pick(id === 'on'));
   const missing = ['yt-dlp', 'gallery-dl', 'ffmpeg'].filter((t) => !s.tools[t]);
   const installed = s.apps.filter((a) => a.installed);
   const from = COOKIE_LABELS[s.cookies] ?? s.cookies;
@@ -80,18 +76,18 @@ export function browserPane(repaint: () => void): HTMLElement[] {
     h('p.hx-set-note', {}, 'search (DuckDuckGo, no key), fetch (a page as text, a YouTube video as its captions) and download (videos with yt-dlp, picture posts with gallery-dl, files by their own address) for every new session.'),
     onOff('Web tools', s.web, (on) => change({ web: on })),
     missing.length
-      ? h('p.hx-set-note', {}, `Not installed: ${missing.join(', ')}. In a terminal: brew install ${missing.join(' ')}`)
+      ? h('div.hx-set-actions', {}, h('p.hx-set-note', { style: 'flex:1' }, `Not installed: ${missing.join(', ')}.`), h('button.btn', { type: 'button', onclick: () => openSetup('Downloads') }, 'Install them'))
       : h('p.hx-set-note', {}, 'yt-dlp, gallery-dl and ffmpeg are installed.'),
     h('h3', {}, 'Your sign-ins'),
     h('p.hx-set-note', {}, 'For sites you have to be signed in to (a private Instagram, an age-gated video), downloads use the cookies of a browser you’re signed in with, and the office’s browser can bring them in below. Only your own workers get them. macOS may ask for your password the first time.'),
-    seg('Cookies from', COOKIES.map((c) => ({ id: c, label: COOKIE_LABELS[c] ?? c })), s.cookies, (c) => change({ cookies: c })),
+    dropdown('Cookies from', COOKIES.map((c) => ({ id: c, label: COOKIE_LABELS[c] ?? c })), s.cookies, (c) => change({ cookies: c })),
     h('h3', {}, 'The office’s browser'),
     h('p.hx-set-note', {}, 'A real browser on a profile of its own that your workers drive, one tab each. Sign in to sites in it once and they use those sign-ins. Only your own workers get it.'),
     onOff('Browser tools', s.browser.on, (on) => change({ on })),
     h('p.hx-set-note', {}, installed.length ? 'Which browser:' : 'No Chrome, Edge, Brave or Chromium is installed. Install Google Chrome.'),
-    seg('Which browser', [{ id: '', label: 'First installed' }, ...s.apps.map((a) => ({ id: a.name, label: APP_LABELS[a.name] ?? a.name, disabled: !a.installed }))], s.browser.app ?? '', (app) => change({ app })),
+    dropdown('Which browser', [{ id: '', label: 'The first one installed' }, ...s.apps.map((a) => ({ id: a.name, label: `${APP_LABELS[a.name] ?? a.name}${a.installed ? '' : ' (not installed)'}`, disabled: !a.installed }))], s.browser.app ?? '', (app) => change({ app })),
     h('p.hx-set-note', {}, 'Out of sight, you watch and take over in the Browser pane. In a window, it’s also on your screen.'),
-    seg('Shown', [{ id: 'off', label: 'Out of sight' }, { id: 'on', label: 'In a window' }], s.browser.window ? 'on' : 'off', (id) => change({ window: id === 'on' })),
+    dropdown('Shown', [{ id: 'off', label: 'Out of sight' }, { id: 'on', label: 'In a window' }], s.browser.window ? 'on' : 'off', (id) => change({ window: id === 'on' })),
     h(
       'p.hx-set-note',
       {},
