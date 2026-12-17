@@ -4,12 +4,14 @@
 // doing at each event (its prompt, the tools it had running, its subagents, what it had spent) is
 // folded from the log by replay/timeline.ts. Playing the worker's moves back in the 3D office comes with the office's own part of the port (step 17).
 // Its 💰 tab (?view=spend) is what the workers spent, per worker and model (replay/spend-view.ts),
-// and its 🐝 tab (?view=swarms) the swarms Antigravity runs on this machine (replay/swarms-view.ts).
+// its 🐝 tab (?view=swarms) the swarms Antigravity runs on this machine (replay/swarms-view.ts), and its
+// 🧠 tab (?view=agents) each worker's context, tokens over time and tools (replay/agents-view.ts).
 
 import { $, clip, h, timeAgo, toast } from './ui/dom';
 import { argsLine, describe, short, Timeline, type Doing, type Moment, type ReplayEvent } from './replay/timeline';
 import { showSpend } from './replay/spend-view';
 import { showSwarms } from './replay/swarms-view';
+import { showAgents } from './replay/agents-view';
 
 interface ReplayWorker {
   id: string;
@@ -335,4 +337,19 @@ if (params.get('view') === 'spend') {
       show(next);
     });
   show(params.get('swarm'));
+} else if (params.get('view') === 'agents') {
+  // ?view=agents: each worker's context, tokens and tools, and a floor's workers side by side.
+  document.body.classList.add('view-agents');
+  $('tab-replay').classList.remove('on');
+  $('tab-agents').classList.add('on');
+  const show = (floor: string, worker: string) =>
+    void showAgents($('agents'), floor, worker, (f, w) => {
+      history.pushState(null, '', `/replay?view=agents&floor=${encodeURIComponent(f)}${w ? `&worker=${encodeURIComponent(w)}` : ''}`);
+      show(f, w);
+    });
+  addEventListener('popstate', () => {
+    const q = new URLSearchParams(location.search);
+    show(q.get('floor') ?? '', q.get('worker') ?? '');
+  });
+  show(floorId, workerId);
 } else void loadFloors();

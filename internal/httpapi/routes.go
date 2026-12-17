@@ -29,6 +29,7 @@ var Routes = []Route{
 	whoamiRoute,
 	modelsRoute,
 	replayRoute,
+	profilesRoute,
 	spendRoute,
 	agySwarmsRoute,
 	githubRoute,

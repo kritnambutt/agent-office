@@ -14,6 +14,7 @@
       <nav class="rp-tabs" aria-label="View">
         <a id="tab-replay" class="btn on" href="/replay">⏪ Replay</a>
         <a id="tab-spend" class="btn" href="/replay?view=spend">💰 Spend</a>
+        <a id="tab-agents" class="btn" href="/replay?view=agents" title="What each worker is on, its context, tokens over time and tools">🧠 Agents</a>
         <a id="tab-swarms" class="btn" href="/replay?view=swarms" title="The office's team boards and Antigravity's swarms on this machine">🐝 swarms</a>
       </nav>
       <label class="rp-pick replay-only"><span>Floor</span><select id="floor" aria-label="Floor"></select></label>
@@ -25,6 +26,7 @@
     <main class="rp-main">
       <section id="spend" class="sp spend-only"></section>
       <section id="swarms" class="swarms-only"></section>
+      <section id="agents" class="sp agents-only"></section>
       <p id="note" class="rp-note hidden replay-only"></p>
       <section id="player" class="rp-player hidden replay-only">
         <p id="who" class="rp-who"></p>

@@ -56,7 +56,7 @@ body.replay { min-height: 100dvh; background: var(--paper); }
 
 /* Two views: a worker's replay, and what the workers spent (replay/spend-view.ts). */
 .rp-tabs { display: flex; gap: 6px; }
-body.view-spend .replay-only, body.view-swarms .replay-only, body:not(.view-spend) .spend-only, body:not(.view-swarms) .swarms-only { display: none !important; }
+body.view-spend .replay-only, body.view-swarms .replay-only, body.view-agents .replay-only, body:not(.view-spend) .spend-only, body:not(.view-swarms) .swarms-only, body:not(.view-agents) .agents-only { display: none !important; }
 
 .sp-ranges { display: flex; gap: 6px; margin-bottom: 12px; }
 .sp-ranges .btn { height: 36px; }
@@ -116,3 +116,21 @@ body.view-spend .replay-only, body.view-swarms .replay-only, body:not(.view-spen
 .sw-ref { font-weight: 800; color: #c9184a; }
 .sw-fold summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 .sw-cut { color: var(--muted); }
+
+/* 🧠 Agents (replay/agents-view.ts) */
+.ag-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.ag-head h2 { margin: 0; }
+.ag-head .btn { margin-left: auto; }
+.ag-chart { display: flex; gap: 8px; height: 130px; }
+.ag-svg { flex: 1; height: 100%; border-bottom: 1px solid #d9cfc2; overflow: visible; }
+.ag-svg polyline { fill: none; stroke: var(--accent); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.ag-compact { stroke: var(--muted); stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+.ag-prompts { margin: 0; padding-left: 18px; display: grid; gap: 8px; }
+.ag-prompts p { margin: 2px 0 0; white-space: pre-wrap; font-size: 13px; }
+.ag-calls { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.ag-calls code { margin-left: 8px; font-size: 12px; background: var(--paper-2); padding: 1px 5px; border-radius: 4px; }
+.ag-bad { color: #b3261e; }
+.ag-split { display: flex; height: 34px; border-radius: 8px; overflow: hidden; border: 2px solid var(--ink); }
+.ag-share { min-width: 2px; display: flex; align-items: center; padding: 0 6px; font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; background: var(--accent); color: #fff; border-right: 2px solid var(--ink); }
+.ag-share:nth-child(2n) { background: #5b8def; }
+.ag-share:last-child { border-right: 0; }

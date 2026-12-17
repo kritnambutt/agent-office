@@ -394,6 +394,24 @@ Antigravity nor Capy has one, and it does nothing for commanding agents.
 Playing a worker's moves back in the 3D office itself comes with the office's part of the port
 (step 17).
 
+### Agents
+
+The replay page's **🧠 Agents** tab (`/replay?view=agents`, **Agents** in the harness's sidebar, 🧠 on
+the 2D view) folds each worker's log into a profile (`internal/agentstats`): what it's on now and
+the tools it has running, its latest prompts and who gave them, about how many tokens its last model
+call read (its input and cache over its calls, when its CLI reports usage per call), its compactions
+and sessions, its tokens over time (bucketed to 120 points, compactions marked), each tool's calls,
+failures and time, its latest 30 calls, its turns and its subagents. A worker at work refreshes every
+5 s. With no worker picked, the floor's workers sit side by side (the 40 written to last): tokens,
+cost, context, tool calls and the share that failed, turns and compactions, with where the floor's
+tokens went and the tools that fail most. It's all off the log, so it's there after a restart and
+for workers sent home, ready to compare runs.
+
+| Route (signed in) | Answers |
+|---|---|
+| `GET /api/profiles/<floor>` | `{workers: [{worker, name, provider, live, last, doing, tokens, cost, context, toolCalls, toolFails, turns, compacts}], tools, failing}` |
+| `GET /api/profiles/<floor>/<worker>` | `{profile, live}`: one worker's profile |
+
 ### Spend
 
 The replay page's **💰 Spend** tab (`/replay?view=spend`) adds up the `usage` events of every
