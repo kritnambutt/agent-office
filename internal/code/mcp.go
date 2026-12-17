@@ -10,6 +10,8 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -21,9 +23,10 @@ const MCPName = "office-code"
 // Instructions tell an agent when the tools are worth it.
 const Instructions = "Code tools that read and change code by symbol through a language server (Go, TypeScript/JavaScript, Python), " +
 	"so you needn't read whole files. Use outline to see a file's structure, symbol (body: true) to read one function or class, " +
-	"refs to find where a symbol is used, and diagnostics to see a file's errors. A symbol is a name path: a name, or names " +
-	"from the outside in (Server/Start, Cart/total). rename renames a symbol everywhere; replace_symbol replaces a symbol's lines. " +
-	"Paths are relative to your working folder."
+	"refs to find where a symbol is used, impls where an interface or method is implemented, and diagnostics to see a file's " +
+	"errors. A symbol is a name path: a name, or names from the outside in (Server/Start, Cart/total). rename renames a symbol " +
+	"everywhere; edit_symbol replaces a symbol's lines and insert_symbol adds code before or after one. Paths are relative to " +
+	"your working folder."
 
 type tool struct {
 	Name        string         `json:"name"`
@@ -58,10 +61,37 @@ var (
 			schema([]string{"file"}, map[string]any{"file": fileProp})},
 		{"rename", "Rename a symbol, and every use of it, across the project.",
 			schema([]string{"symbol", "new_name"}, map[string]any{"symbol": symbolProp, "file": inProp, "new_name": prop("string", "Its new name.")})},
-		{"replace_symbol", "Replace a symbol's lines (as symbol with body: true shows them: its signature and body) with new text.",
+		{"edit_symbol", "Replace a symbol's lines (as symbol with body: true shows them: its signature and body) with new text.",
 			schema([]string{"symbol", "text"}, map[string]any{"symbol": symbolProp, "file": inProp, "text": prop("string", "What goes in its place.")})},
+		{"impls", "Where an interface, abstract method or type is implemented, as file:line and the line.",
+			schema([]string{"symbol"}, map[string]any{"symbol": symbolProp, "file": inProp})},
+		{"insert_symbol", "Insert code (a new function, method or type) before or after a symbol.",
+			schema([]string{"symbol", "text"}, map[string]any{"symbol": symbolProp, "file": inProp, "text": prop("string", "The code to insert, whole lines."),
+				"where": map[string]any{"type": "string", "enum": []string{"before", "after"}, "description": "Before or after the symbol (after if not set)."}})},
+		{"read_range", "Lines of a file with their numbers: start to end (200 lines from start if end isn't set).",
+			schema([]string{"file"}, map[string]any{"file": fileProp, "start": prop("integer", "The first line, from 1."), "end": prop("integer", "The last line.")})},
+		{"grep", "Lines matching a regular expression across the project (or in a file or folder), skipping what .gitignore leaves out.",
+			schema([]string{"pattern"}, map[string]any{"pattern": prop("string", "A Go regular expression."), "file": prop("string", "A file or folder to look in."),
+				"glob": prop("string", "Only files like this: *.go by name, or src/**/*.ts as a path.")})},
 	}
 )
+
+// Profiles are the tools each CLI gets: the ones that would do what its own tools already do are
+// left out (Claude Code and OpenCode read and search files themselves), and "off" is none, for a
+// floor that has the code tools turned off. Any other profile gets all ten.
+var profiles = map[string][]string{
+	"claude":   {"read_range", "grep"},
+	"opencode": {"read_range", "grep"},
+}
+
+// ToolsFor is the tools a profile lists.
+func ToolsFor(profile string) []tool {
+	if profile == "off" {
+		return []tool{}
+	}
+	drop := profiles[profile]
+	return slices.DeleteFunc(slices.Clone(tools), func(t tool) bool { return slices.Contains(drop, t.Name) })
+}
 
 // Client calls the office's code tools for one worker.
 type Client struct{ URL, Worker, Token string }
@@ -103,6 +133,16 @@ func (c Client) Call(r Request) (string, error) {
 
 // HandleMCP answers one JSON-RPC message ("" for a notification), running tools with call.
 func HandleMCP(raw []byte, call func(Request) (string, error)) string {
+	return HandleMCPAs(raw, "", call)
+}
+
+// HandleMCPAs is HandleMCP with a profile's tools (ToolsFor).
+func HandleMCPAs(raw []byte, profile string, call func(Request) (string, error)) string {
+	list := ToolsFor(profile)
+	instructions := Instructions
+	if len(list) == 0 {
+		instructions = ""
+	}
 	var m struct {
 		ID     json.RawMessage `json:"id"`
 		Method string          `json:"method"`
@@ -134,19 +174,20 @@ func HandleMCP(raw []byte, call func(Request) (string, error)) string {
 			p.ProtocolVersion = "2025-06-18"
 		}
 		return reply(map[string]any{"protocolVersion": p.ProtocolVersion, "capabilities": map[string]any{"tools": map[string]any{"listChanged": false}},
-			"serverInfo": map[string]string{"name": MCPName, "title": "Agent Office code tools", "version": "1.0.0"}, "instructions": Instructions}, nil)
+			"serverInfo": map[string]string{"name": MCPName, "title": "Agent Office code tools", "version": "1.0.0"}, "instructions": instructions}, nil)
 	case "ping":
 		return reply(map[string]any{}, nil)
 	case "tools/list":
-		return reply(map[string]any{"tools": tools}, nil)
+		return reply(map[string]any{"tools": list}, nil)
 	case "tools/call":
 		var p struct {
 			Name      string          `json:"name"`
 			Arguments json.RawMessage `json:"arguments"`
 		}
 		_ = json.Unmarshal(m.Params, &p)
-		known := false
-		for _, t := range tools {
+		// replace_symbol is edit_symbol's old name, still taken.
+		known := p.Name == "replace_symbol" && len(list) > 0
+		for _, t := range list {
 			known = known || t.Name == p.Name
 		}
 		if !known {
@@ -178,6 +219,11 @@ func textResult(text string, isError bool) map[string]any {
 
 // ServeMCP serves MCP on stdio, a JSON-RPC message per line each way, until in closes.
 func ServeMCP(in io.Reader, out io.Writer, call func(Request) (string, error)) {
+	ServeMCPAs(in, out, "", call)
+}
+
+// ServeMCPAs is ServeMCP with a profile's tools.
+func ServeMCPAs(in io.Reader, out io.Writer, profile string, call func(Request) (string, error)) {
 	var mu sync.Mutex
 	var wg sync.WaitGroup
 	sc := bufio.NewScanner(in)
@@ -191,7 +237,7 @@ func ServeMCP(in io.Reader, out io.Writer, call func(Request) (string, error)) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			if r := HandleMCP(msg, call); r != "" {
+			if r := HandleMCPAs(msg, profile, call); r != "" {
 				mu.Lock()
 				_, _ = io.WriteString(out, r+"\n")
 				mu.Unlock()
@@ -203,13 +249,20 @@ func ServeMCP(in io.Reader, out io.Writer, call func(Request) (string, error)) {
 
 // Main is `agent-office office-code`: `mcp` serves the tools to an agent over MCP, and
 //
-//	office-code outline <file> | symbol <name path> [file] [--body] | refs <name path> [file] | diagnostics <file>
+//	office-code outline <file> | symbol <name path> [file] [--body] | refs|impls <name path> [file] | diagnostics <file> | read_range <file> [start] [end] | grep <pattern> [file or folder]
 //
 // runs one from a worker's shell.
 func Main(args []string, stdin io.Reader, stdout, stderr io.Writer, env func(string) string) int {
 	c, err := ClientFromEnv(env)
 	if len(args) > 0 && args[0] == "mcp" {
-		ServeMCP(stdin, stdout, func(r Request) (string, error) {
+		profile := ""
+		if len(args) > 2 && args[1] == "--profile" {
+			profile = args[2]
+		}
+		if env("AGENT_OFFICE_CODE_TOOLS") == "off" {
+			profile = "off"
+		}
+		ServeMCPAs(stdin, stdout, profile, func(r Request) (string, error) {
 			if err != nil {
 				return "", err
 			}
@@ -220,7 +273,7 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer, env func(str
 	r, uerr := parseArgs(args)
 	if uerr != nil {
 		fmt.Fprintln(stderr, uerr)
-		fmt.Fprintln(stderr, "usage: office-code outline <file> | symbol <name path> [file] [--body] | refs <name path> [file] | diagnostics <file>")
+		fmt.Fprintln(stderr, "usage: office-code outline <file> | symbol <name path> [file] [--body] | refs|impls <name path> [file] | diagnostics <file> | read_range <file> [start] [end] | grep <pattern> [file or folder]")
 		return 2
 	}
 	if err != nil {
@@ -257,7 +310,31 @@ func parseArgs(args []string) (Request, error) {
 			return r, fmt.Errorf("office-code %s takes a file", r.Tool)
 		}
 		r.File = rest[0]
-	case "symbol", "refs":
+	case "read_range":
+		if len(rest) < 1 || len(rest) > 3 {
+			return r, errors.New("office-code read_range takes a file and maybe a first and last line")
+		}
+		r.File = rest[0]
+		for i, n := range rest[1:] {
+			v, err := strconv.Atoi(n)
+			if err != nil {
+				return r, fmt.Errorf("office-code read_range: %q isn't a line number", n)
+			}
+			if i == 0 {
+				r.Start = v
+			} else {
+				r.End = v
+			}
+		}
+	case "grep":
+		if len(rest) < 1 || len(rest) > 2 {
+			return r, errors.New("office-code grep takes a pattern and maybe a file or folder")
+		}
+		r.Pattern = rest[0]
+		if len(rest) == 2 {
+			r.File = rest[1]
+		}
+	case "symbol", "refs", "impls":
 		if len(rest) < 1 || len(rest) > 2 {
 			return r, fmt.Errorf("office-code %s takes a name path and maybe a file", r.Tool)
 		}
@@ -266,7 +343,7 @@ func parseArgs(args []string) (Request, error) {
 			r.File = rest[1]
 		}
 	default:
-		return r, fmt.Errorf("office-code: no tool %q here (rename and replace_symbol are MCP tools)", r.Tool)
+		return r, fmt.Errorf("office-code: no tool %q here (rename, edit_symbol and insert_symbol are MCP tools)", r.Tool)
 	}
 	return r, nil
 }

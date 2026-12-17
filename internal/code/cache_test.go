@@ -75,3 +75,59 @@ func TestTheWalkFollowsGitignore(t *testing.T) {
 		t.Fatalf("walked %v, want %s", got, want)
 	}
 }
+
+func TestReadRangeGrepAndTheirLimits(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, map[string]string{
+		".gitignore":    "gen/\n",
+		"a.go":          "package m\n\nfunc New() {}\n\nfunc Old() {}\n",
+		"src/b.ts":      "export function New() {}\n",
+		"gen/c.go":      "func New() {}\n",
+		"bin.dat":       "New\x00\x01",
+		"docs/notes.md": "New ideas\n",
+	})
+	tools := Tools{Root: root}
+	if got := ask(t, tools, Request{Tool: "read_range", File: "a.go", Start: 3, End: 4}); got != "a.go L3-4 of 5\n3  func New() {}\n4  " {
+		t.Fatalf("read_range:\n%q", got)
+	}
+	if got := ask(t, tools, Request{Tool: "read_range", File: "a.go"}); !strings.HasPrefix(got, "a.go L1-5 of 5\n1  package m") {
+		t.Fatalf("read_range from the top:\n%s", got)
+	}
+	if got := ask(t, tools, Request{Tool: "grep", Pattern: `New\(\)`}); got != "2 matches in 2 files\na.go:3: func New() {}\nsrc/b.ts:1: export function New() {}" {
+		t.Fatalf("grep:\n%s", got)
+	}
+	if got := ask(t, tools, Request{Tool: "grep", Pattern: `New`, Glob: "src/**/*.ts"}); got != "1 match in 1 file\nsrc/b.ts:1: export function New() {}" {
+		t.Fatalf("grep with a glob:\n%s", got)
+	}
+	if got := ask(t, tools, Request{Tool: "grep", Pattern: `New`, File: "docs"}); got != "1 match in 1 file\ndocs/notes.md:1: New ideas" {
+		t.Fatalf("grep in a folder:\n%s", got)
+	}
+	var many strings.Builder
+	for i := range 300 {
+		fmt.Fprintf(&many, "hit %d\n", i)
+	}
+	write(t, root, map[string]string{"many.txt": many.String()})
+	if got := ask(t, tools, Request{Tool: "grep", Pattern: `^hit`}); !strings.HasPrefix(got, "The first 200 matches") || strings.Count(got, "\n") != 200 {
+		t.Fatalf("grep past its limit: %d lines", strings.Count(got, "\n"))
+	}
+	if _, err := tools.Run(t.Context(), Request{Tool: "grep", Pattern: "("}); err == nil {
+		t.Fatal("a bad pattern ran")
+	}
+}
+
+func TestLocationsReadEveryShapeAServerAnswers(t *testing.T) {
+	for _, c := range []struct{ raw, want string }{
+		{`null`, ""},
+		{`{"uri":"file:///a.go","range":{"start":{"line":3,"character":0},"end":{"line":3,"character":4}}}`, "file:///a.go:3"},
+		{`[{"uri":"file:///a.go","range":{"start":{"line":1,"character":0},"end":{"line":1,"character":0}}},{"uri":"file:///b.go","range":{"start":{"line":2,"character":0},"end":{"line":2,"character":0}}}]`, "file:///a.go:1 file:///b.go:2"},
+		{`[{"targetUri":"file:///c.go","targetRange":{"start":{"line":0,"character":0},"end":{"line":9,"character":0}},"targetSelectionRange":{"start":{"line":5,"character":0},"end":{"line":5,"character":3}}}]`, "file:///c.go:5"},
+	} {
+		var got []string
+		for _, l := range locations([]byte(c.raw)) {
+			got = append(got, fmt.Sprintf("%s:%d", l.URI, l.Range.Start.Line))
+		}
+		if strings.Join(got, " ") != c.want {
+			t.Fatalf("%s: %v", c.raw, got)
+		}
+	}
+}

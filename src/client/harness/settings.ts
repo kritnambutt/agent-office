@@ -118,13 +118,30 @@ export function openHarnessSettings(net: Net, first: Pane = 'look') {
   };
   const skillList = (skills: CustomSkillInfo[]) =>
     skills.length ? h('ul.hx-set-skills', {}, ...skills.map((k) => h('li', {}, h('b', {}, k.name), h('span', {}, k.description)))) : h('p.hx-set-note', {}, 'None yet.');
+  // The office's own code tools (office-code): on, off, or (for a floor) as the machine has them.
+  const codeToolsRow = (s: CustomScope) => {
+    const choices: { id: CustomScope['codeTools']; label: string }[] =
+      scope === 'floor' ? [{ id: '', label: 'As every project' }, { id: 'on', label: 'On' }, { id: 'off', label: 'Off' }] : [{ id: '', label: 'On' }, { id: 'off', label: 'Off' }];
+    const now = scope === 'machine' && s.codeTools === 'on' ? '' : s.codeTools;
+    return [
+      h('h3', {}, 'The office’s code tools'),
+      h('p.hx-set-note', {}, 'office-code: outline, symbol, refs, impls, rename and more through a language server, so agents read code by symbol instead of whole files. Off, new sessions don’t get them and aren’t nudged toward them.'),
+      h(
+        'div.hx-seg',
+        { role: 'group', 'aria-label': 'The office’s code tools' },
+        ...choices.map((c) =>
+          h('button', { type: 'button', class: now === c.id ? 'on' : '', 'aria-pressed': now === c.id ? 'true' : 'false', disabled: !store.me.admin, onclick: () => net.send({ t: 'custom.set', scope, codeTools: c.id }) }, c.label),
+        ),
+      ),
+    ];
+  };
   const customPane = (): (HTMLElement | null)[] => {
     const s = scopeOf();
     if (!custom || !s) return [h('p.hx-set-note', {}, 'Loading…')];
     if (pane === 'rules')
       return fileEditor('rules', s, 'Always run the tests before you commit.\nWrite commit messages in English.', 'What every session is told before it starts, on top of the project’s own AGENTS.md or CLAUDE.md. More files can go in rules/*.md beside it.');
     if (pane === 'plugins') return pluginsPane(net, s, scope, scopePicker());
-    if (pane === 'mcp') return fileEditor('mcp', s, MCP_EXAMPLE, 'MCP servers every session can call, in the same shape Claude Code writes them. Claude Code, Codex and OpenCode take them.');
+    if (pane === 'mcp') return [...fileEditor('mcp', s, MCP_EXAMPLE, 'MCP servers every session can call, in the same shape Claude Code writes them. Claude Code, Codex and OpenCode take them.'), ...codeToolsRow(s)];
     return [
       scopePicker(),
       h('p.hx-set-note', {}, `A skill is a folder with a SKILL.md in it. Put one in ${s.dir}/skills/<name>/ and new sessions get it: Claude Code everywhere, the others in a worktree the office made.`),

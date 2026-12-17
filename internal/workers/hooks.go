@@ -63,6 +63,11 @@ func (m *Manager) Hook(route, workerID, token, event string, payload any) (bool,
 			continue
 		}
 		m.record(w, e)
+		if e.Kind == events.ToolEnd && route == "claude" {
+			if a := m.nudge(w, e.Tool); a != "" {
+				answer = a
+			}
+		}
 		if e.Kind == events.ToolStart && strings.EqualFold(e.Raw, "PreToolUse") {
 			if a, ok := m.guard(w, route, e, payload); ok {
 				answer = a

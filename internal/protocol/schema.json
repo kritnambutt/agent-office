@@ -1640,6 +1640,15 @@
       "type": "string"
      },
      "description": "What in it is left out, and why (a skill with no description, a server with no command)."
+    },
+    "codeTools": {
+     "type": "string",
+     "enum": [
+      "",
+      "on",
+      "off"
+     ],
+     "description": "The office's code tools (office-code) for new sessions: 'on', 'off', or '' to go by the machine's (on when neither says)."
     }
    },
    "required": [
@@ -1648,7 +1657,8 @@
     "mcp",
     "skills",
     "plugins",
-    "problems"
+    "problems",
+    "codeTools"
    ],
    "additionalProperties": false,
    "description": "The rules, skills and MCP servers in one place: the whole machine's, or one floor's."
@@ -8537,6 +8547,14 @@
       },
       "mcp": {
        "type": "string"
+      },
+      "codeTools": {
+       "type": "string",
+       "enum": [
+        "",
+        "on",
+        "off"
+       ]
       }
      },
      "required": [

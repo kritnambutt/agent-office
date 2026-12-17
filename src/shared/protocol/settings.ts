@@ -189,6 +189,11 @@ export interface CustomScope {
   plugins: CustomPluginInfo[];
   /** What in it is left out, and why (a skill with no description, a server with no command). */
   problems: string[];
+  /**
+   * The office's code tools (office-code) for new sessions: 'on', 'off', or '' to go by the machine's
+   * (on when neither says).
+   */
+  codeTools: '' | 'on' | 'off';
 }
 
 /** How a plugin colours the office: CSS colours like #3a5f7d, each optional. */
@@ -284,7 +289,7 @@ export type SettingsClientMsg =
   /** What every session gets (CustomState); it comes back to you alone. */
   | { t: 'custom.get' }
   /** Admins: the machine's or this floor's rules.md or mcp.json; '' takes the file away. */
-  | { t: 'custom.set'; scope: 'machine' | 'floor'; rules?: string; mcp?: string }
+  | { t: 'custom.set'; scope: 'machine' | 'floor'; rules?: string; mcp?: string; codeTools?: '' | 'on' | 'off' }
   /** Admins: turn one of the machine's or this floor's plugins on or off. */
   | { t: 'custom.plugin'; scope: 'machine' | 'floor'; name: string; on: boolean }
   /** Admins: read the office machine's Claude Code, Codex, Cursor and Gemini CLI setup; a custom.import.preview comes back. */

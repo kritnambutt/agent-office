@@ -760,10 +760,11 @@ type CustomGetMsg struct {
 }
 
 type CustomSetMsg struct {
-	T     string  `json:"t"`
-	Scope string  `json:"scope"`
-	Rules *string `json:"rules,omitzero"`
-	Mcp   *string `json:"mcp,omitzero"`
+	T         string  `json:"t"`
+	Scope     string  `json:"scope"`
+	Rules     *string `json:"rules,omitzero"`
+	Mcp       *string `json:"mcp,omitzero"`
+	CodeTools *string `json:"codeTools,omitzero"`
 }
 
 type CustomPluginMsg struct {
@@ -3435,6 +3436,8 @@ type CustomScope struct {
 	Plugins []CustomPluginInfo `json:"plugins"`
 	// What in it is left out, and why (a skill with no description, a server with no command).
 	Problems []string `json:"problems"`
+	// The office's code tools (office-code) for new sessions: 'on', 'off', or '' to go by the machine's (on when neither says).
+	CodeTools string `json:"codeTools"`
 }
 
 // What every session gets on top of the project (Go office): the machine's, then the floor's, on top of the office's own skills. Each CLI gets them as it takes them when the session starts.

@@ -78,6 +78,8 @@ type Options struct {
 	// Customize is the rules, skills and MCP servers an agent gets as it starts (internal/custom);
 	// nil for none.
 	Customize func() custom.Set
+	// CodeTools is whether new sessions get the office's code tools (internal/code); nil is yes.
+	CodeTools func() bool
 	Events    Events
 	// How many rows the floor's back office is built out.
 	Wing func() int
@@ -116,8 +118,10 @@ type RunAs interface {
 type viewer struct{ id, name string }
 
 type worker struct {
-	info protocol.WorkerInfo
-	proc pty.Proc
+	// reading is its run of file reads and searches, for the nudge toward the code tools.
+	reading reading
+	info    protocol.WorkerInfo
+	proc    pty.Proc
 	// acp is its ACP connection, for a provider that runs over ACP instead of in a terminal (DSH):
 	// the office draws what it says on screen itself.
 	acp         *dsh.Session
@@ -1053,6 +1057,10 @@ func (m *Manager) launch(w *worker, prompt, resumeSession string) {
 		}
 		env["PATH"] = strings.Join(slices.DeleteFunc([]string{shims, m.officeBin, env["PATH"]}, func(s string) bool { return s == "" }), string(os.PathListSeparator))
 		env["AGENT_OFFICE_SQUEEZE_STORE"] = filepath.Join(m.o.DataDir, "squeeze")
+	}
+	// A floor with the code tools off: the office-code MCP server lists none, and its command says so.
+	if !m.codeTools() {
+		env["AGENT_OFFICE_CODE_TOOLS"] = "off"
 	}
 	if owner := w.owner(); owner != "" && m.o.RunAs != nil {
 		if a != nil && a.SignIn != "" && !m.o.RunAs.ClaudeReady(owner) {

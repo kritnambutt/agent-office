@@ -13,7 +13,7 @@ const MCPName = "agent-office"
 
 // mcpEnv is what the server needs from the worker's environment; Codex hands an MCP server only
 // what it's told to.
-var mcpEnv = []string{"AGENT_OFFICE_HOOK_URL", "AGENT_OFFICE_WORKER_ID", "AGENT_OFFICE_HOOK_TOKEN"}
+var mcpEnv = []string{"AGENT_OFFICE_HOOK_URL", "AGENT_OFFICE_WORKER_ID", "AGENT_OFFICE_HOOK_TOKEN", "AGENT_OFFICE_CODE_TOOLS"}
 
 func mcpArgs() []string { return []string{"office-workers", "mcp"} }
 
@@ -21,7 +21,9 @@ func mcpArgs() []string { return []string{"office-workers", "mcp"} }
 // Go's office only.
 const CodeMCPName = "office-code"
 
-func codeMCPArgs() []string { return []string{"office-code", "mcp"} }
+// codeMCPArgs runs it with the CLI's profile, which leaves out the tools the CLI has its own of
+// (code.ToolsFor); AGENT_OFFICE_CODE_TOOLS=off in the worker's environment lists none.
+func codeMCPArgs(cli string) []string { return []string{"office-code", "mcp", "--profile", cli} }
 
 // BoardMCPName is the third, a /team or /swarm worker's board (`<Exe> office-board mcp`,
 // internal/board); its tools say so when the worker has no board.
@@ -35,7 +37,7 @@ func boardMCPArgs() []string { return []string{"office-board", "mcp"} }
 func writeClaudeMCPConfig(f Floor) string {
 	file := filepath.Join(f.DataDir, "agent-office-mcp.json")
 	config := obj("mcpServers", obj(MCPName, obj("type", "stdio", "command", f.Exe, "args", mcpArgs()),
-		CodeMCPName, obj("type", "stdio", "command", f.Exe, "args", codeMCPArgs()),
+		CodeMCPName, obj("type", "stdio", "command", f.Exe, "args", codeMCPArgs("claude")),
 		BoardMCPName, obj("type", "stdio", "command", f.Exe, "args", boardMCPArgs())))
 	if writePrivate(file, jsonText(config, "  ")) != nil {
 		return ""
@@ -50,7 +52,7 @@ func codexMCPArgs(exe string) []string {
 	for _, server := range []struct {
 		name string
 		args []string
-	}{{MCPName, mcpArgs()}, {CodeMCPName, codeMCPArgs()}, {BoardMCPName, boardMCPArgs()}} {
+	}{{MCPName, mcpArgs()}, {CodeMCPName, codeMCPArgs("codex")}, {BoardMCPName, boardMCPArgs()}} {
 		key := "mcp_servers." + server.name
 		out = append(out, "-c", key+".command="+jsonText(exe, ""), "-c", key+".args="+jsonText(server.args, ""), "-c", key+".env_vars="+jsonText(mcpEnv, ""))
 	}
@@ -61,7 +63,7 @@ func codexMCPArgs(exe string) []string {
 func openCodeMCP(exe string) map[string]any {
 	return map[string]any{
 		MCPName:      obj("type", "local", "command", append([]string{exe}, mcpArgs()...), "enabled", true),
-		CodeMCPName:  obj("type", "local", "command", append([]string{exe}, codeMCPArgs()...), "enabled", true),
+		CodeMCPName:  obj("type", "local", "command", append([]string{exe}, codeMCPArgs("opencode")...), "enabled", true),
 		BoardMCPName: obj("type", "local", "command", append([]string{exe}, boardMCPArgs()...), "enabled", true),
 	}
 }

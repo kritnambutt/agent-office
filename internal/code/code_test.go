@@ -135,6 +135,19 @@ func TestPythonCodeThroughPyright(t *testing.T) {
 	if got := ask(t, tools, Request{Tool: "symbol", File: "m/shop.py", Symbol: "Cart/total", Body: true}); !strings.HasSuffix(got, "    def total(self) -> int:\n        return 1") {
 		t.Fatalf("symbol:\n%s", got)
 	}
+	if got := ask(t, tools, Request{Tool: "insert_symbol", File: "m/shop.py", Symbol: "make", Text: "\n\ndef empty() -> Cart:\n    return Cart()"}); got != "Inserted 4 lines after make in m/shop.py, at line 8." {
+		t.Fatalf("insert_symbol: %s", got)
+	}
+	if got := ask(t, tools, Request{Tool: "insert_symbol", File: "m/shop.py", Symbol: "Cart", Where: "before", Text: "import os\n\n"}); !strings.HasPrefix(got, "Inserted 2 lines before Cart") {
+		t.Fatalf("insert_symbol before: %s", got)
+	}
+	b, _ := os.ReadFile(filepath.Join(root, "m/shop.py"))
+	if string(b) != "import os\n\nclass Cart:\n    def total(self) -> int:\n        return 1\n\n\ndef make() -> Cart:\n    return Cart()\n\n\ndef empty() -> Cart:\n    return Cart()\n" {
+		t.Fatalf("after the inserts:\n%s", b)
+	}
+	if got := ask(t, tools, Request{Tool: "outline", File: "m/shop.py"}); !strings.Contains(got, "func empty L12-13") {
+		t.Fatalf("outline after the inserts:\n%s", got)
+	}
 }
 
 func TestPositionsCountUTF16(t *testing.T) {

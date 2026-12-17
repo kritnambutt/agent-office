@@ -45,7 +45,7 @@ func TestTheMCPServerListsAndRunsTheTools(t *testing.T) {
 	for _, tl := range byID[2]["tools"].([]any) {
 		names = append(names, tl.(map[string]any)["name"].(string))
 	}
-	if strings.Join(names, " ") != "outline symbol refs diagnostics rename replace_symbol" {
+	if strings.Join(names, " ") != "outline symbol refs diagnostics rename edit_symbol impls insert_symbol read_range grep" {
 		t.Fatalf("tools: %v", names)
 	}
 
@@ -64,6 +64,36 @@ func TestTheMCPServerListsAndRunsTheTools(t *testing.T) {
 	}
 	if got := HandleMCP([]byte(`{"jsonrpc":"2.0","id":5,"method":"resources/list"}`), call); !strings.Contains(got, `"code":-32601`) {
 		t.Fatalf("unknown method: %s", got)
+	}
+}
+
+func TestEachCLIGetsTheToolsItHasNoneOf(t *testing.T) {
+	names := func(profile string) string {
+		var out []string
+		for _, tl := range ToolsFor(profile) {
+			out = append(out, tl.Name)
+		}
+		return strings.Join(out, " ")
+	}
+	if got := names("claude"); got != "outline symbol refs diagnostics rename edit_symbol impls insert_symbol" {
+		t.Fatalf("claude: %s", got)
+	}
+	if got := names("codex"); !strings.HasSuffix(got, "read_range grep") {
+		t.Fatalf("codex: %s", got)
+	}
+	call := func(Request) (string, error) { return "ran", nil }
+	off := HandleMCPAs([]byte(`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`), "off", call)
+	if off != `{"id":1,"jsonrpc":"2.0","result":{"tools":[]}}` {
+		t.Fatalf("off: %s", off)
+	}
+	if got := HandleMCPAs([]byte(`{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"outline","arguments":{"file":"a.go"}}}`), "off", call); !strings.Contains(got, `"code":-32602`) {
+		t.Fatalf("a call with the tools off: %s", got)
+	}
+	if got := HandleMCPAs([]byte(`{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"replace_symbol","arguments":{"symbol":"A","text":"x"}}}`), "claude", call); !strings.Contains(got, `"ran"`) {
+		t.Fatalf("the old name: %s", got)
+	}
+	if got := HandleMCPAs([]byte(`{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"grep","arguments":{"pattern":"x"}}}`), "claude", call); !strings.Contains(got, `"code":-32602`) {
+		t.Fatalf("grep for claude: %s", got)
 	}
 }
 

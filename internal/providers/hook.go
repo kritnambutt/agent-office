@@ -145,7 +145,9 @@ func (h *hookRun) postAnswer(worker string, body any) (bool, string) {
 	}
 	defer res.Body.Close()
 	answer := ""
-	if h.event == "PreToolUse" {
+	// Claude Code's PostToolUse takes words for the model too: the office's nudge toward its code
+	// tools (internal/workers/nudge.go).
+	if h.event == "PreToolUse" || (h.event == "PostToolUse" && h.provider == "claude") {
 		answer = decision(res)
 	}
 	_, _ = io.Copy(io.Discard, res.Body)

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/kritnambutt/agent-office/internal/code"
+	"github.com/kritnambutt/agent-office/internal/custom"
 )
 
 // serveCode answers POST /office/code on the hook server: one of the office's code tools
@@ -37,6 +38,10 @@ func (o *Office) serveCode(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.Method != http.MethodPost {
 		reply(http.StatusMethodNotAllowed, map[string]string{"error": "POST a tool call to /office/code"})
+		return
+	}
+	if !custom.CodeToolsOn(custom.Dir(o.cfg.DataDir), custom.Dir(f.def.dataDir())) {
+		reply(http.StatusForbidden, map[string]string{"error": "The office's code tools are turned off for this floor (⚙️ Settings › MCP servers)"})
 		return
 	}
 	var req code.Request

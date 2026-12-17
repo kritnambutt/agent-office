@@ -31,6 +31,14 @@ type Request struct {
 	NewName  string `json:"new_name,omitempty"`
 	Text     string `json:"text,omitempty"`
 	MaxChars int    `json:"max_chars,omitempty"`
+	// Start and End are lines, from 1, for read_range.
+	Start int `json:"start,omitempty"`
+	End   int `json:"end,omitempty"`
+	// Pattern is grep's regular expression, Glob the files it looks in (*.go, src/**/*.ts).
+	Pattern string `json:"pattern,omitempty"`
+	Glob    string `json:"glob,omitempty"`
+	// Where is insert_symbol's place: before or after (the default) the symbol.
+	Where string `json:"where,omitempty"`
 }
 
 // Tools runs Requests on one project root with the pool's servers.
@@ -63,8 +71,16 @@ func (t Tools) Run(ctx context.Context, r Request) (string, error) {
 		out, err = t.diagnostics(ctx, r)
 	case "rename":
 		out, err = t.rename(ctx, r)
-	case "replace_symbol":
+	case "edit_symbol", "replace_symbol":
 		out, err = t.replace(ctx, r)
+	case "impls":
+		out, err = t.impls(ctx, r)
+	case "read_range":
+		out, err = t.readRange(r)
+	case "grep":
+		out, err = t.grep(r)
+	case "insert_symbol":
+		out, err = t.insert(ctx, r)
 	default:
 		return "", usage("no tool %q", r.Tool)
 	}

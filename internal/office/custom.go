@@ -65,6 +65,13 @@ func customSet(o *Office, c *Client, msg Msg) {
 		}
 		changed = "MCP servers"
 	}
+	if v, ok := msg["codeTools"].(string); ok {
+		if err := custom.SetCodeTools(dir, v); err != nil {
+			o.warn(c, err.Error())
+			return
+		}
+		changed = "code tools"
+	}
 	if changed == "" {
 		return
 	}

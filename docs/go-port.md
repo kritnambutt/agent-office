@@ -47,7 +47,7 @@ deleted; its code is in the git history. The `testdata` it recorded for the Go t
 | The guard (below): rules in `guard.json` checked before a worker's tool call runs, answered in each CLI's own terms | New in the Go office (`internal/guard`) |
 | Replay (below): `/api/replay` (the workers with a log, a page of one, and one followed live) and the page at `/replay` that scrubs back through a worker's log; its 💰 tab, what the workers spent per worker and model (`/api/spend`); its 🐝 tab, Antigravity's own swarms on this machine, read-only (`/api/agy-swarms`, `internal/agyswarm`) | New in the Go office (`internal/httpapi/routes_replay.go`, `src/client/replay.ts`). The Node office serves the page, which says it needs the Go one |
 | Squeeze (below): a worker's plain command that a filter covers runs through `squeeze`, which cuts its output down before the agent reads it and keeps the whole of it for `squeeze --full` | New in the Go office (`internal/squeeze`), with RTK's filters (Apache-2.0) |
-| The code tools (below): `outline`, `symbol`, `refs`, `diagnostics`, `rename` and `replace_symbol` through a language server, as the `office-code` MCP server for Claude Code, Codex and OpenCode and an `office-code` command on every worker's PATH, answered on `/office/code` | New in the Go office (`internal/code`, `internal/office/code.go`) |
+| The code tools (below): `outline`, `symbol`, `refs`, `impls`, `diagnostics`, `read_range`, `grep`, `edit_symbol`, `insert_symbol` and `rename`, mostly through a language server, as the `office-code` MCP server for Claude Code, Codex and OpenCode and an `office-code` command on every worker's PATH, answered on `/office/code` | New in the Go office (`internal/code`, `internal/office/code.go`) |
 | Worktrees (below): a worker hired in a git worktree of its own on `office/<name>-<id>`, from origin's latest; what it holds (`worker.worktree`); one deleted from under a worker (lost) and put back (`worker.rebuild`); what becomes of it when the worker goes home (keep, worktree, all, or auto) | Ported (`internal/worktrees`, `internal/workers/worktree.go`). A worker across several floors' repositories isn't yet: hiring one says so, and one kept from the Node office keeps its worktrees |
 | The 📋 task queue (below): adding, moving, retrying and clearing tasks, its limit, seating a worker per task in a worktree of its own, finishing a task with its worker's turn, and `/office/queue` for the board agents | Ported (`internal/queue`, `internal/office/queue.go`), with a task's pull request linked and its issue taken on GitHub |
 | `/solo`, `/team` and `/swarm` projects (below): a roster of roles hired in turn (planner, builders together, lead), each in a worktree of its own, handing off with `office-project` to `/office/project`; stopping, retrying a paused hire, and the run kept over a restart | Ported (`internal/project`, `internal/office/project.go`) |
@@ -895,7 +895,7 @@ command itself (`Bash(make:*)`) doesn't match `squeeze make`, so such a command 
 
 `internal/code` lets an agent read and change code by symbol instead of reading whole files: the
 idea is Serena's, the code the office's own (Serena's tools are GPL; only its MIT language server
-layer was read for how each server is started). Six tools, each answer at most 20,000 characters
+layer was read for how each server is started). Ten tools, each answer at most 20,000 characters
 unless `max_chars` says more (past it, the agent is told to narrow the question):
 
 | Tool | What it answers |
@@ -903,9 +903,24 @@ unless `max_chars` says more (past it, the agent is told to narrow the question)
 | `outline` | a file's symbols and their lines, without their code (`depth` 0 for the top level only; methods by default) |
 | `symbol` | where a symbol is, found by name path (`Server/Start`, `Cart/total`, a leading `/` for the top of a file) anywhere in the project or in one `file`, and its code with `body` |
 | `refs` | where a symbol is used, as `file:line:` and the line |
+| `impls` | where an interface, abstract method or type is implemented, the same way |
 | `diagnostics` | a file's errors and warnings |
+| `read_range` | a file's lines `start` to `end` with their numbers (200 lines when `end` isn't given) |
+| `grep` | lines matching a Go regular expression across the project, or in a `file` or folder, only in files like `glob` (`*.go`, `src/**/*.ts`), skipping what `.gitignore` leaves out and binary files; the first 200 |
 | `rename` | renames a symbol and every use of it, across the project |
-| `replace_symbol` | puts new text in place of a symbol's lines (as `symbol` with `body` shows them) |
+| `edit_symbol` | puts new text in place of a symbol's lines (as `symbol` with `body` shows them); `replace_symbol`, its old name, still works |
+| `insert_symbol` | puts new code `before` or `after` (the default) a symbol |
+
+Each CLI gets only the tools it has no own of: `office-code mcp --profile claude` and `opencode`
+leave out `read_range` and `grep`, since Claude Code and OpenCode read and search files
+themselves; Codex, which has only a shell, gets all ten. A Claude Code worker that reads or greps
+files three times running is told, at most once every two minutes, that `outline`, `symbol`,
+`refs` and `impls` answer for less: its PostToolUse hook hands the words to the model, and the
+event log keeps a `guard` event with the status `nudge`. ⚙️ Settings › MCP servers turns the code
+tools off (or back on) for the machine or for one floor, the floor's word beating the machine's
+(a `code-tools` file in the folder that says `on` or `off`): new workers then start with
+`AGENT_OFFICE_CODE_TOOLS=off`, their MCP server lists no tools, `/office/code` refuses, and
+nobody is nudged.
 
 The language servers are the ones installed: gopls (on PATH or in Go's bin folder), TypeScript 7's
 own `tsc --lsp --stdio` when the project's (or PATH's) TypeScript is 7 or later, else
@@ -928,7 +943,8 @@ A worker reaches them through the hook server, as itself: `POST /office/code?wor
 token, run on its own working folder (its worktree, when it has one). Claude Code, Codex and
 OpenCode get the `office-code` MCP server (`agent-office office-code mcp`) beside `agent-office`;
 any worker, Antigravity's too, has `office-code outline <file>`, `symbol <name path> [file]
-[--body]`, `refs <name path> [file]` and `diagnostics <file>` on its PATH.
+[--body]`, `refs <name path> [file]`, `impls <name path> [file]`, `diagnostics <file>`,
+`read_range <file> [start] [end]` and `grep <pattern> [file or folder]` on its PATH.
 
 ## What comes next
 

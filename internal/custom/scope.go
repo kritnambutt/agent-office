@@ -20,7 +20,7 @@ import (
 
 // Scope reads one folder for Settings. A folder that isn't there yet reads as empty.
 func Scope(dir string) protocol.CustomScope {
-	out := protocol.CustomScope{Dir: dir, Skills: []protocol.CustomSkillInfo{}, Plugins: PluginInfos(dir), Problems: []string{}}
+	out := protocol.CustomScope{Dir: dir, Skills: []protocol.CustomSkillInfo{}, Plugins: PluginInfos(dir), Problems: []string{}, CodeTools: CodeTools(dir)}
 	problem := func(what string) {
 		out.Problems = append(out.Problems, strings.ReplaceAll(what, dir+string(filepath.Separator), ""))
 	}
