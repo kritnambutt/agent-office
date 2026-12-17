@@ -40,3 +40,8 @@
 .dictate-live { position: absolute; left: 10px; bottom: 10px; z-index: 11; max-width: calc(100% - 20px); padding: 4px 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper-2); color: var(--ink); font-size: 13px; font-weight: 800; pointer-events: none; }
 .dictate-field.line .dictate-live { bottom: calc(100% + 6px); left: 0; max-width: 100%; }
 .term-host .dictate-live { left: 50%; bottom: 14px; transform: translateX(-50%); max-width: calc(100% - 40px); font-size: 14px; }
+
+/* Whisper on the office's computer: ready, downloading, or how to set it up. */
+.dictate-ears { display: grid; gap: 6px; font-size: 12px; line-height: 1.4; }
+.dictate-ears.hidden, .dictate-menu label.hidden, .dictate-ears .btn.hidden { display: none; }
+.dictate-ears .btn { justify-self: start; padding: 3px 10px; font-size: 12px; }

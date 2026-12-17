@@ -667,8 +667,8 @@
        "sessionId": "s1",
        "status": "working",
        "task": {
-        "name": "Read it",
-        "summary": "Read it"
+        "name": "Greeter",
+        "summary": "Saying hello"
        },
        "viewerIds": [
         "<id2>"
