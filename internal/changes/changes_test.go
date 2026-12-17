@@ -2,6 +2,7 @@ package changes
 
 import (
 	"encoding/json"
+	"github.com/kritnambutt/agent-office/internal/collate"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -245,7 +246,7 @@ func TestCollateOrdersAsLocaleCompare(t *testing.T) {
 	want := "_x.txt 10.txt 2.txt a.txt B.txt e.txt E.txt é.txt src/a_b.ts src/a-b.ts src/a.ts z.txt Z/y"
 	for i := range got {
 		for j := i + 1; j < len(got); j++ {
-			if collate(got[j], got[i]) < 0 {
+			if collate.Compare(got[j], got[i]) < 0 {
 				got[i], got[j] = got[j], got[i]
 			}
 		}

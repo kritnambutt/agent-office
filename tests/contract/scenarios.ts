@@ -132,6 +132,37 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
+    // The building overview: what each worker has been through (its tool calls, turns, hooks and
+    // subagents). Its stretches of work hang on how long each took, so they're left to the unit tests.
+    name: 'overview',
+    go: true,
+    async run(s) {
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      await s.step('ada opens the overview of an empty building', () => s.send('ada', { t: 'overview.watch', on: true }));
+      await s.step('and closes it', () => s.send('ada', { t: 'overview.watch', on: false }));
+      type W = { id: string; status?: string; activity?: string };
+      const worker = () => s.last('ada', 'worker.update')?.worker as W | undefined;
+      const is = (status: string, activity?: string) => () => worker()?.status === status && (activity === undefined || worker()?.activity === activity);
+      const ready = () => !!s.last('ada', 'screen', (m) => JSON.stringify(m.lines).includes('fake agent ready'));
+      const drop = (m: Record<string, unknown>) => m.t === 'screen' || m.t === 'worker.update' || m.t === 'term.data' || m.t === 'floors';
+      await s.step('ada hires a worker at desk 1', () => s.send('ada', { t: 'worker.spawn', deskId: 'desk-1', provider: 'claude' }), { until: () => ready() && worker()?.status === 'starting', drop });
+      const id = worker()!.id;
+      await s.step('ada opens its terminal', () => s.send('ada', { t: 'worker.attach', workerId: id }), { until: () => !!s.last('ada', 'term.snapshot'), drop: (m) => drop(m) || m.t === 'term.snapshot' });
+      const hook = (event: string, payload: unknown) => () => s.send('ada', { t: 'term.input', workerId: id, data: `hook ${event} ${JSON.stringify(payload)}\r` });
+      await s.step('its session starts', hook('SessionStart', { session_id: 's1', source: 'startup' }), { until: is('idle'), drop });
+      await s.step('it takes a prompt', hook('UserPromptSubmit', { session_id: 's1', prompt: 'Read it' }), { until: is('working', 'Read it'), drop });
+      await s.step('it reads a file', hook('PreToolUse', { session_id: 's1', tool_name: 'Read', tool_input: { file_path: '/a.ts' } }), { until: is('working', 'Read: /a.ts'), drop });
+      await s.step('and runs make', hook('PreToolUse', { session_id: 's1', tool_name: 'Bash', tool_input: { command: 'make' } }), { until: is('working', 'Bash: make'), drop });
+      await s.step('its turn ends', hook('Stop', { session_id: 's1' }), { until: is('done'), drop });
+      await s.step('ada opens the overview', () => s.send('ada', { t: 'overview.watch', on: true }), { mask: ['steps'], until: () => !!s.last('ada', 'overview') });
+      await s.step('ada sends it home, and the overview hears', () => s.send('ada', { t: 'worker.kill', workerId: id }), {
+        mask: ['steps'],
+        until: () => !!s.last('ada', 'overview', (m) => JSON.stringify(m).includes('"workers":[]') && !JSON.stringify(m).includes(id)),
+        drop,
+      });
+    },
+  },
+  {
     // ⚙️ Settings' holiday theme and the sky's clock.
     name: 'sky-theme',
     go: true,

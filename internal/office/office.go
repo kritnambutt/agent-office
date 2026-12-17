@@ -22,6 +22,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/code"
 	"github.com/kritnambutt/agent-office/internal/config"
 	"github.com/kritnambutt/agent-office/internal/httpapi"
+	"github.com/kritnambutt/agent-office/internal/insight"
 	"github.com/kritnambutt/agent-office/internal/limits"
 	"github.com/kritnambutt/agent-office/internal/prompts"
 	"github.com/kritnambutt/agent-office/internal/protocol"
@@ -57,6 +58,8 @@ type Office struct {
 	machine *machine
 	// The Claude plan limits: the office's, and each account's with a Claude sign-in of its own (limits.go).
 	webhook       *webhook.Webhook
+	insight       *insight.Insight
+	overviewTimer *time.Timer
 	limits        *limits.Reader
 	accountLimits map[string]*accountLimits
 	chat          *chatLog
@@ -114,6 +117,7 @@ func New(h *httpapi.Office) *Office {
 	o.machine = openMachine(cfg.DataDir, cfg.MaxWorkers)
 	o.openLimits()
 	o.openWebhook()
+	o.insight = insight.New()
 	// The hook server already answers the workers still running from the last office as the floors open.
 	o.hookURL = o.startHooks()
 	// Started in a project: it's a floor too (the one it has always been).

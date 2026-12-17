@@ -38,6 +38,7 @@ const MASK = [
   // A new worker's colour is picked at random.
   'worker.update/worker/color',
   '*/workers/*/color',
+  'overview/floors/*/workers/*/info/color',
   // A changed file's size and modification time.
   'changes/state/files/*/sig',
   // An invite's secret.
@@ -57,7 +58,7 @@ const BLANK = ['*/dog', 'dog/*', '*/issues', '*/pulls', 'issues/*', 'pulls/*'];
  * Parts left out altogether: how long a worker has worked, in milliseconds of the run's own clock,
  * which isn't there at all when a turn took under a millisecond.
  */
-const DROP = ['worker.update/worker/workedMs', '*/workers/*/workedMs'];
+const DROP = ['worker.update/worker/workedMs', '*/workers/*/workedMs', 'overview/floors/*/workers/*/info/workedMs'];
 
 /** Parts that come out as "*" whatever they are: the holiday the calendar says it is, or none (null). */
 const ANY = ['*/theme/active', 'theme/state/active'];

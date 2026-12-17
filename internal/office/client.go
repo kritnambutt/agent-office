@@ -32,6 +32,8 @@ type Client struct {
 	emotes    emoteBucket
 	// alive is cleared at each heartbeat ping and set again by the pong; still clear at the next one means gone.
 	alive bool
+	// overview is whether they have the building overview open (overview.go).
+	overview bool
 	// The workers whose terminals they have open; when they last said they're typing in each; and
 	// the ones whose output they fell behind on, to send afresh once they catch up.
 	attached map[string]bool

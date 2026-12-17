@@ -1,0 +1,1528 @@
+{
+ "updates": [
+  {
+   "now": 1500,
+   "info": {
+    "kind": "agent",
+    "deskId": "d1",
+    "name": "Ada",
+    "color": "#fff",
+    "acked": false,
+    "createdBy": "k",
+    "createdAt": 0,
+    "cols": 80,
+    "rows": 24,
+    "viewers": [],
+    "viewerIds": [],
+    "id": "w1",
+    "status": "starting",
+    "feed": []
+   }
+  },
+  {
+   "now": 1800,
+   "info": {
+    "kind": "agent",
+    "deskId": "d1",
+    "name": "Ada",
+    "color": "#fff",
+    "acked": false,
+    "createdBy": "k",
+    "createdAt": 0,
+    "cols": 80,
+    "rows": 24,
+    "viewers": [],
+    "viewerIds": [],
+    "id": "w1",
+    "status": "idle",
+    "feed": []
+   }
+  },
+  {
+   "now": 2300,
+   "info": {
+    "kind": "agent",
+    "deskId": "d1",
+    "name": "Ada",
+    "color": "#fff",
+    "acked": false,
+    "createdBy": "k",
+    "createdAt": 0,
+    "cols": 80,
+    "rows": 24,
+    "viewers": [],
+    "viewerIds": [],
+    "id": "w1",
+    "status": "working",
+    "prompt": "fix the bug",
+    "feed": []
+   }
+  },
+  {
+   "now": 2800,
+   "info": {
+    "kind": "agent",
+    "deskId": "d1",
+    "name": "Ada",
+    "color": "#fff",
+    "acked": false,
+    "createdBy": "k",
+    "createdAt": 0,
+    "cols": 80,
+    "rows": 24,
+    "viewers": [],
+    "viewerIds": [],
+    "id": "w1",
+    "status": "working",
+    "action": "read",
+    "activity": "Read: src/a.ts",
+    "feed": [
+     {
+      "at": 2300,
+      "kind": "tool",
+      "text": "Read: src/a.ts"
+     }
+    ]
+   }
+  },
+  {
+   "now": 3300,
+   "info": {
+    "kind": "agent",
+    "deskId": "d1",
+    "name": "Ada",
+    "color": "#fff",
+    "acked": false,
+    "createdBy": "k",
+    "createdAt": 0,
+    "cols": 80,
+    "rows": 24,
+    "viewers": [],
+    "viewerIds": [],
+    "id": "w1",
+    "status": "working",
+    "action": "test",
+    "activity": "Bash: pnpm test",
+    "feed": [
+     {
+      "at": 2300,
+      "kind": "tool",
+      "text": "Read: src/a.ts"
+     },
+     {
+      "at": 2800,
+      "kind": "tool",
+      "text": "Read: src/b.ts"
+     },
+     {
+      "at": 2800,
+      "kind": "tool",
+      "text": "Bash: pnpm test ✗",
+      "ok": false
+     },
+     {
+      "at": 2800,
+      "kind": "hook",
+      "text": "PreToolUse"
+     }
+    ]
+   }
+  },
+  {
+   "now": 3800,
+   "info": {
+    "kind": "agent",
+    "deskId": "d1",
+    "name": "Ada",
+    "color": "#fff",
+    "acked": false,
+    "createdBy": "k",
+    "createdAt": 0,
+    "cols": 80,
+    "rows": 24,
+    "viewers": [],
+    "viewerIds": [],
+    "id": "w1",
+    "status": "working",
+    "action": "edit",
+    "activity": "Edit: b",
+    "subagents": [
+     {
+      "id": "s1",
+      "type": "Explore",
+      "status": "working",
+      "tools": 2,
+      "startedAt": 1500,
+      "task": "look"
+     },
+     {
+      "id": "s2",
+      "type": "Explore",
+      "status": "working",
+      "tools": 0,
+      "startedAt": 1500
+     }
+    ],
+    "feed": [
+     {
+      "at": 3300,
+      "kind": "tool",
+      "text": "Edit: b"
+     },
+     {
+      "at": 3300,
+      "kind": "tool",
+      "text": "Grep x"
+     },
+     {
+      "at": 3300,
+      "kind": "tool",
+      "text": "mcp__office__hire: x"
+     },
+     {
+      "at": 3300,
+      "kind": "tool",
+      "text": "Write: c"
+     },
+     {
+      "at": 3300,
+      "kind": "tool",
+      "text": "Glob"
+     },
+     {
+      "at": 3300,
+      "kind": "tool",
+      "text": "Read: d"
+     }
+    ]
+   }
+  },
+  {
+   "now": 4300,
+   "info": {
+    "kind": "agent",
+    "deskId": "d1",
+    "name": "Ada",
+    "color": "#fff",
+    "acked": false,
+    "createdBy": "k",
+    "createdAt": 0,
+    "cols": 80,
+    "rows": 24,
+    "viewers": [],
+    "viewerIds": [],
+    "id": "w1",
+    "status": "working",
+    "action": "work",
+    "activity": "A1: x",
+    "subagents": [
+     {
+      "id": "s2",
+      "type": "Explore",
+      "status": "done",
+      "tools": 4,
+      "startedAt": 1500,
+      "endedAt": 4000
+     }
+    ],
+    "feed": [
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "A7: x"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "A8: x"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "A9: x"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "B1"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "B2"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "B3"
+     }
+    ]
+   }
+  },
+  {
+   "now": 4800,
+   "info": {
+    "kind": "agent",
+    "deskId": "d1",
+    "name": "Ada",
+    "color": "#fff",
+    "acked": false,
+    "createdBy": "k",
+    "createdAt": 0,
+    "cols": 80,
+    "rows": 24,
+    "viewers": [],
+    "viewerIds": [],
+    "id": "w1",
+    "status": "working",
+    "prOpening": true,
+    "feed": [
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "A7: x"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "A8: x"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "A9: x"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "B1"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "B2"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "B3"
+     }
+    ]
+   }
+  },
+  {
+   "now": 5300,
+   "info": {
+    "kind": "agent",
+    "deskId": "d1",
+    "name": "Ada",
+    "color": "#fff",
+    "acked": false,
+    "createdBy": "k",
+    "createdAt": 0,
+    "cols": 80,
+    "rows": 24,
+    "viewers": [],
+    "viewerIds": [],
+    "id": "w1",
+    "status": "done",
+    "task": {
+     "name": "x",
+     "summary": "fixed it"
+    },
+    "pr": {
+     "number": 12,
+     "url": "u",
+     "state": "open"
+    },
+    "feed": [
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "A7: x"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "A8: x"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "A9: x"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "B1"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "B2"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "B3"
+     }
+    ]
+   }
+  },
+  {
+   "now": 5800,
+   "info": {
+    "kind": "agent",
+    "deskId": "d1",
+    "name": "Ada",
+    "color": "#fff",
+    "acked": false,
+    "createdBy": "k",
+    "createdAt": 0,
+    "cols": 80,
+    "rows": 24,
+    "viewers": [],
+    "viewerIds": [],
+    "id": "w1",
+    "status": "idle",
+    "pr": {
+     "number": 13,
+     "url": "u",
+     "state": "open"
+    },
+    "feed": [
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "A7: x"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "A8: x"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "A9: x"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "B1"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "B2"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "B3"
+     }
+    ]
+   }
+  },
+  {
+   "now": 6300,
+   "info": {
+    "kind": "agent",
+    "deskId": "d1",
+    "name": "Ada",
+    "color": "#fff",
+    "acked": false,
+    "createdBy": "k",
+    "createdAt": 0,
+    "cols": 80,
+    "rows": 24,
+    "viewers": [],
+    "viewerIds": [],
+    "id": "w1",
+    "status": "working",
+    "prompt": "again",
+    "feed": [
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "A7: x"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "A8: x"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "A9: x"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "B1"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "B2"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "B3"
+     }
+    ]
+   }
+  },
+  {
+   "now": 6800,
+   "info": {
+    "kind": "agent",
+    "deskId": "d1",
+    "name": "Ada",
+    "color": "#fff",
+    "acked": false,
+    "createdBy": "k",
+    "createdAt": 0,
+    "cols": 80,
+    "rows": 24,
+    "viewers": [],
+    "viewerIds": [],
+    "id": "w2",
+    "status": "needs_input",
+    "activity": "May I?",
+    "feed": [
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "A7: x"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "A8: x"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "A9: x"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "B1"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "B2"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "B3"
+     }
+    ]
+   }
+  },
+  {
+   "now": 7300,
+   "info": {
+    "kind": "agent",
+    "deskId": "d1",
+    "name": "Ada",
+    "color": "#fff",
+    "acked": false,
+    "createdBy": "k",
+    "createdAt": 0,
+    "cols": 80,
+    "rows": 24,
+    "viewers": [],
+    "viewerIds": [],
+    "id": "w2",
+    "status": "exited",
+    "feed": [
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "A7: x"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "A8: x"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "A9: x"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "B1"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "B2"
+     },
+     {
+      "at": 3800,
+      "kind": "tool",
+      "text": "B3"
+     }
+    ]
+   }
+  }
+ ],
+ "steps": [
+  {
+   "tools": [],
+   "toolCalls": 0,
+   "failed": 0,
+   "hooks": 0,
+   "turns": 0,
+   "steps": [
+    {
+     "at": 1500,
+     "phase": "start",
+     "tools": 0
+    }
+   ],
+   "agents": [],
+   "spawned": 0
+  },
+  {
+   "tools": [],
+   "toolCalls": 0,
+   "failed": 0,
+   "hooks": 0,
+   "turns": 0,
+   "steps": [
+    {
+     "at": 1800,
+     "phase": "idle",
+     "tools": 0
+    }
+   ],
+   "agents": [],
+   "spawned": 0
+  },
+  {
+   "tools": [],
+   "toolCalls": 0,
+   "failed": 0,
+   "hooks": 0,
+   "turns": 1,
+   "steps": [
+    {
+     "at": 2300,
+     "phase": "prompt",
+     "text": "fix the bug",
+     "tools": 0
+    }
+   ],
+   "agents": [],
+   "spawned": 0
+  },
+  {
+   "tools": [
+    [
+     "Read",
+     1
+    ]
+   ],
+   "toolCalls": 1,
+   "failed": 0,
+   "hooks": 0,
+   "turns": 1,
+   "steps": [
+    {
+     "at": 2300,
+     "phase": "prompt",
+     "text": "fix the bug",
+     "tools": 0
+    },
+    {
+     "at": 2800,
+     "phase": "read",
+     "text": "Read: src/a.ts",
+     "tools": 1
+    }
+   ],
+   "agents": [],
+   "spawned": 0
+  },
+  {
+   "tools": [
+    [
+     "Read",
+     2
+    ]
+   ],
+   "toolCalls": 2,
+   "failed": 1,
+   "hooks": 1,
+   "turns": 1,
+   "steps": [
+    {
+     "at": 2300,
+     "phase": "prompt",
+     "text": "fix the bug",
+     "tools": 0
+    },
+    {
+     "at": 2800,
+     "phase": "read",
+     "text": "Read: src/a.ts",
+     "tools": 1
+    },
+    {
+     "at": 3300,
+     "phase": "test",
+     "text": "Bash: pnpm test",
+     "tools": 1
+    }
+   ],
+   "agents": [],
+   "spawned": 0
+  },
+  {
+   "tools": [
+    [
+     "Read",
+     3
+    ],
+    [
+     "Edit",
+     1
+    ],
+    [
+     "Glob",
+     1
+    ],
+    [
+     "Grep",
+     1
+    ],
+    [
+     "mcp__office__hire",
+     1
+    ],
+    [
+     "Write",
+     1
+    ]
+   ],
+   "toolCalls": 8,
+   "failed": 1,
+   "hooks": 1,
+   "turns": 1,
+   "steps": [
+    {
+     "at": 2300,
+     "phase": "prompt",
+     "text": "fix the bug",
+     "tools": 0
+    },
+    {
+     "at": 2800,
+     "phase": "read",
+     "text": "Read: src/a.ts",
+     "tools": 1
+    },
+    {
+     "at": 3300,
+     "phase": "test",
+     "text": "Bash: pnpm test",
+     "tools": 1
+    },
+    {
+     "at": 3800,
+     "phase": "edit",
+     "text": "Edit: b",
+     "tools": 6
+    }
+   ],
+   "agents": [
+    {
+     "id": "s1",
+     "type": "Explore",
+     "task": "look",
+     "status": "working",
+     "tools": 2,
+     "startedAt": 1500,
+     "turn": 1
+    },
+    {
+     "id": "s2",
+     "type": "Explore",
+     "status": "working",
+     "tools": 0,
+     "startedAt": 1500,
+     "turn": 1
+    }
+   ],
+   "spawned": 2
+  },
+  {
+   "tools": [
+    [
+     "Read",
+     3
+    ],
+    [
+     "A7",
+     1
+    ],
+    [
+     "A8",
+     1
+    ],
+    [
+     "A9",
+     1
+    ],
+    [
+     "B1",
+     1
+    ],
+    [
+     "B2",
+     1
+    ],
+    [
+     "B3",
+     1
+    ],
+    [
+     "Edit",
+     1
+    ],
+    [
+     "Glob",
+     1
+    ],
+    [
+     "Grep",
+     1
+    ],
+    [
+     "mcp__office__hire",
+     1
+    ],
+    [
+     "Write",
+     1
+    ]
+   ],
+   "toolCalls": 14,
+   "failed": 1,
+   "hooks": 1,
+   "turns": 1,
+   "steps": [
+    {
+     "at": 2300,
+     "phase": "prompt",
+     "text": "fix the bug",
+     "tools": 0
+    },
+    {
+     "at": 2800,
+     "phase": "read",
+     "text": "Read: src/a.ts",
+     "tools": 1
+    },
+    {
+     "at": 3300,
+     "phase": "test",
+     "text": "Bash: pnpm test",
+     "tools": 1
+    },
+    {
+     "at": 3800,
+     "phase": "edit",
+     "text": "Edit: b",
+     "tools": 6
+    },
+    {
+     "at": 4300,
+     "phase": "work",
+     "text": "A1: x",
+     "tools": 6
+    }
+   ],
+   "agents": [
+    {
+     "id": "s1",
+     "type": "Explore",
+     "task": "look",
+     "status": "done",
+     "tools": 2,
+     "startedAt": 1500,
+     "endedAt": 4300,
+     "turn": 1
+    },
+    {
+     "id": "s2",
+     "type": "Explore",
+     "status": "done",
+     "tools": 4,
+     "startedAt": 1500,
+     "endedAt": 4000,
+     "turn": 1
+    }
+   ],
+   "spawned": 2
+  },
+  {
+   "tools": [
+    [
+     "Read",
+     3
+    ],
+    [
+     "A7",
+     1
+    ],
+    [
+     "A8",
+     1
+    ],
+    [
+     "A9",
+     1
+    ],
+    [
+     "B1",
+     1
+    ],
+    [
+     "B2",
+     1
+    ],
+    [
+     "B3",
+     1
+    ],
+    [
+     "Edit",
+     1
+    ],
+    [
+     "Glob",
+     1
+    ],
+    [
+     "Grep",
+     1
+    ],
+    [
+     "mcp__office__hire",
+     1
+    ],
+    [
+     "Write",
+     1
+    ]
+   ],
+   "toolCalls": 14,
+   "failed": 1,
+   "hooks": 1,
+   "turns": 1,
+   "steps": [
+    {
+     "at": 2300,
+     "phase": "prompt",
+     "text": "fix the bug",
+     "tools": 0
+    },
+    {
+     "at": 2800,
+     "phase": "read",
+     "text": "Read: src/a.ts",
+     "tools": 1
+    },
+    {
+     "at": 3300,
+     "phase": "test",
+     "text": "Bash: pnpm test",
+     "tools": 1
+    },
+    {
+     "at": 3800,
+     "phase": "edit",
+     "text": "Edit: b",
+     "tools": 6
+    },
+    {
+     "at": 4300,
+     "phase": "work",
+     "text": "A1: x",
+     "tools": 6
+    },
+    {
+     "at": 4800,
+     "phase": "pr",
+     "tools": 0
+    }
+   ],
+   "agents": [
+    {
+     "id": "s1",
+     "type": "Explore",
+     "task": "look",
+     "status": "done",
+     "tools": 2,
+     "startedAt": 1500,
+     "endedAt": 4300,
+     "turn": 1
+    },
+    {
+     "id": "s2",
+     "type": "Explore",
+     "status": "done",
+     "tools": 4,
+     "startedAt": 1500,
+     "endedAt": 4000,
+     "turn": 1
+    }
+   ],
+   "spawned": 2
+  },
+  {
+   "tools": [
+    [
+     "Read",
+     3
+    ],
+    [
+     "A7",
+     1
+    ],
+    [
+     "A8",
+     1
+    ],
+    [
+     "A9",
+     1
+    ],
+    [
+     "B1",
+     1
+    ],
+    [
+     "B2",
+     1
+    ],
+    [
+     "B3",
+     1
+    ],
+    [
+     "Edit",
+     1
+    ],
+    [
+     "Glob",
+     1
+    ],
+    [
+     "Grep",
+     1
+    ],
+    [
+     "mcp__office__hire",
+     1
+    ],
+    [
+     "Write",
+     1
+    ]
+   ],
+   "toolCalls": 14,
+   "failed": 1,
+   "hooks": 1,
+   "turns": 1,
+   "steps": [
+    {
+     "at": 2300,
+     "phase": "prompt",
+     "text": "fix the bug",
+     "tools": 0
+    },
+    {
+     "at": 2800,
+     "phase": "read",
+     "text": "Read: src/a.ts",
+     "tools": 1
+    },
+    {
+     "at": 3300,
+     "phase": "test",
+     "text": "Bash: pnpm test",
+     "tools": 1
+    },
+    {
+     "at": 3800,
+     "phase": "edit",
+     "text": "Edit: b",
+     "tools": 6
+    },
+    {
+     "at": 4300,
+     "phase": "work",
+     "text": "A1: x",
+     "tools": 6
+    },
+    {
+     "at": 4800,
+     "phase": "pr",
+     "tools": 0
+    },
+    {
+     "at": 5300,
+     "phase": "done",
+     "text": "fixed it",
+     "tools": 0
+    },
+    {
+     "at": 5300,
+     "phase": "pr",
+     "text": "PR #12",
+     "tools": 0
+    }
+   ],
+   "agents": [
+    {
+     "id": "s1",
+     "type": "Explore",
+     "task": "look",
+     "status": "done",
+     "tools": 2,
+     "startedAt": 1500,
+     "endedAt": 4300,
+     "turn": 1
+    },
+    {
+     "id": "s2",
+     "type": "Explore",
+     "status": "done",
+     "tools": 4,
+     "startedAt": 1500,
+     "endedAt": 4000,
+     "turn": 1
+    }
+   ],
+   "spawned": 2
+  },
+  {
+   "tools": [
+    [
+     "Read",
+     3
+    ],
+    [
+     "A7",
+     1
+    ],
+    [
+     "A8",
+     1
+    ],
+    [
+     "A9",
+     1
+    ],
+    [
+     "B1",
+     1
+    ],
+    [
+     "B2",
+     1
+    ],
+    [
+     "B3",
+     1
+    ],
+    [
+     "Edit",
+     1
+    ],
+    [
+     "Glob",
+     1
+    ],
+    [
+     "Grep",
+     1
+    ],
+    [
+     "mcp__office__hire",
+     1
+    ],
+    [
+     "Write",
+     1
+    ]
+   ],
+   "toolCalls": 14,
+   "failed": 1,
+   "hooks": 1,
+   "turns": 1,
+   "steps": [
+    {
+     "at": 2300,
+     "phase": "prompt",
+     "text": "fix the bug",
+     "tools": 0
+    },
+    {
+     "at": 2800,
+     "phase": "read",
+     "text": "Read: src/a.ts",
+     "tools": 1
+    },
+    {
+     "at": 3300,
+     "phase": "test",
+     "text": "Bash: pnpm test",
+     "tools": 1
+    },
+    {
+     "at": 3800,
+     "phase": "edit",
+     "text": "Edit: b",
+     "tools": 6
+    },
+    {
+     "at": 4300,
+     "phase": "work",
+     "text": "A1: x",
+     "tools": 6
+    },
+    {
+     "at": 4800,
+     "phase": "pr",
+     "tools": 0
+    },
+    {
+     "at": 5300,
+     "phase": "done",
+     "text": "fixed it",
+     "tools": 0
+    },
+    {
+     "at": 5300,
+     "phase": "pr",
+     "text": "PR #12",
+     "tools": 0
+    },
+    {
+     "at": 5800,
+     "phase": "pr",
+     "text": "PR #13",
+     "tools": 0
+    }
+   ],
+   "agents": [
+    {
+     "id": "s1",
+     "type": "Explore",
+     "task": "look",
+     "status": "done",
+     "tools": 2,
+     "startedAt": 1500,
+     "endedAt": 4300,
+     "turn": 1
+    },
+    {
+     "id": "s2",
+     "type": "Explore",
+     "status": "done",
+     "tools": 4,
+     "startedAt": 1500,
+     "endedAt": 4000,
+     "turn": 1
+    }
+   ],
+   "spawned": 2
+  },
+  {
+   "tools": [
+    [
+     "Read",
+     3
+    ],
+    [
+     "A7",
+     1
+    ],
+    [
+     "A8",
+     1
+    ],
+    [
+     "A9",
+     1
+    ],
+    [
+     "B1",
+     1
+    ],
+    [
+     "B2",
+     1
+    ],
+    [
+     "B3",
+     1
+    ],
+    [
+     "Edit",
+     1
+    ],
+    [
+     "Glob",
+     1
+    ],
+    [
+     "Grep",
+     1
+    ],
+    [
+     "mcp__office__hire",
+     1
+    ],
+    [
+     "Write",
+     1
+    ]
+   ],
+   "toolCalls": 14,
+   "failed": 1,
+   "hooks": 1,
+   "turns": 2,
+   "steps": [
+    {
+     "at": 2300,
+     "phase": "prompt",
+     "text": "fix the bug",
+     "tools": 0
+    },
+    {
+     "at": 2800,
+     "phase": "read",
+     "text": "Read: src/a.ts",
+     "tools": 1
+    },
+    {
+     "at": 3300,
+     "phase": "test",
+     "text": "Bash: pnpm test",
+     "tools": 1
+    },
+    {
+     "at": 3800,
+     "phase": "edit",
+     "text": "Edit: b",
+     "tools": 6
+    },
+    {
+     "at": 4300,
+     "phase": "work",
+     "text": "A1: x",
+     "tools": 6
+    },
+    {
+     "at": 4800,
+     "phase": "pr",
+     "tools": 0
+    },
+    {
+     "at": 5300,
+     "phase": "done",
+     "text": "fixed it",
+     "tools": 0
+    },
+    {
+     "at": 5300,
+     "phase": "pr",
+     "text": "PR #12",
+     "tools": 0
+    },
+    {
+     "at": 5800,
+     "phase": "pr",
+     "text": "PR #13",
+     "tools": 0
+    },
+    {
+     "at": 6300,
+     "phase": "prompt",
+     "text": "again",
+     "tools": 0
+    }
+   ],
+   "agents": [
+    {
+     "id": "s1",
+     "type": "Explore",
+     "task": "look",
+     "status": "done",
+     "tools": 2,
+     "startedAt": 1500,
+     "endedAt": 4300,
+     "turn": 1
+    },
+    {
+     "id": "s2",
+     "type": "Explore",
+     "status": "done",
+     "tools": 4,
+     "startedAt": 1500,
+     "endedAt": 4000,
+     "turn": 1
+    }
+   ],
+   "spawned": 2
+  },
+  {
+   "tools": [
+    [
+     "A7",
+     1
+    ],
+    [
+     "A8",
+     1
+    ],
+    [
+     "A9",
+     1
+    ],
+    [
+     "B1",
+     1
+    ],
+    [
+     "B2",
+     1
+    ],
+    [
+     "B3",
+     1
+    ]
+   ],
+   "toolCalls": 6,
+   "failed": 0,
+   "hooks": 0,
+   "turns": 0,
+   "steps": [
+    {
+     "at": 6800,
+     "phase": "ask",
+     "text": "May I?",
+     "tools": 6
+    }
+   ],
+   "agents": [],
+   "spawned": 0
+  },
+  {
+   "tools": [
+    [
+     "A7",
+     1
+    ],
+    [
+     "A8",
+     1
+    ],
+    [
+     "A9",
+     1
+    ],
+    [
+     "B1",
+     1
+    ],
+    [
+     "B2",
+     1
+    ],
+    [
+     "B3",
+     1
+    ]
+   ],
+   "toolCalls": 6,
+   "failed": 0,
+   "hooks": 0,
+   "turns": 0,
+   "steps": [
+    {
+     "at": 6800,
+     "phase": "ask",
+     "text": "May I?",
+     "tools": 6
+    },
+    {
+     "at": 7300,
+     "phase": "asleep",
+     "tools": 0
+    }
+   ],
+   "agents": [],
+   "spawned": 0
+  }
+ ],
+ "gone": {
+  "tools": [],
+  "toolCalls": 0,
+  "failed": 0,
+  "hooks": 0,
+  "turns": 0,
+  "steps": [],
+  "agents": [],
+  "spawned": 0
+ },
+ "names": [
+  [
+   "Bash: pnpm test",
+   "Bash"
+  ],
+  [
+   "Read: src/a.ts ✗",
+   "Read"
+  ],
+  [
+   "Grep  x y",
+   "Grep"
+  ],
+  [
+   "",
+   "tool"
+  ],
+  [
+   "  ",
+   "tool"
+  ],
+  [
+   "just doing things",
+   "just"
+  ],
+  [
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: y",
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  ],
+  [
+   "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+   "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+  ]
+ ]
+}

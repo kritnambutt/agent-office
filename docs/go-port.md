@@ -29,6 +29,7 @@ matches it.
 | The machine: CPU and memory every 5 seconds for the wall monitor and a warning while it's under pressure, and the worker limit (`--max-workers`, or ⚙️ Settings' `machine.limit` in `machine.json`) that hiring, the queue and a project's team all keep under | Ported (`internal/office/machine.go`). On macOS the CPU is what `ps` says every process uses |
 | Plan limits: the 5-hour session and weekly use of each Claude account, asked of `claude -p` (`get_usage`) at most every 20 seconds, per signed-in account | Ported (`internal/limits`, `internal/office/limits.go`) |
 | Team notifications: a Slack, Discord or other webhook (`--webhook`, or ⚙️ Settings' `notify.webhook`) told when a worker is hired, finishes, needs you or leaves, and ⚙️'s test message | Ported (`internal/webhook`, `internal/office/notify.go`) |
+| The building overview: every floor's workers and what each has been through since the office started (tool calls by tool, failed calls, hooks, turns, the stretches of its work, every subagent it spawned), told again 400 ms after a worker changes | Ported (`internal/insight`, `internal/office/overview.go`) |
 | A floor's plan: signs over its desks (`desk.label`) and building the back office out and back (`floor.expand`, `floor.shrink`), in `floorplan.json` | Ported (`internal/office/floorplan.go`) |
 | What the welcome says about parts not ported yet (boards, limits, most of the settings, the dog, the cars…) | Each as a new office has it (`internal/office/later.go`), until its part is ported |
 | Workers' terminals: the host process that keeps them running across restarts (`agent-office ptyhost`), the office's side of it, and the copy of each screen a browser is shown | Ported (`internal/pty`). The Go and Node offices and hosts speak the same messages, so a terminal started under one office carries on under the other |
@@ -711,6 +712,7 @@ for every real one, so nothing reaches the network or a real agent. The recordin
 | `sky-theme` | dressing the office up for Halloween, again, a theme there's none of, taking it down, the sky's real clock, again, a day every hour, someone coming in to see both | Passes |
 | `worker-limit` | a limit that isn't one, setting it to 1, hiring a shell, one more over the limit, taking it off | Passes |
 | `notify` | a webhook that isn't one, setting a Slack one, the test message, taking it off | Passes |
+| `overview` | an empty building, a worker that reads a file and runs make, the overview after its turn, sending it home | Passes |
 | `building` | the folder picker, one that isn't there, adding a folder that isn't a checkout and something that isn't a repository, adding a checkout as a floor and again, riding to it, stopping a clone that isn't there, taking it off (riding to the next floor) | Passes |
 | `workers` | hiring a worker (the fake agent), opening its terminal, typing into it, closing it, sending it home | Passes |
 | `providers` | a model and an effort a provider doesn't take, hiring Codex and Gemini with a model, a provider's model list that fails and one that has none, sending them home | Passes |
