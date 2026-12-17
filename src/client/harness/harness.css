@@ -238,8 +238,17 @@ body.harness .toast.error { background: var(--red); color: #fff; }
 body.harness .conn { border: 0; font-weight: 500; font-size: 13px; }
 body.harness .provider-current { border: 1px solid var(--line-2); background: var(--surface-2); font-weight: 500; border-radius: 7px; }
 body.harness .provider-label { font-size: 13px; color: var(--fg-2); font-weight: 500; }
-body.harness .dictate-language { border: 1px solid transparent; border-radius: 7px; box-shadow: none; background: none; color: var(--faint); font-size: 12px; }
-body.harness .dictate-language:hover { background: var(--hover); }
+body.harness .btn.dictate-more { width: 20px; height: 30px; padding: 0; border: 0; border-radius: 7px; box-shadow: none; background: none; color: var(--faint); font-size: 13px; }
+body.harness .btn.dictate-more:hover { background: var(--hover); color: var(--fg); }
+body.harness .dictate-menu { border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface); color: var(--fg); box-shadow: var(--pop); }
+body.harness .dictate-menu label { font-weight: 500; color: var(--fg-2); }
+body.harness .dictate-pick { border: 1px solid var(--line-2); border-radius: 7px; background: var(--surface-2); color: var(--fg); }
+body.harness .mic-wave-bars { color: var(--red); }
+body.harness .dictate-under .dictate-words { color: var(--fg-2); font-size: 13px; }
+/* In the composer the 🎤 sits left of Send, and its menu opens upward. */
+.hx-c-bar .dictate-controls { position: static; display: flex; align-items: center; gap: 0; margin-left: auto; }
+.hx-c-bar .dictate-controls + .hx-c-go { margin-left: 4px; }
+.hx-c-bar .dictate-menu { top: auto; bottom: calc(100% + 6px); }
 /* The mic as a plain icon (its label stays for screen readers). */
 body.harness .btn.dictate-mic { position: relative; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 7px; box-shadow: none; background: none; color: var(--fg-2); font-size: 0; }
 body.harness .btn.dictate-mic:hover { background: var(--hover); color: var(--fg); }

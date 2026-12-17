@@ -5,6 +5,7 @@
 
 import './dictate.css';
 import { h, onModalChange, toast } from './dom';
+import { chooseMic, chosenMic, mics, wave } from './micwave';
 import { checkOnDevice, listen, onDeviceReady, prepareOnDevice, PushToTalk, speechLang, speechSupport, spliceSpoken, type Listening } from './speech';
 
 export interface DictateTarget {
@@ -42,27 +43,77 @@ try {
 
 let thaiOfflinePreparing = false;
 
-function languagePicker(): HTMLSelectElement {
-  const select = h(
-    'select.dictate-language',
-    { title: 'Dictation language', 'aria-label': 'Dictation language' },
-    h('option', { value: '' }, 'Auto'),
+function setLanguage(value: Language) {
+  active?.abort();
+  selectedLanguage = value;
+  try {
+    localStorage.setItem(LANGUAGE_KEY, selectedLanguage);
+  } catch {
+    // The page can still use the selection.
+  }
+  checkOnDevice(selectedLanguage ? THAI : speechLang());
+}
+
+/**
+ * The ⌄ beside a 🎤: which microphone to listen to, and in what language. Auto is the browser's
+ * own language; the recognizer the browser comes with can't tell languages apart by itself.
+ */
+function micMenu(): HTMLElement {
+  const micSelect = h('select.dictate-pick', { 'aria-label': 'Microphone' }, h('option', { value: '' }, 'System default')) as HTMLSelectElement;
+  const langSelect = h(
+    'select.dictate-pick',
+    { 'aria-label': 'Dictation language' },
+    h('option', { value: '' }, `Auto (${speechLang()})`),
     h('option', { value: THAI, lang: 'th' }, 'ไทย'),
     h('option', { value: THAI_OFFLINE, lang: 'th' }, 'ไทย Offline'),
+  ) as HTMLSelectElement;
+  const note = h('p.dictate-menu-note', {});
+  const pop = h(
+    'div.dictate-menu.hidden',
+    { role: 'dialog', 'aria-label': 'Dictation settings' },
+    h('label', {}, 'Microphone', micSelect),
+    h('label', {}, 'Language', langSelect),
+    note,
   );
-  select.value = selectedLanguage;
-  select.addEventListener('change', () => {
-    active?.abort();
-    selectedLanguage = select.value as Language;
-    try {
-      localStorage.setItem(LANGUAGE_KEY, selectedLanguage);
-    } catch {
-      // The page can still use the selection.
-    }
-    for (const picker of document.querySelectorAll<HTMLSelectElement>('.dictate-language')) picker.value = selectedLanguage;
-    checkOnDevice(selectedLanguage ? THAI : speechLang());
+  const toggle = h('button.btn.dictate-more', { type: 'button', title: 'Pick the microphone and language', 'aria-label': 'Dictation settings', 'aria-expanded': 'false' }, '⌄');
+  const wrap = h('span.dictate-menu-wrap', {}, toggle, pop);
+  const close = () => {
+    pop.classList.add('hidden');
+    toggle.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('pointerdown', outside, true);
+  };
+  const outside = (e: Event) => {
+    if (!wrap.contains(e.target as Node)) close();
+  };
+  const fill = async () => {
+    const list = await mics().catch(() => []);
+    const picked = chosenMic();
+    micSelect.replaceChildren(h('option', { value: '' }, 'System default'), ...list.map((m) => h('option', { value: m.id }, m.label)));
+    micSelect.value = list.some((m) => m.id === picked) ? picked : '';
+    note.textContent = list.length && list.every((m) => /^Microphone \d+$/.test(m.label)) ? 'Names show after you first allow the microphone.' : '';
+  };
+  toggle.addEventListener('mousedown', (e) => e.preventDefault());
+  toggle.addEventListener('click', () => {
+    if (!pop.classList.contains('hidden')) return close();
+    langSelect.value = selectedLanguage;
+    pop.classList.remove('hidden');
+    toggle.setAttribute('aria-expanded', 'true');
+    document.addEventListener('pointerdown', outside, true);
+    void fill();
   });
-  return select;
+  pop.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      close();
+      toggle.focus();
+    }
+  });
+  micSelect.addEventListener('change', () => {
+    active?.abort();
+    chooseMic(micSelect.value);
+  });
+  langSelect.addEventListener('change', () => setLanguage(langSelect.value as Language));
+  return wrap;
 }
 
 async function prepareThaiOffline() {
@@ -99,22 +150,27 @@ function tail(text: string, max = 90): string {
 }
 
 export function dictation(target: DictateTarget, opts: { label?: string } = {}): Dictation {
-  const live = h('div.dictate-live.hidden', { role: 'status' });
+  const words = h('span.dictate-words', {});
+  const meter = wave();
+  const live = h('div.dictate-live.hidden', { role: 'status' }, meter.el, words);
   if (speechSupport() === 'none') return { button: null, live, key: () => false, drop() {} };
   checkOnDevice(selectedLanguage ? THAI : speechLang());
 
   const button = h('button.btn.dictate-mic', { type: 'button', title: TITLE, 'aria-label': 'Dictate', 'aria-pressed': 'false' }, opts.label ? `🎤 ${opts.label}` : '🎤');
   let listening: Listening | null = null;
+  /** Opening the microphone, before the recognizer starts: a stop now means never start it. */
+  let opening = false;
   const paint = (interim = '') => {
-    const on = !!listening;
+    const on = !!listening || opening;
     button.classList.toggle('live', on);
     button.setAttribute('aria-pressed', String(on));
     live.classList.toggle('hidden', !on);
-    live.textContent = !on ? '' : interim ? `🎙️ ${tail(interim)}` : '🎙️ Listening…';
+    words.textContent = !on ? '' : interim ? tail(interim) : 'Listening…';
+    if (!on) meter.stop();
   };
 
   const start = () => {
-    if (listening || target.off?.()) return;
+    if (listening || opening || target.off?.()) return;
     if (speechSupport() === 'insecure') {
       toast('Dictation needs HTTPS (or localhost), like voice. Ask whoever runs the office to enable TLS.', 'warn');
       return;
@@ -126,29 +182,56 @@ export function dictation(target: DictateTarget, opts: { label?: string } = {}):
     }
     active?.abort();
     const lang = selectedLanguage ? THAI : speechLang();
-    let over = false;
-    const mine = listen({
-      interim: (text) => paint(text),
-      said: (text) => target.insert(text),
-      end: (problem) => {
-        over = true;
-        if (listening && listening === mine) {
-          listening = null;
-          active = null;
-          watchers.forEach((fn) => fn(false));
-        }
+    opening = true;
+    let cancelled = false;
+    active = {
+      button,
+      abort: () => {
+        cancelled = true;
+        opening = false;
+        active = null;
         paint();
-        if (problem) toast(problem, 'warn');
       },
-    }, { lang, local });
-    // It couldn't even start.
-    if (over) return;
-    listening = mine;
-    active = { button, abort: () => mine.abort() };
+    };
     paint();
-    watchers.forEach((fn) => fn(true));
+    // The waveform's microphone first: a picked one is what the recognizer listens to, where it can.
+    void meter.start().then((track) => {
+      if (cancelled) return meter.stop();
+      opening = false;
+      let over = false;
+      const mine = listen(
+        {
+          interim: (text) => paint(text),
+          said: (text) => target.insert(text),
+          end: (problem) => {
+            over = true;
+            if (listening && listening === mine) {
+              listening = null;
+              active = null;
+              watchers.forEach((fn) => fn(false));
+            }
+            paint();
+            if (problem) toast(problem, 'warn');
+          },
+        },
+        { lang, local, track: chosenMic() ? track : undefined },
+      );
+      // It couldn't even start.
+      if (over) {
+        active = null;
+        return paint();
+      }
+      listening = mine;
+      active = { button, abort: () => mine.abort() };
+      paint();
+      watchers.forEach((fn) => fn(true));
+    });
   };
-  const talk = new PushToTalk({ live: () => !!listening, start, stop: () => listening?.stop() });
+  const stop = () => {
+    if (opening) active?.abort();
+    else listening?.stop();
+  };
+  const talk = new PushToTalk({ live: () => !!listening || opening, start, stop });
 
   // The button: held down it's push to talk, and it never takes the focus from what you're typing in.
   const ups = ['pointerup', 'pointercancel'] as const;
@@ -174,7 +257,7 @@ export function dictation(target: DictateTarget, opts: { label?: string } = {}):
   // Pressed from the keyboard (Enter or Space on it), there's no letting go to wait for: it turns on, or off.
   button.addEventListener('click', (e) => {
     if (e.detail !== 0) return;
-    if (listening) listening.stop();
+    if (listening || opening) stop();
     else start();
   });
 
@@ -205,16 +288,22 @@ export function dictation(target: DictateTarget, opts: { label?: string } = {}):
     drop() {
       letGo();
       lift();
+      if (opening) active?.abort();
       listening?.abort();
+      meter.stop();
     },
   };
 }
 
-/**
- * A text box you can dictate into: the box with a 🎤 in its corner, to put where the box would go.
- * What you say goes in where its cursor is. Where the browser can't listen, it's the box as it was.
- */
-export function dictateField(field: HTMLTextAreaElement | HTMLInputElement): HTMLElement {
+export interface DictateParts {
+  /** The box, with the words and waveform under it while it listens. */
+  field: HTMLElement;
+  /** The 🎤 and its ⌄, to put where they fit (beside a Send button, say); null where the browser can't listen. */
+  controls: HTMLElement | null;
+}
+
+/** A text box you can dictate into, and its 🎤, apart: for a box that puts its 🎤 beside its Send. */
+export function dictateParts(field: HTMLTextAreaElement | HTMLInputElement): DictateParts {
   const d = dictation({
     off: () => field.disabled,
     insert: (text) => {
@@ -225,8 +314,22 @@ export function dictateField(field: HTMLTextAreaElement | HTMLInputElement): HTM
       field.dispatchEvent(new Event('input', { bubbles: true }));
     },
   });
-  if (!d.button) return field;
+  if (!d.button) return { field, controls: null };
   field.addEventListener('keydown', (e) => void d.key(e as KeyboardEvent));
-  const controls = h('div.dictate-controls', {}, languagePicker(), d.button);
-  return h('div.dictate-field', { class: field instanceof HTMLInputElement ? 'line' : '' }, field, controls, d.live);
+  return {
+    field: h('div.dictate-field.dictate-under', { class: field instanceof HTMLInputElement ? 'line' : '' }, field, d.live),
+    controls: h('div.dictate-controls', {}, d.button, micMenu()),
+  };
+}
+
+/**
+ * A text box you can dictate into: the box with a 🎤 in its corner, to put where the box would go.
+ * What you say goes in where its cursor is. Where the browser can't listen, it's the box as it was.
+ */
+export function dictateField(field: HTMLTextAreaElement | HTMLInputElement): HTMLElement {
+  const parts = dictateParts(field);
+  if (!parts.controls) return field;
+  parts.field.classList.remove('dictate-under');
+  parts.field.append(parts.controls);
+  return parts.field;
 }

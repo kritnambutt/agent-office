@@ -92,6 +92,16 @@ const showPair = () => {
 };
 document.getElementById('pair-show')!.addEventListener('click', (e) => (e.preventDefault(), showPair()));
 if (new URLSearchParams(location.search).has('pair')) showPair();
+// The Pair a phone window's QR code carries the code too (/login?next=/lite&pair#code=…), so the
+// camera alone signs the phone in. After the #, it never reaches a server log; it's taken out of the
+// address bar before it's used, so it isn't kept in the history either.
+const qrCode = (new URLSearchParams(location.hash.slice(1)).get('code') ?? '').replace(/\D/g, '');
+if (qrCode.length === 6) {
+  history.replaceState(null, '', location.pathname + location.search);
+  showPair();
+  pairCode.value = qrCode;
+  queueMicrotask(() => pairForm.requestSubmit());
+}
 pairForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   pairError.textContent = '';
