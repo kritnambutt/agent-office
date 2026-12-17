@@ -18,6 +18,7 @@ type floorView struct {
 
 func (o *Office) floorView(f *Floor) floorView {
 	v := floorView{floorLater: o.floorLater(f)}
+	v.Cabinet = o.cabinetView(f)
 	if f != nil {
 		v.Floor, v.Project = &f.id, &f.project
 		v.Workers = f.workers.List()

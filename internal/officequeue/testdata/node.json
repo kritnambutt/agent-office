@@ -1,0 +1,415 @@
+{
+ "usage": "Usage:\n  office-queue list                                  what's on the queue: id, status, title, worker, PR\n  office-queue add --title \"…\" [--issue 12] <<'EOF'  add a task, its prompt on stdin (or --prompt \"…\");\n  …the prompt…                                       prints the new task's id\n  EOF\n  office-queue remove <id>                           take a waiting task off",
+ "parsed": [
+  {
+   "argv": [],
+   "ok": {
+    "cmd": "help"
+   }
+  },
+  {
+   "argv": [
+    "help"
+   ],
+   "ok": {
+    "cmd": "help"
+   }
+  },
+  {
+   "argv": [
+    "list",
+    "-h"
+   ],
+   "ok": {
+    "cmd": "help"
+   }
+  },
+  {
+   "argv": [
+    "list"
+   ],
+   "ok": {
+    "cmd": "list"
+   }
+  },
+  {
+   "argv": [
+    "ls"
+   ],
+   "ok": {
+    "cmd": "list"
+   }
+  },
+  {
+   "argv": [
+    "list",
+    "x"
+   ],
+   "error": "list takes no arguments (got x)",
+   "usage": true
+  },
+  {
+   "argv": [
+    "remove"
+   ],
+   "error": "remove takes one task id, e.g. office-queue remove 3f9c2a1b7d4e",
+   "usage": true
+  },
+  {
+   "argv": [
+    "rm",
+    "abc123"
+   ],
+   "ok": {
+    "cmd": "remove",
+    "id": "abc123"
+   }
+  },
+  {
+   "argv": [
+    "remove",
+    "-x"
+   ],
+   "error": "remove takes one task id, e.g. office-queue remove 3f9c2a1b7d4e",
+   "usage": true
+  },
+  {
+   "argv": [
+    "remove",
+    "a",
+    "b"
+   ],
+   "error": "remove takes one task id, e.g. office-queue remove 3f9c2a1b7d4e",
+   "usage": true
+  },
+  {
+   "argv": [
+    "add"
+   ],
+   "error": "Give the task a --title, e.g. office-queue add --title \"Fix the login redirect\"",
+   "usage": true
+  },
+  {
+   "argv": [
+    "add",
+    "--title",
+    "Fix it"
+   ],
+   "ok": {
+    "cmd": "add",
+    "title": "Fix it"
+   }
+  },
+  {
+   "argv": [
+    "add",
+    "--title=  Fix it  ",
+    "--issue",
+    "#12"
+   ],
+   "ok": {
+    "cmd": "add",
+    "title": "Fix it",
+    "issue": 12
+   }
+  },
+  {
+   "argv": [
+    "add",
+    "--title",
+    "T",
+    "--issue",
+    "0"
+   ],
+   "error": "--issue takes an issue number, e.g. --issue 12 (got 0)",
+   "usage": true
+  },
+  {
+   "argv": [
+    "add",
+    "--title",
+    "T",
+    "--issue",
+    "x"
+   ],
+   "error": "--issue takes an issue number, e.g. --issue 12 (got x)",
+   "usage": true
+  },
+  {
+   "argv": [
+    "add",
+    "--title",
+    "T",
+    "--prompt",
+    "do it\r\nnow"
+   ],
+   "ok": {
+    "cmd": "add",
+    "title": "T",
+    "prompt": "do it\r\nnow"
+   }
+  },
+  {
+   "argv": [
+    "add",
+    "--title",
+    "T",
+    "--prompt=  "
+   ],
+   "ok": {
+    "cmd": "add",
+    "title": "T",
+    "prompt": "  "
+   }
+  },
+  {
+   "argv": [
+    "add",
+    "--nope"
+   ],
+   "error": "Unknown option for add: --nope",
+   "usage": true
+  },
+  {
+   "argv": [
+    "add",
+    "words"
+   ],
+   "error": "Unexpected argument: words (quote the title, and give the prompt on stdin or with --prompt)",
+   "usage": true
+  },
+  {
+   "argv": [
+    "add",
+    "--title"
+   ],
+   "error": "--title needs a value",
+   "usage": true
+  },
+  {
+   "argv": [
+    "nope"
+   ],
+   "error": "Unknown command: nope",
+   "usage": true
+  }
+ ],
+ "requests": [
+  {
+   "argv": [
+    "list"
+   ],
+   "stdin": "from stdin\n",
+   "ok": {
+    "method": "GET",
+    "url": "http://127.0.0.1:4100/office/queue?worker=w-me",
+    "headers": {
+     "authorization": "Bearer tok"
+    }
+   }
+  },
+  {
+   "argv": [
+    "ls"
+   ],
+   "stdin": "from stdin\n",
+   "ok": {
+    "method": "GET",
+    "url": "http://127.0.0.1:4100/office/queue?worker=w-me",
+    "headers": {
+     "authorization": "Bearer tok"
+    }
+   }
+  },
+  {
+   "argv": [
+    "rm",
+    "abc123"
+   ],
+   "stdin": "from stdin\n",
+   "ok": {
+    "method": "DELETE",
+    "url": "http://127.0.0.1:4100/office/queue?worker=w-me&task=abc123",
+    "headers": {
+     "authorization": "Bearer tok"
+    }
+   }
+  },
+  {
+   "argv": [
+    "add",
+    "--title",
+    "Fix it"
+   ],
+   "stdin": "from stdin\n",
+   "ok": {
+    "method": "POST",
+    "url": "http://127.0.0.1:4100/office/queue?worker=w-me",
+    "headers": {
+     "authorization": "Bearer tok",
+     "content-type": "application/json"
+    },
+    "body": "{\"title\":\"Fix it\",\"prompt\":\"from stdin\"}"
+   }
+  },
+  {
+   "argv": [
+    "add",
+    "--title=  Fix it  ",
+    "--issue",
+    "#12"
+   ],
+   "stdin": "from stdin\n",
+   "ok": {
+    "method": "POST",
+    "url": "http://127.0.0.1:4100/office/queue?worker=w-me",
+    "headers": {
+     "authorization": "Bearer tok",
+     "content-type": "application/json"
+    },
+    "body": "{\"title\":\"Fix it\",\"prompt\":\"from stdin\",\"issue\":12}"
+   }
+  },
+  {
+   "argv": [
+    "add",
+    "--title",
+    "T",
+    "--prompt",
+    "do it\r\nnow"
+   ],
+   "stdin": "from stdin\n",
+   "ok": {
+    "method": "POST",
+    "url": "http://127.0.0.1:4100/office/queue?worker=w-me",
+    "headers": {
+     "authorization": "Bearer tok",
+     "content-type": "application/json"
+    },
+    "body": "{\"title\":\"T\",\"prompt\":\"do it\\nnow\"}"
+   }
+  },
+  {
+   "argv": [
+    "add",
+    "--title",
+    "T",
+    "--prompt=  "
+   ],
+   "stdin": "from stdin\n",
+   "error": "The task needs a prompt: pipe it in (office-queue add --title \"…\" <<'EOF' … EOF) or pass --prompt \"…\"",
+   "usage": true
+  }
+ ],
+ "formatted": [
+  {
+   "view": {},
+   "text": "The queue is empty."
+  },
+  {
+   "view": {
+    "maxWorkers": 3,
+    "tasks": []
+   },
+   "text": "The queue is empty · up to 3 at a time."
+  },
+  {
+   "view": {
+    "tasks": [
+     {
+      "id": "a1",
+      "title": "One",
+      "status": "queued"
+     }
+    ]
+   },
+   "text": "1 task\na1  queued  One"
+  },
+  {
+   "view": {
+    "maxWorkers": 2,
+    "tasks": [
+     {
+      "id": "a1",
+      "title": "Fix the login",
+      "status": "running",
+      "issue": 12,
+      "worker": "Mochi",
+      "branch": "office/mochi-1a2b"
+     },
+     {
+      "id": "b2",
+      "title": "Docs",
+      "status": "done",
+      "outcome": "failed",
+      "error": "it broke"
+     },
+     {
+      "id": "c3",
+      "title": "Done right",
+      "status": "done",
+      "outcome": "done",
+      "pr": {
+       "number": 7,
+       "state": "MERGED",
+       "url": "https://github.com/a/b/pull/7"
+      }
+     },
+     {
+      "id": "d4",
+      "status": "done",
+      "outcome": "done",
+      "pr": {
+       "number": 8,
+       "url": "https://github.com/a/b/pull/8"
+      }
+     }
+    ]
+   },
+   "text": "4 tasks · up to 2 at a time\na1  running        Fix the login (issue #12) · worker Mochi on office/mochi-1a2b\nb2  done (failed)  Docs · error: it broke\nc3  done           Done right · PR #7 merged https://github.com/a/b/pull/7\nd4  done            · PR #8 https://github.com/a/b/pull/8"
+  }
+ ],
+ "refusals": [
+  {
+   "status": 401,
+   "body": {},
+   "text": "The office didn't accept this agent's token (401). Is this the terminal of a board agent that's still running?"
+  },
+  {
+   "status": 401,
+   "body": {
+    "error": "bad token"
+   },
+   "text": "The office didn't accept this agent's token (401): bad token. Is this the terminal of a board agent that's still running?"
+  },
+  {
+   "status": 403,
+   "body": {},
+   "text": "The office said no (403): only the agents standing by the boards can use the queue."
+  },
+  {
+   "status": 403,
+   "body": {
+    "error": "nope"
+   },
+   "text": "The office said no (403): nope."
+  },
+  {
+   "status": 400,
+   "body": {
+    "error": "Empty prompt"
+   },
+   "text": "The office said no (400): Empty prompt."
+  },
+  {
+   "status": 500,
+   "body": {},
+   "text": "The office said no (500)."
+  },
+  {
+   "status": 404,
+   "body": null,
+   "text": "The office said no (404)."
+  }
+ ]
+}

@@ -224,6 +224,71 @@ export const SCENARIOS: Scenario[] = [
     },
   },
   {
+    // The agents standing by the boards: asking one hires it there, and asking again types into its session.
+    name: 'stations',
+    go: true,
+    async run(s) {
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      type W = { id: string; deskId?: string; status?: string; activity?: string };
+      const agent = () => s.all('ada', 'worker.update').map((m) => m.worker as W).findLast((w) => w.deskId === 'station-queue');
+      const ready = () => !!s.last('ada', 'screen', (m) => JSON.stringify(m.lines).includes('fake agent ready'));
+      const drop = (m: Record<string, unknown>) => m.t === 'screen';
+      await s.step('there is no agent at a desk', () => s.send('ada', { t: 'station.prompt', deskId: 'desk-1', prompt: 'hello' }));
+      await s.step('an empty request', () => s.send('ada', { t: 'station.prompt', deskId: 'station-queue', prompt: '  ' }));
+      await s.step('ada asks the queue agent, which hires it', () => s.send('ada', { t: 'station.prompt', deskId: 'station-queue', prompt: 'Queue a fix for the docs' }), {
+        until: () => ready() && agent()?.status === 'starting',
+        drop,
+      });
+      const id = agent()!.id;
+      await s.step('ada asks it something else, typed into its session', () => s.send('ada', { t: 'station.prompt', deskId: 'station-queue', prompt: 'And the tests' }), {
+        until: () => agent()?.activity === 'And the tests',
+        drop,
+      });
+      await s.step('ada sends it home', () => s.send('ada', { t: 'worker.kill', workerId: id }), { until: () => !!s.last('ada', 'worker.remove'), drop });
+    },
+  },
+  {
+    // The dog: what everyone on its floor hears when someone names it, or makes it another breed or coat.
+    name: 'dog',
+    go: true,
+    async run(s) {
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      await s.step('bob comes in too', () => s.enter('bob', at('alpha', 2, 2, 2)));
+      await s.step('ada names the dog', () => s.send('ada', { t: 'dog.name', name: '  Rex\u0007 the Great Dog of the Office  ' }));
+      await s.step('ada makes it a pug', () => s.send('ada', { t: 'dog.breed', breed: 'pug' }));
+      await s.step('a breed there is not', () => s.send('ada', { t: 'dog.breed', breed: 'wolf' }));
+      await s.step('bob gives it a white coat', () => s.send('bob', { t: 'dog.coat', coat: 6 }));
+      await s.step('a coat there is not', () => s.send('bob', { t: 'dog.coat', coat: 7 }));
+      await s.step('bob pats it', () => s.send('bob', { t: 'dog.pet' }));
+      await s.step('ada gives it back its own name', () => s.send('ada', { t: 'dog.name', name: '' }));
+    },
+  },
+  {
+    // The arcade cabinet: one player at a time, the office following the game, and the high scores.
+    name: 'cabinet',
+    go: true,
+    async run(s) {
+      const cells = '0'.repeat(200);
+      const frame = (score: number, pieces: number, state = 'play') => ({ cells, next: 2, hold: 0, score, lines: 0, level: 1, pieces, state });
+      await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
+      await s.step('bob comes in too', () => s.enter('bob', at('alpha', 2, 2, 2)));
+      await s.step('ada steps up to the cabinet', () => s.send('ada', { t: 'cabinet.play' }));
+      await s.step('bob cannot play on her game', () => s.send('bob', { t: 'cabinet.play' }));
+      await s.step('ada lands a piece, and bob watches', () => s.send('ada', { t: 'cabinet.frame', frame: frame(30, 1) }));
+      await s.step('a frame that is not one', () => s.send('ada', { t: 'cabinet.frame', frame: { ...frame(40, 2), cells: 'x' } }));
+      await s.step('bob cannot send frames for her', () => s.send('bob', { t: 'cabinet.frame', frame: frame(900, 2) }));
+      await s.step('carol comes in and sees the game on its screen', () => s.enter('carol', at('alpha', 4, 4, 3)));
+      await s.step('the game is over, and goes on the table', () => s.send('ada', { t: 'cabinet.frame', frame: frame(60, 2, 'over') }), {
+        until: () => !!s.last('ada', 'toast'),
+      });
+      await s.step('ada starts another', () => s.send('ada', { t: 'cabinet.play', game: 'nosuchgame' }));
+      await s.step('a score no game could make', () => s.send('ada', { t: 'cabinet.frame', frame: frame(5000, 3) }));
+      await s.step('ada steps away', () => s.send('ada', { t: 'cabinet.leave' }));
+      await s.step('bob has a go and takes the elevator mid-game', () => s.send('bob', { t: 'cabinet.play' }));
+      await s.step('bob rides to beta', () => s.send('bob', { t: 'floor.go', floor: 'beta' }), elevator);
+    },
+  },
+  {
     // The bookshelf: a floor's Markdown files, one to read, and a picture one shows.
     name: 'docs',
     go: true,

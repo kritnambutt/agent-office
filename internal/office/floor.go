@@ -15,6 +15,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/changes"
 	"github.com/kritnambutt/agent-office/internal/config"
 	"github.com/kritnambutt/agent-office/internal/docs"
+	"github.com/kritnambutt/agent-office/internal/dog"
 	"github.com/kritnambutt/agent-office/internal/github"
 	"github.com/kritnambutt/agent-office/internal/meetings"
 	"github.com/kritnambutt/agent-office/internal/project"
@@ -54,6 +55,8 @@ type Floor struct {
 	whiteboard *toys.Whiteboard
 	// The bookshelf: the project's Markdown files (files.go).
 	docs *docs.Docs
+	// The dog (dog.go).
+	dog *dog.Dog
 }
 
 // openFloor opens a floor of the building, or says in the log why it can't.
@@ -77,6 +80,7 @@ func (o *Office) openFloor(def FloorDef) *Floor {
 		config.ExcludeFromGit(def.Dir, ".agent-office/")
 	}
 	f := &Floor{def: def, id: def.ID, dir: def.Dir, project: projectInfo(def.Dir, def.Name, o.cfg.AgentCmd, o.cfg.AgentArgs), plan: openFloorPlan(data)}
+	o.openDog(f, data)
 	o.openWorkers(f)
 	o.openGitHub(f)
 	o.openChanges(f)

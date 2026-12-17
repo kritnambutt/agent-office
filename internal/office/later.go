@@ -7,7 +7,6 @@ package office
 
 import (
 	"encoding/json"
-	"math/rand/v2"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -16,7 +15,6 @@ import (
 
 	"github.com/kritnambutt/agent-office/internal/prompts"
 	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/shared"
 	"github.com/kritnambutt/agent-office/internal/toys"
 )
 
@@ -143,25 +141,8 @@ func (o *Office) floorLater(f *Floor) floorLater {
 		l.Services.Tailnet = &o.cfg.Tailnet
 	}
 	if f != nil {
-		l.Dog = restingDog(f.id)
+		d := f.dog.View()
+		l.Dog = &d
 	}
 	return l
-}
-
-// restingDog is a floor's dog as the office opens: lying on the lounge rug, dealt its name, coat and
-// breed from the floor's id (dogDefaults in src/shared/dog.ts).
-func restingDog(floorID string) *protocol.DogState {
-	// By code point, each counted as its first UTF-16 unit, as `for (const ch of id) ch.charCodeAt(0)` does.
-	var h uint32
-	for _, r := range floorID {
-		h = h*31 + uint32(utf16Units(string(r))[0])
-	}
-	stirred := (h ^ h>>16) * 0x45d9f3b
-	spot := shared.DogLounge[rand.IntN(len(shared.DogLounge))]
-	face := 1.5707963267948966 + (rand.Float64()*1.2 - 0.6)
-	return &protocol.DogState{
-		Name: shared.DogNames[h%uint32(len(shared.DogNames))], Coat: float64((h >> 8) % shared.DogCoats),
-		Breed: protocol.DogBreed(shared.DogBreeds[(stirred>>16)%uint32(len(shared.DogBreeds))]),
-		Path:  [][]float64{{spot[0], spot[1]}}, Act: "lie", Face: &face, Elapsed: 60_000,
-	}
 }

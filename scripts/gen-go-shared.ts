@@ -14,7 +14,7 @@ import { EMOTES, EMOTE_BURST, EMOTE_EVERY } from '../src/shared/emotes.js';
 import { ELEVATOR, ELEVATOR_CAR, streetBelow } from '../src/shared/layout.js';
 import { FLOOR_PALETTES, MAX_FLOORS } from '../src/shared/floors.js';
 import { ROOF } from '../src/shared/rooftop.js';
-import { DEALT, DEALT_COATS, DOG_NAMES } from '../src/shared/dog.js';
+import { DEALT, DEALT_COATS, DOG_BREEDS, DOG_BREED_NAMES, DOG_COAT_NAMES, DOG_NAMES } from '../src/shared/dog.js';
 import { LOUNGE } from '../src/server/dog.js';
 import { DRIVE, PAVEMENT, parked } from '../src/shared/garage.js';
 import { LOOP_PAVED, PATH } from '../src/shared/scenic.js';
@@ -25,7 +25,8 @@ import { SEATING } from '../src/shared/layout.js';
 import { BALL } from '../src/shared/hoop.js';
 import { BALCONY, FLOOR, WALL_HEIGHT } from '../src/shared/layout.js';
 import { JUKEBOX_TUNES, STREAM } from '../src/shared/jukebox.js';
-import { DESK_BY_ID, STATION_AGENT } from '../src/shared/layout.js';
+import { DESK_BY_ID, KIOSK, STATION_AGENT, WING } from '../src/shared/layout.js';
+import { officeNav } from '../src/shared/nav.js';
 import { FLAG_BOLD, FLAG_DIM, FLAG_INVERSE, RGB_FLAG } from '../src/shared/protocol/workers.js';
 import { PROMPTS, PROMPT_MAX, fillPrompt } from '../src/shared/prompts.js';
 import { COLORS, NAMES } from '../src/server/workers/worker.js';
@@ -128,6 +129,13 @@ var (
 
 const DogCoats = ${DEALT_COATS}
 
+// Every breed it can be made, with its name, and every coat's name (DOG_BREED_NAMES and
+// DOG_COAT_NAMES in src/shared/dog.ts), as JSON.
+const (
+	DogBreedNames = ${q(JSON.stringify(Object.fromEntries(DOG_BREEDS.map((b) => [b, DOG_BREED_NAMES[b].replace(/^\S+ /, '')]))))}
+	DogCoatNames  = ${q(JSON.stringify(DOG_COAT_NAMES))}
+)
+
 // ParkedCars is the garage as every floor's starts out (parked() in src/shared/garage.ts), as JSON.
 const ParkedCars = ${q(JSON.stringify(parked()))}
 
@@ -211,6 +219,21 @@ const Seats = ${q(JSON.stringify([...DESK_BY_ID.values()].map(({ id, label, stat
 
 // StationAgents are the board agents' names and colours (src/shared/layout.ts), as JSON.
 const StationAgents = ${q(JSON.stringify(STATION_AGENT))}
+
+// DeskSpots is where each seat stands and which way it faces, as JSON {id: [x, z, rotY]}
+// (DESK_BY_ID in src/shared/layout.ts), for the dog's walks round them.
+const DeskSpots = ${q(JSON.stringify(Object.fromEntries([...DESK_BY_ID.values()].map((d) => [d.id, [d.x, d.z, d.rotY]]))))}
+
+// OfficeNav is the office floor's walking grid built out 0, 1, 2... rows (officeNav in
+// src/shared/nav.ts), as JSON: each one's bounds [minX, maxX, minZ, maxZ], its columns and rows, and
+// its cells row by row, "1" for one too close to something to stand in. WingBox is the back office
+// (WING in src/shared/layout.ts): minX, maxX, how deep a row is, and how many rows it can have.
+const OfficeNav = ${q(JSON.stringify(Array.from({ length: WING.rows + 1 }, (_, l) => { const g = officeNav(l) as unknown as { bounds: { minX: number; maxX: number; minZ: number; maxZ: number }; cols: number; rows: number; grid: Uint8Array }; return { bounds: [g.bounds.minX, g.bounds.maxX, g.bounds.minZ, g.bounds.maxZ], cols: g.cols, rows: g.rows, cells: [...g.grid].join('') }; })))}
+
+var WingBox = [4]float64{${num(WING.minX)}, ${num(WING.maxX)}, ${num(WING.row)}, ${num(WING.rows)}}
+
+// KioskStand is how far behind its kiosk a board agent stands (KIOSK in src/shared/layout.ts).
+const KioskStand = ${num(KIOSK.stand)}
 
 // WorkerNames and WorkerColors are what new workers are called and wear (src/server/workers/worker.ts).
 var (

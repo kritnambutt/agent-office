@@ -434,8 +434,8 @@ func (m *Manager) Spawn(h Hire) (protocol.WorkerInfo, string) {
 		return protocol.WorkerInfo{}, "That desk is taken"
 	case kind == "shell" && seat.Station != "":
 		return protocol.WorkerInfo{}, "A board agent is always an agent, not a shell"
-	case seat.Station != "":
-		return protocol.WorkerInfo{}, "Board agents come with the boards" // the issues, pulls and queue boards
+	case seat.Station != "" && strings.TrimSpace(prompt) == "":
+		return protocol.WorkerInfo{}, "Tell the board agent what to do"
 	case seat.Room && h.Meeting == "":
 		return protocol.WorkerInfo{}, "Only a meeting seats workers at the meeting table: call one in the meeting room"
 	case !seat.Room && h.Meeting != "":
@@ -475,6 +475,10 @@ func (m *Manager) Spawn(h Hire) (protocol.WorkerInfo, string) {
 			break
 		}
 	}
+	agent, isAgent := stationAgents[seat.Station]
+	if isAgent {
+		name = agent.Name
+	}
 	b := make([]byte, 6)
 	_, _ = rand.Read(b)
 	id := hex.EncodeToString(b)
@@ -503,6 +507,9 @@ func (m *Manager) Spawn(h Hire) (protocol.WorkerInfo, string) {
 		Rows:      30,
 		Viewers:   []string{},
 		ViewerIds: []string{},
+	}
+	if isAgent {
+		info.Color = agent.Color
 	}
 	if kind == "shell" {
 		info.Name = name + " 🐚"
@@ -542,9 +549,65 @@ func (m *Manager) Spawn(h Hire) (protocol.WorkerInfo, string) {
 	if info.Prompt != nil {
 		m.notePrompt(w, *info.Prompt)
 	}
-	m.launch(w, deref(info.Prompt), "")
+	// A board agent is told what it's there for ahead of its first request (which is what shows).
+	m.launch(w, m.briefed(seat, deref(info.Prompt)), "")
 	m.persist()
 	return copyInfo(w.info), ""
+}
+
+// briefed is a board agent's first request with its brief ahead of it (the station.* prompts).
+func (m *Manager) briefed(seat Seat, prompt string) string {
+	if seat.Station == "" || prompt == "" {
+		return prompt
+	}
+	return m.o.Prompts.Prompt("station."+seat.Station, nil) + "\n\n" + prompt
+}
+
+// Station is a request for the agent standing by a board: typed into its session, which is woken
+// up with it if it's asleep, or it's hired there with it when nobody is. It says the agent and
+// whether it was just hired, or what's wrong.
+func (m *Manager) Station(deskID, by, text, owner string) (protocol.WorkerInfo, bool, string) {
+	if seat, ok := seats[deskID]; !ok || seat.Station == "" {
+		return protocol.WorkerInfo{}, false, "There is no agent to ask there"
+	}
+	clean := strings.TrimSpace(strings.ReplaceAll(strings.ReplaceAll(text, "\r\n", "\n"), "\r", "\n"))
+	if clean == "" {
+		return protocol.WorkerInfo{}, false, "Empty prompt"
+	}
+	m.mu.Lock()
+	var w *worker
+	for _, id := range m.order {
+		if x := m.workers[id]; x != nil && x.info.DeskId == deskID {
+			w = x
+			break
+		}
+	}
+	if w == nil {
+		m.mu.Unlock()
+		info, err := m.Spawn(Hire{DeskID: deskID, By: by, Prompt: clean, Owner: owner})
+		return info, true, err
+	}
+	// Typed into the question it's asking, the prompt would answer it.
+	if w.info.Status == "needs_input" {
+		m.mu.Unlock()
+		return protocol.WorkerInfo{}, false, "The " + w.info.Name + " is waiting on an answer in its terminal"
+	}
+	id, running := w.info.Id, isRunning(w)
+	if !running {
+		w.info.LastInput = &protocol.WorkerInfoLastInput{By: by, At: float64(time.Now().UnixMilli())}
+	}
+	m.mu.Unlock()
+	var err string
+	if running {
+		err = m.Prompt(id, clean, by)
+	} else {
+		err = m.Resume(id, clean)
+	}
+	if err != "" {
+		return protocol.WorkerInfo{}, false, err
+	}
+	info, _ := m.Get(id)
+	return info, false, ""
 }
 
 func (m *Manager) newWorker(info protocol.WorkerInfo, hookToken string) *worker {
@@ -593,6 +656,10 @@ func (m *Manager) resume(w *worker, prompt string) {
 	ev := events.Event{Kind: events.Resume, Session: session}
 	ev.SetText(prompt)
 	m.record(w, ev)
+	// A board agent with no session to carry on starts over, so it needs telling what it's for again.
+	if session == "" {
+		prompt = m.briefed(seats[w.info.DeskId], prompt)
+	}
 	m.launch(w, prompt, session)
 }
 

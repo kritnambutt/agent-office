@@ -232,7 +232,7 @@ func (o *Office) serveOfficeQueue(w http.ResponseWriter, r *http.Request) {
 	if n, ok := body["issue"].(float64); ok && n == math.Trunc(n) && n > 0 && n <= math.MaxInt32 {
 		issue = int(n)
 	}
-	if err := f.queue.Add(str(body["prompt"], 20000), agent.Name, str(body["title"], 200), issue, "", nil, "", ""); err != "" {
+	if err := f.queue.Add(str(body["prompt"], 20000), agent.Name, str(body["title"], 200), issue, "", nil, "", f.workers.OwnerOf(agent.Id)); err != "" {
 		reply(http.StatusBadRequest, errorBody(err))
 		return
 	}

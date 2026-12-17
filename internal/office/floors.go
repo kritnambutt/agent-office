@@ -130,6 +130,8 @@ func (o *Office) goToRoof(c *Client) {
 // leave takes c off the floor (or the roof) they were on, to at on the next one, or into its elevator car.
 func (o *Office) leave(c *Client, at *spot) {
 	was := o.floorOf(c)
+	// The arcade downstairs stays downstairs.
+	o.stopPlaying(c, was)
 	c.afterArrive = append(o.toysLeft(c, was), o.whiteboardLeft(c, was)...)
 	o.leftFloor(c, was)
 	s := spot{}
@@ -243,6 +245,7 @@ func (o *Office) closeFloor(f *Floor, who string) {
 	}
 	o.floors = slices.DeleteFunc(o.floors, func(g *Floor) bool { return g == f })
 	f.stopLanding()
+	f.dog.Stop()
 	// Outside the lock: the workers' last events still take it on their way out.
 	go f.shutdown(false)
 	o.floorsChanged()

@@ -40,7 +40,9 @@ type Client struct {
 	// afterArrive is what to tell the floor they just left once they've arrived on the next (toys.go).
 	afterArrive []func()
 	// drawing: they have their floor's whiteboard open (whiteboard.go).
-	drawing  bool
+	drawing bool
+	// cabinet is their game at the floor's arcade cabinet (cabinet.go).
+	cabinet  cabinetSeat
 	typingAt map[string]time.Time
 	stale    map[string]bool
 
@@ -179,4 +181,12 @@ func encode(v any) []byte {
 		panic(err)
 	}
 	return bytes.TrimSuffix(b.Bytes(), []byte("\n"))
+}
+
+// cabinetSeat is someone at the arcade cabinet on their floor, playing game (see arcade.Arcade);
+// frame is it as it looks now.
+type cabinetSeat struct {
+	playing bool
+	game    string
+	frame   *protocol.CabinetFrame
 }

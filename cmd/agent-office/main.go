@@ -30,6 +30,7 @@ import (
 	"github.com/kritnambutt/agent-office/internal/desktop"
 	"github.com/kritnambutt/agent-office/internal/httpapi"
 	liveoffice "github.com/kritnambutt/agent-office/internal/office"
+	"github.com/kritnambutt/agent-office/internal/officequeue"
 	"github.com/kritnambutt/agent-office/internal/officeworkers"
 	"github.com/kritnambutt/agent-office/internal/project"
 	"github.com/kritnambutt/agent-office/internal/providers"
@@ -69,6 +70,9 @@ func main() {
 		case "office-workers":
 			// The office's workers, from a worker's terminal or as an MCP server (internal/officeworkers).
 			os.Exit(officeworkers.Main(args[1:], officeworkers.IO{}))
+		case "office-queue":
+			// The task queue, from the terminal of an agent standing by a board (internal/officequeue).
+			os.Exit(officequeue.Main(args[1:], officequeue.IO{}))
 		case "office-board":
 			// A /team or /swarm worker's board: read, post, wait for a mention (internal/board).
 			os.Exit(board.RunCommand(args[1:]))

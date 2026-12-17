@@ -12,25 +12,6 @@ import (
 // The vectors are what the TypeScript functions give for the same input (src/shared/dog.ts,
 // avatar.ts and floors.ts).
 
-func TestRestingDogIsDealtAsTheNodeOfficeDealsIt(t *testing.T) {
-	for id, want := range map[string]struct {
-		name  string
-		coat  float64
-		breed protocol.DogBreed
-	}{
-		"alpha": {"Maple", 1, "corgi"}, "beta": {"Peanut", 1, "corgi"}, "agent-office": {"Biscuit", 0, "shiba"},
-		"my-app-2": {"Pepper", 0, "pug"}, "ünïcode": {"Biscuit", 1, "pup"}, "x": {"Biscuit", 0, "dachshund"},
-	} {
-		d := restingDog(id)
-		if d.Name != want.name || d.Coat != want.coat || d.Breed != want.breed {
-			t.Errorf("%s: got %s/%v/%s, want %s/%v/%s", id, d.Name, d.Coat, d.Breed, want.name, want.coat, want.breed)
-		}
-		if d.Act != "lie" || len(d.Path) != 1 || d.Speed != 0 {
-			t.Errorf("%s: not lying on the rug: %+v", id, d)
-		}
-	}
-}
-
 func TestLookFromSeed(t *testing.T) {
 	for seed, want := range map[string]protocol.Look{
 		"a1b2c3d4e5": {Skin: 7, Hair: 8, Style: 2}, "0000000000": {Skin: 5, Hair: 3, Style: 1},

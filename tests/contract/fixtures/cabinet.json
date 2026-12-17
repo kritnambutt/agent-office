@@ -1,0 +1,2206 @@
+{
+ "scenario": "cabinet",
+ "steps": [
+  {
+   "step": "ada comes in on alpha",
+   "sent": [],
+   "http": [
+    {
+     "who": "ada",
+     "method": "POST",
+     "path": "/api/login",
+     "body": {
+      "password": "<id1>"
+     },
+     "status": 200,
+     "type": "application/json",
+     "cookie": "ao_session_<port>=<cookie>; HttpOnly; Max-Age=1209600; Path=/; SameSite=Lax",
+     "reply": {
+      "ok": true
+     }
+    }
+   ],
+   "got": {
+    "ada": [
+     {
+      "ball": {},
+      "cabinet": {
+       "frame": null,
+       "player": null,
+       "scores": []
+      },
+      "cars": [
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": -14.4,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": -8,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 1.6,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 11.2,
+        "z": -10.3
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": -14.4,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": -4.8,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 4.8,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 14.4,
+        "z": 10.5
+       },
+       {
+        "rotY": 1.5707963267948966,
+        "speed": 0,
+        "steer": 0,
+        "x": 9,
+        "z": 18.2
+       }
+      ],
+      "chat": [],
+      "decor": [],
+      "dog": {},
+      "floor": "alpha",
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "ice": [
+       {
+        "urls": [
+         "stun:stun.l.google.com:19302",
+         "stun:stun1.l.google.com:19302"
+        ]
+       }
+      ],
+      "invites": false,
+      "issues": {},
+      "jail": {
+       "bones": 0,
+       "prisoners": []
+      },
+      "jukebox": {
+       "elapsed": 0,
+       "on": false,
+       "startedAt": 0,
+       "track": "rainy-window"
+      },
+      "leaveOnMerge": {
+       "on": false
+      },
+      "limits": {
+       "at": 0,
+       "windows": []
+      },
+      "machine": {
+       "cpu": 0,
+       "cores": 0,
+       "memUsed": 0,
+       "memTotal": 0,
+       "history": [],
+       "workers": 0
+      },
+      "map": {
+       "custom": [],
+       "pick": "office"
+      },
+      "me": {
+       "admin": true
+      },
+      "meeting": {
+       "current": null,
+       "past": []
+      },
+      "notify": {},
+      "peers": [
+       {
+        "color": "#3366cc",
+        "floor": "alpha",
+        "id": "<id2>",
+        "look": {
+         "hair": 1,
+         "skin": 1,
+         "style": 1
+        },
+        "moving": false,
+        "muted": true,
+        "name": "ada",
+        "rotY": 0,
+        "sharing": false,
+        "voice": false,
+        "x": 2,
+        "y": 0,
+        "z": 2
+       }
+      ],
+      "plan": {
+       "labels": {},
+       "wing": 0
+      },
+      "project": {
+       "agentCmd": "<home>/bin/claude",
+       "agentProviders": [
+        "claude",
+        "opencode",
+        "codex",
+        "antigravity",
+        "grok",
+        "muse",
+        "dsh",
+        "pi",
+        "cursor",
+        "gemini"
+       ],
+       "branch": "main",
+       "defaultProvider": "claude",
+       "dir": "<home>/projects/alpha",
+       "name": "alpha"
+      },
+      "projectsDir": {
+       "custom": false,
+       "dir": "~/office"
+      },
+      "prompts": {
+       "custom": {}
+      },
+      "pulls": {},
+      "queue": {
+       "maxWorkers": 3,
+       "tasks": []
+      },
+      "services": {
+       "items": [],
+       "port": 4600
+      },
+      "sky": {
+       "intensity": 0,
+       "lat": 40,
+       "lon": 0,
+       "utcOffset": 0,
+       "weather": "clear"
+      },
+      "t": "welcome",
+      "theme": {
+       "active": "*",
+       "pick": "auto"
+      },
+      "upgrade": {
+       "available": false,
+       "current": {
+        "sha": "*",
+        "subject": "*",
+        "date": "*"
+       },
+       "phase": "*"
+      },
+      "usage": {
+       "day": "*",
+       "pauseHiring": false,
+       "today": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "calls": 0,
+        "cost": 0,
+        "input": 0,
+        "output": 0
+       },
+       "total": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "calls": 0,
+        "cost": 0,
+        "input": 0,
+        "output": 0
+       }
+      },
+      "version": "*",
+      "whiteboard": {
+       "elements": [],
+       "people": []
+      },
+      "workers": [],
+      "you": "<id2>"
+     },
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     }
+    ]
+   }
+  },
+  {
+   "step": "bob comes in too",
+   "sent": [],
+   "http": [
+    {
+     "who": "bob",
+     "method": "POST",
+     "path": "/api/login",
+     "body": {
+      "password": "<id1>"
+     },
+     "status": 200,
+     "type": "application/json",
+     "cookie": "ao_session_<port>=<cookie>; HttpOnly; Max-Age=1209600; Path=/; SameSite=Lax",
+     "reply": {
+      "ok": true
+     }
+    }
+   ],
+   "got": {
+    "ada": [
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 2,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     },
+     {
+      "peer": {
+       "color": "#3366cc",
+       "floor": "alpha",
+       "id": "<id3>",
+       "look": {
+        "hair": 2,
+        "skin": 2,
+        "style": 2
+       },
+       "moving": false,
+       "muted": true,
+       "name": "bob",
+       "rotY": 0,
+       "sharing": false,
+       "voice": false,
+       "x": 2,
+       "y": 0,
+       "z": 2
+      },
+      "t": "peer.join"
+     }
+    ],
+    "bob": [
+     {
+      "ball": {},
+      "cabinet": {
+       "frame": null,
+       "player": null,
+       "scores": []
+      },
+      "cars": [
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": -14.4,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": -8,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 1.6,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 11.2,
+        "z": -10.3
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": -14.4,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": -4.8,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 4.8,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 14.4,
+        "z": 10.5
+       },
+       {
+        "rotY": 1.5707963267948966,
+        "speed": 0,
+        "steer": 0,
+        "x": 9,
+        "z": 18.2
+       }
+      ],
+      "chat": [],
+      "decor": [],
+      "dog": {},
+      "floor": "alpha",
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 2,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "ice": [
+       {
+        "urls": [
+         "stun:stun.l.google.com:19302",
+         "stun:stun1.l.google.com:19302"
+        ]
+       }
+      ],
+      "invites": false,
+      "issues": {},
+      "jail": {
+       "bones": 0,
+       "prisoners": []
+      },
+      "jukebox": {
+       "elapsed": 0,
+       "on": false,
+       "startedAt": 0,
+       "track": "rainy-window"
+      },
+      "leaveOnMerge": {
+       "on": false
+      },
+      "limits": {
+       "at": 0,
+       "windows": []
+      },
+      "machine": {
+       "cpu": 0,
+       "cores": 0,
+       "memUsed": 0,
+       "memTotal": 0,
+       "history": [],
+       "workers": 0
+      },
+      "map": {
+       "custom": [],
+       "pick": "office"
+      },
+      "me": {
+       "admin": true
+      },
+      "meeting": {
+       "current": null,
+       "past": []
+      },
+      "notify": {},
+      "peers": [
+       {
+        "color": "#3366cc",
+        "floor": "alpha",
+        "id": "<id2>",
+        "look": {
+         "hair": 1,
+         "skin": 1,
+         "style": 1
+        },
+        "moving": false,
+        "muted": true,
+        "name": "ada",
+        "rotY": 0,
+        "sharing": false,
+        "voice": false,
+        "x": 2,
+        "y": 0,
+        "z": 2
+       },
+       {
+        "color": "#3366cc",
+        "floor": "alpha",
+        "id": "<id3>",
+        "look": {
+         "hair": 2,
+         "skin": 2,
+         "style": 2
+        },
+        "moving": false,
+        "muted": true,
+        "name": "bob",
+        "rotY": 0,
+        "sharing": false,
+        "voice": false,
+        "x": 2,
+        "y": 0,
+        "z": 2
+       }
+      ],
+      "plan": {
+       "labels": {},
+       "wing": 0
+      },
+      "project": {
+       "agentCmd": "<home>/bin/claude",
+       "agentProviders": [
+        "claude",
+        "opencode",
+        "codex",
+        "antigravity",
+        "grok",
+        "muse",
+        "dsh",
+        "pi",
+        "cursor",
+        "gemini"
+       ],
+       "branch": "main",
+       "defaultProvider": "claude",
+       "dir": "<home>/projects/alpha",
+       "name": "alpha"
+      },
+      "projectsDir": {
+       "custom": false,
+       "dir": "~/office"
+      },
+      "prompts": {
+       "custom": {}
+      },
+      "pulls": {},
+      "queue": {
+       "maxWorkers": 3,
+       "tasks": []
+      },
+      "services": {
+       "items": [],
+       "port": 4600
+      },
+      "sky": {
+       "intensity": 0,
+       "lat": 40,
+       "lon": 0,
+       "utcOffset": 0,
+       "weather": "clear"
+      },
+      "t": "welcome",
+      "theme": {
+       "active": "*",
+       "pick": "auto"
+      },
+      "upgrade": {
+       "available": false,
+       "current": {
+        "sha": "*",
+        "subject": "*",
+        "date": "*"
+       },
+       "phase": "*"
+      },
+      "usage": {
+       "day": "*",
+       "pauseHiring": false,
+       "today": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "calls": 0,
+        "cost": 0,
+        "input": 0,
+        "output": 0
+       },
+       "total": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "calls": 0,
+        "cost": 0,
+        "input": 0,
+        "output": 0
+       }
+      },
+      "version": "*",
+      "whiteboard": {
+       "elements": [],
+       "people": []
+      },
+      "workers": [],
+      "you": "<id3>"
+     },
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 2,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada steps up to the cabinet",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "t": "cabinet.play"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "state": {
+       "player": {
+        "game": "<id4>",
+        "id": "<id2>",
+        "name": "ada"
+       },
+       "scores": []
+      },
+      "t": "cabinet"
+     }
+    ],
+    "bob": [
+     {
+      "state": {
+       "player": {
+        "game": "<id4>",
+        "id": "<id2>",
+        "name": "ada"
+       },
+       "scores": []
+      },
+      "t": "cabinet"
+     }
+    ]
+   }
+  },
+  {
+   "step": "bob cannot play on her game",
+   "sent": [
+    {
+     "who": "bob",
+     "msg": {
+      "t": "cabinet.play"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "bob": [
+     {
+      "level": "warn",
+      "t": "toast",
+      "text": "ada is on the arcade — press E there to watch"
+     },
+     {
+      "state": {
+       "player": {
+        "game": "<id4>",
+        "id": "<id2>",
+        "name": "ada"
+       },
+       "scores": []
+      },
+      "t": "cabinet"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada lands a piece, and bob watches",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "frame": {
+       "cells": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+       "hold": 0,
+       "level": 1,
+       "lines": 0,
+       "next": 2,
+       "pieces": 1,
+       "score": 30,
+       "state": "play"
+      },
+      "t": "cabinet.frame"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "bob": [
+     {
+      "frame": {
+       "cells": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+       "hold": 0,
+       "level": 1,
+       "lines": 0,
+       "next": 2,
+       "pieces": 1,
+       "score": 30,
+       "state": "play"
+      },
+      "t": "cabinet.frame"
+     }
+    ]
+   }
+  },
+  {
+   "step": "a frame that is not one",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "frame": {
+       "cells": "x",
+       "hold": 0,
+       "level": 1,
+       "lines": 0,
+       "next": 2,
+       "pieces": 2,
+       "score": 40,
+       "state": "play"
+      },
+      "t": "cabinet.frame"
+     }
+    }
+   ],
+   "http": [],
+   "got": {}
+  },
+  {
+   "step": "bob cannot send frames for her",
+   "sent": [
+    {
+     "who": "bob",
+     "msg": {
+      "frame": {
+       "cells": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+       "hold": 0,
+       "level": 1,
+       "lines": 0,
+       "next": 2,
+       "pieces": 2,
+       "score": 900,
+       "state": "play"
+      },
+      "t": "cabinet.frame"
+     }
+    }
+   ],
+   "http": [],
+   "got": {}
+  },
+  {
+   "step": "carol comes in and sees the game on its screen",
+   "sent": [],
+   "http": [
+    {
+     "who": "carol",
+     "method": "POST",
+     "path": "/api/login",
+     "body": {
+      "password": "<id1>"
+     },
+     "status": 200,
+     "type": "application/json",
+     "cookie": "ao_session_<port>=<cookie>; HttpOnly; Max-Age=1209600; Path=/; SameSite=Lax",
+     "reply": {
+      "ok": true
+     }
+    }
+   ],
+   "got": {
+    "ada": [
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 3,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     },
+     {
+      "peer": {
+       "color": "#3366cc",
+       "floor": "alpha",
+       "id": "<id5>",
+       "look": {
+        "hair": 3,
+        "skin": 3,
+        "style": 3
+       },
+       "moving": false,
+       "muted": true,
+       "name": "carol",
+       "rotY": 0,
+       "sharing": false,
+       "voice": false,
+       "x": 4,
+       "y": 0,
+       "z": 4
+      },
+      "t": "peer.join"
+     }
+    ],
+    "bob": [
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 3,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     },
+     {
+      "peer": {
+       "color": "#3366cc",
+       "floor": "alpha",
+       "id": "<id5>",
+       "look": {
+        "hair": 3,
+        "skin": 3,
+        "style": 3
+       },
+       "moving": false,
+       "muted": true,
+       "name": "carol",
+       "rotY": 0,
+       "sharing": false,
+       "voice": false,
+       "x": 4,
+       "y": 0,
+       "z": 4
+      },
+      "t": "peer.join"
+     }
+    ],
+    "carol": [
+     {
+      "ball": {},
+      "cabinet": {
+       "frame": {
+        "cells": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "hold": 0,
+        "level": 1,
+        "lines": 0,
+        "next": 2,
+        "pieces": 1,
+        "score": 30,
+        "state": "play"
+       },
+       "player": {
+        "game": "<id4>",
+        "id": "<id2>",
+        "name": "ada"
+       },
+       "scores": []
+      },
+      "cars": [
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": -14.4,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": -8,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 1.6,
+        "z": -10.3
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 11.2,
+        "z": -10.3
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": -14.4,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": -4.8,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 4.8,
+        "z": 10.5
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 14.4,
+        "z": 10.5
+       },
+       {
+        "rotY": 1.5707963267948966,
+        "speed": 0,
+        "steer": 0,
+        "x": 9,
+        "z": 18.2
+       }
+      ],
+      "chat": [],
+      "decor": [],
+      "dog": {},
+      "floor": "alpha",
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 3,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "ice": [
+       {
+        "urls": [
+         "stun:stun.l.google.com:19302",
+         "stun:stun1.l.google.com:19302"
+        ]
+       }
+      ],
+      "invites": false,
+      "issues": {},
+      "jail": {
+       "bones": 0,
+       "prisoners": []
+      },
+      "jukebox": {
+       "elapsed": 0,
+       "on": false,
+       "startedAt": 0,
+       "track": "rainy-window"
+      },
+      "leaveOnMerge": {
+       "on": false
+      },
+      "limits": {
+       "at": 0,
+       "windows": []
+      },
+      "machine": {
+       "cpu": 0,
+       "cores": 0,
+       "memUsed": 0,
+       "memTotal": 0,
+       "history": [],
+       "workers": 0
+      },
+      "map": {
+       "custom": [],
+       "pick": "office"
+      },
+      "me": {
+       "admin": true
+      },
+      "meeting": {
+       "current": null,
+       "past": []
+      },
+      "notify": {},
+      "peers": [
+       {
+        "color": "#3366cc",
+        "floor": "alpha",
+        "id": "<id2>",
+        "look": {
+         "hair": 1,
+         "skin": 1,
+         "style": 1
+        },
+        "moving": false,
+        "muted": true,
+        "name": "ada",
+        "rotY": 0,
+        "sharing": false,
+        "voice": false,
+        "x": 2,
+        "y": 0,
+        "z": 2
+       },
+       {
+        "color": "#3366cc",
+        "floor": "alpha",
+        "id": "<id3>",
+        "look": {
+         "hair": 2,
+         "skin": 2,
+         "style": 2
+        },
+        "moving": false,
+        "muted": true,
+        "name": "bob",
+        "rotY": 0,
+        "sharing": false,
+        "voice": false,
+        "x": 2,
+        "y": 0,
+        "z": 2
+       },
+       {
+        "color": "#3366cc",
+        "floor": "alpha",
+        "id": "<id5>",
+        "look": {
+         "hair": 3,
+         "skin": 3,
+         "style": 3
+        },
+        "moving": false,
+        "muted": true,
+        "name": "carol",
+        "rotY": 0,
+        "sharing": false,
+        "voice": false,
+        "x": 4,
+        "y": 0,
+        "z": 4
+       }
+      ],
+      "plan": {
+       "labels": {},
+       "wing": 0
+      },
+      "project": {
+       "agentCmd": "<home>/bin/claude",
+       "agentProviders": [
+        "claude",
+        "opencode",
+        "codex",
+        "antigravity",
+        "grok",
+        "muse",
+        "dsh",
+        "pi",
+        "cursor",
+        "gemini"
+       ],
+       "branch": "main",
+       "defaultProvider": "claude",
+       "dir": "<home>/projects/alpha",
+       "name": "alpha"
+      },
+      "projectsDir": {
+       "custom": false,
+       "dir": "~/office"
+      },
+      "prompts": {
+       "custom": {}
+      },
+      "pulls": {},
+      "queue": {
+       "maxWorkers": 3,
+       "tasks": []
+      },
+      "services": {
+       "items": [],
+       "port": 4600
+      },
+      "sky": {
+       "intensity": 0,
+       "lat": 40,
+       "lon": 0,
+       "utcOffset": 0,
+       "weather": "clear"
+      },
+      "t": "welcome",
+      "theme": {
+       "active": "*",
+       "pick": "auto"
+      },
+      "upgrade": {
+       "available": false,
+       "current": {
+        "sha": "*",
+        "subject": "*",
+        "date": "*"
+       },
+       "phase": "*"
+      },
+      "usage": {
+       "day": "*",
+       "pauseHiring": false,
+       "today": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "calls": 0,
+        "cost": 0,
+        "input": 0,
+        "output": 0
+       },
+       "total": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "calls": 0,
+        "cost": 0,
+        "input": 0,
+        "output": 0
+       }
+      },
+      "version": "*",
+      "whiteboard": {
+       "elements": [],
+       "people": []
+      },
+      "workers": [],
+      "you": "<id5>"
+     },
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 3,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 0,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     }
+    ]
+   }
+  },
+  {
+   "step": "the game is over, and goes on the table",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "frame": {
+       "cells": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+       "hold": 0,
+       "level": 1,
+       "lines": 0,
+       "next": 2,
+       "pieces": 2,
+       "score": 60,
+       "state": "over"
+      },
+      "t": "cabinet.frame"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "🏆 ada set a new arcade high score: 60"
+     },
+     {
+      "state": {
+       "player": {
+        "game": "<id4>",
+        "id": "<id2>",
+        "name": "ada"
+       },
+       "scores": [
+        {
+         "at": 1111111111111,
+         "color": "#3366cc",
+         "game": "<id4>",
+         "level": 1,
+         "lines": 0,
+         "name": "ada",
+         "score": 60
+        }
+       ]
+      },
+      "t": "cabinet"
+     }
+    ],
+    "bob": [
+     {
+      "frame": {
+       "cells": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+       "hold": 0,
+       "level": 1,
+       "lines": 0,
+       "next": 2,
+       "pieces": 2,
+       "score": 60,
+       "state": "over"
+      },
+      "t": "cabinet.frame"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "🏆 ada set a new arcade high score: 60"
+     },
+     {
+      "state": {
+       "player": {
+        "game": "<id4>",
+        "id": "<id2>",
+        "name": "ada"
+       },
+       "scores": [
+        {
+         "at": 1111111111111,
+         "color": "#3366cc",
+         "game": "<id4>",
+         "level": 1,
+         "lines": 0,
+         "name": "ada",
+         "score": 60
+        }
+       ]
+      },
+      "t": "cabinet"
+     }
+    ],
+    "carol": [
+     {
+      "frame": {
+       "cells": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+       "hold": 0,
+       "level": 1,
+       "lines": 0,
+       "next": 2,
+       "pieces": 2,
+       "score": 60,
+       "state": "over"
+      },
+      "t": "cabinet.frame"
+     },
+     {
+      "level": "info",
+      "t": "toast",
+      "text": "🏆 ada set a new arcade high score: 60"
+     },
+     {
+      "state": {
+       "player": {
+        "game": "<id4>",
+        "id": "<id2>",
+        "name": "ada"
+       },
+       "scores": [
+        {
+         "at": 1111111111111,
+         "color": "#3366cc",
+         "game": "<id4>",
+         "level": 1,
+         "lines": 0,
+         "name": "ada",
+         "score": 60
+        }
+       ]
+      },
+      "t": "cabinet"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada starts another",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "game": "nosuchgame",
+      "t": "cabinet.play"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "state": {
+       "player": {
+        "game": "<id6>",
+        "id": "<id2>",
+        "name": "ada"
+       },
+       "scores": [
+        {
+         "at": 1111111111111,
+         "color": "#3366cc",
+         "game": "<id4>",
+         "level": 1,
+         "lines": 0,
+         "name": "ada",
+         "score": 60
+        }
+       ]
+      },
+      "t": "cabinet"
+     }
+    ],
+    "bob": [
+     {
+      "state": {
+       "player": {
+        "game": "<id6>",
+        "id": "<id2>",
+        "name": "ada"
+       },
+       "scores": [
+        {
+         "at": 1111111111111,
+         "color": "#3366cc",
+         "game": "<id4>",
+         "level": 1,
+         "lines": 0,
+         "name": "ada",
+         "score": 60
+        }
+       ]
+      },
+      "t": "cabinet"
+     }
+    ],
+    "carol": [
+     {
+      "state": {
+       "player": {
+        "game": "<id6>",
+        "id": "<id2>",
+        "name": "ada"
+       },
+       "scores": [
+        {
+         "at": 1111111111111,
+         "color": "#3366cc",
+         "game": "<id4>",
+         "level": 1,
+         "lines": 0,
+         "name": "ada",
+         "score": 60
+        }
+       ]
+      },
+      "t": "cabinet"
+     }
+    ]
+   }
+  },
+  {
+   "step": "a score no game could make",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "frame": {
+       "cells": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+       "hold": 0,
+       "level": 1,
+       "lines": 0,
+       "next": 2,
+       "pieces": 3,
+       "score": 5000,
+       "state": "play"
+      },
+      "t": "cabinet.frame"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "level": "warn",
+      "t": "toast",
+      "text": "🕹️ The office couldn't follow this game, so its score won't go on the high-score table"
+     }
+    ],
+    "bob": [
+     {
+      "frame": {
+       "cells": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+       "hold": 0,
+       "level": 1,
+       "lines": 0,
+       "next": 2,
+       "pieces": 3,
+       "score": 5000,
+       "state": "play"
+      },
+      "t": "cabinet.frame"
+     }
+    ],
+    "carol": [
+     {
+      "frame": {
+       "cells": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+       "hold": 0,
+       "level": 1,
+       "lines": 0,
+       "next": 2,
+       "pieces": 3,
+       "score": 5000,
+       "state": "play"
+      },
+      "t": "cabinet.frame"
+     }
+    ]
+   }
+  },
+  {
+   "step": "ada steps away",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "t": "cabinet.leave"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "state": {
+       "player": null,
+       "scores": [
+        {
+         "at": 1111111111111,
+         "color": "#3366cc",
+         "game": "<id4>",
+         "level": 1,
+         "lines": 0,
+         "name": "ada",
+         "score": 60
+        }
+       ]
+      },
+      "t": "cabinet"
+     }
+    ],
+    "bob": [
+     {
+      "state": {
+       "player": null,
+       "scores": [
+        {
+         "at": 1111111111111,
+         "color": "#3366cc",
+         "game": "<id4>",
+         "level": 1,
+         "lines": 0,
+         "name": "ada",
+         "score": 60
+        }
+       ]
+      },
+      "t": "cabinet"
+     }
+    ],
+    "carol": [
+     {
+      "state": {
+       "player": null,
+       "scores": [
+        {
+         "at": 1111111111111,
+         "color": "#3366cc",
+         "game": "<id4>",
+         "level": 1,
+         "lines": 0,
+         "name": "ada",
+         "score": 60
+        }
+       ]
+      },
+      "t": "cabinet"
+     }
+    ]
+   }
+  },
+  {
+   "step": "bob has a go and takes the elevator mid-game",
+   "sent": [
+    {
+     "who": "bob",
+     "msg": {
+      "t": "cabinet.play"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "state": {
+       "player": {
+        "game": "<id7>",
+        "id": "<id3>",
+        "name": "bob"
+       },
+       "scores": [
+        {
+         "at": 1111111111111,
+         "color": "#3366cc",
+         "game": "<id4>",
+         "level": 1,
+         "lines": 0,
+         "name": "ada",
+         "score": 60
+        }
+       ]
+      },
+      "t": "cabinet"
+     }
+    ],
+    "bob": [
+     {
+      "state": {
+       "player": {
+        "game": "<id7>",
+        "id": "<id3>",
+        "name": "bob"
+       },
+       "scores": [
+        {
+         "at": 1111111111111,
+         "color": "#3366cc",
+         "game": "<id4>",
+         "level": 1,
+         "lines": 0,
+         "name": "ada",
+         "score": 60
+        }
+       ]
+      },
+      "t": "cabinet"
+     }
+    ],
+    "carol": [
+     {
+      "state": {
+       "player": {
+        "game": "<id7>",
+        "id": "<id3>",
+        "name": "bob"
+       },
+       "scores": [
+        {
+         "at": 1111111111111,
+         "color": "#3366cc",
+         "game": "<id4>",
+         "level": 1,
+         "lines": 0,
+         "name": "ada",
+         "score": 60
+        }
+       ]
+      },
+      "t": "cabinet"
+     }
+    ]
+   }
+  },
+  {
+   "step": "bob rides to beta",
+   "sent": [
+    {
+     "who": "bob",
+     "msg": {
+      "floor": "beta",
+      "t": "floor.go"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 2,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     },
+     {
+      "peer": {
+       "color": "#3366cc",
+       "floor": "beta",
+       "id": "<id3>",
+       "look": {
+        "hair": 2,
+        "skin": 2,
+        "style": 2
+       },
+       "moving": false,
+       "muted": true,
+       "name": "bob",
+       "rotY": 0,
+       "sharing": false,
+       "voice": false,
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "t": "peer.update"
+     },
+     {
+      "state": {
+       "player": null,
+       "scores": [
+        {
+         "at": 1111111111111,
+         "color": "#3366cc",
+         "game": "<id4>",
+         "level": 1,
+         "lines": 0,
+         "name": "ada",
+         "score": 60
+        }
+       ]
+      },
+      "t": "cabinet"
+     }
+    ],
+    "bob": [
+     {
+      "ball": {},
+      "cabinet": {
+       "frame": null,
+       "player": null,
+       "scores": [
+        {
+         "at": 1111111111111,
+         "color": "#3366cc",
+         "game": "<id4>",
+         "level": 1,
+         "lines": 0,
+         "name": "ada",
+         "score": 60
+        }
+       ]
+      },
+      "cars": [
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       },
+       {
+        "rotY": 3.141592653589793,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       },
+       {
+        "rotY": 0,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       },
+       {
+        "rotY": 1.5707963267948966,
+        "speed": 0,
+        "steer": 0,
+        "x": 0,
+        "z": 0
+       }
+      ],
+      "decor": [],
+      "dog": {},
+      "floor": "beta",
+      "issues": {},
+      "jail": {
+       "bones": 0,
+       "prisoners": []
+      },
+      "jukebox": {
+       "elapsed": 0,
+       "on": false,
+       "startedAt": 0,
+       "track": "rainy-window"
+      },
+      "meeting": {
+       "current": null,
+       "past": []
+      },
+      "peers": [
+       {
+        "color": "#3366cc",
+        "floor": "alpha",
+        "id": "<id2>",
+        "look": {
+         "hair": 1,
+         "skin": 1,
+         "style": 1
+        },
+        "moving": false,
+        "muted": true,
+        "name": "ada",
+        "rotY": 0,
+        "sharing": false,
+        "voice": false,
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       {
+        "color": "#3366cc",
+        "floor": "beta",
+        "id": "<id3>",
+        "look": {
+         "hair": 2,
+         "skin": 2,
+         "style": 2
+        },
+        "moving": false,
+        "muted": true,
+        "name": "bob",
+        "rotY": 0,
+        "sharing": false,
+        "voice": false,
+        "x": 0,
+        "y": 0,
+        "z": 0
+       },
+       {
+        "color": "#3366cc",
+        "floor": "alpha",
+        "id": "<id5>",
+        "look": {
+         "hair": 3,
+         "skin": 3,
+         "style": 3
+        },
+        "moving": false,
+        "muted": true,
+        "name": "carol",
+        "rotY": 0,
+        "sharing": false,
+        "voice": false,
+        "x": 0,
+        "y": 0,
+        "z": 0
+       }
+      ],
+      "plan": {
+       "labels": {},
+       "wing": 0
+      },
+      "project": {
+       "agentCmd": "<home>/bin/claude",
+       "agentProviders": [
+        "claude",
+        "opencode",
+        "codex",
+        "antigravity",
+        "grok",
+        "muse",
+        "dsh",
+        "pi",
+        "cursor",
+        "gemini"
+       ],
+       "branch": "main",
+       "defaultProvider": "claude",
+       "dir": "<home>/projects/beta",
+       "name": "beta"
+      },
+      "pulls": {},
+      "queue": {
+       "maxWorkers": 3,
+       "tasks": []
+      },
+      "services": {
+       "items": [],
+       "port": 4600
+      },
+      "t": "floor.enter",
+      "whiteboard": {
+       "elements": [],
+       "people": []
+      },
+      "workers": []
+     },
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 2,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     },
+     {
+      "state": {
+       "player": null,
+       "scores": [
+        {
+         "at": 1111111111111,
+         "color": "#3366cc",
+         "game": "<id4>",
+         "level": 1,
+         "lines": 0,
+         "name": "ada",
+         "score": 60
+        }
+       ]
+      },
+      "t": "cabinet"
+     }
+    ],
+    "carol": [
+     {
+      "floors": [
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/alpha",
+        "id": "alpha",
+        "name": "alpha",
+        "palette": 0,
+        "people": 2,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       },
+       {
+        "addedAt": 1111111111111,
+        "addedBy": "contract",
+        "branch": "main",
+        "busy": 0,
+        "dir": "<home>/projects/beta",
+        "id": "beta",
+        "name": "beta",
+        "palette": 1,
+        "people": 1,
+        "waiting": 0,
+        "wing": 0,
+        "workers": 0
+       }
+      ],
+      "t": "floors"
+     },
+     {
+      "peer": {
+       "color": "#3366cc",
+       "floor": "beta",
+       "id": "<id3>",
+       "look": {
+        "hair": 2,
+        "skin": 2,
+        "style": 2
+       },
+       "moving": false,
+       "muted": true,
+       "name": "bob",
+       "rotY": 0,
+       "sharing": false,
+       "voice": false,
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "t": "peer.update"
+     },
+     {
+      "state": {
+       "player": null,
+       "scores": [
+        {
+         "at": 1111111111111,
+         "color": "#3366cc",
+         "game": "<id4>",
+         "level": 1,
+         "lines": 0,
+         "name": "ada",
+         "score": 60
+        }
+       ]
+      },
+      "t": "cabinet"
+     }
+    ]
+   }
+  }
+ ]
+}

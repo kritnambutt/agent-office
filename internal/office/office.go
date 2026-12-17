@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"github.com/kritnambutt/agent-office/internal/arcade"
 	"github.com/kritnambutt/agent-office/internal/github"
 	"log"
 	"net/http"
@@ -55,7 +56,9 @@ type Office struct {
 	// The sky over the office, and its holiday theme (sky.go).
 	sky *skyKeeper
 	// The building's map (maps.go).
-	maps    *buildingMap
+	maps *buildingMap
+	// The arcade: one high-score table for the whole building, on every floor's cabinet (cabinet.go).
+	arcade  *arcade.Arcade
 	themes  *themes
 	machine *machine
 	// The Claude plan limits: the office's, and each account's with a Claude sign-in of its own (limits.go).
@@ -145,6 +148,7 @@ func New(h *httpapi.Office) *Office {
 	}
 	h.Ledger = func() httpapi.LedgerView { return httpapi.LedgerView{State: o.ledger.State(), Days: o.ledger.Days()} }
 	o.maps = openMap(cfg.DataDir)
+	o.arcade = o.openArcade(cfg.DataDir)
 	o.sky = newSky(cfg.City, cfg.Weather, cfg.RealTimeSky, cfg.DataDir, func(state protocol.SkyState) {
 		o.mu.Lock()
 		defer o.mu.Unlock()
@@ -360,6 +364,7 @@ func (o *Office) disconnect(c *Client) {
 	if c.drawing {
 		o.drawingChanged(o.floorOf(c))
 	}
+	o.stopPlaying(c, o.floorOf(c))
 	for _, then := range o.toysLeft(c, o.floorOf(c)) {
 		then()
 	}
