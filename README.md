@@ -18,6 +18,8 @@ On top of it come extras that show the same agents in other ways:
 
 ---
 
+The harness and Agent Office share a single Go server. Opening the harness does not start a 3D renderer. Close the 3D tab when you only need sessions and terminals. Self-hosters can [update just the 3D view](docs/desktop.md#agent-office-web).
+
 ## Download the app
 
 You can also [build from source](#build-from-source).
@@ -202,7 +204,7 @@ make check    # before every change lands
 - **New features** plug in through the registries as modules of their own, never in the middle of `main.ts`, `internal/office/office.go`, the store or `protocol.ts`; `tests/size.test.ts` keeps big files from growing back. See [docs/code-layout.md](docs/code-layout.md).
 - **pnpm only.** `pnpm add <pkg>` and commit `pnpm-lock.yaml`.
 - **Blender models** (the cubicles) are built by scripts in `blender/`, never by hand. The people are built in code in `src/client/world/character/`.
-- **Releases.** Pushing a `v*` tag that matches `package.json`'s version (`0.0.x` for now) runs the checks, builds the office tarballs (`make release`, what `install.sh` downloads) and the desktop app for macOS, Windows and Linux (`make desktop-release` on each), and publishes them all with a `SHA256SUMS` as a GitHub release ([`.github/workflows/release.yml`](.github/workflows/release.yml)).
+- **Releases.** CI checks pushes and PRs. To publish, run [Release](https://github.com/kritnambutt/hive-deck/actions/workflows/release.yml) on `main`, enter a new version and approve publication. Leave approval unchecked to preview the plan. [Desktop and 3D web releases](docs/desktop.md#release-approval) have separate versions.
 - Rules for coding agents working on this repo are in [`AGENTS.md`](AGENTS.md).
 
 ## More docs

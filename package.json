@@ -18,6 +18,7 @@
     "test": "node --import tsx --import=#tests/css --test tests/*.test.ts",
     "dev": "node scripts/fresh.mjs && concurrently -k \"vite\" \"dist/go/agent-office --port 4600 --password dev --no-open\"",
     "build": "pnpm run build:client && make -s go-binary && node scripts/fresh.mjs --stamp",
+    "build:office-web": "vite build --mode office-web",
     "build:client": "vite build",
     "typecheck": "tsc -p tsconfig.client.json --noEmit",
     "start": "node scripts/fresh.mjs && dist/go/agent-office",

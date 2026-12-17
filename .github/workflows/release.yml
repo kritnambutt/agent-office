@@ -1,33 +1,86 @@
 name: Release
 
-# Pushing a v* tag (v0.0.1, say) checks the office, builds it and the desktop app for every
-# platform, and publishes a GitHub release with:
-#   - the office tarballs install.sh downloads (agent-office-<os>-<arch>.tar.gz, macOS and Linux)
-#   - the desktop app, ready to install: Hive-Deck-darwin-<arch>.dmg, Hive-Deck-Setup-windows-
-#     <arch>.exe, and hive-deck-desktop-linux-<arch>.tar.gz
-#   - the archives the desktop app updates itself from (hive-deck-desktop-<os>-<arch>.zip/.tar.gz)
-#   - SHA256SUMS over all of them, which the app checks an update against
-# Nothing else publishes one, so a release only exists once someone tags a version. The tag has to
-# match package.json's version. The names have no version in them, so
-# https://github.com/kritnambutt/hive-deck/releases/latest/download/<name> is always the newest.
-
+# CI builds and tests on pushes and PRs. Only a manual run can publish.
 on:
-  push:
-    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'New version on main (vX.Y.Z for Hive Deck or office-vX.Y.Z for 3D web)'
+        required: true
+        type: string
+      publish:
+        description: 'I approve publishing this version. Leave unchecked for a plan only.'
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
 
+concurrency:
+  group: hive-deck-release
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ inputs.tag }}
+
 jobs:
+  plan:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      target: ${{ steps.plan.outputs.target }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
+          node scripts/release-plan.mjs "$RUNNER_TEMP/releases.json"
+
+  web:
+    needs: plan
+    if: needs.plan.outputs.target == 'web'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: corepack enable pnpm
+      # Skip package.json's prepare hook, which builds the entire Go binary.
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm run typecheck
+      - run: pnpm run build:office-web
+      - name: Publish the standalone 3D web view without advancing desktop latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -s dist/office-web/index.html
+          grep -q '/assets/office-3d/' dist/office-web/index.html
+          tar -czf agent-office-web.tar.gz -C dist/office-web index.html assets
+          sha256sum agent-office-web.tar.gz > SHA256SUMS
+          gh release create "$RELEASE_TAG" agent-office-web.tar.gz SHA256SUMS \
+            --target "$GITHUB_SHA" --title "Agent Office web $RELEASE_TAG" --prerelease --latest=false \
+            --notes "3D web files for a compatible Hive Deck server. See https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/docs/desktop.md#agent-office-web"
+
   office:
+    needs: plan
+    if: needs.plan.outputs.target == 'desktop'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-
-      - name: The tag is package.json's version
-        run: |
-          want="v$(node -p "require('./package.json').version")"
-          [ "$GITHUB_REF_NAME" = "$want" ] || { echo "tag $GITHUB_REF_NAME, but package.json says $want"; exit 1; }
 
       - uses: actions/setup-node@v7
         with:
@@ -64,6 +117,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: office
+          retention-days: 3
           path: |
             dist/release/*.tar.gz
             dist/windows/*.exe
@@ -114,6 +168,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-${{ matrix.os }}-${{ matrix.arch }}
+          retention-days: 3
           path: dist/release/*
 
   publish:
@@ -143,7 +198,7 @@ jobs:
             done
           done
           (cd out && sha256sum * > SHA256SUMS)
-          d="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
+          d="https://github.com/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG"
           cat > notes.md <<EOF
           ## Download Hive Deck
 
@@ -153,4 +208,4 @@ jobs:
 
           The app updates itself from here. How to install: [docs/desktop.md](https://github.com/$GITHUB_REPOSITORY/blob/main/docs/desktop.md).
           EOF
-          gh release create "$GITHUB_REF_NAME" out/* --title "Hive Deck $GITHUB_REF_NAME" --notes-file notes.md --generate-notes --verify-tag
+          gh release create "$RELEASE_TAG" out/* --title "Hive Deck $RELEASE_TAG" --notes-file notes.md --generate-notes --target "$GITHUB_SHA" --latest
