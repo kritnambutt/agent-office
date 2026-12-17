@@ -214,3 +214,15 @@ jobs:
           The app updates itself from here. How to install: [docs/desktop.md](https://github.com/$GITHUB_REPOSITORY/blob/main/docs/desktop.md).
           EOF
           gh release create "$RELEASE_TAG" out/* --title "Hive Deck $RELEASE_TAG" --notes-file notes.md --generate-notes --target "$GITHUB_SHA" --latest
+
+      # brew install --cask kritnambutt/hive-deck/hive-deck reads Casks/hive-deck.rb from main.
+      - name: Point the Homebrew cask at this release
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898233+github-actions[bot]@users.noreply.github.com'
+          git fetch --depth=1 origin main
+          git checkout -B main FETCH_HEAD
+          bash scripts/update-cask.sh "$RELEASE_TAG" out/SHA256SUMS
+          git diff --quiet -- Casks/hive-deck.rb && exit 0
+          git commit -m "Homebrew cask: Hive Deck $RELEASE_TAG" -- Casks/hive-deck.rb
+          git push origin main

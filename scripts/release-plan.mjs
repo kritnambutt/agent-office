@@ -39,7 +39,8 @@ export function scope(files, packageChanged) {
   for (const f of files) {
     if (f === 'package.json' && !packageChanged) continue;
     if (/^docs\/knowledge\/[^/]+\.md$/.test(f)) parts.add('harness');
-    else if (/^(docs\/|tests\/|deploy\/|blender\/|\.github\/|[^/]+\.md$)|_test\.go$/.test(f)) continue;
+    // The installers and the Homebrew cask fetch a release; they aren't part of one.
+    else if (/^(docs\/|tests\/|deploy\/|blender\/|\.github\/|Casks\/|[^/]+\.md$|install-app\.sh$|scripts\/update-cask\.sh$)|_test\.go$/.test(f)) continue;
     else if (/^src\/client\/(features\/|world\/|player\/|models\/|input\/|core\/|styles\/|index\.html$|main\.ts$|style\.css$|dnb\.ts$|framerate\.ts$|interaction\.ts$)/.test(f)) parts.add('3d');
     else if (/^src\/client\/(harness|lite|replay)/.test(f)) parts.add('harness');
     else if (/^(desktop\/|scripts\/desktop-release\.sh$)/.test(f)) parts.add('desktop');

@@ -34,7 +34,17 @@ Each release has the app for every platform, the office built in
 
 - **macOS:** `Hive-Deck-darwin-<arch>.dmg`. Drag Hive Deck to Applications. It is ad-hoc
   signed, not notarized, so the first open goes through **System Settings › Privacy & Security ›
-  Open Anyway**.
+  Open Anyway**. Gatekeeper only checks an app that carries the `com.apple.quarantine` mark,
+  which browsers add to downloads, so two installs avoid it:
+  - `install-app.sh` (`curl -fsSL https://raw.githubusercontent.com/kritnambutt/hive-deck/main/install-app.sh | bash`)
+    downloads `hive-deck-desktop-darwin-<arch>.zip` with curl, which adds no mark, checks it
+    against `SHA256SUMS`, and puts **Hive Deck.app** in `/Applications` (or `~/Applications`, or
+    `HIVE_DECK_APP_DIR`). `HIVE_DECK_VERSION` picks a release; `HIVE_DECK_NO_OPEN=1` doesn't open it.
+  - The Homebrew cask in [`Casks/hive-deck.rb`](../Casks/hive-deck.rb), with this repository as its
+    tap (`brew tap kritnambutt/hive-deck https://github.com/kritnambutt/hive-deck`, then
+    `brew install --cask kritnambutt/hive-deck/hive-deck`). Homebrew marks its downloads too, so
+    the cask clears the mark after installing. After each desktop release the release workflow
+    sets the cask's version and checksums (`scripts/update-cask.sh`) and commits it to `main`.
 - **Windows:** `Hive-Deck-Setup-windows-<arch>.exe`, an installer (NSIS, `desktop/installer.nsi`)
   for the current user only: `%LocalAppData%\Programs\Hive Deck`, a Start menu and desktop
   shortcut, and an uninstaller under Settings › Apps. It isn't signed, so SmartScreen asks first.

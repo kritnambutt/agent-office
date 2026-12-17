@@ -24,7 +24,20 @@ Hive Deck ใช้ข้อมูลเดิมใน `.agent-office` แล�
 ลิงก์พวกนี้ชี้ไปที่ release ล่าสุดเสมอ แต่ละไฟล์คือแอปทั้งตัวที่มี office อยู่ข้างใน ไม่ต้องลง Go, Node หรือพิมพ์คำสั่งอะไร
 
 - **macOS:** เปิดไฟล์ `.dmg` แล้วลาก **Hive Deck** ไปที่ Applications ยังไม่ได้ notarize เลยครั้งแรก macOS จะบอกว่าตรวจไม่ได้
-  ให้เปิดจาก **System Settings › Privacy & Security › Open Anyway**
+  ให้เปิดจาก **System Settings › Privacy & Security › Open Anyway** หรือติดตั้งผ่าน Terminal แทนแล้วจะไม่เจอคำเตือนนี้:
+
+  ```bash
+  # curl: ลงแอปตัวล่าสุดใน /Applications ตรวจกับ SHA256SUMS แล้วเปิดให้
+  curl -fsSL https://raw.githubusercontent.com/kritnambutt/hive-deck/main/install-app.sh | bash
+
+  # หรือ Homebrew (repo นี้เป็น tap ของตัวเอง)
+  brew tap kritnambutt/hive-deck https://github.com/kritnambutt/hive-deck
+  brew install --cask kritnambutt/hive-deck/hive-deck
+  ```
+
+  ที่เปิดได้เลยเพราะ macOS ตรวจกับ Apple เฉพาะไฟล์ที่ติดป้าย quarantine ซึ่งเบราว์เซอร์ติดให้ทุกไฟล์ที่โหลด
+  curl ไม่ติดป้ายนี้ ส่วน cask ลบป้ายให้หลังติดตั้ง ถ้าลงจาก `.dmg` ไปแล้วเปิดไม่ได้ ให้รัน
+  `xattr -dr com.apple.quarantine "/Applications/Hive Deck.app"`
 - **Windows:** ดับเบิลคลิกตัวติดตั้ง (ไม่ต้องใช้สิทธิ์ admin) ยังไม่ได้ sign เลย SmartScreen อาจถามก่อน ให้กด **More info › Run anyway**
   ตัว Windows เพิ่งทำใหม่ ทดสอบน้อยกว่า macOS กับ Linux
 - **Linux:** แตกไฟล์แล้วรัน `hive-deck-desktop` ต้องมี GTK 4 และ WebKitGTK 6 (`sudo apt install libgtk-4-1 libwebkitgtk-6.0-4` บน Ubuntu 24.04)

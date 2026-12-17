@@ -29,6 +29,7 @@ test('3D-only edits build just the web archive until the next desktop release', 
 
 test('version alone, tests, CI and outside docs do not produce an installer', () => {
   assert.deepEqual(scope(['package.json', 'docs/desktop.md', 'internal/web/office_test.go', '.github/workflows/ci.yml', 'tests/t.test.ts'], false), []);
+  assert.deepEqual(scope(['Casks/hive-deck.rb', 'install-app.sh', 'scripts/update-cask.sh'], false), [], 'the cask update after a release starts no new one');
   const parts = scope(['docs/knowledge/README.md', 'src/shared/avatar.ts', 'desktop/main.go'], false);
   assert.deepEqual(parts, ['desktop', 'harness', 'shared']);
   assert.ok(!shouldBuild('web', parts));
