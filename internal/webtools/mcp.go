@@ -4,13 +4,17 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/kritnambutt/hive-deck/internal/chrome"
 )
 
 // Instructions tell an agent how to use the tools well.
@@ -69,7 +73,24 @@ type args struct {
 	Start  int    `json:"start"`
 	Chars  int    `json:"chars"`
 	Media  bool   `json:"media"`
+	// The browser's.
+	Ref    int      `json:"ref"`
+	X      *float64 `json:"x"`
+	Y      *float64 `json:"y"`
+	Count  int      `json:"count"`
+	Text   string   `json:"text"`
+	Clear  bool     `json:"clear"`
+	Submit bool     `json:"submit"`
+	Keys   string   `json:"keys"`
+	Pages  float64  `json:"pages"`
 	Request
+}
+
+// part is one part of a tool's answer: text, or a picture.
+type part struct {
+	Text  string
+	Image []byte
+	Mime  string
 }
 
 // job is a download, which may outlast the call that started it.
@@ -186,9 +207,16 @@ func HandleMCP(raw []byte, on bool, t *Tools) string {
 		b, _ := json.Marshal(out)
 		return string(b)
 	}
-	list, instructions := tools, Instructions
-	if !on {
-		list, instructions = []tool{}, ""
+	var list []tool
+	instructions := ""
+	if on {
+		list, instructions = slices.Clone(tools), Instructions
+	}
+	if t.Browser != nil {
+		list, instructions = append(list, browserTools...), strings.TrimSpace(instructions+BrowserInstructions)
+	}
+	if list == nil {
+		list = []tool{}
 	}
 	switch m.Method {
 	case "initialize":
@@ -221,22 +249,38 @@ func HandleMCP(raw []byte, on bool, t *Tools) string {
 		var a args
 		if len(p.Arguments) > 0 {
 			if err := json.Unmarshal(p.Arguments, &a); err != nil {
-				return reply(result("Bad arguments: "+err.Error(), true), nil)
+				return reply(result([]part{{Text: "Bad arguments: " + err.Error()}}, true), nil)
 			}
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 		defer cancel()
-		out, err := t.Do(ctx, p.Name, a)
-		if err != nil {
-			return reply(result(err.Error(), true), nil)
+		var parts []part
+		var err error
+		if strings.HasPrefix(p.Name, "browser_") {
+			parts, err = t.browserTool(ctx, p.Name, a)
+		} else {
+			var out string
+			out, err = t.Do(ctx, p.Name, a)
+			parts = []part{{Text: out}}
 		}
-		return reply(result(out, false), nil)
+		if err != nil {
+			return reply(result([]part{{Text: err.Error()}}, true), nil)
+		}
+		return reply(result(parts, false), nil)
 	}
 	return reply(nil, &rpcError{Code: -32601, Message: "Method not found: " + m.Method})
 }
 
-func result(text string, isError bool) map[string]any {
-	out := map[string]any{"content": []map[string]string{{"type": "text", "text": text}}}
+func result(parts []part, isError bool) map[string]any {
+	content := []map[string]string{}
+	for _, p := range parts {
+		if p.Image != nil {
+			content = append(content, map[string]string{"type": "image", "data": base64.StdEncoding.EncodeToString(p.Image), "mimeType": p.Mime})
+		} else if p.Text != "" {
+			content = append(content, map[string]string{"type": "text", "text": p.Text})
+		}
+	}
+	out := map[string]any{"content": content}
 	if isError {
 		out["isError"] = true
 	}
@@ -277,8 +321,11 @@ func ServeMCP(in io.Reader, out io.Writer, on bool, t *Tools) {
 func Main(argv []string, dataDir string, stdin io.Reader, stdout, stderr io.Writer, env func(string) string) int {
 	cwd, _ := os.Getwd()
 	t := &Tools{Dir: cwd, Cookies: env(CookiesEnv)}
+	if env(BrowserEnv) == "on" {
+		t.Browser = &Browser{DataDir: dataDir, Settings: chrome.Load(dataDir), Owner: env("AGENT_OFFICE_WORKER_ID")}
+	}
 	usage := func() int {
-		fmt.Fprintln(stderr, "usage: office-web on | off | status | cookies <"+strings.Join(Browsers, "|")+"|off> | mcp | do <tool> [json arguments]")
+		fmt.Fprintln(stderr, "usage: office-web on | off | status | cookies <"+strings.Join(Browsers, "|")+"|off> | browser ... | mcp | do <tool> [json arguments]")
 		return 2
 	}
 	if len(argv) == 0 {
@@ -309,6 +356,8 @@ func Main(argv []string, dataDir string, stdin io.Reader, stdout, stderr io.Writ
 			fmt.Fprintln(stdout, "Downloads use no browser's cookies.")
 		}
 		return 0
+	case "browser":
+		return browserCommand(argv[1:], dataDir, stdout, stderr)
 	case "status":
 		state := "off"
 		if Enabled(dataDir) {
@@ -339,6 +388,24 @@ func Main(argv []string, dataDir string, stdin io.Reader, stdout, stderr io.Writ
 			}
 		}
 		t.Wait = 24 * time.Hour // from a terminal, wait for the download
+		if strings.HasPrefix(argv[1], "browser_") {
+			t.Browser = &Browser{DataDir: dataDir, Settings: chrome.Load(dataDir), Owner: "terminal"}
+			parts, err := t.browserTool(context.Background(), argv[1], a)
+			if err != nil {
+				fmt.Fprintln(stderr, "office-web:", err)
+				return 1
+			}
+			for _, p := range parts {
+				if p.Image == nil {
+					fmt.Fprintln(stdout, p.Text)
+				} else if f, err := os.CreateTemp("", "office-web-*.jpg"); err == nil {
+					f.Write(p.Image)
+					f.Close()
+					fmt.Fprintln(stdout, "Screenshot:", f.Name())
+				}
+			}
+			return 0
+		}
 		out, err := t.Do(context.Background(), argv[1], a)
 		if err != nil {
 			fmt.Fprintln(stderr, "office-web:", err)

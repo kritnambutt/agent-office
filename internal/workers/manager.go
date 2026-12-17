@@ -88,7 +88,10 @@ type Options struct {
 	// browser their downloads take cookies from, given only to the machine owner's own workers.
 	Web        func() bool
 	WebCookies func() string
-	Events     Events
+	// Browser is whether the owner's new sessions get the browser tools (internal/chrome): the
+	// browser keeps the owner's sign-ins, so never a worker run as someone else.
+	Browser func() bool
+	Events  Events
 	// How many rows the floor's back office is built out.
 	Wing func() int
 	// Full says why the office can't take another worker (it's at its worker limit), if it can't.
@@ -1084,6 +1087,9 @@ func (m *Manager) launch(w *worker, prompt, resumeSession string) {
 				env["AGENT_OFFICE_WEB_COOKIES"] = c
 			}
 		}
+	}
+	if m.o.Browser != nil && w.owner() == "" && m.o.Browser() {
+		env["AGENT_OFFICE_BROWSER"] = "on"
 	}
 	if owner := w.owner(); owner != "" && m.o.RunAs != nil {
 		if a != nil && a.SignIn != "" && !m.o.RunAs.ClaudeReady(owner) {

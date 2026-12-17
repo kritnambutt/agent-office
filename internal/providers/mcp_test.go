@@ -80,9 +80,9 @@ func TestMCPServerForAgents(t *testing.T) {
 	for _, a := range []string{
 		`-c mcp_servers.agent-office.command="/opt/agent office/agent-office"`,
 		`-c mcp_servers.agent-office.args=["office-workers","mcp"]`,
-		`-c mcp_servers.agent-office.env_vars=["AGENT_OFFICE_HOOK_URL","AGENT_OFFICE_WORKER_ID","AGENT_OFFICE_HOOK_TOKEN","AGENT_OFFICE_CODE_TOOLS","AGENT_OFFICE_HANDS","AGENT_OFFICE_WEB","AGENT_OFFICE_WEB_COOKIES"]`,
+		`-c mcp_servers.agent-office.env_vars=["AGENT_OFFICE_HOOK_URL","AGENT_OFFICE_WORKER_ID","AGENT_OFFICE_HOOK_TOKEN","AGENT_OFFICE_CODE_TOOLS","AGENT_OFFICE_HANDS","AGENT_OFFICE_WEB","AGENT_OFFICE_WEB_COOKIES","AGENT_OFFICE_BROWSER"]`,
 		`-c mcp_servers.office-code.args=["office-code","mcp","--profile","codex"]`,
-		`-c mcp_servers.office-code.env_vars=["AGENT_OFFICE_HOOK_URL","AGENT_OFFICE_WORKER_ID","AGENT_OFFICE_HOOK_TOKEN","AGENT_OFFICE_CODE_TOOLS","AGENT_OFFICE_HANDS","AGENT_OFFICE_WEB","AGENT_OFFICE_WEB_COOKIES"]`,
+		`-c mcp_servers.office-code.env_vars=["AGENT_OFFICE_HOOK_URL","AGENT_OFFICE_WORKER_ID","AGENT_OFFICE_HOOK_TOKEN","AGENT_OFFICE_CODE_TOOLS","AGENT_OFFICE_HANDS","AGENT_OFFICE_WEB","AGENT_OFFICE_WEB_COOKIES","AGENT_OFFICE_BROWSER"]`,
 		`-c mcp_servers.office-board.args=["office-board","mcp"]`,
 		`-c mcp_servers.office-hands.args=["office-hands","mcp"]`,
 		`-c mcp_servers.office-web.args=["office-web","mcp"]`,
