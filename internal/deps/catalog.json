@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "presets": [
     {
       "id": "video-editing",
@@ -109,7 +109,7 @@
       "why": "Teaches agents to plan shots, write prompts Wan understands, make clips with office-video and put them together with ffmpeg.",
       "size": "under 1 MB",
       "plugin": "video-generation",
-      "repo": "https://github.com/kritnambutt/hive-deck-catalog",
+      "repo": "https://github.com/kritnambutt/hive-deck-skills",
       "paths": [
         "skills/video-generation"
       ]
