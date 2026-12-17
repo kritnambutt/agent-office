@@ -260,7 +260,7 @@ func banner(cfg *config.Config, office *httpapi.Office) {
 	if cfg.Project != "" {
 		project = " for " + cfg.Project
 	}
-	fmt.Fprintf(&b, "\n  🏢  agent-office %s is open%s\n\n", version.Version, project)
+	fmt.Fprintf(&b, "\n  🏢  Hive Deck %s is open%s\n\n", version.Version, project)
 	fmt.Fprintf(&b, "  %s", strings.Join(urls, "\n  "))
 	if loopback {
 		b.WriteString("\n  (only this computer can open it: --host 0.0.0.0 lets your network in)")

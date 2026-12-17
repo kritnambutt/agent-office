@@ -1,4 +1,4 @@
-# Shortcuts for running and working on Agent Office. `make` alone lists them.
+# Shortcuts for running and working on Hive Deck. `make` alone lists them.
 # Options for the office go in ARGS: make start ARGS="--port 4700 --no-open"
 
 SHELL := /bin/bash
@@ -71,8 +71,8 @@ release: build ## The release tarballs in dist/release (CI runs this for a v* ta
 	done
 	@cd dist/release && sha256sum agent-office-*.tar.gz > SHA256SUMS
 
-desktop: build-go ## Build the desktop app (Wails) into dist/go/agent-office-desktop, beside the office it starts
-	cd desktop && $(GO) vet ./ && $(GO) test ./ && $(GO) build -trimpath -ldflags "-s -w -X github.com/kritnambutt/hive-deck/internal/version.Version=$(GO_VERSION)" -o ../dist/go/agent-office-desktop .
+desktop: build-go ## Build the desktop app (Wails) into dist/go/hive-deck-desktop, beside the office it starts
+	cd desktop && $(GO) vet ./ && $(GO) test ./ && $(GO) build -trimpath -ldflags "-s -w -X github.com/kritnambutt/hive-deck/internal/version.Version=$(GO_VERSION)" -o ../dist/go/hive-deck-desktop .
 
 DESKTOP_OS ?= $(shell $(GO) env GOOS)
 DESKTOP_ARCH ?= $(shell $(GO) env GOARCH)

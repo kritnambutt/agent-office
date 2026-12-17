@@ -52,7 +52,7 @@ const (
 	maxSubs = 50
 	timeout = 15 * time.Second
 	// contact is the VAPID subject, how a push service reaches whoever runs the sender.
-	contact = "https://github.com/AgentSystemLabs/agent-office"
+	contact = "https://github.com/kritnambutt/hive-deck"
 )
 
 // Sub is one browser's push subscription, as PushSubscription.toJSON() gives it.

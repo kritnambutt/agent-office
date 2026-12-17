@@ -202,7 +202,7 @@ func keepBriefing(dir, brief string) error {
 	if len(have) > 0 && !strings.HasSuffix(string(have), "\n") {
 		prefix = "\n"
 	}
-	_, _ = fh.WriteString(prefix + "# Agent Office's team files\n" + strings.Join(add, "\n") + "\n")
+	_, _ = fh.WriteString(prefix + "# Hive Deck's team files\n" + strings.Join(add, "\n") + "\n")
 	return nil
 }
 

@@ -25,7 +25,7 @@ PNPM_VERSION="$(node -p 'require("./package.json").packageManager.split("@")[1]'
 step "Node.js (${MIN_NODE}+, ${WANT_NODE} recommended: .nvmrc)"
 node_major() { node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0; }
 if ! have node || [ "$(node_major)" -lt "$MIN_NODE" ]; then
-  have node && warn "this is Node.js $(node -v), and Agent Office needs ${MIN_NODE} or newer."
+  have node && warn "this is Node.js $(node -v), and Hive Deck needs ${MIN_NODE} or newer."
   NVM_SH="${NVM_DIR:-$HOME/.nvm}/nvm.sh"
   if [ -s "$NVM_SH" ]; then
     step "Installing Node.js ${WANT_NODE} with nvm"

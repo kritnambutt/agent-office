@@ -1,6 +1,6 @@
 ---
 name: swarm-narrator
-description: Use when you are asked to narrate or sum up a /team or /swarm run in Agent Office for the people watching it - to turn the board into a short, plain story of what changed, without repeating every post.
+description: Use when you are asked to narrate or sum up a /team or /swarm run in Hive Deck for the people watching it - to turn the board into a short, plain story of what changed, without repeating every post.
 ---
 
 # Narrating a run

@@ -52,7 +52,7 @@ func (m *Manager) newWorktree(name, id string) (*protocol.WorkerInfoWorktree, st
 
 // lostMessage is what starting a worker whose worktree was deleted says instead.
 func lostMessage(info *protocol.WorkerInfo) string {
-	return info.Name + "'s worktree " + worktrees.WorkspaceOf(info) + " was deleted outside agent-office — rebuild it or send " + info.Name + " home from its desk"
+	return info.Name + "'s worktree " + worktrees.WorkspaceOf(info) + " was deleted outside Hive Deck — rebuild it or send " + info.Name + " home from its desk"
 }
 
 // checkLost says whether the folder a worker works in is gone: deleted outside the office. It's

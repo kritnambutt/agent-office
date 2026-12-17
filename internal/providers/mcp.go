@@ -77,8 +77,8 @@ func WriteOfficeCommands(dataDir, exe string) string {
 		return ""
 	}
 	scripts := map[string]string{
-		"office-queue":   "# Agent Office's task queue, for the board agents (agent-office office-queue).\nexec " + shellJoin(exe, "office-queue"),
-		"office-workers": "# Agent Office's workers, for every worker (agent-office office-workers).\nexec " + shellJoin(exe, "office-workers"),
+		"office-queue":   "# Hive Deck's task queue, for the board agents (agent-office office-queue).\nexec " + shellJoin(exe, "office-queue"),
+		"office-workers": "# Hive Deck's workers, for every worker (agent-office office-workers).\nexec " + shellJoin(exe, "office-workers"),
 		"office-project": "# Hand a project task to the next worker (agent-office office-project).\nexec " + shellJoin(exe, "office-project"),
 		"office-board":   "# A team's or swarm's shared board: read, post, wait for a mention (agent-office office-board).\nexec " + shellJoin(exe, "office-board"),
 		"office-code":    "# The office's code tools: a file's outline, a symbol, its uses (agent-office office-code).\nexec " + shellJoin(exe, "office-code"),

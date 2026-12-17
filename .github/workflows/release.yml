@@ -3,9 +3,9 @@ name: Release
 # Pushing a v* tag (v0.0.1, say) checks the office, builds it and the desktop app for every
 # platform, and publishes a GitHub release with:
 #   - the office tarballs install.sh downloads (agent-office-<os>-<arch>.tar.gz, macOS and Linux)
-#   - the desktop app, ready to install: Agent-Office-darwin-<arch>.dmg, Agent-Office-Setup-windows-
-#     <arch>.exe, and agent-office-desktop-linux-<arch>.tar.gz
-#   - the archives the desktop app updates itself from (agent-office-desktop-<os>-<arch>.zip/.tar.gz)
+#   - the desktop app, ready to install: Hive-Deck-darwin-<arch>.dmg, Hive-Deck-Setup-windows-
+#     <arch>.exe, and hive-deck-desktop-linux-<arch>.tar.gz
+#   - the archives the desktop app updates itself from (hive-deck-desktop-<os>-<arch>.zip/.tar.gz)
 #   - SHA256SUMS over all of them, which the app checks an update against
 # Nothing else publishes one, so a release only exists once someone tags a version. The tag has to
 # match package.json's version. The names have no version in them, so
@@ -16,7 +16,7 @@ on:
     tags: ['v*']
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   office:
@@ -117,6 +117,8 @@ jobs:
           path: dist/release/*
 
   publish:
+    permissions:
+      contents: write
     needs: [office, desktop]
     runs-on: ubuntu-latest
     steps:
@@ -133,15 +135,22 @@ jobs:
           mkdir out
           find artifacts -type f \( -name '*.tar.gz' -o -name '*.zip' -o -name '*.dmg' -o -name '*.exe' \) \
             ! -path 'artifacts/office/windows/*' -exec cp {} out/ \;
+          for arch in amd64 arm64; do
+            for asset in "Hive-Deck-darwin-$arch.dmg" "Hive-Deck-Setup-windows-$arch.exe" \
+              "hive-deck-desktop-linux-$arch.tar.gz" "hive-deck-desktop-darwin-$arch.zip" \
+              "hive-deck-desktop-windows-$arch.zip" "agent-office-darwin-$arch.tar.gz" "agent-office-linux-$arch.tar.gz"; do
+              test -s "out/$asset" || { echo "Missing release asset: $asset"; exit 1; }
+            done
+          done
           (cd out && sha256sum * > SHA256SUMS)
           d="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
           cat > notes.md <<EOF
-          ## Download the desktop app
+          ## Download Hive Deck
 
-          - **macOS** (Apple silicon): [Agent-Office-darwin-arm64.dmg]($d/Agent-Office-darwin-arm64.dmg) · Intel: [Agent-Office-darwin-amd64.dmg]($d/Agent-Office-darwin-amd64.dmg)
-          - **Windows** (x64): [Agent-Office-Setup-windows-amd64.exe]($d/Agent-Office-Setup-windows-amd64.exe) · Arm: [Agent-Office-Setup-windows-arm64.exe]($d/Agent-Office-Setup-windows-arm64.exe)
-          - **Linux** (x64): [agent-office-desktop-linux-amd64.tar.gz]($d/agent-office-desktop-linux-amd64.tar.gz) · Arm: [agent-office-desktop-linux-arm64.tar.gz]($d/agent-office-desktop-linux-arm64.tar.gz)
+          - **macOS** (Apple silicon): [Hive-Deck-darwin-arm64.dmg]($d/Hive-Deck-darwin-arm64.dmg) · Intel: [Hive-Deck-darwin-amd64.dmg]($d/Hive-Deck-darwin-amd64.dmg)
+          - **Windows** (x64): [Hive-Deck-Setup-windows-amd64.exe]($d/Hive-Deck-Setup-windows-amd64.exe) · Arm: [Hive-Deck-Setup-windows-arm64.exe]($d/Hive-Deck-Setup-windows-arm64.exe)
+          - **Linux** (x64): [hive-deck-desktop-linux-amd64.tar.gz]($d/hive-deck-desktop-linux-amd64.tar.gz) · Arm: [hive-deck-desktop-linux-arm64.tar.gz]($d/hive-deck-desktop-linux-arm64.tar.gz)
 
           The app updates itself from here. How to install: [docs/desktop.md](https://github.com/$GITHUB_REPOSITORY/blob/main/docs/desktop.md).
           EOF
-          gh release create "$GITHUB_REF_NAME" out/* --title "$GITHUB_REF_NAME" --notes-file notes.md --generate-notes --verify-tag
+          gh release create "$GITHUB_REF_NAME" out/* --title "Hive Deck $GITHUB_REF_NAME" --notes-file notes.md --generate-notes --verify-tag

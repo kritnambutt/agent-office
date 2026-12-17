@@ -233,7 +233,7 @@ func HandleMCP(raw json.RawMessage, o IO) string {
 		if !slices.Contains(mcpVersions, asked) {
 			asked = mcpVersions[0]
 		}
-		return ok(`{"protocolVersion":` + jsonString(asked) + `,"capabilities":{"tools":{"listChanged":false}},"serverInfo":{"name":"agent-office","title":"Agent Office","version":"1.0.0"},"instructions":` + jsonString(node.Instructions) + `}`)
+		return ok(`{"protocolVersion":` + jsonString(asked) + `,"capabilities":{"tools":{"listChanged":false}},"serverInfo":{"name":"agent-office","title":"Hive Deck","version":"1.0.0"},"instructions":` + jsonString(node.Instructions) + `}`)
 	case "ping":
 		return ok("{}")
 	case "tools/list":

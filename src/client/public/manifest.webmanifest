@@ -1,6 +1,6 @@
 {
-  "name": "Agent Office",
-  "short_name": "Office",
+  "name": "Hive Deck",
+  "short_name": "Hive Deck",
   "description": "Your workers, their terminals and the boards, on your phone.",
   "id": "/lite",
   "start_url": "/lite",

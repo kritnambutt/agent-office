@@ -1,29 +1,29 @@
 #!/usr/bin/env bash
-# Install the latest Agent Office release and start it, no clone needed:
+# Install the latest Hive Deck release and start it, no clone needed:
 #
-#   curl -fsSL https://raw.githubusercontent.com/kritnambutt/agent-office/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/kritnambutt/hive-deck/main/install.sh | bash
 #
 # Anything after `bash -s --` goes to the office, e.g. a port:
 #
-#   curl -fsSL https://raw.githubusercontent.com/kritnambutt/agent-office/main/install.sh | bash -s -- --port 4700
+#   curl -fsSL https://raw.githubusercontent.com/kritnambutt/hive-deck/main/install.sh | bash -s -- --port 4700
 #
 # A release is one binary with everything built in, for macOS or Linux (arm64 or x86-64), so nothing
 # else needs installing for the office itself. The first time it starts in a terminal it asks where
 # to clone your projects, signs the GitHub CLI in if it isn't, and lets you pick your first
 # repository to clone as a floor.
 #
-# Releases go in ~/.local/share/agent-office and an `agent-office` command in ~/.local/bin, so
-# afterwards `agent-office` starts it too. Run the curl line again to update to the newest release.
+# Releases go in ~/.local/share/agent-office and both launchers in ~/.local/bin, so
+# afterwards `hive-deck` or `agent-office` starts it. Run the curl line again to update to the newest release.
 #
 # Environment:
 #   AGENT_OFFICE_VERSION       install this release (a tag like v0.1.0) instead of the newest
 #   AGENT_OFFICE_INSTALL_DIR   where releases go (default ~/.local/share/agent-office)
-#   AGENT_OFFICE_BIN_DIR       where the `agent-office` command goes (default ~/.local/bin; empty: none)
+#   AGENT_OFFICE_BIN_DIR       where both commands go (default ~/.local/bin; empty: none)
 #   AGENT_OFFICE_INSTALL_ONLY  1: install, but don't start the office
 #   AGENT_OFFICE_TARBALL       install this release tarball (a local file) instead of downloading one
 set -euo pipefail
 
-REPO="kritnambutt/agent-office"
+REPO="kritnambutt/hive-deck"
 MARKER="agent-office launcher, written by install.sh"
 INSTALL_DIR="${AGENT_OFFICE_INSTALL_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/agent-office}"
 VERSIONS="$INSTALL_DIR/versions"
@@ -51,12 +51,12 @@ check_requirements() {
   case "$(uname -s)" in
     Darwin) os=darwin ;;
     Linux) os=linux ;;
-    *) die "Agent Office runs on macOS and Linux. On Windows, run this inside WSL." ;;
+    *) die "Hive Deck runs on macOS and Linux. On Windows, run this inside WSL." ;;
   esac
   case "$(uname -m)" in
     arm64 | aarch64) arch=arm64 ;;
     x86_64 | amd64) arch=amd64 ;;
-    *) die "there's no Agent Office release for $(uname -m) yet (only arm64 and x86-64)." ;;
+    *) die "there's no Hive Deck release for $(uname -m) yet (only arm64 and x86-64)." ;;
   esac
   TARGET="$os-$arch"
   have curl || die "this needs curl."
@@ -91,19 +91,19 @@ install_release() {
   if [ -n "$tarball" ]; then
     cp "$tarball" "$STAGE/agent-office.tgz"
   else
-    step "Downloading Agent Office $tag for $TARGET"
+    step "Downloading Hive Deck $tag for $TARGET"
     curl -fSL --progress-bar -o "$STAGE/agent-office.tgz" "https://github.com/$REPO/releases/download/$tag/agent-office-$TARGET.tar.gz" ||
       die "couldn't download release $tag (is that a release of https://github.com/$REPO/releases ?)"
   fi
   mkdir -p "$STAGE/package"
   tar -xzf "$STAGE/agent-office.tgz" -C "$STAGE/package" || die "that isn't a release tarball"
-  [ -x "$STAGE/package/agent-office" ] || die "that release tarball doesn't contain Agent Office"
+  [ -x "$STAGE/package/agent-office" ] || die "that release tarball doesn't contain Hive Deck"
   "$STAGE/package/agent-office" --version >/dev/null 2>&1 || die "that release doesn't run on this computer (is it the one for $TARGET?)"
   if [ -z "$tag" ]; then tag="v$("$STAGE/package/agent-office" --version | awk '{print $2}')"; fi
   valid_tag "$tag" || die "not a release version: $tag"
   dest="$VERSIONS/$tag"
   if [ ! -f "$dest/.installed" ]; then
-    step "Installing Agent Office $tag"
+    step "Installing Hive Deck $tag"
     touch "$STAGE/package/.installed"
     # Another run may have installed the same version meanwhile; either copy will do.
     if [ ! -e "$dest" ]; then mv "$STAGE/package" "$dest"
@@ -132,11 +132,11 @@ prune_versions() {
   done
 }
 
-# Puts an `agent-office` command on the PATH that starts this version.
+# Writes one launcher for this version, leaving unrelated commands alone.
 write_launcher() {
-  local tag="$1" entry="$2" target tmp
+  local tag="$1" entry="$2" name="$3" target tmp
   [ -n "$BIN_DIR" ] || return 0
-  target="$BIN_DIR/agent-office"
+  target="$BIN_DIR/$name"
   if [ -e "$target" ] && ! grep -q "$MARKER" "$target" 2>/dev/null; then
     warn "left $target alone: this script didn't write it"
     return 0
@@ -146,18 +146,15 @@ write_launcher() {
   cat >"$tmp" <<EOF
 #!/bin/sh
 # $MARKER (https://github.com/$REPO).
-# Starts Agent Office $tag. To update, run the install command again:
+# Starts Hive Deck $tag. To update, run the install command again:
 #   curl -fsSL https://raw.githubusercontent.com/$REPO/main/install.sh | bash
 exec $(sq "$entry") "\$@"
 EOF
   chmod 755 "$tmp"
   mv -f "$tmp" "$target"
   case ":$PATH:" in
-    *":$BIN_DIR:"*) LAUNCHER="agent-office" ;;
-    *)
-      LAUNCHER="$target"
-      warn "$BIN_DIR isn't on your PATH. Add it to run ${BOLD}agent-office${RESET} directly next time."
-      ;;
+    *":$BIN_DIR:"*) LAUNCHER="$name" ;;
+    *) LAUNCHER="$target" ;;
   esac
 }
 
@@ -192,13 +189,17 @@ main() {
   prune_versions "$tag"
 
   local entry="$VERSIONS/$tag/agent-office"
-  write_launcher "$tag" "$entry"
+  write_launcher "$tag" "$entry" agent-office
+  write_launcher "$tag" "$entry" hive-deck
+  if [[ "$LAUNCHER" == */* ]]; then
+    warn "$BIN_DIR isn't on your PATH. Add it to run ${LAUNCHER##*/} directly next time."
+  fi
 
   if [ "${AGENT_OFFICE_INSTALL_ONLY:-}" = 1 ]; then
-    step "Agent Office $tag is installed. Start it with: ${LAUNCHER:-$entry}"
+    step "Hive Deck $tag is installed. Start it with: ${LAUNCHER:-$entry}"
     return 0
   fi
-  step "Starting Agent Office $tag"
+  step "Starting Hive Deck $tag"
   # Piped into bash (curl … | bash), stdin is the rest of this script: give the office the terminal
   # instead, so its first-run walkthrough can ask where projects go and which one to start with, and
   # it can open itself in your browser, signed in.

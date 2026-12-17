@@ -228,7 +228,7 @@ func TestServeMCP(t *testing.T) {
 		`{"jsonrpc":"2.0","id":1,"result":{}}`,
 		`{"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}`,
 		`[{"jsonrpc":"2.0","id":2,"result":{}}]`,
-		`{"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"AGENT_OFFICE_HOOK_URL, AGENT_OFFICE_WORKER_ID, AGENT_OFFICE_HOOK_TOKEN aren't set. office-workers only works inside Agent Office, from a worker's terminal."}],"isError":true}}`,
+		`{"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"AGENT_OFFICE_HOOK_URL, AGENT_OFFICE_WORKER_ID, AGENT_OFFICE_HOOK_TOKEN aren't set. office-workers only works inside Hive Deck, from a worker's terminal."}],"isError":true}}`,
 	}
 	// Replies come as each is done, so in any order.
 	if len(got) != len(want) {
@@ -306,7 +306,7 @@ func TestMain(t *testing.T) {
 
 	var none []string
 	s = said{code: Main([]string{"list"}, IO{Env: env(map[string]string{}), Out: func(x string) { none = append(none, x) }, Err: func(x string) { none = append(none, x) }})}
-	if s.code != 1 || !strings.HasSuffix(none[0], "aren't set. office-workers only works inside Agent Office, from a worker's terminal.") {
+	if s.code != 1 || !strings.HasSuffix(none[0], "aren't set. office-workers only works inside Hive Deck, from a worker's terminal.") {
 		t.Errorf("no env: %d %q", s.code, none)
 	}
 }

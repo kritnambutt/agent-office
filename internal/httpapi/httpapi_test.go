@@ -20,7 +20,7 @@ var bundle = fstest.MapFS{
 	"lite.html":            {Data: []byte("<!doctype html><title>lite</title>")},
 	"assets/app-1.js":      {Data: []byte("console.log(1)")},
 	"assets/style.css":     {Data: []byte("body{}")},
-	"manifest.webmanifest": {Data: []byte(`{"name":"Agent Office"}`)},
+	"manifest.webmanifest": {Data: []byte(`{"name":"Hive Deck"}`)},
 	"sw.js":                {Data: []byte("self.addEventListener('push', () => {})")},
 }
 

@@ -145,7 +145,7 @@ func page(w http.ResponseWriter, status int, title, body, script string) {
 	if script != "" {
 		script = "<script>" + script + "</script>"
 	}
-	fmt.Fprintf(w, `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%s · Agent Office</title><style>%s</style></head><body><main><h1>%s</h1>%s</main>%s</body></html>`,
+	fmt.Fprintf(w, `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%s · Hive Deck</title><style>%s</style></head><body><main><h1>%s</h1>%s</main>%s</body></html>`,
 		html.EscapeString(title), style, html.EscapeString(title), body, script)
 }
 

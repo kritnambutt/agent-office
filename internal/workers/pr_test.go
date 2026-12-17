@@ -41,7 +41,7 @@ func TestDraftPrFromTheTask(t *testing.T) {
 	if title != "Fix the login page" {
 		t.Errorf("title %q", title)
 	}
-	for _, want := range []string{"## Task\n\nWork on GitHub issue #12", "## Commits\n\n- `abc1234` Fix login\n- `def5678` Add a test", "Closes #12", "_Opened from Agent Office by ada · Pixel at "} {
+	for _, want := range []string{"## Task\n\nWork on GitHub issue #12", "## Commits\n\n- `abc1234` Fix login\n- `def5678` Add a test", "Closes #12", "_Opened from Hive Deck by ada · Pixel at "} {
 		if !strings.Contains(body, want) {
 			t.Errorf("body lacks %q:\n%s", want, body)
 		}

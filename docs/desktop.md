@@ -1,6 +1,6 @@
 # The desktop app
 
-`desktop/` is Agent Office as an app on your computer: a window on the harness (`/harness`), with
+`desktop/` is Hive Deck as an app on your computer: a window on the harness (`/harness`), with
 the Go office running behind it. It is built with [Wails](https://wails.io) v3 and is all Go.
 
 ## What it does
@@ -24,7 +24,7 @@ the Go office running behind it. It is built with [Wails](https://wails.io) v3 a
 - **Stops it with the app.** Quitting the app sends the office `SIGINT`, as Ctrl+C in its terminal
   would, so its workers stop too, and kills what's left after 15 seconds.
 
-Anything you pass the app goes to the office (`agent-office-desktop --password secret` or
+Anything you pass the app goes to the office (`hive-deck-desktop --password secret` or
 `--data ~/office`). The office's output goes to the app's log.
 
 ## Install it
@@ -32,15 +32,15 @@ Anything you pass the app goes to the office (`agent-office-desktop --password s
 Each release has the app for every platform, the office built in
 ([README](../README.md#download-the-app) has the links):
 
-- **macOS:** `Agent-Office-darwin-<arch>.dmg`. Drag Agent Office to Applications. It is ad-hoc
+- **macOS:** `Hive-Deck-darwin-<arch>.dmg`. Drag Hive Deck to Applications. It is ad-hoc
   signed, not notarized, so the first open goes through **System Settings › Privacy & Security ›
   Open Anyway**.
-- **Windows:** `Agent-Office-Setup-windows-<arch>.exe`, an installer (NSIS, `desktop/installer.nsi`)
-  for the current user only: `%LocalAppData%\Programs\Agent Office`, a Start menu and desktop
+- **Windows:** `Hive-Deck-Setup-windows-<arch>.exe`, an installer (NSIS, `desktop/installer.nsi`)
+  for the current user only: `%LocalAppData%\Programs\Hive Deck`, a Start menu and desktop
   shortcut, and an uninstaller under Settings › Apps. It isn't signed, so SmartScreen asks first.
   The office on Windows is new: it runs its terminals with ConPTY, and is less tested than on macOS
   and Linux.
-- **Linux:** `agent-office-desktop-linux-<arch>.tar.gz`, one binary. It needs GTK 4 and WebKitGTK 6
+- **Linux:** `hive-deck-desktop-linux-<arch>.tar.gz`, one binary. It needs GTK 4 and WebKitGTK 6
   at run time (`libgtk-4-1 libwebkitgtk-6.0-4`).
 
 ## Updates
@@ -48,7 +48,7 @@ Each release has the app for every platform, the office built in
 A release build updates itself from this repository's GitHub releases with Wails' updater
 (`desktop/update.go`). A minute after it opens, and every six hours, it asks GitHub for the latest
 release; when that's newer, the update window opens with the release notes, downloads the app's own
-archive (`agent-office-desktop-<os>-<arch>.zip` or `.tar.gz`), checks its SHA-256 against the
+archive (`hive-deck-desktop-<os>-<arch>.zip` or `.tar.gz`), checks its SHA-256 against the
 release's `SHA256SUMS`, and offers to restart into it. **Check for Updates…** in the app's menu does
 the same at any time. The restart swaps the app in place (the whole `.app` on macOS, the one file
 elsewhere), so it needs to be somewhere you can write: Applications, the installer's folder, or
@@ -58,19 +58,19 @@ office (a plain kill, not Ctrl+C), so they keep running.
 Versions are `0.0.x` for now; `0.1` comes once it's ready. A build from a checkout (`make desktop`)
 has no office built in and doesn't update itself: `git pull` and `make desktop` again.
 
-How a release is made: pushing a `v*` tag runs [`release.yml`](../.github/workflows/release.yml).
+A push to `main` runs CI only. Pushing a tag matching `v` plus the version in `package.json` (for example `v0.0.1`) runs [`release.yml`](../.github/workflows/release.yml).
 It builds the office (`make release`), then the app on each platform with
 `scripts/desktop-release.sh <os> <arch> <office>` (`make desktop-release` does it for the machine
 you're on, or `DESKTOP_OS=windows` from anywhere): macOS and Linux on their own runners, since they
-need cgo, Windows cross-built with `makensis` for the installer. Then it publishes everything with
+need cgo, Windows cross-built with `makensis` for the installer. The publish job checks that both architectures have all installers and update archives before publishing them with
 one `SHA256SUMS`. The file names carry no version, so
 `releases/latest/download/<name>` always gets the newest.
 
 ## Build it
 
 ```sh
-make desktop        # dist/go/agent-office and dist/go/agent-office-desktop, side by side
-dist/go/agent-office-desktop
+make desktop        # dist/go/agent-office and dist/go/hive-deck-desktop, side by side
+dist/go/hive-deck-desktop
 ```
 
 It needs Go 1.26 and a C compiler. On macOS that is all (it uses the system's WebKit). On Linux it

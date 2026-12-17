@@ -10,7 +10,7 @@ export interface GuidePage {
 }
 
 /** Where a link the guide can't show itself goes: the file on GitHub, beside docs/knowledge/. */
-export const GUIDE_ON_GITHUB = 'https://github.com/kritnambutt/agent-office/blob/main/docs/knowledge/';
+export const GUIDE_ON_GITHUB = 'https://github.com/kritnambutt/hive-deck/blob/main/docs/knowledge/';
 
 /** The pages from `{path: markdown}` (any path ending in the file name), contents first. */
 export function guidePages(files: Record<string, string>): GuidePage[] {

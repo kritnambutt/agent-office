@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy your own Agent Office to a Coolify server with one command, using Coolify's API.
+# Deploy your own Hive Deck to a Coolify server with one command, using Coolify's API.
 #
 #   deploy/coolify.sh up --url https://coolify.example.com   create the office, build it, open it
 #   deploy/coolify.sh open                                   tunnel to the office and open it
@@ -42,7 +42,7 @@ TOKEN_HELP="make one in Coolify (Keys & Tokens → API tokens) with read, write 
 
 usage() {
   cat <<'EOF'
-Agent Office on Coolify: one command up, one command down.
+Hive Deck on Coolify: one command up, one command down.
 
 Usage: deploy/coolify.sh <command> [options]
 
@@ -412,7 +412,7 @@ app_json() {
     if (v[0] === "create") {
       // autogenerate_domain is on unless it is sent off: it would give the office a public sslip.io domain.
       Object.assign(app, {project_uuid: v[6], environment_name: "production", environment_uuid: v[7], server_uuid: v[8],
-        name: "office", description: "Agent Office (deploy/coolify.sh)", git_repository: v[9], autogenerate_domain: false,
+        name: "office", description: "Hive Deck (deploy/coolify.sh)", git_repository: v[9], autogenerate_domain: false,
         instant_deploy: false});
     } else if (v[9]) {
       app.git_repository = v[9];
@@ -456,7 +456,7 @@ ensure_project() {
   [[ -z "$APP_UUID" || -z "$pick" || "$pick" == "$SERVER_UUID" ]] ||
     warn "--server only places a new office; this one stays where it is (destroy it first to move it)"
   if [[ -z "$PROJECT_UUID" ]]; then
-    out=$(api POST /projects "$(mkjson '({name: v[0], description: "Agent Office (deploy/coolify.sh)"})' "$NAME")") ||
+    out=$(api POST /projects "$(mkjson '({name: v[0], description: "Hive Deck (deploy/coolify.sh)"})' "$NAME")") ||
       die "couldn't create the Coolify project"
     PROJECT_UUID=$(json 'j.uuid' <<<"$out")
     [[ -n "$PROJECT_UUID" ]] || die "Coolify made the project but didn't say its UUID: $out"
@@ -716,7 +716,7 @@ cmd_up() {
   fi
   [[ $NO_GH_TOKEN -eq 1 ]] && gh_token=""
 
-  say "Agent Office \"$NAME\" on Coolify $COOLIFY_VERSION ($COOLIFY_URL)"
+  say "Hive Deck \"$NAME\" on Coolify $COOLIFY_VERSION ($COOLIFY_URL)"
   echo "   app:      commit ${COMMIT:0:7} of $REPO_URL ($GIT_BRANCH), built by Coolify with $DOCKERFILE"
   echo "   data:     a Docker volume on /data: accounts, floors, projects (~/workspace), sign-ins, team keys"
   echo "   access:   SSH tunnel only (the office is never exposed), on a port of the server Coolify runs it on"

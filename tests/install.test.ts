@@ -48,7 +48,8 @@ test('install.sh installs a release binary under the version it reports, with a 
   assert.ok(existsSync(path.join(installed, '.installed')), 'the release is installed');
   assert.ok(existsSync(path.join(installed, 'LICENSE')), 'with its licence');
   assert.equal(readFileSync(path.join(installDir, 'current'), 'utf8'), 'v0.1.999\n');
-  assert.equal(execFileSync(path.join(binDir, 'agent-office'), { encoding: 'utf8' }), 'agent-office 0.1.999\n', 'the launcher starts it');
+  assert.equal(execFileSync(path.join(binDir, 'hive-deck'), { encoding: 'utf8' }), 'agent-office 0.1.999\n', 'the launcher starts it');
+  assert.equal(execFileSync(path.join(binDir, 'agent-office'), { encoding: 'utf8' }), 'agent-office 0.1.999\n', 'the legacy launcher starts it');
 });
 
 test('install.sh refuses a release that does not run on this computer', (t) => {

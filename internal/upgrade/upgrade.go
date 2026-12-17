@@ -35,7 +35,7 @@ func FindAppDir(exe string) string {
 	dir := filepath.Dir(exe)
 	for range 5 {
 		var pkg struct{ Name string }
-		if b, err := os.ReadFile(filepath.Join(dir, "package.json")); err == nil && json.Unmarshal(b, &pkg) == nil && pkg.Name == "agent-office" {
+		if b, err := os.ReadFile(filepath.Join(dir, "package.json")); err == nil && json.Unmarshal(b, &pkg) == nil && (pkg.Name == "hive-deck" || pkg.Name == "agent-office") {
 			return dir
 		}
 		dir = filepath.Dir(dir)

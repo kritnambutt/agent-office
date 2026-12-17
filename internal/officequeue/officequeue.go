@@ -1,4 +1,4 @@
-// Package officequeue is `agent-office office-queue`: the task queue from inside Agent Office, for
+// Package officequeue is `agent-office office-queue`: the task queue from inside Hive Deck, for
 // the agents standing by the boards. The office puts it on their PATH and gives them their own
 // address and token in AGENT_OFFICE_HOOK_URL, AGENT_OFFICE_WORKER_ID and AGENT_OFFICE_HOOK_TOKEN;
 // it talks to the hook server's /office/queue with them. It's bin/office-queue.js, so a Go office
@@ -140,7 +140,7 @@ func OfficeEnv(env func(string) string) (Office, error) {
 		if len(missing) == 1 {
 			verb = "isn't"
 		}
-		return Office{}, fmt.Errorf("%s %s set. office-queue only works inside Agent Office, from the terminal of an agent standing by one of the boards.", strings.Join(missing, ", "), verb)
+		return Office{}, fmt.Errorf("%s %s set. office-queue only works inside Hive Deck, from the terminal of an agent standing by one of the boards.", strings.Join(missing, ", "), verb)
 	}
 	return Office{strings.TrimRight(env("AGENT_OFFICE_HOOK_URL"), "/"), env("AGENT_OFFICE_WORKER_ID"), env("AGENT_OFFICE_HOOK_TOKEN")}, nil
 }

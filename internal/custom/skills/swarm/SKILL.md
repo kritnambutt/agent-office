@@ -1,6 +1,6 @@
 ---
 name: swarm
-description: Use when your brief says you are part of a /swarm run in Agent Office (a planner, builders working side by side, a lead, maybe checkers) - to know what your part hands off, how plan.json must look, and how to stay inside your files and the run's budget.
+description: Use when your brief says you are part of a /swarm run in Hive Deck (a planner, builders working side by side, a lead, maybe checkers) - to know what your part hands off, how plan.json must look, and how to stay inside your files and the run's budget.
 ---
 
 # Working in a swarm

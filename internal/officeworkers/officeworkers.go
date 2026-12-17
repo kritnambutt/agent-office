@@ -306,7 +306,7 @@ func OfficeEnv(env func(string) string) (Office, error) {
 		if len(missing) == 1 {
 			verb = "isn't"
 		}
-		return Office{}, fmt.Errorf("%s %s set. office-workers only works inside Agent Office, from a worker's terminal.", strings.Join(missing, ", "), verb)
+		return Office{}, fmt.Errorf("%s %s set. office-workers only works inside Hive Deck, from a worker's terminal.", strings.Join(missing, ", "), verb)
 	}
 	return Office{strings.TrimRight(env("AGENT_OFFICE_HOOK_URL"), "/"), env("AGENT_OFFICE_WORKER_ID"), env("AGENT_OFFICE_HOOK_TOKEN")}, nil
 }
@@ -362,9 +362,9 @@ func Refusal(status int, body any) string {
 	case status == 401:
 		return "The office didn't accept this worker's token (401)" + with + ". Is this a worker's terminal that's still running?"
 	case status == 404 && said == "":
-		return "The office doesn't know office-workers (404): it's running an older Agent Office than this command. Restart or upgrade it."
+		return "The office doesn't know office-workers (404): it's running an older Hive Deck than this command. Restart or upgrade it."
 	case status == 405:
-		return "The office doesn't know this one yet (405): it's running an older Agent Office than this command. Restart or upgrade it."
+		return "The office doesn't know this one yet (405): it's running an older Hive Deck than this command. Restart or upgrade it."
 	case said != "":
 		return said
 	}

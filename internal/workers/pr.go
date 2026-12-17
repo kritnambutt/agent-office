@@ -384,7 +384,7 @@ func draftPr(info protocol.WorkerInfo, commits []string, by string) (title, body
 	if seat, ok := SeatByID(info.DeskId); ok && seat.Label != "" {
 		desk = seat.Label
 	}
-	parts = append(parts, "_Opened from Agent Office by "+by+" · "+info.Name+" at "+desk+"_")
+	parts = append(parts, "_Opened from Hive Deck by "+by+" · "+info.Name+" at "+desk+"_")
 	return title, strings.Join(parts, "\n\n")
 }
 

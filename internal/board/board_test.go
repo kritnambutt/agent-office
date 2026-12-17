@@ -155,7 +155,7 @@ func TestCommand(t *testing.T) {
 		code int
 		want string
 	}{
-		{[]string{"read"}, map[string]string{}, 1, "office-board: Run this inside an Agent Office worker.\n"},
+		{[]string{"read"}, map[string]string{}, 1, "office-board: Run this inside a Hive Deck worker.\n"},
 		{[]string{"read"}, lost, 1, "office-board: You aren't on a team's board.\n"},
 		{[]string{"post"}, env, 1, "office-board: Post 1 to 4000 bytes.\n"},
 		{[]string{"wait", "--timeout", "601"}, env, 2, "office-board: --timeout takes a number (--timeout 1 to 600)\n"},

@@ -1,8 +1,8 @@
-# 🧰 agent-office
+# Hive Deck
 
-**A harness for your coding agents: run Claude Code, Codex, Antigravity and seven more CLIs from one window, and see what each of them is doing.**
+**A harness for coding agents. Run Claude Code, Codex, Gemini CLI and other agents from one window.**
 
-agent-office is an app you open on your computer. You pick your projects, say what to do and which CLI does it, and it starts the agent, keeps its terminal alive across restarts, tells you which one is waiting on you, and records everything it does. Underneath it is one Go binary, the office, so the same thing runs on a laptop or a server.
+Give a task to one agent or split it across a swarm. Agents coordinate on a shared board, and Squeeze trims command output to save tokens. Hive Deck keeps terminals alive across restarts and records tool calls, logs and costs so you can see what happened.
 
 The **harness** is the app itself: every project down the side with its sessions, the ones waiting on you first, a box to start a new session, teams and swarms from one goal, Settings for your rules, skills and MCP servers, and a Guide. It's the desktop app's window, and `/harness` in a browser.
 
@@ -14,23 +14,25 @@ On top of it come extras that show the same agents in other ways:
 
 > **New here?** The [user guide](docs/knowledge/README.md) (in Thai) explains what the harness does, how to run it and how it works, swarms included. It's also in the harness under **Guide**, bottom left.
 
-> agent-office is built on [AgentSystemLabs/agent-office](https://github.com/AgentSystemLabs/agent-office) (MIT). See [Credits](#credits-and-license).
+> Hive Deck is built on [AgentSystemLabs/agent-office](https://github.com/AgentSystemLabs/agent-office) (MIT). See [Credits](#credits-and-license).
 
 ---
 
 ## Download the app
 
+You can also [build from source](#build-from-source).
+
 | | Download |
 | --- | --- |
-| **macOS** | [Apple silicon (.dmg)](https://github.com/kritnambutt/agent-office/releases/latest/download/Agent-Office-darwin-arm64.dmg) · [Intel (.dmg)](https://github.com/kritnambutt/agent-office/releases/latest/download/Agent-Office-darwin-amd64.dmg) |
-| **Windows** | [x64 installer (.exe)](https://github.com/kritnambutt/agent-office/releases/latest/download/Agent-Office-Setup-windows-amd64.exe) · [Arm installer (.exe)](https://github.com/kritnambutt/agent-office/releases/latest/download/Agent-Office-Setup-windows-arm64.exe) |
-| **Linux** | [x64 (.tar.gz)](https://github.com/kritnambutt/agent-office/releases/latest/download/agent-office-desktop-linux-amd64.tar.gz) · [Arm (.tar.gz)](https://github.com/kritnambutt/agent-office/releases/latest/download/agent-office-desktop-linux-arm64.tar.gz) |
+| **macOS** | [Apple silicon (.dmg)](https://github.com/kritnambutt/hive-deck/releases/latest/download/Hive-Deck-darwin-arm64.dmg) · [Intel (.dmg)](https://github.com/kritnambutt/hive-deck/releases/latest/download/Hive-Deck-darwin-amd64.dmg) |
+| **Windows** | [x64 installer (.exe)](https://github.com/kritnambutt/hive-deck/releases/latest/download/Hive-Deck-Setup-windows-amd64.exe) · [Arm installer (.exe)](https://github.com/kritnambutt/hive-deck/releases/latest/download/Hive-Deck-Setup-windows-arm64.exe) |
+| **Linux** | [x64 (.tar.gz)](https://github.com/kritnambutt/hive-deck/releases/latest/download/hive-deck-desktop-linux-amd64.tar.gz) · [Arm (.tar.gz)](https://github.com/kritnambutt/hive-deck/releases/latest/download/hive-deck-desktop-linux-arm64.tar.gz) |
 
-These links always fetch the newest release (all versions are on the [releases page](https://github.com/kritnambutt/agent-office/releases)). Each one is the whole app, the office built in: download, install, open, and the harness starts, with no Go, Node or commands. The app checks for a newer release when it opens and every few hours (or **Check for Updates…** in its menu), downloads it, checks it against the release's `SHA256SUMS`, and restarts into it; your workers keep running through the restart.
+These links always fetch the newest release (all versions are on the [releases page](https://github.com/kritnambutt/hive-deck/releases)). Each one is the whole app, the office built in: download, install, open, and the harness starts, with no Go, Node or commands. The app checks for a newer release when it opens and every few hours (or **Check for Updates…** in its menu), downloads it, checks it against the release's `SHA256SUMS`, and restarts into it; your workers keep running through the restart.
 
-- **macOS:** open the `.dmg` and drag **Agent Office** to Applications. It isn't notarized yet, so the first time macOS says it can't check it: open it from **System Settings › Privacy & Security › Open Anyway**.
+- **macOS:** open the `.dmg` and drag **Hive Deck** to Applications. It isn't notarized yet, so the first time macOS says it can't check it: open it from **System Settings › Privacy & Security › Open Anyway**.
 - **Windows:** run the installer (no admin rights needed). It isn't signed yet, so SmartScreen may ask first: **More info › Run anyway**. The Windows build is new and less tested than macOS and Linux.
-- **Linux:** unpack it and run `agent-office-desktop`. It needs GTK 4 and WebKitGTK 6 (`sudo apt install libgtk-4-1 libwebkitgtk-6.0-4` on Ubuntu 24.04).
+- **Linux:** unpack it and run `hive-deck-desktop`. It needs GTK 4 and WebKitGTK 6 (`sudo apt install libgtk-4-1 libwebkitgtk-6.0-4` on Ubuntu 24.04).
 
 You still need **git**, the **GitHub CLI** (`gh auth login`) and at least one agent CLI signed in as you (`claude`, `codex`, `agy`, …); the app finds them through your login shell's `PATH`. More in [docs/desktop.md](docs/desktop.md).
 
@@ -39,10 +41,10 @@ You still need **git**, the **GitHub CLI** (`gh auth login`) and at least one ag
 You need **Go 1.26+**, **Node.js 20+** (22 in [`.nvmrc`](.nvmrc); it builds the page, it doesn't run anything), **make**, **git**, the **GitHub CLI** (`gh auth login`) and at least one agent CLI signed in as you (`claude`, `codex`, `agy`, `gemini`, `opencode`, `grok`, `muse`, `dsh`, `pi` or `cursor-agent`). pnpm comes with `make setup`.
 
 ```bash
-git clone https://github.com/kritnambutt/agent-office && cd agent-office
+git clone https://github.com/kritnambutt/hive-deck && cd hive-deck
 make setup      # once: checks Node.js, Go, git, gh and the agent CLIs, gets pnpm, installs and builds
-make desktop    # the app: dist/go/agent-office-desktop, a window on the harness
-dist/go/agent-office-desktop
+make desktop    # the app: dist/go/hive-deck-desktop, a window on the harness
+dist/go/hive-deck-desktop
 ```
 
 The app starts the office behind its window with your login shell's `PATH` (so it finds `claude`, `codex` and the rest), restarts it if it stops, and stops it when you quit. A build from source doesn't update itself: `git pull` and `make desktop` again ([docs/desktop.md](docs/desktop.md)).
@@ -61,8 +63,10 @@ make start ARGS="--port 4700 --no-open" # another port, print the sign-in link i
 For a server or a terminal without the app, `install.sh` installs the newest release of the office as one binary for macOS or Linux, with nothing else to install:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/kritnambutt/agent-office/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/kritnambutt/hive-deck/main/install.sh | bash
 ```
+
+The installer adds both `hive-deck` and `agent-office` to the same bin directory. Both start the same Go binary. Existing projects, settings and logs stay in place. The data folder (`.agent-office`) and `AGENT_OFFICE_*` environment variables keep their names.
 
 ### Updating
 
@@ -73,7 +77,7 @@ curl -fsSL https://raw.githubusercontent.com/kritnambutt/agent-office/main/insta
 
 ### First run
 
-The harness opens with your projects down the side. To add one, start with it (`make start ARGS="~/code/my-project"`), run `agent-office setup` in a terminal, or open **3D office** at the foot of the harness and press **📂 Choose folders** in its elevator: tick projects already on your machine (each one is used where it is, nothing cloned or moved) or pick a GitHub repository to clone. Then pick the project, type what to do, choose the CLI and press start. Every option is in [docs/configuration.md](docs/configuration.md).
+The harness opens with your projects down the side. To add one, start with it (`make start ARGS="~/code/my-project"`), run `agent-office setup` in a terminal, or open **Agent Office (3D)** at the foot of the harness and press **📂 Choose folders** in its elevator: tick projects already on your machine (each one is used where it is, nothing cloned or moved) or pick a GitHub repository to clone. Then pick the project, type what to do, choose the CLI and press start. Every option is in [docs/configuration.md](docs/configuration.md).
 
 ## What the harness does
 
@@ -110,7 +114,7 @@ The harness opens with your projects down the side. To add one, start with it (`
 
 ## Extra: Agent Office (3D)
 
-Agent Office is the same harness drawn as a building, at `/` (or **3D office** at the foot of the harness). Each project is a floor and each agent is a person at a desk: typing while it edits, waving when it needs you, with its subagents standing behind its chair. Walk around with W A S D, sit at a desk to open its terminal, and press **I** for the building overview, a floor from above or every floor at once, where clicking an agent shows its task, steps, tools, tokens and cost.
+Agent Office is the same harness drawn as a building, at `/` (or **Agent Office (3D)** at the foot of the harness). Each project is a floor and each agent is a person at a desk: typing while it edits, waving when it needs you, with its subagents standing behind its chair. Walk around with W A S D, sit at a desk to open its terminal, and press **I** for the building overview, a floor from above or every floor at once, where clicking an agent shows its task, steps, tools, tokens and cost.
 
 It also keeps everything from the base office it started as: shared live terminals, issue and PR boards, the task queue, meetings, voice, chat, screen sharing, a whiteboard and the dog ([docs/features.md](docs/features.md)).
 

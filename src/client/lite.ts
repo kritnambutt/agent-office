@@ -147,7 +147,7 @@ function workerCard(w: WorkerInfo): HTMLElement {
   const task = w.task?.name ?? w.title ?? (w.prompt ? clip(w.prompt, 90) : undefined);
   // What it's asking, doing or did, in a line.
   const now = w.lost
-    ? '🌿 Its worktree was deleted outside agent-office: open it to fix it'
+    ? '🌿 Its worktree was deleted outside Hive Deck: open it to fix it'
     : w.status === 'needs_input'
       ? `🙋 ${w.activity ?? 'Waiting on an answer'}`
       : asleep
@@ -224,7 +224,7 @@ function openWorker(id: string) {
   openTerminal(net, id, () => openChanges(net, id, () => openWorker(id)), undefined, { keypad: true });
 }
 
-/** Its worktree was deleted outside agent-office: put it back (everyone's who lost theirs), or send it home. */
+/** Its worktree was deleted outside Hive Deck: put it back (everyone's who lost theirs), or send it home. */
 function fixLostWorktree(w: WorkerInfo) {
   if (!w.lost || !w.worktree) return;
   const worktree = w.worktree;

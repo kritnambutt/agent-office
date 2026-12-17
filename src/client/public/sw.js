@@ -12,7 +12,7 @@ self.addEventListener('push', (e) => {
     m = { title: e.data ? e.data.text() : '' };
   }
   e.waitUntil(
-    self.registration.showNotification(m.title || 'Agent Office', {
+    self.registration.showNotification(m.title || 'Hive Deck', {
       body: m.body || '',
       tag: m.tag || undefined,
       icon: '/icon-192.png',

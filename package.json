@@ -1,9 +1,10 @@
 {
-  "name": "agent-office",
+  "name": "hive-deck",
   "version": "0.0.1",
-  "description": "A cartoon 3D multiplayer office where your team spawns Claude Code workers at desks, shares live terminals, talks over voice, and tracks GitHub issues and PRs.",
+  "description": "A harness for running coding agents, coordinating swarms, reducing token use and reviewing activity.",
   "type": "module",
   "bin": {
+    "hive-deck": "bin/agent-office.js",
     "agent-office": "bin/agent-office.js"
   },
   "imports": {
