@@ -22,7 +22,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 func init() {

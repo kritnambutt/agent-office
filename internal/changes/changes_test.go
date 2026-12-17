@@ -2,7 +2,7 @@ package changes
 
 import (
 	"encoding/json"
-	"github.com/kritnambutt/agent-office/internal/collate"
+	"github.com/kritnambutt/hive-deck/internal/collate"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 type step struct {

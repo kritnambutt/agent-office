@@ -24,7 +24,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/agyswarm"
+	"github.com/kritnambutt/hive-deck/internal/agyswarm"
 )
 
 // App is the name the swarms tab gives the office's own boards.

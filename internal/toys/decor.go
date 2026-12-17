@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/shared"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/shared"
 )
 
 // Decor is the pictures on a floor's walls, saved in decor.json. The

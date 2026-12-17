@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/kritnambutt/agent-office/internal/shared"
+	"github.com/kritnambutt/hive-deck/internal/shared"
 )
 
 // Seat is somewhere a worker can be hired (DeskDef in src/shared/layout.ts).

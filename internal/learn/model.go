@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/smallmodel"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/smallmodel"
 )
 
 // MaxSkill is the longest SKILL.md a rewrite may be, in bytes.

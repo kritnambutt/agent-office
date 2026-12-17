@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kritnambutt/agent-office/internal/events"
+	"github.com/kritnambutt/hive-deck/internal/events"
 )
 
 func TestTheLogKeepsSavingsAndSumsThem(t *testing.T) {

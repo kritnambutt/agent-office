@@ -5,7 +5,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 func trimSpace(s string) string { return strings.TrimSpace(s) }

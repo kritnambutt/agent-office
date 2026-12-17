@@ -22,7 +22,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // StallAfter is how long git can go without a word before the clone is given up on as stuck.

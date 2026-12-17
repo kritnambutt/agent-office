@@ -6,8 +6,8 @@ package httpapi
 import (
 	"strings"
 
-	"github.com/kritnambutt/agent-office/internal/agentstats"
-	"github.com/kritnambutt/agent-office/internal/events"
+	"github.com/kritnambutt/hive-deck/internal/agentstats"
+	"github.com/kritnambutt/hive-deck/internal/events"
 )
 
 // maxProfiled is how many of a floor's logs, the latest first, the side-by-side view reads.

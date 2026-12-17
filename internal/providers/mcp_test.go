@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // The office's MCP server goes to Claude Code, Codex and OpenCode as the binary's own

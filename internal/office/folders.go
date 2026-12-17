@@ -12,7 +12,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // maxFolders is the most folders one listing holds.

@@ -9,7 +9,7 @@ name: Release
 #   - SHA256SUMS over all of them, which the app checks an update against
 # Nothing else publishes one, so a release only exists once someone tags a version. The tag has to
 # match package.json's version. The names have no version in them, so
-# https://github.com/kritnambutt/agent-office/releases/latest/download/<name> is always the newest.
+# https://github.com/kritnambutt/hive-deck/releases/latest/download/<name> is always the newest.
 
 on:
   push:
@@ -57,7 +57,7 @@ jobs:
           v="$(node -p "require('./package.json').version")"
           for arch in amd64 arm64; do
             CGO_ENABLED=0 GOOS=windows GOARCH=$arch go build -trimpath \
-              -ldflags "-s -w -X github.com/kritnambutt/agent-office/internal/version.Version=$v" \
+              -ldflags "-s -w -X github.com/kritnambutt/hive-deck/internal/version.Version=$v" \
               -o "dist/windows/agent-office-windows-$arch.exe" ./cmd/agent-office
           done
 

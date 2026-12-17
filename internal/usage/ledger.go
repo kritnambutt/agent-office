@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // keepDays is how many days of spend the ledger keeps.

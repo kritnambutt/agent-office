@@ -2,7 +2,7 @@ package office
 
 // Sending to the browsers in the office: one, everyone, a floor, or someone's neighbors.
 
-import "github.com/kritnambutt/agent-office/internal/protocol"
+import "github.com/kritnambutt/hive-deck/internal/protocol"
 
 func (o *Office) sendTo(c *Client, msg any) { c.send(encode(msg), false) }
 

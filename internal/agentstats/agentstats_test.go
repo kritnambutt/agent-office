@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/kritnambutt/agent-office/internal/events"
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/events"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 func TestFold(t *testing.T) {

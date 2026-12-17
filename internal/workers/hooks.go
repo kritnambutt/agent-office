@@ -7,12 +7,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/events"
-	"github.com/kritnambutt/agent-office/internal/guard"
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/shared"
-	"github.com/kritnambutt/agent-office/internal/squeeze"
-	"github.com/kritnambutt/agent-office/internal/usage"
+	"github.com/kritnambutt/hive-deck/internal/events"
+	"github.com/kritnambutt/hive-deck/internal/guard"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/shared"
+	"github.com/kritnambutt/hive-deck/internal/squeeze"
+	"github.com/kritnambutt/hive-deck/internal/usage"
 )
 
 // HandleHook takes an event on the hook route /hooks/route (hooks_providers.go): only from a

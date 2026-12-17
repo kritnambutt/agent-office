@@ -25,7 +25,7 @@ mkdir -p "$out"
 [ -f "$office" ] || { echo "no office binary at $office" >&2; exit 1; }
 cp "$office" "$root/desktop/bundle/agent-office"
 
-ldflags="-s -w -X github.com/kritnambutt/agent-office/internal/version.Version=$version"
+ldflags="-s -w -X github.com/kritnambutt/hive-deck/internal/version.Version=$version"
 exe=agent-office-desktop
 cgo=1
 case "$os" in

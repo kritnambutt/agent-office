@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 type pose struct {

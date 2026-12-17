@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kritnambutt/agent-office/internal/push"
+	"github.com/kritnambutt/hive-deck/internal/push"
 )
 
 func TestPushSubscribesFromTheOfficeOnly(t *testing.T) {

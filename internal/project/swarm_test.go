@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // twoParts is a swarm planner's plan.json for request("swarm")'s builders.

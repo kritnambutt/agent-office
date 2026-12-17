@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/worktrees"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/worktrees"
 )
 
 func gitIn(t *testing.T, dir string, args ...string) string {

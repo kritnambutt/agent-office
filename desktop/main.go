@@ -12,8 +12,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/desktop"
-	"github.com/kritnambutt/agent-office/internal/version"
+	"github.com/kritnambutt/hive-deck/internal/desktop"
+	"github.com/kritnambutt/hive-deck/internal/version"
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
 	"github.com/wailsapp/wails/v3/pkg/updater"

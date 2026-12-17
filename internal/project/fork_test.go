@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/board"
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/worktrees"
+	"github.com/kritnambutt/hive-deck/internal/board"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/worktrees"
 )
 
 // A member hands side tasks to helpers of its own: at most two going at once, never a helper's

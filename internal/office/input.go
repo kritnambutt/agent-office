@@ -13,9 +13,9 @@ import (
 	"strings"
 	"unicode/utf16"
 
-	"github.com/kritnambutt/agent-office/internal/httpapi"
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/shared"
+	"github.com/kritnambutt/hive-deck/internal/httpapi"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/shared"
 )
 
 // Msg is a message from a browser, as JSON.parse makes it.

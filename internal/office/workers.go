@@ -11,12 +11,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/custom"
-	"github.com/kritnambutt/agent-office/internal/guard"
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/pty"
-	"github.com/kritnambutt/agent-office/internal/workers"
-	"github.com/kritnambutt/agent-office/internal/worktrees"
+	"github.com/kritnambutt/hive-deck/internal/custom"
+	"github.com/kritnambutt/hive-deck/internal/guard"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/pty"
+	"github.com/kritnambutt/hive-deck/internal/workers"
+	"github.com/kritnambutt/hive-deck/internal/worktrees"
 )
 
 // typingGap is the least time between two 'term.typing' notes from one person in one terminal.

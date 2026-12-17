@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // What goes on inside a worker's session, for the office to show: the subagents it spawns (a swarm

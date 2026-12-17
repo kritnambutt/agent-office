@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/providers"
-	"github.com/kritnambutt/agent-office/internal/shared"
-	"github.com/kritnambutt/agent-office/internal/usage"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/providers"
+	"github.com/kritnambutt/hive-deck/internal/shared"
+	"github.com/kritnambutt/hive-deck/internal/usage"
 )
 
 // workers.json is every worker as the office last saw it, in the Node office's format,

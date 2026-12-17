@@ -7,7 +7,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/kritnambutt/agent-office/internal/config"
+	"github.com/kritnambutt/hive-deck/internal/config"
 )
 
 // Antigravity CLI (`agy`) reads hooks.json from `.agents/` in the folder it runs in and from

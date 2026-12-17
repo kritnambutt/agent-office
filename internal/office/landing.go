@@ -15,8 +15,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/workers"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/workers"
 )
 
 // How long after a pull request list or a worker's change the office looks for workers whose work landed.

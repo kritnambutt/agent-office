@@ -4,9 +4,9 @@ package office
 // another floor.
 
 import (
-	"github.com/kritnambutt/agent-office/internal/config"
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/shared"
+	"github.com/kritnambutt/hive-deck/internal/config"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/shared"
 )
 
 // floorView is everything on a floor, for whoever just arrived there.

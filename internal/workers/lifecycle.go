@@ -3,8 +3,8 @@ package workers
 import (
 	"regexp"
 
-	"github.com/kritnambutt/agent-office/internal/actions"
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/actions"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // The turn-by-turn life of an agent as its hooks tell it: its session starting, prompts, tool calls,

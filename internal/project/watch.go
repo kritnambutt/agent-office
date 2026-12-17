@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/agyswarm"
-	"github.com/kritnambutt/agent-office/internal/board"
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/agyswarm"
+	"github.com/kritnambutt/hive-deck/internal/board"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 type watcher struct {

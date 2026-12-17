@@ -6,8 +6,8 @@ package office
 import (
 	"os"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/upgrade"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/upgrade"
 )
 
 func init() {

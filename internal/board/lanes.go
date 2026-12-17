@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/agyswarm"
+	"github.com/kritnambutt/hive-deck/internal/agyswarm"
 )
 
 // Lane states.

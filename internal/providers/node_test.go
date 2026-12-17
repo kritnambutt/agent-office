@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // testdata/node.json is what the Node office's adapters and hook helpers do, written by

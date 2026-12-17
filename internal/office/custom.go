@@ -5,8 +5,8 @@ package office
 // answers both messages with a toast.
 
 import (
-	"github.com/kritnambutt/agent-office/internal/custom"
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/custom"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 func init() {

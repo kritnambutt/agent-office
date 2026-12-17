@@ -21,7 +21,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // browser is a subscribed browser's half: its key pair and auth secret, and what it decrypts.

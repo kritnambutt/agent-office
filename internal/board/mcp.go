@@ -19,7 +19,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/agyswarm"
+	"github.com/kritnambutt/hive-deck/internal/agyswarm"
 )
 
 // MCPName is the board's MCP server, as agents name its tools (mcp__office-board__post_message).

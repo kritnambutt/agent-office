@@ -15,8 +15,8 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
-	"github.com/kritnambutt/agent-office/internal/config"
-	"github.com/kritnambutt/agent-office/internal/httpapi"
+	"github.com/kritnambutt/hive-deck/internal/config"
+	"github.com/kritnambutt/hive-deck/internal/httpapi"
 )
 
 // building is an office with one floor, alpha (a git checkout), served by a test server.

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // testdata/node.json is what the Node office's DSH renderer and session do with the same input

@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/kritnambutt/agent-office/internal/events"
+	"github.com/kritnambutt/hive-deck/internal/events"
 )
 
 // SlipBytes is how much output a shell command has to have had to count as slipped through: less

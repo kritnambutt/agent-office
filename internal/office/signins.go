@@ -9,12 +9,12 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/kritnambutt/agent-office/internal/github"
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/providers"
-	"github.com/kritnambutt/agent-office/internal/serial"
-	"github.com/kritnambutt/agent-office/internal/signins"
-	"github.com/kritnambutt/agent-office/internal/workers"
+	"github.com/kritnambutt/hive-deck/internal/github"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/providers"
+	"github.com/kritnambutt/hive-deck/internal/serial"
+	"github.com/kritnambutt/hive-deck/internal/signins"
+	"github.com/kritnambutt/hive-deck/internal/workers"
 )
 
 func init() {

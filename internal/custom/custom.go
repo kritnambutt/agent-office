@@ -30,7 +30,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/kritnambutt/agent-office/internal/providers"
+	"github.com/kritnambutt/hive-deck/internal/providers"
 )
 
 // Builtin are the office's own skills.

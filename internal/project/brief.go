@@ -8,10 +8,10 @@ import (
 	"unicode"
 	"unicode/utf16"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/providers"
-	"github.com/kritnambutt/agent-office/internal/shared"
-	"github.com/kritnambutt/agent-office/internal/workflow"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/providers"
+	"github.com/kritnambutt/hive-deck/internal/shared"
+	"github.com/kritnambutt/hive-deck/internal/workflow"
 )
 
 // The limits in src/shared/project.ts.

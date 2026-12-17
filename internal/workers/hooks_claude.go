@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/kritnambutt/agent-office/internal/actions"
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/actions"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // Claude Code's hook route, /hooks/claude: each hook event from the settings file the office writes.

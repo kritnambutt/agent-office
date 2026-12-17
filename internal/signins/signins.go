@@ -34,8 +34,8 @@ import (
 	"time"
 	"unicode/utf16"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/pty"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/pty"
 )
 
 // Credentials the office's own environment may carry. None of them reach anything run as someone else.

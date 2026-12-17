@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/kritnambutt/agent-office/internal/agyswarm"
-	"github.com/kritnambutt/agent-office/internal/toys"
+	"github.com/kritnambutt/hive-deck/internal/agyswarm"
+	"github.com/kritnambutt/hive-deck/internal/toys"
 )
 
 // agySwarmsRoute is GET /api/agy-swarms (every swarm found, the latest first) and

@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/kritnambutt/agent-office/internal/auth"
-	"github.com/kritnambutt/agent-office/internal/relay"
+	"github.com/kritnambutt/hive-deck/internal/auth"
+	"github.com/kritnambutt/hive-deck/internal/relay"
 )
 
 // Request is a request a route answers. Path is the URL's path, decoded; Session is set for

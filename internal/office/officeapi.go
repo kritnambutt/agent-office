@@ -3,17 +3,17 @@ package office
 import (
 	"encoding/json"
 	"errors"
-	"github.com/kritnambutt/agent-office/internal/providers"
+	"github.com/kritnambutt/hive-deck/internal/providers"
 	"io"
 	"net/http"
 	"slices"
 	"strings"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/httpapi"
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/schedule"
-	"github.com/kritnambutt/agent-office/internal/workers"
+	"github.com/kritnambutt/hive-deck/internal/httpapi"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/schedule"
+	"github.com/kritnambutt/hive-deck/internal/workers"
 )
 
 // scheduleTick is how often the office looks for scheduled jobs that are due.

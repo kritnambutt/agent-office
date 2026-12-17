@@ -1,4 +1,4 @@
-module github.com/kritnambutt/agent-office
+module github.com/kritnambutt/hive-deck
 
 go 1.26.0
 

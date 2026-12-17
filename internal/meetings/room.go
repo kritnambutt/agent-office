@@ -24,12 +24,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/prompts"
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/providers"
-	"github.com/kritnambutt/agent-office/internal/serial"
-	"github.com/kritnambutt/agent-office/internal/shared"
-	"github.com/kritnambutt/agent-office/internal/worktrees"
+	"github.com/kritnambutt/hive-deck/internal/prompts"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/providers"
+	"github.com/kritnambutt/hive-deck/internal/serial"
+	"github.com/kritnambutt/hive-deck/internal/shared"
+	"github.com/kritnambutt/hive-deck/internal/worktrees"
 )
 
 // Workers is what the meeting room needs from the floor's workers.

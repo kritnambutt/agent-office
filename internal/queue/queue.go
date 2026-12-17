@@ -21,12 +21,12 @@ import (
 	"time"
 	"unicode/utf16"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/providers"
-	"github.com/kritnambutt/agent-office/internal/serial"
-	"github.com/kritnambutt/agent-office/internal/shared"
-	"github.com/kritnambutt/agent-office/internal/workers"
-	"github.com/kritnambutt/agent-office/internal/worktrees"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/providers"
+	"github.com/kritnambutt/hive-deck/internal/serial"
+	"github.com/kritnambutt/hive-deck/internal/shared"
+	"github.com/kritnambutt/hive-deck/internal/workers"
+	"github.com/kritnambutt/hive-deck/internal/worktrees"
 )
 
 // DefaultMaxWorkers is how many workers a new floor's queue keeps busy at once.

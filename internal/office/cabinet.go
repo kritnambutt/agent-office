@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/arcade"
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/arcade"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 func init() {

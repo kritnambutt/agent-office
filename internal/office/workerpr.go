@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/github"
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/github"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 func init() {

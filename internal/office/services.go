@@ -5,8 +5,8 @@ package office
 // floor's board lists its own workers' servers.
 
 import (
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/services"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/services"
 )
 
 // openServices starts the scan, once the floors are open.

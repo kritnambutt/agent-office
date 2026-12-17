@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"regexp"
 
-	"github.com/kritnambutt/agent-office/internal/shared"
+	"github.com/kritnambutt/hive-deck/internal/shared"
 )
 
 // hookTries is how many times in all a hook that finds the office restarting (its workers keep

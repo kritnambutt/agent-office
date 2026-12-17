@@ -4,7 +4,7 @@ package office
 // internal/team runs the helper, which takes a moment: never
 // with the office locked.
 
-import "github.com/kritnambutt/agent-office/internal/protocol"
+import "github.com/kritnambutt/hive-deck/internal/protocol"
 
 func init() {
 	handle(map[string]handler{

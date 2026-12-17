@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 func TestOwnPrIsTheLastURLGhPrCreatePrinted(t *testing.T) {

@@ -18,7 +18,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/officeworkers"
+	"github.com/kritnambutt/hive-deck/internal/officeworkers"
 )
 
 // Usage is what `office-queue help` says.

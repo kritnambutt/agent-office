@@ -21,7 +21,7 @@ import (
 
 	"golang.org/x/crypto/scrypt"
 
-	"github.com/kritnambutt/agent-office/internal/shared"
+	"github.com/kritnambutt/hive-deck/internal/shared"
 )
 
 // IceServer is a STUN or TURN server for voice, as the browser's RTCIceServer takes it.

@@ -8,8 +8,8 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/smallmodel"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/smallmodel"
 )
 
 const draftSchema = `{"type":"object","properties":{

@@ -10,7 +10,7 @@ import (
 	"encoding/json"
 	"unicode/utf8"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // MaxField is the most an event keeps of a tool call's arguments, or of a text, in bytes.

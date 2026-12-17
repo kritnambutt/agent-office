@@ -14,7 +14,7 @@ import (
 
 	"golang.org/x/text/unicode/norm"
 
-	"github.com/kritnambutt/agent-office/internal/pty"
+	"github.com/kritnambutt/hive-deck/internal/pty"
 )
 
 // DropMaxBytes is the biggest file a terminal takes.

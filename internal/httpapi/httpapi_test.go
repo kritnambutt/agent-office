@@ -11,7 +11,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/kritnambutt/agent-office/internal/config"
+	"github.com/kritnambutt/hive-deck/internal/config"
 )
 
 var bundle = fstest.MapFS{

@@ -9,7 +9,7 @@ import (
 	"math"
 	"sync"
 
-	"github.com/kritnambutt/agent-office/internal/shared"
+	"github.com/kritnambutt/hive-deck/internal/shared"
 )
 
 // Pt is a point on the floor: x, z.

@@ -7,9 +7,9 @@ package workers
 import (
 	"encoding/json"
 
-	"github.com/kritnambutt/agent-office/internal/events"
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/usage"
+	"github.com/kritnambutt/hive-deck/internal/events"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/usage"
 )
 
 // record puts e in w's log; m.mu is held.

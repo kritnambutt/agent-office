@@ -15,9 +15,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/github"
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/shared"
+	"github.com/kritnambutt/hive-deck/internal/github"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/shared"
 )
 
 // FloorDef is a floor as floors.json keeps it.

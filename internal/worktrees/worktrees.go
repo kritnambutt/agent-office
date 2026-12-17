@@ -18,7 +18,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // Dir is where the office keeps its workers' worktrees, relative to the project.

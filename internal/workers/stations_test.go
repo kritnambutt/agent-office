@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kritnambutt/agent-office/internal/pty"
+	"github.com/kritnambutt/hive-deck/internal/pty"
 )
 
 // Asking a board agent hires it there with its brief ahead of the request; asking again types into

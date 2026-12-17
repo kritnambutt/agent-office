@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/agyswarm"
-	"github.com/kritnambutt/agent-office/internal/board"
-	"github.com/kritnambutt/agent-office/internal/worktrees"
+	"github.com/kritnambutt/hive-deck/internal/agyswarm"
+	"github.com/kritnambutt/hive-deck/internal/board"
+	"github.com/kritnambutt/hive-deck/internal/worktrees"
 )
 
 func TestLanesMonitorAndNarratorOnATeamsBoard(t *testing.T) {

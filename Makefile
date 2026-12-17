@@ -55,7 +55,7 @@ go-binary: ## Just the office binary, around the client already in dist/public (
 	@test -f dist/public/index.html || { echo 'no client in dist/public: run make build'; exit 1; }
 	find internal/web/public -mindepth 1 ! -name README.md ! -name .gitignore -delete
 	cp -R dist/public/. internal/web/public/
-	$(GO) build -trimpath -ldflags "-s -w -X github.com/kritnambutt/agent-office/internal/version.Version=$(GO_VERSION)" -o $(GO_BIN) ./cmd/agent-office
+	$(GO) build -trimpath -ldflags "-s -w -X github.com/kritnambutt/hive-deck/internal/version.Version=$(GO_VERSION)" -o $(GO_BIN) ./cmd/agent-office
 
 # What a release carries: the office for each of these, a tarball each (install.sh picks one).
 # On Windows the office only comes inside the desktop app (make desktop-release).
@@ -66,13 +66,13 @@ release: build ## The release tarballs in dist/release (CI runs this for a v* ta
 	@for t in $(RELEASE_TARGETS); do \
 		os=$${t%/*}; arch=$${t#*/}; dir=dist/release/agent-office-$$os-$$arch; mkdir -p $$dir; \
 		echo "  $$os/$$arch"; \
-		CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch $(GO) build -trimpath -ldflags "-s -w -X github.com/kritnambutt/agent-office/internal/version.Version=$(GO_VERSION)" -o $$dir/agent-office ./cmd/agent-office || exit 1; \
+		CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch $(GO) build -trimpath -ldflags "-s -w -X github.com/kritnambutt/hive-deck/internal/version.Version=$(GO_VERSION)" -o $$dir/agent-office ./cmd/agent-office || exit 1; \
 		cp LICENSE $$dir/ && tar -czf $$dir.tar.gz -C $$dir agent-office LICENSE || exit 1; \
 	done
 	@cd dist/release && sha256sum agent-office-*.tar.gz > SHA256SUMS
 
 desktop: build-go ## Build the desktop app (Wails) into dist/go/agent-office-desktop, beside the office it starts
-	cd desktop && $(GO) vet ./ && $(GO) test ./ && $(GO) build -trimpath -ldflags "-s -w -X github.com/kritnambutt/agent-office/internal/version.Version=$(GO_VERSION)" -o ../dist/go/agent-office-desktop .
+	cd desktop && $(GO) vet ./ && $(GO) test ./ && $(GO) build -trimpath -ldflags "-s -w -X github.com/kritnambutt/hive-deck/internal/version.Version=$(GO_VERSION)" -o ../dist/go/agent-office-desktop .
 
 DESKTOP_OS ?= $(shell $(GO) env GOOS)
 DESKTOP_ARCH ?= $(shell $(GO) env GOARCH)
@@ -81,7 +81,7 @@ desktop-release: build-go ## The desktop app as a release carries it, office bui
 	@office=dist/go/agent-office; \
 	if [ "$(DESKTOP_OS)/$(DESKTOP_ARCH)" != "$$($(GO) env GOOS)/$$($(GO) env GOARCH)" ]; then \
 		office=dist/go/agent-office-$(DESKTOP_OS)-$(DESKTOP_ARCH); \
-		CGO_ENABLED=0 GOOS=$(DESKTOP_OS) GOARCH=$(DESKTOP_ARCH) $(GO) build -trimpath -ldflags "-s -w -X github.com/kritnambutt/agent-office/internal/version.Version=$(GO_VERSION)" -o $$office ./cmd/agent-office || exit 1; \
+		CGO_ENABLED=0 GOOS=$(DESKTOP_OS) GOARCH=$(DESKTOP_ARCH) $(GO) build -trimpath -ldflags "-s -w -X github.com/kritnambutt/hive-deck/internal/version.Version=$(GO_VERSION)" -o $$office ./cmd/agent-office || exit 1; \
 	fi; \
 	bash scripts/desktop-release.sh $(DESKTOP_OS) $(DESKTOP_ARCH) $$office
 

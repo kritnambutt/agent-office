@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kritnambutt/agent-office/internal/guard"
-	"github.com/kritnambutt/agent-office/internal/pty"
+	"github.com/kritnambutt/hive-deck/internal/guard"
+	"github.com/kritnambutt/hive-deck/internal/pty"
 )
 
 // A tool call a worker's hook names is checked against the guard's rules: the hook's answer is the

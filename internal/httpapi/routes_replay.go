@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/events"
+	"github.com/kritnambutt/hive-deck/internal/events"
 )
 
 // Journal is one open floor's event log, as the live office hands it to the routes.

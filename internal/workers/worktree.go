@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/worktrees"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/worktrees"
 )
 
 // watchEvery is how often a worker's folder is looked at, for one deleted or put back by hand.

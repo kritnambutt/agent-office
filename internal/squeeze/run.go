@@ -16,7 +16,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/savings"
+	"github.com/kritnambutt/hive-deck/internal/savings"
 )
 
 // IO is where Main reads and writes; the zero value is the process's own.

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"unicode/utf16"
 
-	"github.com/kritnambutt/agent-office/internal/config"
+	"github.com/kritnambutt/hive-deck/internal/config"
 )
 
 // ClientIP is who's asking: the request's peer, or with --trust-proxy the hop our proxy added.

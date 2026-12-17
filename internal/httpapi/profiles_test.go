@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/kritnambutt/agent-office/internal/agentstats"
-	"github.com/kritnambutt/agent-office/internal/events"
+	"github.com/kritnambutt/hive-deck/internal/agentstats"
+	"github.com/kritnambutt/hive-deck/internal/events"
 )
 
 func TestProfilesReadTheEventLog(t *testing.T) {

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/kritnambutt/agent-office/internal/usage"
+	"github.com/kritnambutt/hive-deck/internal/usage"
 )
 
 // The hook routes of the providers whose hooks the office compacts itself (Codex, Cursor,

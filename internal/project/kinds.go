@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // phases is the order roles are hired in; each phase starts when the one before has handed off.

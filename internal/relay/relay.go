@@ -18,8 +18,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/kritnambutt/agent-office/internal/auth"
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/auth"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 const (

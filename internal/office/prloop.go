@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"sync"
 
-	"github.com/kritnambutt/agent-office/internal/prloop"
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/prloop"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // floorLoops is each floor's prloop.Store, by its data directory.
