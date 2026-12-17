@@ -1,11 +1,11 @@
 ---
 name: agent-office
-description: Use when working inside Agent Office (AGENT_OFFICE_WORKER_ID is set) and you need the office's own commands - seeing or hiring other workers, sending them home, cutting down long command output, reading code by symbol, or handing off a /solo /team /swarm part.
+description: Use when working inside Hive Deck (AGENT_OFFICE_WORKER_ID is set) and you need the office's own commands - seeing or hiring other workers, sending them home, cutting down long command output, reading code by symbol, or handing off a /solo /team /swarm part.
 ---
 
-# Working in Agent Office
+# Working in Hive Deck
 
-You are one worker at a desk in Agent Office. People watch the office live and can type into your
+You are one worker at a desk in Hive Deck. People watch the office live and can type into your
 terminal. These commands are on your PATH and already know who you are (never call the office's
 HTTP API yourself).
 

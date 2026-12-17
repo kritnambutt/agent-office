@@ -127,7 +127,7 @@ func TestTheClientCallsTheOffice(t *testing.T) {
 		t.Fatalf("rename from the shell: %d", code)
 	}
 	errb.Reset()
-	if code := Main([]string{"outline", "a.go"}, nil, &out, &errb, func(string) string { return "" }); code != 1 || !strings.Contains(errb.String(), "only works inside Agent Office") {
+	if code := Main([]string{"outline", "a.go"}, nil, &out, &errb, func(string) string { return "" }); code != 1 || !strings.Contains(errb.String(), "only works inside Hive Deck") {
 		t.Fatalf("outside: %d %q", code, errb.String())
 	}
 }

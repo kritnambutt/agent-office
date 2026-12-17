@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kritnambutt/agent-office/internal/pty"
+	"github.com/kritnambutt/hive-deck/internal/pty"
 )
 
 // A worker's hooks are taken only on its own provider's route, with its own token, while it runs;

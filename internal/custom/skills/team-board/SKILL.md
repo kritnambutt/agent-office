@@ -1,6 +1,6 @@
 ---
 name: team-board
-description: Use when your brief says your team shares a board (a /team or /swarm project in Agent Office) - to see what teammates handed off, ask one of them something, or wait for an answer without spending tokens.
+description: Use when your brief says your team shares a board (a /team or /swarm project in Hive Deck) - to see what teammates handed off, ask one of them something, or wait for an answer without spending tokens.
 ---
 
 # Your team's board

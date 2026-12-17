@@ -16,9 +16,9 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
-	"github.com/kritnambutt/agent-office/internal/config"
-	"github.com/kritnambutt/agent-office/internal/httpapi"
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/config"
+	"github.com/kritnambutt/hive-deck/internal/httpapi"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 func freePort(t *testing.T) int {

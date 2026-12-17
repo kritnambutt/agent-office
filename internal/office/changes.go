@@ -10,11 +10,11 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"github.com/kritnambutt/agent-office/internal/changes"
-	"github.com/kritnambutt/agent-office/internal/github"
-	"github.com/kritnambutt/agent-office/internal/httpapi"
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/serial"
+	"github.com/kritnambutt/hive-deck/internal/changes"
+	"github.com/kritnambutt/hive-deck/internal/github"
+	"github.com/kritnambutt/hive-deck/internal/httpapi"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/serial"
 )
 
 func init() {

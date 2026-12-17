@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/kritnambutt/agent-office/internal/config"
+	"github.com/kritnambutt/hive-deck/internal/config"
 )
 
 // Cursor CLI (cursor-agent) reads hooks from ~/.cursor/hooks.json, the person's own, which the

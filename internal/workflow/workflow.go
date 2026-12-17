@@ -15,8 +15,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/shared"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/shared"
 )
 
 //go:embed builtin.json

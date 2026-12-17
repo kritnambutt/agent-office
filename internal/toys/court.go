@@ -6,8 +6,8 @@ import (
 	"math"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/shared"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/shared"
 )
 
 // pickEvery is how often one person can pick the ball up, at most: and so throw it, as it has to be

@@ -23,7 +23,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // Add is a + sign·b, over the counts every usage has.

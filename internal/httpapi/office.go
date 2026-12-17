@@ -3,20 +3,20 @@ package httpapi
 
 import (
 	"context"
-	"github.com/kritnambutt/agent-office/internal/push"
+	"github.com/kritnambutt/hive-deck/internal/push"
 	"io/fs"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
 
-	"github.com/kritnambutt/agent-office/internal/accounts"
-	"github.com/kritnambutt/agent-office/internal/agyswarm"
-	"github.com/kritnambutt/agent-office/internal/auth"
-	"github.com/kritnambutt/agent-office/internal/board"
-	"github.com/kritnambutt/agent-office/internal/config"
-	"github.com/kritnambutt/agent-office/internal/providers"
-	"github.com/kritnambutt/agent-office/internal/relay"
+	"github.com/kritnambutt/hive-deck/internal/accounts"
+	"github.com/kritnambutt/hive-deck/internal/agyswarm"
+	"github.com/kritnambutt/hive-deck/internal/auth"
+	"github.com/kritnambutt/hive-deck/internal/board"
+	"github.com/kritnambutt/hive-deck/internal/config"
+	"github.com/kritnambutt/hive-deck/internal/providers"
+	"github.com/kritnambutt/hive-deck/internal/relay"
 )
 
 // Office is what the routes share. It grows a part at a time as the server is ported.

@@ -19,8 +19,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/clone"
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/clone"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // maxFloors is the most floors the building has (MAX_FLOORS).

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/kritnambutt/agent-office/internal/protocol/internal/gogen"
+	"github.com/kritnambutt/hive-deck/internal/protocol/internal/gogen"
 )
 
 func main() {

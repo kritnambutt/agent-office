@@ -4,12 +4,12 @@ package office
 // when a worker needs input or finishes.
 
 import (
-	"github.com/kritnambutt/agent-office/internal/push"
+	"github.com/kritnambutt/hive-deck/internal/push"
 	"log"
 	"path/filepath"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/webhook"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/webhook"
 )
 
 func init() {

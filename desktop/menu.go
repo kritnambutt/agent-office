@@ -7,11 +7,11 @@ import (
 )
 
 // menu is the app's menu bar: the usual macOS app menu with Check for Updates… under About, Edit
-// (so copy and paste work in the harness) and Window. Elsewhere an Agent Office menu holds Check
+// (so copy and paste work in the harness) and Window. Elsewhere a Hive Deck menu holds Check
 // for Updates… and Quit.
 func menu(app *application.App, checkForUpdates func()) *application.Menu {
 	m := app.Menu.New()
-	own := m.AddSubmenu("Agent Office")
+	own := m.AddSubmenu("Hive Deck")
 	if runtime.GOOS == "darwin" {
 		own.AddRole(application.About)
 		own.Add("Check for Updates…").OnClick(func(*application.Context) { checkForUpdates() })

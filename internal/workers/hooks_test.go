@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // fakeHandle is the worker handle scripts/go-hooks-vectors.ts plays the Node office's hooks

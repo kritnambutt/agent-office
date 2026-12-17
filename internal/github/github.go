@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/serial"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/serial"
 )
 
 const (

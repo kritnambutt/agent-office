@@ -24,8 +24,8 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/kritnambutt/agent-office/internal/config"
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/config"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // shown is how many repositories a list shows; typing a word narrows it down.

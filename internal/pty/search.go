@@ -3,7 +3,7 @@ package pty
 import (
 	"strings"
 
-	"github.com/kritnambutt/agent-office/internal/search"
+	"github.com/kritnambutt/hive-deck/internal/search"
 )
 
 // Hit is a line of a terminal holding what was searched for: Row is where it starts in its

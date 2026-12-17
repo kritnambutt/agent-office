@@ -32,6 +32,6 @@ test('a guide link opens a page, its section, or the file on GitHub', () => {
   const ids = new Set(['README.md', '01-what-it-is.md']);
   assert.deepEqual(guideLink('01-what-it-is.md#views', ids), { page: '01-what-it-is.md', hash: 'views' });
   assert.deepEqual(guideLink('./01-what-it-is.md', ids), { page: '01-what-it-is.md', hash: '' });
-  assert.deepEqual(guideLink('../workflows.md', ids), { url: 'https://github.com/kritnambutt/agent-office/blob/main/docs/workflows.md' });
+  assert.deepEqual(guideLink('../workflows.md', ids), { url: 'https://github.com/kritnambutt/hive-deck/blob/main/docs/workflows.md' });
   assert.deepEqual(guideLink('https://example.com/x', ids), { url: 'https://example.com/x' });
 });

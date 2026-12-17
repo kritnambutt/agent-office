@@ -19,7 +19,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/agyswarm"
+	"github.com/kritnambutt/hive-deck/internal/agyswarm"
 )
 
 // MCPName is the board's MCP server, as agents name its tools (mcp__office-board__post_message).
@@ -105,7 +105,7 @@ func HandleMCP(raw []byte, call MCPCall) string {
 			p.ProtocolVersion = "2025-06-18"
 		}
 		return reply("result", map[string]any{"protocolVersion": p.ProtocolVersion, "capabilities": map[string]any{"tools": map[string]any{"listChanged": false}},
-			"serverInfo": map[string]string{"name": MCPName, "title": "Agent Office team board", "version": "1.0.0"}, "instructions": Instructions})
+			"serverInfo": map[string]string{"name": MCPName, "title": "Hive Deck team board", "version": "1.0.0"}, "instructions": Instructions})
 	case "ping":
 		return reply("result", map[string]any{})
 	case "tools/list":
@@ -167,7 +167,7 @@ type Remote struct {
 func RemoteFromEnv(env func(string) string) (Remote, error) {
 	r := Remote{URL: strings.TrimRight(env("AGENT_OFFICE_HOOK_URL"), "/"), Worker: env("AGENT_OFFICE_WORKER_ID"), Token: env("AGENT_OFFICE_HOOK_TOKEN")}
 	if r.URL == "" || r.Worker == "" || r.Token == "" {
-		return r, errors.New("Run this inside an Agent Office worker.")
+		return r, errors.New("Run this inside a Hive Deck worker.")
 	}
 	return r, nil
 }

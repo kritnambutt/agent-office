@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 func TestShortCommand(t *testing.T) {
@@ -29,7 +29,11 @@ func TestScan(t *testing.T) {
 	if _, err := exec.LookPath("python3"); err != nil {
 		t.Skip("no python3")
 	}
-	root := t.TempDir()
+	// lsof reports the physical cwd on macOS, where /var links to /private/var.
+	root, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
 	os.WriteFile(filepath.Join(root, "index.html"), []byte("<html><title> Hello &amp; welcome </title></html>"), 0o644)
 	ln, _ := net.Listen("tcp", "127.0.0.1:0")
 	port := ln.Addr().(*net.TCPAddr).Port

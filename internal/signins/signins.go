@@ -34,8 +34,8 @@ import (
 	"time"
 	"unicode/utf16"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/pty"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/pty"
 )
 
 // Credentials the office's own environment may carry. None of them reach anything run as someone else.
@@ -1155,7 +1155,7 @@ func (s *SignIns) writeGitConfig(id string, user *gitUser) {
 	if g := base["GIT_CONFIG_GLOBAL"]; g != "" {
 		includes = []string{g}
 	}
-	lines := []string{"# Written by Agent Office: git for this account, on top of the office machine’s own settings.", "[include]"}
+	lines := []string{"# Written by Hive Deck: git for this account, on top of the office machine’s own settings.", "[include]"}
 	for _, p := range includes {
 		lines = append(lines, "\tpath = "+quote(p))
 	}

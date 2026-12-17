@@ -4,11 +4,11 @@
 #
 #   scripts/desktop-release.sh <os> <arch> <office binary for that os/arch>
 #
-# What it makes, by platform (the agent-office-desktop-* archive is what the app updates from):
-#   darwin   agent-office-desktop-darwin-<arch>.zip (Agent Office.app) and Agent-Office-darwin-<arch>.dmg
-#   linux    agent-office-desktop-linux-<arch>.tar.gz (one binary, agent-office-desktop)
-#   windows  agent-office-desktop-windows-<arch>.zip (agent-office-desktop.exe) and
-#            Agent-Office-Setup-windows-<arch>.exe (an installer, when makensis is there)
+# What it makes, by platform (the hive-deck-desktop-* archive is what the app updates from):
+#   darwin   hive-deck-desktop-darwin-<arch>.zip (Hive Deck.app) and Hive-Deck-darwin-<arch>.dmg
+#   linux    hive-deck-desktop-linux-<arch>.tar.gz (one binary, hive-deck-desktop)
+#   windows  hive-deck-desktop-windows-<arch>.zip (hive-deck-desktop.exe) and
+#            Hive-Deck-Setup-windows-<arch>.exe (an installer, when makensis is there)
 #
 # macOS and Linux need a C compiler and build on their own OS (macOS builds both arches); Windows
 # needs none and builds anywhere. The app is ad-hoc signed on macOS, not notarized.
@@ -25,19 +25,19 @@ mkdir -p "$out"
 [ -f "$office" ] || { echo "no office binary at $office" >&2; exit 1; }
 cp "$office" "$root/desktop/bundle/agent-office"
 
-ldflags="-s -w -X github.com/kritnambutt/agent-office/internal/version.Version=$version"
-exe=agent-office-desktop
+ldflags="-s -w -X github.com/kritnambutt/hive-deck/internal/version.Version=$version"
+exe=hive-deck-desktop
 cgo=1
 case "$os" in
-  windows) ldflags="$ldflags -H windowsgui"; exe=agent-office-desktop.exe; cgo=0 ;;
+  windows) ldflags="$ldflags -H windowsgui"; exe=hive-deck-desktop.exe; cgo=0 ;;
 esac
 echo "  desktop $os/$arch $version"
 (cd "$root/desktop" && CGO_ENABLED=$cgo GOOS=$os GOARCH=$arch go build -tags bundled -trimpath -ldflags "$ldflags" -o "$work/$exe" .)
 
-name="agent-office-desktop-$os-$arch"
+name="hive-deck-desktop-$os-$arch"
 case "$os" in
   darwin)
-    app="$work/Agent Office.app"
+    app="$work/Hive Deck.app"
     mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
     mv "$work/$exe" "$app/Contents/MacOS/$exe"
     cat >"$app/Contents/Info.plist" <<EOF
@@ -45,9 +45,9 @@ case "$os" in
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>Agent Office</string>
-  <key>CFBundleDisplayName</key><string>Agent Office</string>
-  <key>CFBundleIdentifier</key><string>com.github.kritnambutt.agent-office</string>
+  <key>CFBundleName</key><string>Hive Deck</string>
+  <key>CFBundleDisplayName</key><string>Hive Deck</string>
+  <key>CFBundleIdentifier</key><string>com.github.kritnambutt.hive-deck</string>
   <key>CFBundleExecutable</key><string>$exe</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$version</string>
@@ -59,11 +59,11 @@ case "$os" in
 EOF
     codesign --force --deep --sign - "$app"
     rm -f "$out/$name.zip"
-    (cd "$work" && ditto -c -k --keepParent "Agent Office.app" "$out/$name.zip")
+    (cd "$work" && ditto -c -k --keepParent "Hive Deck.app" "$out/$name.zip")
     mkdir "$work/dmg"
     mv "$app" "$work/dmg/"
     ln -s /Applications "$work/dmg/Applications"
-    hdiutil create -quiet -volname "Agent Office" -srcfolder "$work/dmg" -ov -format UDZO "$out/Agent-Office-darwin-$arch.dmg"
+    hdiutil create -quiet -volname "Hive Deck" -srcfolder "$work/dmg" -ov -format UDZO "$out/Hive-Deck-darwin-$arch.dmg"
     ;;
   linux)
     tar -czf "$out/$name.tar.gz" -C "$work" "$exe"
@@ -72,7 +72,7 @@ EOF
     rm -f "$out/$name.zip"
     (cd "$work" && zip -q "$out/$name.zip" "$exe")
     if command -v makensis >/dev/null 2>&1; then
-      makensis -V2 -DVERSION="$version" -DEXE="$work/$exe" -DOUT="$out/Agent-Office-Setup-windows-$arch.exe" "$root/desktop/installer.nsi"
+      makensis -V2 -DVERSION="$version" -DEXE="$work/$exe" -DOUT="$out/Hive-Deck-Setup-windows-$arch.exe" "$root/desktop/installer.nsi"
     else
       echo "  no makensis: skipped the Windows installer" >&2
     fi

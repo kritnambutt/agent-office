@@ -10,9 +10,9 @@ import (
 	"cmp"
 	"slices"
 
-	"github.com/kritnambutt/agent-office/internal/events"
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/savings"
+	"github.com/kritnambutt/hive-deck/internal/events"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/savings"
 )
 
 // LedgerView is the office's ledger as the spend route shows it.

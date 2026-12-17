@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // fakeWorkers is a table of agents that do what they're told at once: each prompt that names a

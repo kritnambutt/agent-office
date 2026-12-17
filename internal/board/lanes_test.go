@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/agyswarm"
+	"github.com/kritnambutt/hive-deck/internal/agyswarm"
 )
 
 func team(t *testing.T) *Board {

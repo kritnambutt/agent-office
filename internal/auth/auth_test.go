@@ -9,8 +9,8 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/kritnambutt/agent-office/internal/accounts"
-	"github.com/kritnambutt/agent-office/internal/config"
+	"github.com/kritnambutt/hive-deck/internal/accounts"
+	"github.com/kritnambutt/hive-deck/internal/config"
 )
 
 func random(n int) []byte {

@@ -8,9 +8,9 @@ package office
 import (
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/prompts"
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/toys"
+	"github.com/kritnambutt/hive-deck/internal/prompts"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/toys"
 )
 
 // officeLater is the building-wide parts of the welcome that aren't ported yet.

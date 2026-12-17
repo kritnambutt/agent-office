@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/events"
+	"github.com/kritnambutt/hive-deck/internal/events"
 )
 
 // The nudge: a Claude Code worker that reads or searches files three times running is told, once

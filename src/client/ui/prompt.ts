@@ -266,7 +266,7 @@ export interface LostWorktreeOptions {
 }
 
 /**
- * A worker whose worktree was deleted outside agent-office (see WorkerInfo.lost): says what happened
+ * A worker whose worktree was deleted outside Hive Deck (see WorkerInfo.lost): says what happened
  * and what's left, and puts it back (every lost worker's at once, when there are more), or sends it home.
  */
 export function lostWorktreeDialog(opts: LostWorktreeOptions) {
@@ -290,7 +290,7 @@ export function lostWorktreeDialog(opts: LostWorktreeOptions) {
     h(
       'div.body',
       {},
-      h('p', { style: 'margin:0 0 10px;font-weight:700' }, `${folder} was deleted outside agent-office, so ${name} ${opts.openTerminal ? 'is running in a folder that no longer exists' : "can't start there"}.`),
+      h('p', { style: 'margin:0 0 10px;font-weight:700' }, `${folder} was deleted outside Hive Deck, so ${name} ${opts.openTerminal ? 'is running in a folder that no longer exists' : "can't start there"}.`),
       h('p.wt-status', { style: 'margin:0' }, what),
       others.length ? h('p.wt-status.warn', {}, `${plural(others.length, 'other worker')} on this floor lost ${others.length === 1 ? 'its worktree' : 'their worktrees'} too: ${others.join(', ')}.`) : null,
     ),

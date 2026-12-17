@@ -16,8 +16,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/auth"
-	"github.com/kritnambutt/agent-office/internal/relay"
+	"github.com/kritnambutt/hive-deck/internal/auth"
+	"github.com/kritnambutt/hive-deck/internal/relay"
 )
 
 const timeout = 10 * time.Second

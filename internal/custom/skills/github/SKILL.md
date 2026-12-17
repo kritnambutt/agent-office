@@ -1,6 +1,6 @@
 ---
 name: github
-description: Use when your work in Agent Office touches GitHub - an issue you were handed, a pull request for your branch, failing checks or review comments sent back to you - to work with the office's own pull request flow instead of around it.
+description: Use when your work in Hive Deck touches GitHub - an issue you were handed, a pull request for your branch, failing checks or review comments sent back to you - to work with the office's own pull request flow instead of around it.
 ---
 
 # GitHub in the office

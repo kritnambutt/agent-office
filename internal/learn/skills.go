@@ -15,8 +15,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/custom"
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/custom"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // MaxVersions is how many versions of one skill are kept; the oldest old ones go first.

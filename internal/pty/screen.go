@@ -12,7 +12,7 @@ import (
 	uv "github.com/charmbracelet/ultraviolet"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/kritnambutt/agent-office/internal/pty/vt"
+	"github.com/kritnambutt/hive-deck/internal/pty/vt"
 )
 
 // Scrollback is how many lines of history a screen keeps.

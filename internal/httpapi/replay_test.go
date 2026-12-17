@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/agyswarm"
-	"github.com/kritnambutt/agent-office/internal/events"
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/savings"
+	"github.com/kritnambutt/hive-deck/internal/agyswarm"
+	"github.com/kritnambutt/hive-deck/internal/events"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/savings"
 )
 
 // A floor's logs are listed, read a page at a time, and followed as they're written.

@@ -8,8 +8,8 @@ import (
 	"reflect"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/usage"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/usage"
 )
 
 // scanDelay: hooks fire in bursts (every tool call), so one read a moment later covers the burst.

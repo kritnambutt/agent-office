@@ -19,12 +19,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/agyswarm"
-	"github.com/kritnambutt/agent-office/internal/board"
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/serial"
-	"github.com/kritnambutt/agent-office/internal/workers"
-	"github.com/kritnambutt/agent-office/internal/worktrees"
+	"github.com/kritnambutt/hive-deck/internal/agyswarm"
+	"github.com/kritnambutt/hive-deck/internal/board"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/serial"
+	"github.com/kritnambutt/hive-deck/internal/workers"
+	"github.com/kritnambutt/hive-deck/internal/worktrees"
 )
 
 // Workers is what a project needs of the floor's workers (workers.Manager).

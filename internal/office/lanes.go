@@ -10,10 +10,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/agentstats"
-	"github.com/kritnambutt/agent-office/internal/agyswarm"
-	teamboard "github.com/kritnambutt/agent-office/internal/board"
-	"github.com/kritnambutt/agent-office/internal/project"
+	"github.com/kritnambutt/hive-deck/internal/agentstats"
+	"github.com/kritnambutt/hive-deck/internal/agyswarm"
+	teamboard "github.com/kritnambutt/hive-deck/internal/board"
+	"github.com/kritnambutt/hive-deck/internal/project"
 )
 
 // seenOf is what f's office last saw of a worker: its status, and when its event log last grew

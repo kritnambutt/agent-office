@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // testdata/insight.json is what the Node office's insight made of the same updates

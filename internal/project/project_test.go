@@ -13,9 +13,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/workers"
-	"github.com/kritnambutt/agent-office/internal/worktrees"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/workers"
+	"github.com/kritnambutt/hive-deck/internal/worktrees"
 )
 
 // The cases of tests/project.test.ts, on a fake floor.
@@ -416,7 +416,7 @@ func TestCommand(t *testing.T) {
 		env   map[string]string
 		want  string
 	}{
-		{"x", false, map[string]string{}, "office-project: Run this inside an Agent Office worker.\n"},
+		{"x", false, map[string]string{}, "office-project: Run this inside a Hive Deck worker.\n"},
 		{"x", true, env, "office-project: Pipe your handoff to office-project on stdin.\n"},
 		{" ", false, env, "office-project: Send a plan of up to 4000 characters or a report of up to 2000.\n"},
 		{"refuse", false, env, "office-project: Already handed off.\n"},

@@ -30,7 +30,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/kritnambutt/agent-office/internal/providers"
+	"github.com/kritnambutt/hive-deck/internal/providers"
 )
 
 // Builtin are the office's own skills.
@@ -276,7 +276,7 @@ func (s Set) write(dir string) error {
 	if err := os.MkdirAll(filepath.Join(plugin, ".claude-plugin"), 0o700); err != nil {
 		return err
 	}
-	manifest := `{"name":"agent-office","description":"Agent Office's skills and MCP servers for its workers"}` + "\n"
+	manifest := `{"name":"agent-office","description":"Hive Deck's skills and MCP servers for its workers"}` + "\n"
 	if err := os.WriteFile(filepath.Join(plugin, ".claude-plugin", "plugin.json"), []byte(manifest), 0o600); err != nil {
 		return err
 	}

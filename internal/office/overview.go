@@ -6,7 +6,7 @@ package office
 import (
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // overviewAfter is how long changes are gathered up before the watchers are told: workers change

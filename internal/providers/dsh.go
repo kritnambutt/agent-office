@@ -1,6 +1,6 @@
 package providers
 
-import "github.com/kritnambutt/agent-office/internal/dsh"
+import "github.com/kritnambutt/hive-deck/internal/dsh"
 
 type dshSetup struct{ dataDir, profile string }
 

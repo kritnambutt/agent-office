@@ -88,6 +88,9 @@ function makeHome(): { home: string; office: string; agent: string } {
   // stand-in, ahead of any real one on PATH, so nothing a run does can reach a real agent.
   const bin = path.join(home, 'bin');
   mkdirSync(bin, { recursive: true });
+  // Keep background board refreshes offline too. A real gh may finish its auth
+  // check after the first player joins and inject errors into unrelated scenarios.
+  writeFileSync(path.join(bin, 'gh'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
   const fake = `#!/bin/sh
 if [ "$1" = "-p" ]; then
   cat >/dev/null

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/worktrees"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/worktrees"
 )
 
 func gitIn(t *testing.T, dir string, args ...string) string {
@@ -63,7 +63,7 @@ func TestWorktreeWorker(t *testing.T) {
 	m.mu.Unlock()
 	proc.Kill()
 	os.RemoveAll(abs)
-	if e := m.Resume(id, ""); !strings.Contains(e, "was deleted outside agent-office") {
+	if e := m.Resume(id, ""); !strings.Contains(e, "was deleted outside Hive Deck") {
 		t.Fatalf("resume: %q", e)
 	}
 	if got, _ := m.Get(id); got.Lost == nil || got.Lost.Branch != protocol.LostBranchHere {

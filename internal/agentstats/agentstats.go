@@ -12,7 +12,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/kritnambutt/agent-office/internal/events"
+	"github.com/kritnambutt/hive-deck/internal/events"
 )
 
 const (

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kritnambutt/agent-office/internal/pty"
+	"github.com/kritnambutt/hive-deck/internal/pty"
 )
 
 // argsAgent prints the command line it got, one word a line, and waits.

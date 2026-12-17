@@ -40,7 +40,7 @@ func Main(cmd Command) int {
 func (cmd Command) run() error {
 	base, id, token := cmd.Getenv("AGENT_OFFICE_HOOK_URL"), cmd.Getenv("AGENT_OFFICE_WORKER_ID"), cmd.Getenv("AGENT_OFFICE_HOOK_TOKEN")
 	if base == "" || id == "" || token == "" {
-		return errors.New("Run this inside an Agent Office worker.")
+		return errors.New("Run this inside a Hive Deck worker.")
 	}
 	if cmd.StdinIsTTY {
 		return errors.New("Pipe your handoff to office-project on stdin.")

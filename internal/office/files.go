@@ -10,10 +10,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/kritnambutt/agent-office/internal/httpapi"
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/search"
-	"github.com/kritnambutt/agent-office/internal/workers"
+	"github.com/kritnambutt/hive-deck/internal/httpapi"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/search"
+	"github.com/kritnambutt/hive-deck/internal/workers"
 )
 
 // The most chat lines, and lines per worker's terminal, a search answers with.

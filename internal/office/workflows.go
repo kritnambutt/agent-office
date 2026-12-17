@@ -7,10 +7,10 @@ import (
 	"context"
 	"encoding/json"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/smallmodel"
-	"github.com/kritnambutt/agent-office/internal/workers"
-	"github.com/kritnambutt/agent-office/internal/workflow"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/smallmodel"
+	"github.com/kritnambutt/hive-deck/internal/workers"
+	"github.com/kritnambutt/hive-deck/internal/workflow"
 )
 
 func init() {

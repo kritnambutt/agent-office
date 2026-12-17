@@ -22,7 +22,7 @@ import (
 	"unicode"
 	"unicode/utf16"
 
-	"github.com/kritnambutt/agent-office/internal/config"
+	"github.com/kritnambutt/hive-deck/internal/config"
 )
 
 const (

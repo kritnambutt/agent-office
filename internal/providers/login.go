@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/shared"
+	"github.com/kritnambutt/hive-deck/internal/shared"
 )
 
 // Readiness is whether a provider can work on this machine: its CLI installed, signed in, and

@@ -100,7 +100,7 @@ type Client struct{ URL, Worker, Token string }
 func ClientFromEnv(env func(string) string) (Client, error) {
 	c := Client{strings.TrimRight(env("AGENT_OFFICE_HOOK_URL"), "/"), env("AGENT_OFFICE_WORKER_ID"), env("AGENT_OFFICE_HOOK_TOKEN")}
 	if c.URL == "" || c.Worker == "" || c.Token == "" {
-		return c, errors.New("office-code only works inside Agent Office, from a worker (AGENT_OFFICE_HOOK_URL, AGENT_OFFICE_WORKER_ID and AGENT_OFFICE_HOOK_TOKEN aren't set)")
+		return c, errors.New("office-code only works inside Hive Deck, from a worker (AGENT_OFFICE_HOOK_URL, AGENT_OFFICE_WORKER_ID and AGENT_OFFICE_HOOK_TOKEN aren't set)")
 	}
 	return c, nil
 }
@@ -174,7 +174,7 @@ func HandleMCPAs(raw []byte, profile string, call func(Request) (string, error))
 			p.ProtocolVersion = "2025-06-18"
 		}
 		return reply(map[string]any{"protocolVersion": p.ProtocolVersion, "capabilities": map[string]any{"tools": map[string]any{"listChanged": false}},
-			"serverInfo": map[string]string{"name": MCPName, "title": "Agent Office code tools", "version": "1.0.0"}, "instructions": instructions}, nil)
+			"serverInfo": map[string]string{"name": MCPName, "title": "Hive Deck code tools", "version": "1.0.0"}, "instructions": instructions}, nil)
 	case "ping":
 		return reply(map[string]any{}, nil)
 	case "tools/list":

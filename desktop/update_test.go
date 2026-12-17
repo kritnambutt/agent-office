@@ -23,10 +23,10 @@ func TestProvider(t *testing.T) {
 				return fmt.Sprintf(`{"id":%d,"name":%q,"size":1,"url":"%s/asset/%d","browser_download_url":"%s/dl/%s"}`, id, name, srv.URL, id, srv.URL, name)
 			}
 			fmt.Fprintf(w, `{"tag_name":"v0.0.2","name":"v0.0.2","body":"notes","assets":[%s,%s,%s,%s]}`,
-				asset(1, "agent-office-linux-amd64.tar.gz"), asset(2, "agent-office-desktop-darwin-arm64.zip"),
-				asset(3, "agent-office-desktop-linux-amd64.tar.gz"), asset(4, "SHA256SUMS"))
+				asset(1, "agent-office-linux-amd64.tar.gz"), asset(2, "hive-deck-desktop-darwin-arm64.zip"),
+				asset(3, "hive-deck-desktop-linux-amd64.tar.gz"), asset(4, "SHA256SUMS"))
 		case "/asset/4", "/dl/SHA256SUMS":
-			fmt.Fprintf(w, "%s  agent-office-linux-amd64.tar.gz\n%s  agent-office-desktop-linux-amd64.tar.gz\n", "00"+digest[2:], digest)
+			fmt.Fprintf(w, "%s  agent-office-linux-amd64.tar.gz\n%s  hive-deck-desktop-linux-amd64.tar.gz\n", "00"+digest[2:], digest)
 		default:
 			http.NotFound(w, r)
 		}

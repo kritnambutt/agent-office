@@ -9,9 +9,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/code"
-	"github.com/kritnambutt/agent-office/internal/custom"
-	"github.com/kritnambutt/agent-office/internal/savings"
+	"github.com/kritnambutt/hive-deck/internal/code"
+	"github.com/kritnambutt/hive-deck/internal/custom"
+	"github.com/kritnambutt/hive-deck/internal/savings"
 )
 
 // serveCode answers POST /office/code on the hook server: one of the office's code tools

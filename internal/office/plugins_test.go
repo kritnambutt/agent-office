@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kritnambutt/agent-office/internal/custom"
+	"github.com/kritnambutt/hive-deck/internal/custom"
 )
 
 // A plugin's theme paints the floors, and turning it off in Settings takes its colours away.

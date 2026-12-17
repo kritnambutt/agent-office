@@ -1,4 +1,4 @@
-# Agent Office in a container, the way deploy/railway.sh runs it on Railway, deploy/fly.sh on Fly.io,
+# Hive Deck in a container, the way deploy/railway.sh runs it on Railway, deploy/fly.sh on Fly.io,
 # deploy/dokploy.sh on Dokploy and deploy/coolify.sh on Coolify. Any Docker host works the same way:
 # mount a volume at /data and publish port 22 (or the port in AGENT_OFFICE_SSHD_PORT, which
 # deploy/fly.sh sets to 2222).

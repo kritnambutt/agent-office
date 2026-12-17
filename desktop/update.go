@@ -10,15 +10,15 @@ import (
 	"log"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/desktop"
-	"github.com/kritnambutt/agent-office/internal/version"
+	"github.com/kritnambutt/hive-deck/internal/desktop"
+	"github.com/kritnambutt/hive-deck/internal/version"
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/updater"
 	"github.com/wailsapp/wails/v3/pkg/updater/providers/github"
 )
 
 const (
-	repo = "kritnambutt/agent-office"
+	repo = "kritnambutt/hive-deck"
 	// firstCheck is how long after it opens the app looks for a newer release, then every checkEvery.
 	firstCheck = time.Minute
 	checkEvery = 6 * time.Hour
@@ -33,7 +33,7 @@ func updates(app *application.App) func() {
 		return func() {
 			app.Dialog.Info().
 				SetTitle("Built from source").
-				SetMessage("This Agent Office (" + v + ") was built from a checkout, so it doesn't update itself. Update it with git pull and make desktop.").
+				SetMessage("This Hive Deck (" + v + ") was built from a checkout, so it doesn't update itself. Update it with git pull and make desktop.").
 				Show()
 		}
 	}

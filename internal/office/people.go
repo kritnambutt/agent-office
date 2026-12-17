@@ -4,8 +4,8 @@ package office
 
 import (
 	"github.com/coder/websocket"
-	"github.com/kritnambutt/agent-office/internal/accounts"
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/accounts"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // signedOut is the close code for a session that stopped counting: the account was revoked, or the

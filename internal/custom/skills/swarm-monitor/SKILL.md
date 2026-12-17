@@ -1,6 +1,6 @@
 ---
 name: swarm-monitor
-description: Use when you watch over a /team or /swarm run in Agent Office (you plan or lead, or your role is to monitor) - to notice a stuck or silent worker and nudge it cheaply, without polling or doing its work for it.
+description: Use when you watch over a /team or /swarm run in Hive Deck (you plan or lead, or your role is to monitor) - to notice a stuck or silent worker and nudge it cheaply, without polling or doing its work for it.
 ---
 
 # Watching a run

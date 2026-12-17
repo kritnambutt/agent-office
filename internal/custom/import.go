@@ -21,8 +21,8 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/providers"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/providers"
 )
 
 // Setup is what an import found, ready to write as a plugin.

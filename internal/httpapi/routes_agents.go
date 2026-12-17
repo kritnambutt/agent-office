@@ -3,7 +3,7 @@ package httpapi
 import (
 	"strings"
 
-	"github.com/kritnambutt/agent-office/internal/providers"
+	"github.com/kritnambutt/hive-deck/internal/providers"
 )
 
 // modelsRoute is GET /api/agents/<provider>/models: the models the hire dialog offers for the

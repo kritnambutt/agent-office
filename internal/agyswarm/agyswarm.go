@@ -27,7 +27,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/events"
+	"github.com/kritnambutt/hive-deck/internal/events"
 )
 
 // MaxText is the most of a post's text a read gives, in bytes.

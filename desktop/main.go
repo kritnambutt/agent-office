@@ -1,4 +1,4 @@
-// The Agent Office desktop app: a window on the harness, with the office running behind it. It
+// The Hive Deck desktop app: a window on the harness, with the office running behind it. It
 // starts the agent-office binary (beside it in the .app, or on the PATH a login shell gives) on a
 // free port, opens /harness signed in once the office says it's ready, starts it again if it
 // dies, and stops it, workers and all, when the app quits. See docs/desktop.md.
@@ -12,8 +12,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/desktop"
-	"github.com/kritnambutt/agent-office/internal/version"
+	"github.com/kritnambutt/hive-deck/internal/desktop"
+	"github.com/kritnambutt/hive-deck/internal/version"
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
 	"github.com/wailsapp/wails/v3/pkg/updater"
@@ -55,17 +55,17 @@ func main() {
 	bin := officeBinary(env)
 
 	app := application.New(application.Options{
-		Name:        "Agent Office",
+		Name:        "Hive Deck",
 		Description: "Run and watch your coding agents",
 		Mac:         application.MacOptions{ApplicationShouldTerminateAfterLastWindowClosed: true},
 	})
 	win := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title:     "Agent Office",
+		Title:     "Hive Deck",
 		Width:     1360,
 		Height:    860,
 		MinWidth:  760,
 		MinHeight: 520,
-		HTML:      page("Starting the office…", "Your sessions open here in a moment."),
+		HTML:      page("Starting Hive Deck…", "Your sessions open here in a moment."),
 	})
 	show := func(fn func()) { application.InvokeAsync(fn) }
 	app.Menu.Set(menu(app, updates(app)))

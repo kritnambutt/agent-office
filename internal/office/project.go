@@ -12,10 +12,10 @@ import (
 	"strconv"
 	"time"
 
-	teamboard "github.com/kritnambutt/agent-office/internal/board"
-	"github.com/kritnambutt/agent-office/internal/project"
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/signins"
+	teamboard "github.com/kritnambutt/hive-deck/internal/board"
+	"github.com/kritnambutt/hive-deck/internal/project"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/signins"
 )
 
 func init() {

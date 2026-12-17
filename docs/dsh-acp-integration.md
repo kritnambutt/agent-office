@@ -1,11 +1,11 @@
 # DeepSeek Harness (DSH) as a fourth provider, over ACP
 
 Status: **implemented** (Phases 1–4; Phase 0 measurements, and the one item still open, are recorded
-at the end). Target: agent-office `main`, DSH `0.1.7-rc.2`.
+at the end). Target: Hive Deck `main`, DSH `0.1.7-rc.2`.
 
 ## Summary
 
-agent-office runs one agent CLI in a PTY per worker and mirrors that terminal to everyone in the
+Hive Deck runs one agent CLI in a PTY per worker and mirrors that terminal to everyone in the
 room. Claude Code, OpenCode and Codex all fit that shape; **DSH does not**, because it has no
 interactive terminal. Its interactive surface is a browser app.
 
@@ -76,7 +76,7 @@ status and usage to the hook bridges above. Rejected as the primary path; see Ph
 ## The ACP surface
 
 `dsh --profile acp` speaks ACP v1 over newline-delimited JSON-RPC on stdio. The client library is
-`@agentclientprotocol/sdk` (1.4.0), a public npm package that agent-office would add as a
+`@agentclientprotocol/sdk` (1.4.0), a public npm package that Hive Deck would add as a
 dependency.
 
 Supported calls, from the `dsh-acp` contract:
@@ -99,7 +99,7 @@ deletion and fork, additional directories, modes, commands, plans, terminals, cl
 operations and elicitation. The practical loss is slash-commands such as `/compact`, which the
 other three providers expose through their terminals. See Risks.
 
-## Mapping onto agent-office
+## Mapping onto Hive Deck
 
 ### Provider seams
 

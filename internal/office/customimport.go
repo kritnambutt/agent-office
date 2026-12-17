@@ -7,8 +7,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/custom"
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/custom"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // setupHome is the home folder an import reads; tests point it at a made-up one.

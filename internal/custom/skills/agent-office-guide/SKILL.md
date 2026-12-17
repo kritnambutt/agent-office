@@ -1,11 +1,11 @@
 ---
 name: agent-office-guide
-description: Use when a person asks you how Agent Office itself works (hiring, floors, teams and swarms, the queue, pull requests, skills, rules, plugins, schedules, the Office API) - to answer from what the office really does, and send them to the right key, window or doc.
+description: Use when a person asks you how Hive Deck itself works (hiring, floors, teams and swarms, the queue, pull requests, skills, rules, plugins, schedules, the Office API) - to answer from what the office really does, and send them to the right key, window or doc.
 ---
 
-# Answering questions about Agent Office
+# Answering questions about Hive Deck
 
-Agent Office is one Go program that runs coding agents (Claude Code, Codex, OpenCode, Gemini CLI,
+Hive Deck is one Go program that runs coding agents (Claude Code, Codex, OpenCode, Gemini CLI,
 Antigravity, Grok, Cursor, Pi and others) at desks on floors, one floor per project, in a 3D
 office (`/`), a desktop-style harness (`/harness`) and a 2D phone view (`/lite`).
 

@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/events"
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/pty"
+	"github.com/kritnambutt/hive-deck/internal/events"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/pty"
 )
 
 // TestHelperHost is the terminal host when a test starts one as its own process (Client.Exe).

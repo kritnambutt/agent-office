@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/smallmodel"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/smallmodel"
 )
 
 func TestCasesKeepLessonsNewestFirst(t *testing.T) {

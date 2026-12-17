@@ -6,9 +6,9 @@ import (
 	"math"
 	"strings"
 
-	"github.com/kritnambutt/agent-office/internal/dsh"
-	"github.com/kritnambutt/agent-office/internal/events"
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/dsh"
+	"github.com/kritnambutt/hive-deck/internal/events"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // A worker that runs over ACP rather than in a terminal (DeepSeek Harness, see

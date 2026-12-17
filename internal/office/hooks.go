@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/kritnambutt/agent-office/internal/workers"
+	"github.com/kritnambutt/hive-deck/internal/workers"
 )
 
 // The loopback-only server for the workers' own calls: their agents' hook events, each provider on

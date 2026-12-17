@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/providers"
+	"github.com/kritnambutt/hive-deck/internal/providers"
 )
 
 func apiDo(t *testing.T, url, method, body string) (int, map[string]any) {

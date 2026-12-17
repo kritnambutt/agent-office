@@ -21,7 +21,7 @@ import (
 	"time"
 	"unicode/utf16"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 var (
@@ -334,7 +334,7 @@ func (w *Webhook) send(s *saved, m message) string {
 			content += "\n> " + m.detail
 		}
 		// No @everyone or role pings, whatever a worker's text says.
-		body = map[string]any{"content": content, "username": "Agent Office", "allowed_mentions": map[string]any{"parse": []string{}}}
+		body = map[string]any{"content": content, "username": "Hive Deck", "allowed_mentions": map[string]any{"parse": []string{}}}
 	default:
 		text := m.title
 		if m.detail != "" {

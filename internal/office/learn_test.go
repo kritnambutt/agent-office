@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kritnambutt/agent-office/internal/smallmodel"
+	"github.com/kritnambutt/hive-deck/internal/smallmodel"
 )
 
 func TestLearningKeepsNotesAndRewritesASkillWhenItsBetter(t *testing.T) {

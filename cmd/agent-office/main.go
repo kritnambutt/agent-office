@@ -22,24 +22,24 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/kritnambutt/agent-office/internal/accounts"
-	"github.com/kritnambutt/agent-office/internal/board"
-	"github.com/kritnambutt/agent-office/internal/browser"
-	"github.com/kritnambutt/agent-office/internal/code"
-	"github.com/kritnambutt/agent-office/internal/config"
-	"github.com/kritnambutt/agent-office/internal/desktop"
-	"github.com/kritnambutt/agent-office/internal/httpapi"
-	liveoffice "github.com/kritnambutt/agent-office/internal/office"
-	"github.com/kritnambutt/agent-office/internal/officequeue"
-	"github.com/kritnambutt/agent-office/internal/officeworkers"
-	"github.com/kritnambutt/agent-office/internal/project"
-	"github.com/kritnambutt/agent-office/internal/providers"
-	"github.com/kritnambutt/agent-office/internal/prune"
-	"github.com/kritnambutt/agent-office/internal/pty"
-	"github.com/kritnambutt/agent-office/internal/squeeze"
-	"github.com/kritnambutt/agent-office/internal/tunnel"
-	"github.com/kritnambutt/agent-office/internal/version"
-	"github.com/kritnambutt/agent-office/internal/web"
+	"github.com/kritnambutt/hive-deck/internal/accounts"
+	"github.com/kritnambutt/hive-deck/internal/board"
+	"github.com/kritnambutt/hive-deck/internal/browser"
+	"github.com/kritnambutt/hive-deck/internal/code"
+	"github.com/kritnambutt/hive-deck/internal/config"
+	"github.com/kritnambutt/hive-deck/internal/desktop"
+	"github.com/kritnambutt/hive-deck/internal/httpapi"
+	liveoffice "github.com/kritnambutt/hive-deck/internal/office"
+	"github.com/kritnambutt/hive-deck/internal/officequeue"
+	"github.com/kritnambutt/hive-deck/internal/officeworkers"
+	"github.com/kritnambutt/hive-deck/internal/project"
+	"github.com/kritnambutt/hive-deck/internal/providers"
+	"github.com/kritnambutt/hive-deck/internal/prune"
+	"github.com/kritnambutt/hive-deck/internal/pty"
+	"github.com/kritnambutt/hive-deck/internal/squeeze"
+	"github.com/kritnambutt/hive-deck/internal/tunnel"
+	"github.com/kritnambutt/hive-deck/internal/version"
+	"github.com/kritnambutt/hive-deck/internal/web"
 )
 
 func main() {
@@ -260,7 +260,7 @@ func banner(cfg *config.Config, office *httpapi.Office) {
 	if cfg.Project != "" {
 		project = " for " + cfg.Project
 	}
-	fmt.Fprintf(&b, "\n  🏢  agent-office %s is open%s\n\n", version.Version, project)
+	fmt.Fprintf(&b, "\n  🏢  Hive Deck %s is open%s\n\n", version.Version, project)
 	fmt.Fprintf(&b, "  %s", strings.Join(urls, "\n  "))
 	if loopback {
 		b.WriteString("\n  (only this computer can open it: --host 0.0.0.0 lets your network in)")

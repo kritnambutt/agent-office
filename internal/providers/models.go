@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/shared"
+	"github.com/kritnambutt/hive-deck/internal/shared"
 )
 
 // The models a provider's own CLI lists, for the hire dialog: what each is called and which

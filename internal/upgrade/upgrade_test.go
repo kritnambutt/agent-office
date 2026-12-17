@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 func git(t *testing.T, dir string, args ...string) string {
@@ -20,6 +20,18 @@ func git(t *testing.T, dir string, args ...string) string {
 		t.Fatalf("git %v: %v\n%s", args, err, out)
 	}
 	return strings.TrimSpace(string(out))
+}
+
+func TestFindAppDirAcrossRename(t *testing.T) {
+	for _, name := range []string{"hive-deck", "agent-office"} {
+		root := t.TempDir()
+		if err := os.WriteFile(filepath.Join(root, "package.json"), []byte(`{"name":"`+name+`"}`), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if got := FindAppDir(filepath.Join(root, "dist", "go", "agent-office")); got != root {
+			t.Errorf("%s: got %q, want %q", name, got, root)
+		}
+	}
 }
 
 // An office on an older commit sees what's new upstream, builds it beside itself, swaps it in and restarts.

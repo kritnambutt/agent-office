@@ -4,11 +4,11 @@ package office
 // sign-in of its own, theirs.
 
 import (
-	"github.com/kritnambutt/agent-office/internal/limits"
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/providers"
-	"github.com/kritnambutt/agent-office/internal/signins"
-	"github.com/kritnambutt/agent-office/internal/workers"
+	"github.com/kritnambutt/hive-deck/internal/limits"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/providers"
+	"github.com/kritnambutt/hive-deck/internal/signins"
+	"github.com/kritnambutt/hive-deck/internal/workers"
 )
 
 func init() {

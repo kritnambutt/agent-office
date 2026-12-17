@@ -117,7 +117,7 @@ func (im *Images) fetch(link string) *Image {
 	defer cancel()
 	req, _ := http.NewRequestWithContext(ctx, "GET", link, nil)
 	req.Header.Set("accept", "image/avif,image/webp,image/png,image/svg+xml,image/*;q=0.8,*/*;q=0.5")
-	req.Header.Set("user-agent", "Mozilla/5.0 (compatible; agent-office; +https://github.com/AgentSystemLabs/agent-office)")
+	req.Header.Set("user-agent", "Mozilla/5.0 (compatible; hive-deck; +https://github.com/kritnambutt/hive-deck)")
 	res, err := im.client.Do(req)
 	if err != nil {
 		if errors.Is(err, context.DeadlineExceeded) || isTimeout(err) {

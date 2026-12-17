@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/shared"
+	"github.com/kritnambutt/hive-deck/internal/shared"
 )
 
 // OpenCode: a plugin the office writes, loaded through OPENCODE_CONFIG_CONTENT, reports its

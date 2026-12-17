@@ -55,10 +55,10 @@ func TestAsset(t *testing.T) {
 	names := []string{
 		"SHA256SUMS",
 		"agent-office-darwin-arm64.tar.gz",
-		"agent-office-desktop-darwin-amd64.zip",
-		"agent-office-desktop-darwin-arm64.zip",
+		"hive-deck-desktop-darwin-amd64.zip",
+		"hive-deck-desktop-darwin-arm64.zip",
 		"agent-office-linux-amd64.tar.gz",
-		"agent-office-desktop-linux-amd64.tar.gz",
+		"hive-deck-desktop-linux-amd64.tar.gz",
 	}
 	for _, c := range []struct {
 		os, arch string

@@ -8,10 +8,10 @@ import (
 	"unicode"
 	"unicode/utf16"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
-	"github.com/kritnambutt/agent-office/internal/providers"
-	"github.com/kritnambutt/agent-office/internal/shared"
-	"github.com/kritnambutt/agent-office/internal/workflow"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/providers"
+	"github.com/kritnambutt/hive-deck/internal/shared"
+	"github.com/kritnambutt/hive-deck/internal/workflow"
 )
 
 // The limits in src/shared/project.ts.
@@ -164,7 +164,7 @@ func Brief(run *protocol.ProjectRun, index int, git bool) string {
 	parts := []string{
 		role.Role + " · " + goal,
 		"Your focus is " + focus + " Follow the project instructions. Reply in the language of the goal.",
-		"Agent Office manages all hiring and handoffs. Do not hire other workers, send them home or delegate outside this roster.",
+		"Hive Deck manages all hiring and handoffs. Do not hire other workers, send them home or delegate outside this roster.",
 	}
 	branchOf := func(r protocol.ProjectStep) string {
 		if r.Worker != nil && r.Worker.Branch != nil {

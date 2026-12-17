@@ -214,7 +214,7 @@ export function installWorkerActions(ctx: Ctx, core: CoreState, parts: WorkerAct
   }
 
   /**
-   * Anything done with a worker whose worktree was deleted outside agent-office (see WorkerInfo.lost):
+   * Anything done with a worker whose worktree was deleted outside Hive Deck (see WorkerInfo.lost):
    * it can't work there, so this says so and offers to put the folder back, everyone's at once when
    * more are lost, or to send it home.
    */
@@ -374,7 +374,7 @@ export function installWorkerActions(ctx: Ctx, core: CoreState, parts: WorkerAct
         k: `lost|${w.id}|${w.lost.branch}|${sign}`,
         parts: [
           h('span.title', {}, `${sign ? `🪧 ${sign} · ` : ''}${w.name} · 🌿 worktree deleted`),
-          aside('deleted outside agent-office'),
+          aside('deleted outside Hive Deck'),
           key('E', 'Fix it'),
           key('X', 'Send home'),
           labelKey,

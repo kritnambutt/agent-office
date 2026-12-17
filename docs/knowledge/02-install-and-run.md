@@ -2,6 +2,8 @@
 
 [← กลับสารบัญ](README.md)
 
+Hive Deck ใช้ข้อมูลเดิมใน `.agent-office` และตัวแปร `AGENT_OFFICE_*` ได้เลย โดยไม่ต้องย้ายไฟล์
+
 ## สิ่งที่ต้องมี
 
 - **agent CLI อย่างน้อยหนึ่งตัว** ที่ sign in แล้ว ในบัญชีผู้ใช้เดียวกับที่รัน office เช่น `claude`, `codex`, `agy`
@@ -15,17 +17,17 @@
 
 | | ดาวน์โหลด |
 | --- | --- |
-| **macOS** | [Apple silicon (.dmg)](https://github.com/kritnambutt/agent-office/releases/latest/download/Agent-Office-darwin-arm64.dmg) · [Intel (.dmg)](https://github.com/kritnambutt/agent-office/releases/latest/download/Agent-Office-darwin-amd64.dmg) |
-| **Windows** | [x64 ตัวติดตั้ง (.exe)](https://github.com/kritnambutt/agent-office/releases/latest/download/Agent-Office-Setup-windows-amd64.exe) · [Arm ตัวติดตั้ง (.exe)](https://github.com/kritnambutt/agent-office/releases/latest/download/Agent-Office-Setup-windows-arm64.exe) |
-| **Linux** | [x64 (.tar.gz)](https://github.com/kritnambutt/agent-office/releases/latest/download/agent-office-desktop-linux-amd64.tar.gz) · [Arm (.tar.gz)](https://github.com/kritnambutt/agent-office/releases/latest/download/agent-office-desktop-linux-arm64.tar.gz) |
+| **macOS** | [Apple silicon (.dmg)](https://github.com/kritnambutt/hive-deck/releases/latest/download/Hive-Deck-darwin-arm64.dmg) · [Intel (.dmg)](https://github.com/kritnambutt/hive-deck/releases/latest/download/Hive-Deck-darwin-amd64.dmg) |
+| **Windows** | [x64 ตัวติดตั้ง (.exe)](https://github.com/kritnambutt/hive-deck/releases/latest/download/Hive-Deck-Setup-windows-amd64.exe) · [Arm ตัวติดตั้ง (.exe)](https://github.com/kritnambutt/hive-deck/releases/latest/download/Hive-Deck-Setup-windows-arm64.exe) |
+| **Linux** | [x64 (.tar.gz)](https://github.com/kritnambutt/hive-deck/releases/latest/download/hive-deck-desktop-linux-amd64.tar.gz) · [Arm (.tar.gz)](https://github.com/kritnambutt/hive-deck/releases/latest/download/hive-deck-desktop-linux-arm64.tar.gz) |
 
 ลิงก์พวกนี้ชี้ไปที่ release ล่าสุดเสมอ แต่ละไฟล์คือแอปทั้งตัวที่มี office อยู่ข้างใน ไม่ต้องลง Go, Node หรือพิมพ์คำสั่งอะไร
 
-- **macOS:** เปิดไฟล์ `.dmg` แล้วลาก **Agent Office** ไปที่ Applications ยังไม่ได้ notarize เลยครั้งแรก macOS จะบอกว่าตรวจไม่ได้
+- **macOS:** เปิดไฟล์ `.dmg` แล้วลาก **Hive Deck** ไปที่ Applications ยังไม่ได้ notarize เลยครั้งแรก macOS จะบอกว่าตรวจไม่ได้
   ให้เปิดจาก **System Settings › Privacy & Security › Open Anyway**
 - **Windows:** ดับเบิลคลิกตัวติดตั้ง (ไม่ต้องใช้สิทธิ์ admin) ยังไม่ได้ sign เลย SmartScreen อาจถามก่อน ให้กด **More info › Run anyway**
   ตัว Windows เพิ่งทำใหม่ ทดสอบน้อยกว่า macOS กับ Linux
-- **Linux:** แตกไฟล์แล้วรัน `agent-office-desktop` ต้องมี GTK 4 และ WebKitGTK 6 (`sudo apt install libgtk-4-1 libwebkitgtk-6.0-4` บน Ubuntu 24.04)
+- **Linux:** แตกไฟล์แล้วรัน `hive-deck-desktop` ต้องมี GTK 4 และ WebKitGTK 6 (`sudo apt install libgtk-4-1 libwebkitgtk-6.0-4` บน Ubuntu 24.04)
 
 แอปเปิด harness ในหน้าต่างและรัน office ให้ข้างหลัง มันอ่าน `PATH` จาก shell ของคุณ (จึงหา `claude`, `gh` ฯลฯ เจอ
 แม้เปิดจาก Dock) ถ้า office ล้มมันเปิดใหม่ให้ และปิดแอปคือหยุด office ด้วย
@@ -33,10 +35,10 @@
 ## ทางที่ 2: รันจาก source
 
 ```bash
-git clone https://github.com/kritnambutt/agent-office && cd agent-office
+git clone https://github.com/kritnambutt/hive-deck && cd hive-deck
 make setup    # ครั้งแรก: เช็ก Node, Go, git, gh และ agent CLI แล้วติดตั้งและ build
 make start    # เปิด office และเปิดเบราว์เซอร์ให้ sign in อัตโนมัติ
-make desktop  # หรือ build แอปเดสก์ท็อปเอง: dist/go/agent-office-desktop
+make desktop  # หรือ build แอปเดสก์ท็อปเอง: dist/go/hive-deck-desktop
 ```
 
 ตัวเลือกที่ใช้บ่อย
@@ -55,15 +57,15 @@ make start ARGS="--port 4700 --no-open" # เปลี่ยน port และ�
 ติดตั้ง office เป็น binary ตัวเดียวบน macOS หรือ Linux ด้วยบรรทัดเดียว ไม่ต้องลง Go หรือ Node
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/kritnambutt/agent-office/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/kritnambutt/hive-deck/main/install.sh | bash
 ```
 
-มันวาง binary ไว้ใน `~/.local/share/agent-office` และคำสั่ง `agent-office` ใน `~/.local/bin`
+มันวาง binary ไว้ใน `~/.local/share/agent-office` และติดตั้งทั้งคำสั่ง `hive-deck` กับ `agent-office` ใน `~/.local/bin`
 อัปเดตด้วยการรันบรรทัดเดิมอีกครั้ง
 
 ## เริ่มใช้งานครั้งแรก
 
-1. ครั้งแรกที่ยังไม่มีโปรเจกต์ office เปิดในออฟฟิศ 3D ที่ลิฟต์ (ใน harness กดลิงก์ **3D office** ด้านล่างซ้าย) กด **📂 Choose folders** แล้วติ๊กโปรเจกต์ที่มีอยู่ในเครื่อง (กี่อันก็ได้)
+1. ครั้งแรกที่ยังไม่มีโปรเจกต์ office เปิดในออฟฟิศ 3D ที่ลิฟต์ (ใน harness กดลิงก์ **Agent Office (3D)** ด้านล่างซ้าย) กด **📂 Choose folders** แล้วติ๊กโปรเจกต์ที่มีอยู่ในเครื่อง (กี่อันก็ได้)
    แต่ละอันกลายเป็นหนึ่งชั้นโดยไม่ย้ายหรือ clone อะไร หรือเลือก repo จาก GitHub ให้ office clone ให้
 2. ใน harness: พิมพ์งานในช่อง เลือก CLI แล้วกดเริ่ม
    ในออฟฟิศ 3D: เดินไปโต๊ะว่างแล้วกด **E**

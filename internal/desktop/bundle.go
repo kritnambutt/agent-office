@@ -62,8 +62,8 @@ func prune(dir, keep string) {
 }
 
 // AssetPrefix starts the name of each desktop app archive in a release:
-// agent-office-desktop-<os>-<arch>.zip (macOS, an Agent Office.app) or .tar.gz (Linux, one binary).
-const AssetPrefix = "agent-office-desktop-"
+// hive-deck-desktop-<os>-<arch>.zip (macOS, a Hive Deck.app) or .tar.gz (Linux, one binary).
+const AssetPrefix = "hive-deck-desktop-"
 
 // Asset is the index in names of the desktop app archive for goos/goarch, or -1. The office's own
 // tarballs (agent-office-<os>-<arch>.tar.gz) and the checksums never match.

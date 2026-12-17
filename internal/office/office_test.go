@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 // The vectors are what the TypeScript functions give for the same input (src/shared/dog.ts,

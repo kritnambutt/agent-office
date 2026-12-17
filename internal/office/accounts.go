@@ -6,8 +6,8 @@ package office
 import (
 	"log"
 
-	"github.com/kritnambutt/agent-office/internal/accounts"
-	"github.com/kritnambutt/agent-office/internal/protocol"
+	"github.com/kritnambutt/hive-deck/internal/accounts"
+	"github.com/kritnambutt/hive-deck/internal/protocol"
 )
 
 func init() {

@@ -19,7 +19,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/browser"
+	"github.com/kritnambutt/hive-deck/internal/browser"
 )
 
 const defaultPort = 4600

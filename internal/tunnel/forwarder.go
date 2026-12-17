@@ -13,7 +13,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/kritnambutt/agent-office/internal/relay"
+	"github.com/kritnambutt/hive-deck/internal/relay"
 )
 
 // The listening half of `agent-office tunnel`: for every web server a worker runs, the same port on

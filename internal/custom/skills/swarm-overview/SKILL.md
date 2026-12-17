@@ -1,6 +1,6 @@
 ---
 name: swarm-overview
-description: Use when someone asks where a /team or /swarm run in Agent Office stands, or before you report on one - to read the run's state from the office instead of guessing, and to sum it up in a few plain lines.
+description: Use when someone asks where a /team or /swarm run in Hive Deck stands, or before you report on one - to read the run's state from the office instead of guessing, and to sum it up in a few plain lines.
 ---
 
 # Where a run stands

@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/kritnambutt/agent-office/internal/shared"
+	"github.com/kritnambutt/hive-deck/internal/shared"
 )
 
 // Pi: an extension the office writes and loads with --extension, so the person's own Pi login,

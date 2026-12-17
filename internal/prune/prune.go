@@ -13,7 +13,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/kritnambutt/agent-office/internal/worktrees"
+	"github.com/kritnambutt/hive-deck/internal/worktrees"
 )
 
 var help = `agent-office prune — remove leftover worker worktrees and branches
