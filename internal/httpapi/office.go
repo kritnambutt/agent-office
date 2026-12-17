@@ -13,6 +13,7 @@ import (
 
 	"github.com/kritnambutt/hive-deck/internal/accounts"
 	"github.com/kritnambutt/hive-deck/internal/agyswarm"
+	"github.com/kritnambutt/hive-deck/internal/artifacts"
 	"github.com/kritnambutt/hive-deck/internal/auth"
 	"github.com/kritnambutt/hive-deck/internal/board"
 	"github.com/kritnambutt/hive-deck/internal/config"
@@ -65,6 +66,10 @@ type Office struct {
 	// (/api/v1/*) off. OfficeAPI answers it once the token checks out; the live office sets it.
 	APIToken  string
 	OfficeAPI http.HandlerFunc
+	// Artifacts are the pages agents made (internal/artifacts), and ArtifactsFunnel the Tailscale
+	// Funnel that takes their public links to the internet; the live office starts that one.
+	Artifacts       *artifacts.Store
+	ArtifactsFunnel *artifacts.Funnel
 
 	done context.Context
 	stop context.CancelFunc
@@ -100,7 +105,11 @@ func New(cfg *config.Config, public fs.FS) *Office {
 		swarms.Roots[board.App] = board.Root(cfg.DataDir)
 	}
 	home, _ := os.UserHomeDir()
-	return &Office{Phone: phone.New(cfg.DataDir, cfg.Host, cfg.Port, cfg.Tailnet), Ready: providers.NewChecker(cli, cfg.Dir, os.Getenv, home, nil), Swarms: swarms, Cfg: cfg, Accounts: acc, Auth: auth.New(cfg.Verifier, cfg.Salt, cfg.Secret, acc), Public: public, OfficeName: name, Models: providers.Catalogues(cli, cfg.Dir), APIToken: strings.TrimSpace(os.Getenv(APITokenEnv)), done: done, stop: stop}
+	var arts *artifacts.Store
+	if cfg.DataDir != "" {
+		arts = artifacts.Open(filepath.Join(cfg.DataDir, "artifacts"))
+	}
+	return &Office{Artifacts: arts, Phone: phone.New(cfg.DataDir, cfg.Host, cfg.Port, cfg.Tailnet), Ready: providers.NewChecker(cli, cfg.Dir, os.Getenv, home, nil), Swarms: swarms, Cfg: cfg, Accounts: acc, Auth: auth.New(cfg.Verifier, cfg.Salt, cfg.Secret, acc), Public: public, OfficeName: name, Models: providers.Catalogues(cli, cfg.Dir), APIToken: strings.TrimSpace(os.Getenv(APITokenEnv)), done: done, stop: stop}
 }
 
 // Close ends what the routes keep open (the replay streams), as the office closes.

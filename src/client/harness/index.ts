@@ -28,6 +28,7 @@ import { routeTeamMessage } from './team';
 import { openPairPhone } from '../ui/pairphone';
 import { openGuide } from './guide';
 import { openBrowser } from './browser';
+import { artifactCount, artifactsView } from './artifacts';
 
 const saved = loadProfile();
 store.profile = { name: saved?.name ?? 'Guest', color: saved?.color ?? AVATAR_COLORS[1], look: saved?.look ?? randomLook() };
@@ -35,6 +36,9 @@ store.profile = { name: saved?.name ?? 'Guest', color: saved?.color ?? AVATAR_CO
 const net = new Net(() => store.profile, () => null, true);
 const dock = $('hx-dock');
 const main = $('hx-main');
+const artCount = (n: number | undefined) => ($('hx-artifacts').querySelector('.n')!.textContent = n ? String(n) : '');
+// The pages agents made (artifacts.ts): over the pane while they're open.
+const arts = artifactsView(main, artCount);
 
 /** The session open on the right. */
 let selected: string | null = null;
@@ -48,7 +52,7 @@ const compose = composer(net, (desk) => {
 function showing() {
   main.classList.toggle('open', !!selected);
   if (!selected) compose.render();
-  history.replaceState(null, '', selected ? `#${selected}` : location.pathname);
+  if (!arts.isOpen()) history.replaceState(null, '', selected ? `#${selected}` : location.pathname);
   render();
 }
 
@@ -56,6 +60,7 @@ function showing() {
 function open(id: string) {
   const w = store.workers.get(id);
   if (!w) return;
+  arts.hide();
   if (isAsleep(w.status)) {
     if (!w.sessionId && w.kind !== 'shell') toast(`${w.name} has no saved session, so a fresh one starts`, 'warn');
     net.send({ t: 'worker.resume', workerId: id });
@@ -204,8 +209,14 @@ $('hx-pair').addEventListener('click', () => openPairPhone());
 $('hx-guide').addEventListener('click', () => openGuide());
 $('hx-browser').addEventListener('click', () => (store.me.account ? toast('Only the office’s owner can use its browser', 'warn') : openBrowser()));
 $('hx-settings').addEventListener('click', () => openHarnessSettings(net));
-$('hx-new').addEventListener('click', () => {
+$('hx-artifacts').addEventListener('click', () => {
   closeTerminal();
+  arts.show();
+});
+$('hx-new').addEventListener('click', () => {
+  arts.hide();
+  closeTerminal();
+  history.replaceState(null, '', location.pathname);
   compose.focus();
 });
 
@@ -233,7 +244,9 @@ void (async () => {
   net.connect();
   // The session the address names, once its floor's workers are in.
   const want = location.hash.slice(1);
-  if (want) {
+  if (want.startsWith('artifacts')) arts.show(want.split('/')[1]);
+  else void artifactCount().then(artCount);
+  if (want && !want.startsWith('artifacts')) {
     const off = store.on('workers', () => {
       off();
       if (store.workers.has(want)) open(want);
