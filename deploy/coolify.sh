@@ -926,7 +926,7 @@ cmd_reset_password() {
   (umask 077 && random_token >"$CLAIM_FILE")
   say "Resetting the office password"
   set_env "AGENT_OFFICE_CLAIM_TOKEN=$(cat "$CLAIM_FILE")"
-  remote "node /opt/agent-office/bin/agent-office.js --reset-password >/dev/null" || die "reset failed"
+  remote "/opt/agent-office/dist/go/agent-office --reset-password >/dev/null" || die "reset failed"
   # A restart, so the office starts with the new claim token (and makes the new password).
   deploy restart
   ok "Everyone has been signed out"

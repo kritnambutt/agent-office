@@ -811,7 +811,7 @@ cmd_reset_password() {
   set_env "AGENT_OFFICE_CLAIM_TOKEN=$(cat "$CLAIM_FILE")"
   local was
   was=$(started)
-  remote "node /opt/agent-office/bin/agent-office.js --reset-password >/dev/null" || die "reset failed"
+  remote "/opt/agent-office/dist/go/agent-office --reset-password >/dev/null" || die "reset failed"
   # A restart, so the office starts with the new claim token (and makes the new password).
   api POST application.reload "$(mkjson '({applicationId: v[0], appName: v[1]})' "$APPLICATION_ID" "$APP_NAME")" >/dev/null ||
     die "couldn't restart the office"

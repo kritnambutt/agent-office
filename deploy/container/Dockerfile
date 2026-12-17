@@ -11,6 +11,10 @@
 # Build it from the repository root: docker build -f deploy/container/Dockerfile .
 FROM node:22-bookworm-slim AS build
 WORKDIR /opt/agent-office
+# The office is a Go binary (make build): Go from its own image, at the version go.mod names.
+COPY --from=golang:1.26-bookworm /usr/local/go /usr/local/go
+ENV PATH=/usr/local/go/bin:$PATH
+RUN apt-get update && apt-get install -y --no-install-recommends make && rm -rf /var/lib/apt/lists/*
 # pnpm, at the version package.json's packageManager names, through Node's own corepack.
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN corepack enable pnpm

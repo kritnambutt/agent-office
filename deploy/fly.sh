@@ -806,7 +806,7 @@ cmd_reset_password() {
   say "Resetting the office password"
   local was
   was=$(started)
-  remote "node /opt/agent-office/bin/agent-office.js --reset-password >/dev/null" || die "reset failed"
+  remote "/opt/agent-office/dist/go/agent-office --reset-password >/dev/null" || die "reset failed"
   # Setting the secret restarts the machine, so the office starts with the new claim token (and
   # makes the new password).
   printf 'AGENT_OFFICE_CLAIM_TOKEN=%s\n' "$(cat "$CLAIM_FILE")" | fl secrets import -a "$APP" >/dev/null ||

@@ -1,6 +1,5 @@
-// agent-office is the office as one Go binary. It is being ported from the Node server a part at a
-// time (docs/go-port.md); until the port is done, `make start` runs the Node office and
-// `make start-go` this one, which so far signs people in and serves the client.
+// agent-office is the office as one Go binary, with the client built in (docs/go-port.md has how
+// it was ported from the Node server). `make start` builds and runs it.
 package main
 
 import (
@@ -245,9 +244,11 @@ func banner(cfg *config.Config, office *httpapi.Office) {
 		agent = cfg.AgentCmd + " (via login shell)"
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "\n  🏢  agent-office %s is open (Go preview)\n\n", version.Version)
-	b.WriteString("  This Go office signs people in and serves the client so far: the floors, workers and\n")
-	b.WriteString("  everything else still run on the Node office (make start). See docs/go-port.md.\n\n")
+	project := ""
+	if cfg.Project != "" {
+		project = " for " + cfg.Project
+	}
+	fmt.Fprintf(&b, "\n  🏢  agent-office %s is open%s\n\n", version.Version, project)
 	fmt.Fprintf(&b, "  %s", strings.Join(urls, "\n  "))
 	if loopback {
 		b.WriteString("\n  (only this computer can open it: --host 0.0.0.0 lets your network in)")

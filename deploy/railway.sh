@@ -619,7 +619,7 @@ cmd_reset_password() {
   rw variable set $(svc) --skip-deploys "AGENT_OFFICE_CLAIM_TOKEN=$(cat "$CLAIM_FILE")" >/dev/null || die "couldn't set the new claim token"
   local was
   was=$(started)
-  remote "node /opt/agent-office/bin/agent-office.js --reset-password >/dev/null" || die "reset failed"
+  remote "/opt/agent-office/dist/go/agent-office --reset-password >/dev/null" || die "reset failed"
   # A redeploy, so the office starts with the new claim token (and makes the new password).
   rw redeploy $(svc) --yes --json </dev/null >/dev/null || die "couldn't redeploy the office"
   wait_replaced "$was" || die "the office didn't come back — check: deploy/railway.sh logs$NAME_FLAG"

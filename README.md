@@ -89,14 +89,14 @@ Run `make` on its own to list every command:
 | `make setup` | First-time setup, as above |
 | `make install` | Install dependencies from `pnpm-lock.yaml` (also builds) |
 | `make start` | Start the office. It builds it again first when the code changed since the last build (after a `git pull`, say), and installs the dependencies again when `pnpm-lock.yaml` changed. Pass options with `ARGS`: `make start ARGS="--port 4700"` |
-| `make dev` | Vite with hot reload on :5173 and the server on :4600 (password: `dev`) |
+| `make dev` | Vite with hot reload on :5173 and the office on :4600 (password: `dev`; restart it after changing Go code) |
 | `make build` / `make typecheck` / `make test` | Build, type-check, run the tests |
-| `make check` | Type-check, test and build: everything a change has to pass |
-| `make doctor` | Show the versions of node, pnpm, git, gh, claude, codex and agy |
+| `make check` | Type-check, test, build and the Go checks: everything a change has to pass |
+| `make doctor` | Show the versions of node, pnpm, go, git, gh, claude, codex and agy |
 | `make clean` | Remove the build output (`dist/`) |
 | `make docker` | Build the container image the cloud deploys use |
 | `make desktop` | Build the desktop app (needs Go 1.26, and GTK 4 and WebKitGTK 6 on Linux): a window on the harness that runs the Go office behind it. See [docs/desktop.md](docs/desktop.md) |
-| `make start-go` / `make check-go` | The Go office being ported (needs Go 1.26): build and start it, or run its checks. It has signing in, people, floors, workers and their providers so far, so keep using `make start`. See [docs/go-port.md](docs/go-port.md) |
+| `make check-go` | The Go checks: gofmt, go vet and the Go tests. The office is one Go binary (Go 1.26), `dist/go/agent-office`, that `make build` builds with the client inside. See [docs/go-port.md](docs/go-port.md) |
 | `make contract` | Play the contract scenarios (sign-in, people, floors, desk signs, workers) on a real office and compare them with the recorded fixtures. `OFFICE=go` for the Go one, on the scenarios it has ported |
 
 The same commands work without make as `pnpm install`, `pnpm start`, `pnpm dev`, `pnpm test` and so on.

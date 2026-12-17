@@ -7,12 +7,12 @@ ARGS ?=
 IMAGE ?= agent-office
 
 .DEFAULT_GOAL := help
-.PHONY: help setup install start dev build typecheck test check doctor clean docker build-go start-go desktop check-go contract
+.PHONY: help setup install start dev build typecheck test check doctor clean docker build-go go-binary desktop check-go contract
 
 help: ## List the commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  \033[1mmake %-10s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-setup: ## First time: check Node.js, get pnpm, check git/gh/agent CLIs, install and build
+setup: ## First time: check Node.js and Go, get pnpm, check git/gh/agent CLIs, install and build
 	@bash scripts/setup.sh
 
 install: ## Install dependencies from pnpm-lock.yaml (also builds)
@@ -21,10 +21,10 @@ install: ## Install dependencies from pnpm-lock.yaml (also builds)
 start: ## Start the office (make start ARGS="--port 4700")
 	$(PNPM) start $(ARGS)
 
-dev: ## Vite with hot reload on :5173 and the server on :4600 (password: dev)
+dev: ## Vite with hot reload on :5173 and the office on :4600 (password: dev; restart it after a Go change)
 	$(PNPM) dev
 
-build: ## Build the client and the server into dist/
+build: ## Build the client and the office (dist/go/agent-office, the client built in)
 	$(PNPM) run build
 
 typecheck: ## Type-check the server and the client
@@ -33,30 +33,30 @@ typecheck: ## Type-check the server and the client
 test: ## Run the tests
 	$(PNPM) test
 
-check: typecheck test build ## Everything a change has to pass: typecheck, tests and build
+check: typecheck test build check-go ## Everything a change has to pass: typecheck, tests, build and the Go checks
 
 doctor: ## Show the versions of everything the office uses
-	@for tool in node pnpm git gh claude codex agy; do \
+	@for tool in node pnpm go git gh claude codex agy; do \
 	  printf '  %-8s %s\n' "$$tool" "$$($$tool --version 2>/dev/null | head -1 || true)"; \
 	done
 
 clean: ## Remove the build output (dist/)
 	rm -rf dist
 
-# The Go office (docs/go-port.md): one binary with the client built in. It needs Go 1.26.
+# The office is one Go binary with the client built in (docs/go-port.md). It needs Go 1.26.
 GO ?= go
 GO_BIN ?= dist/go/agent-office
 GO_PKGS := ./cmd/... ./internal/...
 OFFICE ?= node
 GO_VERSION := $(shell node -p "require('./package.json').version" 2>/dev/null || echo dev)
 
-build-go: build ## Build the Go office into dist/go/agent-office, with the client built in
+build-go: build ## The same as make build (the self-upgrade runs this)
+
+go-binary: ## Just the office binary, around the client already in dist/public (make build runs it)
+	@test -f dist/public/index.html || { echo 'no client in dist/public: run make build'; exit 1; }
 	find internal/web/public -mindepth 1 ! -name README.md ! -name .gitignore -delete
 	cp -R dist/public/. internal/web/public/
 	$(GO) build -trimpath -ldflags "-s -w -X github.com/kritnambutt/agent-office/internal/version.Version=$(GO_VERSION)" -o $(GO_BIN) ./cmd/agent-office
-
-start-go: build-go ## Start the Go office (so far signing in and the client only)
-	$(GO_BIN) $(ARGS)
 
 desktop: build-go ## Build the desktop app (Wails) into dist/go/agent-office-desktop, beside the office it starts
 	cd desktop && $(GO) vet ./ && $(GO) build -trimpath -ldflags "-s -w" -o ../dist/go/agent-office-desktop .

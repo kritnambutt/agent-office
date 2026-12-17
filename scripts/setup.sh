@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# `make setup`: gets a fresh checkout ready to run. It checks Node.js, gets pnpm at the version
+# `make setup`: gets a fresh checkout ready to run. It checks Node.js and Go, gets pnpm at the version
 # package.json's packageManager names, looks for git, the GitHub CLI and the agent CLIs, then
-# installs the dependencies (which also builds the client and the server).
+# installs the dependencies (which also builds the client and the office).
 #
 # It installs nothing system-wide without saying so first, and never uses sudo. What it can't fix
 # itself (a missing Node.js with no nvm, a CLI you sign in to) it tells you how to fix.
@@ -70,6 +70,16 @@ fi
 export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 ok "pnpm $(pnpm --version)"
 
+# --- Go -----------------------------------------------------------------------------------------
+# The office itself is a Go binary that the install builds (make build).
+GO_WANT="$(awk '$1 == "go" { print $2; exit }' go.mod)"
+step "Go (${GO_WANT}+: go.mod)"
+if ! have go; then
+  if have brew; then die "install Go (brew install go), then run make setup again."
+  else die "install Go ${GO_WANT} or newer (https://go.dev/dl), then run make setup again."; fi
+fi
+ok "$(go version | awk '{print $3}')"
+
 # --- Tools the office uses ----------------------------------------------------------------------
 step "Tools"
 if have git; then ok "git $(git --version | awk '{print $3}')"; else warn "git isn't installed: the office needs it for projects and worker worktrees."; fi
@@ -91,7 +101,7 @@ check_agent agy 'Antigravity' "Install Google's Antigravity CLI and sign in."
 [ "$agents" -gt 0 ] || warn "no Claude Code, Codex or Antigravity CLI found. Workers need at least one, signed in."
 
 # --- Dependencies -----------------------------------------------------------------------------
-step "Installing dependencies (this also builds the client and the server)"
+step "Installing dependencies (this also builds the client and the office)"
 pnpm install --frozen-lockfile
 ok "ready"
 

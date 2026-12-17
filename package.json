@@ -15,12 +15,12 @@
   ],
   "scripts": {
     "test": "node --import tsx --import=#tests/css --test tests/*.test.ts",
-    "dev": "concurrently -k \"vite\" \"tsx watch src/server/cli.ts --port 4600 --password dev --no-open\"",
-    "build": "pnpm run build:client && pnpm run build:server && node scripts/fresh.mjs --stamp",
+    "dev": "node scripts/fresh.mjs && concurrently -k \"vite\" \"dist/go/agent-office --port 4600 --password dev --no-open\"",
+    "build": "pnpm run build:client && pnpm run build:server && make -s go-binary && node scripts/fresh.mjs --stamp",
     "build:client": "vite build",
     "build:server": "tsc -p tsconfig.server.json",
     "typecheck": "tsc -p tsconfig.server.json --noEmit && tsc -p tsconfig.client.json --noEmit",
-    "start": "node scripts/fresh.mjs && node bin/agent-office.js",
+    "start": "node scripts/fresh.mjs && dist/go/agent-office",
     "prepare": "pnpm run build"
   },
   "engines": {

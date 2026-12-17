@@ -64,8 +64,8 @@ fi
 "${AS_USER[@]}" mkdir -p $RUN_HOME/workspace
 # Once: after that, the folder is the admins' to move in ⚙️ Settings.
 if [[ ! -f $RUN_HOME/agent-office/.agent-office/projects-folder.json ]]; then
-  "${AS_USER[@]}" node /opt/agent-office/bin/agent-office.js setup --projects $RUN_HOME/workspace </dev/null
+  "${AS_USER[@]}" /opt/agent-office/dist/go/agent-office setup --projects $RUN_HOME/workspace </dev/null
 fi
 "${AS_USER[@]}" node /usr/local/lib/agent-office/onboard.js $RUN_HOME/workspace
 
-exec "${AS_USER[@]}" node /opt/agent-office/bin/agent-office.js --host 127.0.0.1 --port 4600 --no-open
+exec "${AS_USER[@]}" /opt/agent-office/dist/go/agent-office --host 127.0.0.1 --port 4600 --no-open

@@ -883,7 +883,7 @@ cmd_reset_password() {
     if [ -f /etc/agent-office/dir ]; then set -- \"\$(cat /etc/agent-office/dir)\"; else set -- --home \"\$(cat /etc/agent-office/home)\"; fi
     sudo sed -i 's/^AGENT_OFFICE_CLAIM_TOKEN=.*/AGENT_OFFICE_CLAIM_TOKEN=\"$(cat "$CLAIM_FILE")\"/' /etc/agent-office/env
     sudo systemctl stop agent-office
-    node /opt/agent-office/bin/agent-office.js \"\$@\" --reset-password >/dev/null
+    /opt/agent-office/dist/go/agent-office \"\$@\" --reset-password >/dev/null
     sudo systemctl start agent-office" || die "reset failed"
   wait_healthy || die "the office didn't come back — check: deploy/aws.sh logs"
   ok "Everyone has been signed out"

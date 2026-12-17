@@ -1101,7 +1101,7 @@ cmd_reset_password() {
   remote "set -e
     sudo sed -i 's/^AGENT_OFFICE_CLAIM_TOKEN=.*/AGENT_OFFICE_CLAIM_TOKEN=\"$(cat "$CLAIM_FILE")\"/' /etc/agent-office/env
     sudo systemctl stop agent-office
-    node /opt/agent-office/bin/agent-office.js --home \"\$(cat /etc/agent-office/home)\" --reset-password >/dev/null
+    /opt/agent-office/dist/go/agent-office --home \"\$(cat /etc/agent-office/home)\" --reset-password >/dev/null
     sudo systemctl start agent-office" || die "reset failed"
   wait_healthy || die "the office didn't come back — check: deploy/azure.sh logs$NAME_FLAG"
   ok "Everyone has been signed out"

@@ -12,7 +12,9 @@ const at = (...p) => path.join(root, ...p);
 /** Written after every build (`pnpm run build` ends with `fresh.mjs --stamp`). */
 const STAMP = at('dist', '.built');
 /** What the build reads: the sources, and the files that say how they're built. */
-const INPUTS = ['src', 'vite.config.ts', 'tsconfig.base.json', 'tsconfig.client.json', 'tsconfig.server.json', 'package.json', 'pnpm-lock.yaml'];
+const INPUTS = ['src', 'vite.config.ts', 'tsconfig.base.json', 'tsconfig.client.json', 'tsconfig.server.json', 'package.json', 'pnpm-lock.yaml', 'cmd', 'internal', 'go.mod', 'go.sum'];
+/** The client the build copies into the office binary: what the build writes, not what it reads. */
+const OUTPUTS = new Set([at('internal', 'web', 'public')]);
 
 const mtime = (p) => {
   try {
@@ -31,6 +33,7 @@ function newest(p) {
     return 0;
   }
   if (!st.isDirectory()) return st.mtimeMs;
+  if (OUTPUTS.has(p)) return 0;
   let n = st.mtimeMs;
   for (const e of readdirSync(p)) n = Math.max(n, newest(path.join(p, e)));
   return n;
@@ -50,7 +53,7 @@ if (existsSync(at('src'))) {
     console.log('\n  📦 The dependencies changed: installing them…\n');
     pnpm('install', '--frozen-lockfile');
   }
-  const built = mtime(STAMP) || (existsSync(at('dist', 'server', 'server', 'cli.js')) ? 0 : -1);
+  const built = mtime(STAMP) || (existsSync(at('dist', 'go', 'agent-office')) ? 0 : -1);
   if (built <= 0 || INPUTS.some((p) => newest(at(p)) > built)) {
     console.log(built < 0 ? '\n  🔨 Building the office…\n' : '\n  🔨 The code changed since the last build: building the office again…\n');
     pnpm('run', 'build');

@@ -134,7 +134,7 @@ if [[ $EUID -eq 0 ]]; then
 fi
 RUN_HOME="$(getent passwd "$RUN_USER" | cut -d: -f6)"
 RUN_GROUP="$(id -gn "$RUN_USER")"
-RUN_PATH="$RUN_HOME/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+RUN_PATH="$RUN_HOME/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/local/go/bin"
 # Runs a command as that user, in its home and with the service's PATH (Claude Code is in ~/.local/bin).
 as_user() {
   if [[ "$RUN_USER" == "$(id -un)" ]]; then env PATH="$RUN_PATH" "$@"
@@ -329,6 +329,15 @@ else
   quiet as_user git clone --depth 1 --branch "$APP_REF" "$APP_REPO" /opt/agent-office
 fi
 echo "    at $(as_user git -C /opt/agent-office log -1 --format='%h %s')"
+# The office is a Go binary, built on the machine (make build, and the self-upgrade): Go at the
+# version go.mod names, from go.dev, in /usr/local/go.
+GO_WANT=$(awk '$1 == "go" { print $2; exit }' /opt/agent-office/go.mod)
+GO_HAVE=$(/usr/local/go/bin/go env GOVERSION 2>/dev/null || true)
+if [[ -n "$GO_WANT" && "$GO_HAVE" != "go$GO_WANT" ]]; then
+  step "Installing Go $GO_WANT"
+  quiet sudo rm -rf /usr/local/go
+  curl -fsSL "https://go.dev/dl/go$GO_WANT.linux-$(dpkg --print-architecture).tar.gz" | sudo tar -C /usr/local -xz
+fi
 step "pnpm install (builds the office)"
 # pnpm comes through Node's own corepack, at the version package.json's packageManager names.
 quiet as_user sh -c 'cd /opt/agent-office && COREPACK_ENABLE_DOWNLOAD_PROMPT=0 corepack pnpm install --frozen-lockfile'
@@ -361,7 +370,7 @@ else
     step "Setting up the office${PROJECT_REPO:+: cloning $PROJECT_REPO as a floor}"
     # It won't touch a running office's floors (the service restarts below anyway).
     sudo systemctl stop agent-office >/dev/null 2>&1 || true
-    as_user node /opt/agent-office/bin/agent-office.js setup "${setup_args[@]}" </dev/null ||
+    as_user /opt/agent-office/dist/go/agent-office setup "${setup_args[@]}" </dev/null ||
       echo "    (carrying on: add projects from the office's elevator)"
   fi
   sudo rm -f /etc/agent-office/dir
@@ -532,7 +541,7 @@ Environment=PATH=$RUN_PATH
 # Restart=always brings it back up on that version.
 Environment=AGENT_OFFICE_SELF_UPDATE=1
 # Loopback only: the office is reached through an SSH tunnel (or Caddy, or Tailscale Serve), never straight from the internet.
-ExecStart=/usr/bin/env node /opt/agent-office/bin/agent-office.js ${OFFICE_ARGS}--host 127.0.0.1 --port 4600${PROXY_ARGS}
+ExecStart=/opt/agent-office/dist/go/agent-office ${OFFICE_ARGS}--host 127.0.0.1 --port 4600${PROXY_ARGS}
 Restart=always
 RestartSec=3
 # Stopping or restarting the office stops the office, not its workers: their terminals run in a

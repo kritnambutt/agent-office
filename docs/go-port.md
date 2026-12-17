@@ -81,14 +81,14 @@ matches it.
 With Go 1.26 installed:
 
 ```sh
-make start-go ARGS="--port 4700"   # builds the client, then the binary into dist/go/agent-office, and starts it
-make check-go                      # gofmt, go vet and the Go tests
+make start ARGS="--port 4700"   # builds the client, then the binary into dist/go/agent-office, and starts it
+make check-go                   # gofmt, go vet and the Go tests
 ```
 
-It opens the sign-in page and signs you in, and the office page loads with the building's floors,
-everyone in it and chat, and you can hire workers at the desks and work in their terminals. Run it on a port of its own so it doesn't clash with
-the Node office (and not on the same data folder while that one's running: both would keep chat). Go code lives in `cmd/agent-office` and `internal/`; `go test ./...` would also walk
-`node_modules`, so the Makefile names `./cmd/... ./internal/...`.
+`make start`, `make dev`, the container image and every deploy script run the Go office. Go code
+lives in `cmd/agent-office` and `internal/`; `go test ./...` would also walk `node_modules`, so the
+Makefile names `./cmd/... ./internal/...`. A server set up before the switch needs Go: run its
+deploy script (or `deploy/provision.sh`) again, which installs it.
 
 Values the two servers must agree on (the help text, worker limit, weathers, agent providers, the
 looks people pick from, emotes, where the elevator is) are
