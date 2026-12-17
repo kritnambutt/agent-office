@@ -19,3 +19,6 @@ body.harness .modal input.hx-bw-url:focus { border-color: var(--brand); }
 .hx-bw-frame { max-width: 100%; max-height: 100%; object-fit: contain; user-select: none; cursor: default; }
 .hx-bw-note { position: absolute; inset: 40% 0 auto; margin: 0; text-align: center; color: var(--faint); font-size: 13px; }
 .hx-set-body .hx-seg { flex-wrap: wrap; }
+
+.hx-bw-import { display: flex; gap: 8px; margin: 6px 0 4px; }
+body.harness .modal .hx-bw-import input { flex: 1; min-width: 0; height: 30px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--fg); font-size: 13px; }
