@@ -39,6 +39,7 @@ matches it.
 | The 📋 task queue (below): adding, moving, retrying and clearing tasks, its limit, seating a worker per task in a worktree of its own, finishing a task with its worker's turn, and `/office/queue` for the board agents | Ported (`internal/queue`, `internal/office/queue.go`). Linking a task's pull request and taking its issue on GitHub wait for GitHub |
 | `/solo`, `/team` and `/swarm` projects (below): a roster of roles hired in turn (planner, builders together, lead), each in a worktree of its own, handing off with `office-project` to `/office/project`; stopping, retrying a paused hire, and the run kept over a restart | Ported (`internal/project`, `internal/office/project.go`) |
 | ⚙️ Settings' prompts: rewriting the prompts the office writes for workers by itself (`prompts.json`), and the worker, model and effort everyone starts on | Ported (`internal/prompts`, `internal/office/settings.go`). The ports that use a prompt use the rewritten one: the task namer's and the queue's worktree note so far, the rest with their parts. The rest of ⚙️ Settings still answers as a new office has it |
+| Customization (below): rules, skills and MCP servers for the machine and for a floor, handed to each CLI as it starts, with the office's own skills | New in the Go office (`internal/custom`) |
 | A team's board (below): a `/team` or `/swarm` run's workers read, post and wait for an `@mention` with `office-board` on `/office/board`, and the board shows on the 🐝 swarms tab | New in the Go office (`internal/board`) |
 | Pull requests, the board agents, meetings | Not yet: with GitHub |
 | The floor's workers for the agents (below): `agent-office office-workers` on every worker's PATH, the same as an MCP server for Claude Code, Codex and OpenCode, and `/office/workers` on the hook server (list, hire, send home, tell) | Ported (`internal/officeworkers`, `internal/office/officeworkers.go`). Saying which pull request is a worker's (`/pr`) and sending home everyone whose work merged wait for GitHub |
@@ -503,6 +504,37 @@ issue's task says it couldn't take the issue on GitHub.
 The model lists come from each CLI (`opencode models --verbose`, `grok models`, `codex debug models`,
 `cursor-agent models`), kept a minute and served stale while a new one loads, and the last good list
 is kept if the CLI fails.
+
+### Customization
+
+A person shapes the workers in a folder of customization: `custom/` in the office's data for the
+whole machine, and `custom/` in a floor's data (its `.agent-office/`) for that floor. Each holds
+`rules.md` and `rules/*.md` (instructions every worker gets, in file name order), `skills/<name>/`
+(a skill: `SKILL.md` with `name` and `description` in its frontmatter, and the files it uses) and
+`mcp.json` (`{"mcpServers": {<name>: {command, args, env} or {url}}}`, as Claude Code writes it).
+The floor's come after the machine's: its rules follow, and its skill or MCP server of the same
+name wins. The office's own skills come first and give way to either: `agent-office` (the office's
+commands: `office-workers`, `squeeze`, `office-code`, `office-project`) and `team-board` (working on
+a `/team` or `/swarm` board). A skill whose folder name isn't lower case letters, digits and dashes,
+or whose frontmatter doesn't name it so, is left out and logged, and so is an MCP server named like
+one of the office's own.
+
+As an agent starts (`internal/custom`), the office lays its set out once under
+`<floor data>/custom-built/<hash>/`, a folder named for what's in it so a running worker's never
+changes, and hands it over as its CLI takes it, for that session only:
+
+| CLI | Rules | Skills | MCP servers |
+|---|---|---|---|
+| Claude Code | `--append-system-prompt` | `--plugin-dir`, a plugin named `agent-office` (its skills show as `agent-office:<name>`) | in that plugin's `.mcp.json` |
+| Codex | `-c developer_instructions=…` | `.agents/skills/` in its worktree | `-c mcp_servers.<name>.…` |
+| OpenCode | `instructions` in its inline config | `skills` in its inline config | `mcp` in its inline config |
+| The others | not yet | `.agents/skills/` in its worktree | not yet |
+
+Only a worktree the office made gets `.agents/skills/` written into it (the person chose that over
+writing into their own checkout): each skill folder carries an `.agent-office` marker, a skill the
+project has itself is left alone, one the office no longer has goes, and each is listed in the
+repository's `info/exclude` so it's never committed. A worker in the main checkout gets skills
+only from Claude Code and OpenCode.
 
 ### Projects
 

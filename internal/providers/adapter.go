@@ -43,6 +43,8 @@ type Launch struct {
 	Cwd string
 	// Setup is what Prepare returned on this floor.
 	Setup any
+	// Custom is what the person added for workers, if anything.
+	Custom *Custom
 }
 
 // Plan is how a run starts.
@@ -232,4 +234,24 @@ func (o *ordered) MarshalJSON() ([]byte, error) {
 	}
 	b.WriteByte('}')
 	return b.Bytes(), nil
+}
+
+// Custom is the rules, skills and MCP servers a worker gets (internal/custom), laid out on disk.
+type Custom struct {
+	// Rules is every rule, and RulesFile the file that holds them ("" for none).
+	Rules, RulesFile string
+	// PluginDir is a Claude Code plugin with the skills and the MCP servers; SkillsDir its skills
+	// folder ("" for none), which OpenCode takes too.
+	PluginDir, SkillsDir string
+	MCP                  map[string]MCPServer
+}
+
+// MCPServer is one MCP server, as Claude Code's mcp.json writes it: a command, or a url.
+type MCPServer struct {
+	Command string            `json:"command,omitempty"`
+	Args    []string          `json:"args,omitempty"`
+	Env     map[string]string `json:"env,omitempty"`
+	URL     string            `json:"url,omitempty"`
+	// Type is "http" or "sse" for a url ("" for http), "stdio" or "" for a command.
+	Type string `json:"type,omitempty"`
 }

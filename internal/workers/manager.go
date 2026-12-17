@@ -11,6 +11,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"log"
 	mrand "math/rand/v2"
 	"os"
 	"os/exec"
@@ -21,6 +22,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/kritnambutt/agent-office/internal/custom"
 	"github.com/kritnambutt/agent-office/internal/dsh"
 	"github.com/kritnambutt/agent-office/internal/events"
 	"github.com/kritnambutt/agent-office/internal/guard"
@@ -70,7 +72,10 @@ type Options struct {
 	DefaultProvider string
 	// Prompts are the office's prompts and default worker as ⚙️ Settings has them; nil for the defaults.
 	Prompts *prompts.Store
-	Events  Events
+	// Customize is the rules, skills and MCP servers an agent gets as it starts (internal/custom);
+	// nil for none.
+	Customize func() custom.Set
+	Events    Events
 	// How many rows the floor's back office is built out.
 	Wing func() int
 	// Runs the terminals: nil for a new one on DataDir.
@@ -834,7 +839,7 @@ func (m *Manager) launch(w *worker, prompt, resumeSession string) {
 		if a != nil {
 			m.freshRun(w)
 			var err error
-			plan, err = a.Launch(providers.Launch{Info: info, Executable: executable, Args: base, Prompt: prompt, Resume: resumeSession, Station: seats[info.DeskId].Station, Cwd: cwd, Setup: m.setups[a.ID]})
+			plan, err = a.Launch(providers.Launch{Info: info, Executable: executable, Args: base, Prompt: prompt, Resume: resumeSession, Station: seats[info.DeskId].Station, Cwd: cwd, Setup: m.setups[a.ID], Custom: m.customize(info, cwd)})
 			if err != nil {
 				m.startFailed(w, err.Error())
 				return
@@ -1422,4 +1427,23 @@ func childEnv() []string {
 		}
 	}
 	return out
+}
+
+// customize lays out what an agent gets of the person's rules, skills and MCP servers as it starts,
+// and puts the skills in its worktree when the office made it one.
+func (m *Manager) customize(info *protocol.WorkerInfo, cwd string) *providers.Custom {
+	if m.o.Customize == nil {
+		return nil
+	}
+	set := m.o.Customize()
+	if info.Worktree != nil {
+		if err := custom.SyncWorktree(cwd, set.Skills); err != nil {
+			log.Printf("agent-office: couldn't put the skills in %s's worktree: %v", info.Name, err)
+		}
+	}
+	c, err := set.Build(filepath.Join(m.o.DataDir, "custom-built"))
+	if err != nil {
+		log.Printf("agent-office: couldn't lay out the workers' rules and skills: %v", err)
+	}
+	return c
 }

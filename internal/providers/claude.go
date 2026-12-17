@@ -92,6 +92,15 @@ var claude = register(&Adapter{
 		if s.MCP != "" {
 			args = append([]string{"--mcp-config", s.MCP}, args...)
 		}
+		// The person's rules, skills and MCP servers, for this session only (internal/custom).
+		if c := l.Custom; c != nil {
+			if c.PluginDir != "" {
+				args = append(args, "--plugin-dir", c.PluginDir)
+			}
+			if c.Rules != "" {
+				args = append(args, "--append-system-prompt", c.Rules)
+			}
+		}
 		// A model or effort chosen for this worker overrides whatever --agent-args set office-wide.
 		if m := model(l.Info); m != "" {
 			args = append(args, "--model", m)

@@ -180,6 +180,7 @@ var opencode = register(&Adapter{
 			if err != nil {
 				return err
 			}
+			content = mergeOpenCodeCustom(content, l.Custom)
 			env["OPENCODE_CONFIG_CONTENT"] = content
 			return nil
 		}}, nil

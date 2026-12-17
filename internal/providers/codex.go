@@ -63,6 +63,7 @@ var codex = register(&Adapter{
 		if s.MCP {
 			args = append(args, codexMCPArgs(s.Exe)...)
 		}
+		args = append(args, codexCustomArgs(l.Custom)...)
 		args = append(args, "--no-alt-screen")
 		if l.Resume != "" {
 			args = append(args, "resume", l.Resume)
