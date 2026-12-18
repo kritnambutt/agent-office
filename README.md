@@ -190,7 +190,7 @@ More in [docs/agents.md](docs/agents.md).
 | `make setup` | First-time setup, as above |
 | `make start` | Start the office, rebuilding first when the code or `pnpm-lock.yaml` changed (`ARGS="…"` for options) |
 | `make dev` | Vite with hot reload on :5173 and the office on :4600 (password `dev`; restart after a Go change) |
-| `make check` | Everything a change has to pass: type-check, tests, build and `make check-go` (gofmt, go vet, Go tests) |
+| `make check` | Everything a change has to pass: type-check, tests, build and `make check-go` (gofmt, go vet, Go tests). A pass is remembered for those exact files, which the coding agents' hooks check |
 | `make build` / `make typecheck` / `make test` | One part of that |
 | `make desktop` | The desktop app, beside the office binary |
 | `make release` | Hive Deck CLI tarballs (`hive-deck-cli-<os>-<arch>.tar.gz`) for macOS and Linux (arm64 and x86-64) in `dist/release`, with `SHA256SUMS` |
@@ -231,7 +231,7 @@ make check    # before every change lands
 - **pnpm only.** `pnpm add <pkg>` and commit `pnpm-lock.yaml`.
 - **Blender models** (the cubicles) are built by scripts in `blender/`, never by hand. The people are built in code in `src/client/world/character/`.
 - **Releases.** CI checks pushes and PRs. To publish, run [Release](https://github.com/kritnambutt/hive-deck/actions/workflows/release.yml) on `main`, enter a new version and approve publication. Leave approval unchecked to preview the plan. If the configured release Mac is offline, select the GitHub-hosted macOS option before dispatch. [Desktop and 3D web releases](docs/desktop.md#release-approval) have separate versions.
-- Rules for coding agents working on this repo are in [`AGENTS.md`](AGENTS.md).
+- **Coding agents** (Claude Code, Codex, Antigravity) share one set of rules in [`AGENTS.md`](AGENTS.md), the same skills, and hooks that won't let them finish, commit or push while `make check` fails. See [docs/agent-setup.md](docs/agent-setup.md).
 
 ## More docs
 
@@ -247,6 +247,7 @@ make check    # before every change lands
 - [Setup](docs/setup.md): what features need on the computer, installed for you, and the Marketplace's topic presets
 - [Video generation](docs/video.md): `office-video`, Wan 2.2 5B on the Mac, and plugging in another generator
 - [Code layout](docs/code-layout.md): where code lives and how to add a feature or provider
+- [Agent setup](docs/agent-setup.md): the rules, skills and quality-gate hooks for Claude Code, Codex and Antigravity working on this repo
 - [Moving the server to Go](docs/go-port.md): the record of the port, with the detail of each Go part
 - [Maps](docs/maps.md), [Controls](docs/controls.md), [Tunnel](docs/tunnel.md)
 
