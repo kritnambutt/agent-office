@@ -8,13 +8,14 @@ import (
 	"net"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/kritnambutt/hive-deck/internal/tscli"
 )
 
 // FunnelPort is the port the public links get on the internet: one of the three Funnel allows, and
@@ -96,7 +97,7 @@ func (p *Public) Close() {
 type Runner func(ctx context.Context, name string, args ...string) ([]byte, error)
 
 func execRunner(ctx context.Context, name string, args ...string) ([]byte, error) {
-	return exec.CommandContext(ctx, name, args...).CombinedOutput()
+	return tscli.Command(ctx, name, args...).CombinedOutput()
 }
 
 // FunnelState is what the harness shows of the Funnel.
@@ -127,27 +128,9 @@ func NewFunnel(port int, run Runner) *Funnel {
 	if run == nil {
 		run = execRunner
 	}
-	f := &Funnel{port: port, run: run, cli: findTailscale()}
+	f := &Funnel{port: port, run: run, cli: tscli.Find()}
 	f.state.Available = f.cli != "" && port > 0
 	return f
-}
-
-// tailscaleCLIs are where Tailscale's command is when it isn't on PATH: the Mac app's, and Homebrew's.
-var tailscaleCLIs = []string{"/Applications/Tailscale.app/Contents/MacOS/Tailscale", "/opt/homebrew/bin/tailscale", "/usr/local/bin/tailscale", "/usr/bin/tailscale"}
-
-func findTailscale() string {
-	if p := os.Getenv("AGENT_OFFICE_TAILSCALE_CLI"); p != "" {
-		return p
-	}
-	if p, err := exec.LookPath("tailscale"); err == nil {
-		return p
-	}
-	for _, p := range tailscaleCLIs {
-		if _, err := os.Stat(p); err == nil {
-			return p
-		}
-	}
-	return ""
 }
 
 // State is the Funnel as last seen.

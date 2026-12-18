@@ -54,8 +54,9 @@ port can't reach the harness, the API or private artifacts. Port 8443 leaves 443
 if you already use it for the office on your tailnet. The first time, Tailscale may ask the tailnet's
 owner to allow Funnel; the share box shows the link to do that.
 
-Funnel needs the Tailscale app (or its CLI) on the machine, signed in. The office looks for
-`tailscale` on PATH, then the Mac app's own command; `AGENT_OFFICE_TAILSCALE_CLI` points it elsewhere.
+Funnel needs the Tailscale app (or its CLI) on the machine, signed in. The office uses the Mac app's
+own command when it's there, then `tailscale` on PATH; `AGENT_OFFICE_TAILSCALE_CLI` points it elsewhere
+(`internal/tscli`, shared with the phone switch).
 Only admins can turn the Funnel on or off. It stays on across restarts (the listener keeps its port,
 in `artifacts-public-port`) until someone turns it off.
 
