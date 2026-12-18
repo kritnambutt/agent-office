@@ -175,7 +175,7 @@ func NewDriver() Driver {
 type broken struct{ err error }
 
 func (b broken) Access() Access                 { return Access{} }
-func (b broken) Ask()                           {}
+func (b broken) Ask(Access)                     {}
 func (b broken) Screen() (Size, error)          { return Size{}, b.err }
 func (b broken) Capture(Size) ([]byte, error)   { return nil, b.err }
 func (b broken) Move(Point) error               { return b.err }
@@ -246,16 +246,16 @@ func (m *mac) Access() Access {
 	return Access{Accessibility: axIsProcessTrusted(), ScreenRecording: cgPreflightScreenCapture()}
 }
 
-// Ask shows macOS's own prompts: it opens the Accessibility pane with the app in the list, and asks
-// for screen recording.
-func (m *mac) Ask() {
-	if !axIsProcessTrusted() && axTrustedPrompt != 0 && cfBooleanTrue != 0 {
+// Ask shows macOS's own prompts for what want names: Accessibility's puts the app in its list (off)
+// and offers to open System Settings; screen recording's does the same for its own list.
+func (m *mac) Ask(want Access) {
+	if want.Accessibility && !axIsProcessTrusted() && axTrustedPrompt != 0 && cfBooleanTrue != 0 {
 		keys, values := []uintptr{axTrustedPrompt}, []uintptr{cfBooleanTrue}
 		opts := cfDictionaryCreate(0, &keys[0], &values[0], 1, cfKeyCallBacks, cfValueCallBacks)
 		axIsProcessTrustedWithOpts(opts)
 		cfRelease(opts)
 	}
-	if !cgPreflightScreenCapture() {
+	if want.ScreenRecording && !cgPreflightScreenCapture() {
 		cgRequestScreenCapture()
 	}
 }

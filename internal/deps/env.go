@@ -41,6 +41,8 @@ type Env struct {
 	Command func(ctx context.Context, name string, args ...string) *exec.Cmd
 	// Opener opens a link or a file the way a double-click would; `open` / `xdg-open` when nil.
 	Opener func(target string) error
+
+	ask asking // macOS's permissions (access.go)
 }
 
 // NewEnv is the Env for an office whose data is in dataDir.
@@ -96,13 +98,6 @@ func (e *Env) open(target string) error {
 		name = "/usr/bin/open"
 	}
 	return exec.Command(name, target).Start()
-}
-
-func (e *Env) hands() hands.Driver {
-	if e.Hands == nil {
-		e.Hands = hands.NewDriver()
-	}
-	return e.Hands
 }
 
 // percent is a "45%" or "[ 45%]" in a line: curl's bar in Homebrew's downloads, cmake's build.

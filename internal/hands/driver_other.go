@@ -8,7 +8,7 @@ func NewDriver() Driver { return none{} }
 type none struct{}
 
 func (none) Access() Access                 { return Access{} }
-func (none) Ask()                           {}
+func (none) Ask(Access)                     {}
 func (none) Screen() (Size, error)          { return Size{}, ErrUnsupported }
 func (none) Capture(Size) ([]byte, error)   { return nil, ErrUnsupported }
 func (none) Move(Point) error               { return ErrUnsupported }

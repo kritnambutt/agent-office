@@ -200,6 +200,13 @@ export function setupPanel(focus?: string): SetupPanel {
     }
   };
 
+  // Back from System Settings: look straight away, not at the next turn of the timer.
+  const back = () => {
+    if (document.visibilityState === 'visible') void refresh();
+  };
+  window.addEventListener('focus', back);
+  document.addEventListener('visibilitychange', back);
+
   paint();
   void refresh();
   return {
@@ -207,6 +214,8 @@ export function setupPanel(focus?: string): SetupPanel {
     close() {
       closed = true;
       clearTimeout(timer);
+      window.removeEventListener('focus', back);
+      document.removeEventListener('visibilitychange', back);
     },
   };
 }

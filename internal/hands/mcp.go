@@ -186,7 +186,7 @@ func ServeMCP(in io.Reader, out io.Writer, on bool, h *Hands) {
 func Main(args []string, dataDir string, stdin io.Reader, stdout, stderr io.Writer, env func(string) string) int {
 	h := &Hands{D: NewDriver()}
 	usage := func() int {
-		fmt.Fprintln(stderr, "usage: office-hands on | off | status | check | mcp | do <tool> [json arguments]")
+		fmt.Fprintln(stderr, "usage: office-hands on | off | status [--json] | check | mcp | do <tool> [json arguments]")
 		return 2
 	}
 	if len(args) == 0 {
@@ -212,16 +212,22 @@ func Main(args []string, dataDir string, stdin io.Reader, stdout, stderr io.Writ
 			state = "on"
 		}
 		acc := h.D.Access()
+		if len(args) > 1 && args[1] == "--json" {
+			// What the Setup window shows: asked of a new process, since one that's running keeps
+			// the screen recording answer it had when it started.
+			_ = json.NewEncoder(stdout).Encode(acc)
+			return 0
+		}
 		fmt.Fprintf(stdout, "Computer use: %s\nAccessibility (click and type): %s\nScreen Recording (see the screen): %s\n", state, yes(acc.Accessibility), yes(acc.ScreenRecording))
 		return 0
 	case "check":
 		acc := h.D.Access()
 		if !acc.Accessibility || !acc.ScreenRecording {
-			h.D.Ask()
+			h.D.Ask(Access{Accessibility: !acc.Accessibility, ScreenRecording: !acc.ScreenRecording})
 		}
 		fmt.Fprintf(stdout, "Accessibility (click and type): %s\nScreen Recording (see the screen): %s\n", yes(acc.Accessibility), yes(acc.ScreenRecording))
 		if !acc.Accessibility || !acc.ScreenRecording {
-			fmt.Fprintln(stdout, "Allow what's missing in System Settings → Privacy & Security, then quit and reopen the app that runs the office.")
+			fmt.Fprintln(stdout, "Allow what's missing in System Settings → Privacy & Security; `office-hands status` then shows it, with no restart.")
 		}
 		return 0
 	case "do":
