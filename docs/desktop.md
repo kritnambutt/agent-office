@@ -20,7 +20,7 @@ the Go office running behind it. It is built with [Wails](https://wails.io) v3 a
   it's listening. The window then opens that URL: the harness, or, when the office has a shared
   password, a sign-in link that goes on to the harness so you never type it.
 - **Keeps the window on the harness.** The window is the harness and nothing else. **Agent
-  Office** at the foot of the harness (or **Go › Open Agent Office in Browser**, ⌘⇧O) opens the 3D
+  Office** under **More** at the foot of the harness (or **Go › Open Agent Office in Browser**, ⌘⇧O) opens the 3D
   office in your browser, already signed in as you: the page asks the office for a one-time pairing
   code, the same one **Pair a phone** makes, and hands `/login?pair#code=…` to the browser. The 2D
   view, the 2D/3D links on Replay, and links to other sites (a pull request on GitHub) open in the

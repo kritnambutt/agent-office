@@ -30,7 +30,16 @@ function ownerName(owner?: string): string {
 /** Modifier bits as DevTools counts them: Alt 1, Ctrl 2, Meta 4, Shift 8. */
 const mods = (e: KeyboardEvent | MouseEvent | WheelEvent) => (e.altKey ? 1 : 0) | (e.ctrlKey ? 2 : 0) | (e.metaKey ? 4 : 0) | (e.shiftKey ? 8 : 0);
 
-export function openBrowser(tab = '') {
+export interface BrowserView {
+  /** The tabs, the address bar and the live page, without a window around them. */
+  el: HTMLElement;
+  focus(): void;
+  /** Stops the live picture (closes its connection). */
+  close(): void;
+}
+
+/** The live browser, to put in a window (openBrowser) or in the harness's right panel (panels.ts). */
+export function browserView(tab = ''): BrowserView {
   const scheme = location.protocol === 'https:' ? 'wss:' : 'ws:';
   const ws = new WebSocket(`${scheme}//${location.host}/api/browser/live${tab ? `?tab=${encodeURIComponent(tab)}` : ''}`);
   const send = (m: Record<string, unknown>) => ws.readyState === WebSocket.OPEN && ws.send(JSON.stringify(m));
@@ -50,14 +59,7 @@ export function openBrowser(tab = '') {
   const img = h('img.hx-bw-frame', { alt: '', draggable: 'false' }) as HTMLImageElement;
   const note = h('p.hx-bw-note', {}, 'Starting the browser…');
   const screen = h('div.hx-bw-screen', { tabindex: '0', 'aria-label': 'The page: click to use it, type while it has focus' }, img, note);
-  const el = h(
-    'div.modal.hx-browser',
-    { role: 'dialog', 'aria-label': 'Browser' },
-    h('header', {}, h('h2', {}, 'Browser'), h('small.hx-bw-hint', {}, 'The office’s own browser. Workers keep the sign-ins you make here.')),
-    tabs,
-    bar,
-    screen,
-  );
+  const el = h('div.hx-bw-view', {}, tabs, bar, screen);
 
   address.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
@@ -138,7 +140,7 @@ export function openBrowser(tab = '') {
     { passive: false },
   );
   screen.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') return; // closes the window; the Esc button sends it to the page
+    // In a window, Esc closes it before it gets here (openModal listens first); in the side panel it goes to the page.
     // Paste goes in as text: the page can't read this computer's clipboard.
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'v') return;
     e.preventDefault();
@@ -150,6 +152,18 @@ export function openBrowser(tab = '') {
     e.preventDefault();
   });
 
-  openModal(el, { onClose: () => ws.close() });
-  screen.focus();
+  return { el, focus: () => screen.focus(), close: () => ws.close() };
+}
+
+/** The browser in a window of its own. */
+export function openBrowser(tab = '') {
+  const view = browserView(tab);
+  const el = h(
+    'div.modal.hx-browser',
+    { role: 'dialog', 'aria-label': 'Browser' },
+    h('header', {}, h('h2', {}, 'Browser'), h('small.hx-bw-hint', {}, 'The office’s own browser. Workers keep the sign-ins you make here.')),
+    view.el,
+  );
+  openModal(el, { onClose: () => view.close() });
+  view.focus();
 }

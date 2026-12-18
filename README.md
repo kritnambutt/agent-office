@@ -4,7 +4,7 @@
 
 Give a task to one agent or split it across a swarm. Agents coordinate on a shared board, and Squeeze trims command output to save tokens. Hive Deck keeps terminals alive across restarts and records tool calls, logs and costs so you can see what happened.
 
-The **harness** is the app itself: every project down the side with its sessions, the ones waiting on you first, a box to start a new session, teams and swarms from one goal, Settings for your rules, skills and MCP servers, and a Guide. It's the desktop app's window, and `/harness` in a browser.
+The **harness** is the app itself: every project down the side with its sessions, the ones waiting on you first, a box to start a new session, teams and swarms from one goal, Settings for your rules, skills and MCP servers, and a Guide. Both sides fold away (⌘B, ⌘⌥B), and the right panel shows the open session's live log, the office's browser and the artifacts beside its terminal. It's the desktop app's window, and `/harness` in a browser.
 
 On top of it come extras that show the same agents in other ways:
 
@@ -140,7 +140,7 @@ The harness opens **Setup** first when something its features need is missing (W
 
 ## Extra: Agent Office (3D)
 
-Agent Office is the same harness drawn as a building, at `/` (or **Agent Office** at the foot of the harness, which opens it in a new tab; from the desktop app it opens in your browser, signed in, while the app stays on your sessions). Each project is a floor and each agent is a person at a desk: typing while it edits, waving when it needs you, with its subagents standing behind its chair. Only the building and its people are drawn as a cartoon: the menus, panels and windows over it are plain UI in the harness's look, light or dark as **Settings › Appearance** in the harness says. Walk around with W A S D, sit at a desk to open its terminal, and press **I** for the building overview, a floor from above or every floor at once, where clicking an agent shows its task, steps, tools, tokens and cost.
+Agent Office is the same harness drawn as a building, at `/` (or **More › Agent Office** at the foot of the harness, which opens it in a new tab; from the desktop app it opens in your browser, signed in, while the app stays on your sessions). Each project is a floor and each agent is a person at a desk: typing while it edits, waving when it needs you, with its subagents standing behind its chair. Only the building and its people are drawn as a cartoon: the menus, panels and windows over it are plain UI in the harness's look, light or dark as **Settings › Appearance** in the harness says. Walk around with W A S D, sit at a desk to open its terminal, and press **I** for the building overview, a floor from above or every floor at once, where clicking an agent shows its task, steps, tools, tokens and cost.
 
 It also keeps everything from the base office it started as: shared live terminals, issue and PR boards, the task queue, meetings, voice, chat, screen sharing, a whiteboard and the dog ([docs/features.md](docs/features.md)).
 

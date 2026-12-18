@@ -27,7 +27,9 @@ have keep working. A toast tells everyone in the office when one is made or upda
 
 ## Seeing them
 
-**Artifacts** in the harness's side lists them by project, newest first, with a search box. The one
+**Artifacts** on the strip along the harness's right edge lists them in the right panel, this
+project's first, and opens the one you pick there. **Manage** (or **Open large** on one) opens the big
+view: it lists them by project, newest first, with a search box. The one
 you pick opens beside the list, running; **Open** puts it in a tab of its own (`/a/<id>`) and
 **Download** saves it as an `.html` file.
 
