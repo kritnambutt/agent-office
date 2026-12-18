@@ -45,7 +45,7 @@ export interface Panels {
   session(id: string | null): void;
 }
 
-export function installPanels(opts: { selected: () => string | null; openArtifact: (id: string) => void }): Panels {
+export function installPanels(opts: { selected: () => string | null; openArtifact: (id?: string) => void }): Panels {
   const app = $('hx-app');
   const panel = $('hx-right');
   const body = $('hx-r-body');

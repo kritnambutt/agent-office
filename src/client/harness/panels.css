@@ -10,7 +10,7 @@
 
 /* ---- The left, folded to icons ---------------------------------------------------------------- */
 .hx-app.left-min { --left-w: 52px; }
-.left-min .hx-side { padding: 10px 6px; overflow: hidden; }
+.left-min .hx-side { position: relative; z-index: 5; padding: 10px 6px; }
 .left-min .hx-brand { flex-direction: column; gap: 4px; padding: 0 0 8px; }
 .left-min .hx-name, .left-min .hx-label-row, .left-min .hx-item .n, .left-min .hx-out-arrow { display: none; }
 .left-min .hx-item { justify-content: center; padding: 8px 0; font-size: 0; }
@@ -66,6 +66,8 @@ body.harness input.hx-lg-filter:focus { outline: none; border-color: var(--brand
 .hx-lg-row.usage, .hx-lg-row.turn, .hx-lg-row.note, .hx-lg-row.other { color: var(--faint); }
 
 /* ---- Artifacts, small --------------------------------------------------------------------------- */
+.hx-lg-head.hx-sa-head { flex-direction: row; align-items: center; gap: 8px; }
+.hx-sa-head input.hx-lg-filter { flex: 1; margin-top: 0; }
 .hx-sa-list { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 6px 10px; }
 .hx-sa-view { display: none; flex: 1; min-height: 0; flex-direction: column; }
 .hx-sa.viewing .hx-lg-head, .hx-sa.viewing .hx-sa-list { display: none; }
@@ -77,3 +79,7 @@ body.harness input.hx-lg-filter:focus { outline: none; border-color: var(--brand
 
 /* The browser, in the panel: its tabs and bar, then the page. */
 .hx-r-body .hx-bw-view { flex: 1; }
+
+/* How many artifacts there are, on the strip's Artifacts icon. */
+.hx-rail .hx-icon { position: relative; }
+.hx-rail .hx-icon .n:not(:empty) { position: absolute; top: 1px; right: 0; min-width: 15px; padding: 0 4px; border-radius: 8px; background: var(--fg-2); color: var(--bg); font-size: 10px; font-weight: 600; line-height: 15px; text-align: center; font-variant-numeric: tabular-nums; }

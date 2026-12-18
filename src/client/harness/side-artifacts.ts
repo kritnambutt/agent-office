@@ -1,6 +1,7 @@
 // The right panel's Artifacts: the pages agents made, small enough to sit beside a session. The
 // list (this project's first, a search box), and the one you pick running in the same sandboxed
-// frame the big Artifacts view uses. Sharing, deleting and Clear stay in the big view ("Open large").
+// frame the big Artifacts view uses. Sharing, deleting and Clear stay in the big view ("Open large",
+// or "Manage" for all of them).
 
 import { store } from '../state';
 import { h, timeAgo } from '../ui/dom';
@@ -15,11 +16,12 @@ export interface SideArtifacts {
   stop(): void;
 }
 
-export function sideArtifacts(openLarge: (id: string) => void): SideArtifacts {
+export function sideArtifacts(openLarge: (id?: string) => void): SideArtifacts {
   const search = h('input.hx-lg-filter', { type: 'search', placeholder: 'Search artifacts', 'aria-label': 'Search artifacts', spellcheck: 'false' }) as HTMLInputElement;
   const list = h('div.hx-sa-list');
   const viewer = h('div.hx-sa-view');
-  const el = h('div.hx-sa', {}, h('div.hx-lg-head', {}, search), list, viewer);
+  const all = h('button.btn.small', { type: 'button', title: 'Every artifact in the big view: share, delete, Clear, the public link', onclick: () => openLarge() }, 'Manage');
+  const el = h('div.hx-sa', {}, h('div.hx-lg-head.hx-sa-head', {}, search, all), list, viewer);
 
   let items: Artifact[] = [];
   let picked: Artifact | null = null;
