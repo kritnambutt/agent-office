@@ -45,6 +45,10 @@ type Office struct {
 	GitHub http.HandlerFunc
 	// Changes serves a changed picture to the Changes window (/api/changes/file); the live office sets it.
 	Changes http.HandlerFunc
+	// Conversation is a worker's conversation as a chat (/api/conversation), and WorkFiles the folder
+	// it works in (/api/workfiles), for the phone; the live office sets them.
+	Conversation http.HandlerFunc
+	WorkFiles    http.HandlerFunc
 	// Search answers the 🔎 search (/api/search), and TermDrop takes files dropped into a terminal
 	// (/api/term/drop); the live office sets them.
 	Search   http.HandlerFunc

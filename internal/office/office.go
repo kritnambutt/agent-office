@@ -158,6 +158,7 @@ func New(h *httpapi.Office) *Office {
 	h.Journals = o.journals
 	h.GitHub = o.serveGitHub
 	h.Changes = o.serveChangedFile
+	h.Conversation, h.WorkFiles = o.serveConversation, o.serveWorkFiles
 	h.Search = o.serveSearch
 	h.WhiteboardFile = o.serveWhiteboardFile
 	h.Docs = o.serveDocs

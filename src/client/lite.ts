@@ -34,6 +34,7 @@ import { repoChoices } from './shared/hiring';
 import { renderTitle } from './shared/title';
 import { leaveDesktop } from './shared/outside';
 import { plainLabels } from './ui/plain';
+import { openSession } from './phone/session';
 
 // In the desktop app's window the 2D view opens in the browser instead (shared/outside.ts).
 if (leaveDesktop()) await new Promise(() => {});
@@ -174,7 +175,7 @@ function workerCard(w: WorkerInfo): HTMLElement {
     { class: `${w.status}${waiting ? ' waiting' : ''}` },
     h(
       'button.lite-card',
-      { type: 'button', onclick: () => openWorker(w.id), 'aria-label': `${w.name}, ${STATUS_LABEL[w.status] ?? w.status}: open its terminal` },
+      { type: 'button', onclick: () => openWorker(w.id), 'aria-label': `${w.name}, ${STATUS_LABEL[w.status] ?? w.status}: open it` },
       h('span.dot', { style: `background:${w.color}` }),
       h(
         'span.lite-info',
@@ -219,16 +220,27 @@ store.on('project', renderWorkers);
 // "3m ago" moves on by itself.
 setInterval(renderWorkers, 30_000);
 
+/** Wakes a worker that's asleep, so it can take a prompt or show its terminal. */
+function wakeWorker(id: string) {
+  const w = store.workers.get(id);
+  if (!w || !isAsleep(w.status)) return;
+  if (!w.sessionId && w.kind !== 'shell') toast(`${w.name} has no saved session — starting a fresh one`, 'warn');
+  net.send({ t: 'worker.resume', workerId: id });
+}
+
 /** Its terminal, with the keypad, waking it up first if it's asleep. */
+function openWorkerTerminal(id: string) {
+  wakeWorker(id);
+  openTerminal(net, id, () => openChanges(net, id, () => openWorkerTerminal(id)), undefined, { keypad: true });
+}
+
+/** An agent's chat and files (phone/session.ts); a shell's terminal. */
 function openWorker(id: string) {
   const w = store.workers.get(id);
   if (!w) return;
   if (w.lost) return fixLostWorktree(w);
-  if (isAsleep(w.status)) {
-    if (!w.sessionId && w.kind !== 'shell') toast(`${w.name} has no saved session — starting a fresh one`, 'warn');
-    net.send({ t: 'worker.resume', workerId: id });
-  }
-  openTerminal(net, id, () => openChanges(net, id, () => openWorker(id)), undefined, { keypad: true });
+  if (w.kind === 'shell') return openWorkerTerminal(id);
+  openSession(net, id, { openTerminal: () => openWorkerTerminal(id), wake: () => wakeWorker(id) });
 }
 
 /** Its worktree was deleted outside Hive Deck: put it back (everyone's who lost theirs), or send it home. */
@@ -242,7 +254,7 @@ function fixLostWorktree(w: WorkerInfo) {
     lost: w.lost,
     workspace: w.repos?.length ? worktree.path.replace(/[\\/][^\\/]*$/, '') : undefined,
     others: others.map((o) => o.name),
-    openTerminal: isAsleep(w.status) ? undefined : () => openTerminal(net, w.id, () => openChanges(net, w.id, () => openWorker(w.id)), undefined, { keypad: true }),
+    openTerminal: isAsleep(w.status) ? undefined : () => openTerminal(net, w.id, () => openChanges(net, w.id, () => openWorkerTerminal(w.id)), undefined, { keypad: true }),
     rebuild: (all) => {
       toast(all ? `Rebuilding ${others.length + 1} worktrees…` : `Rebuilding ${w.name}'s worktree…`);
       net.send({ t: 'worker.rebuild', workerId: w.id, all });
