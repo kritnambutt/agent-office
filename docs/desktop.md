@@ -30,6 +30,8 @@ the Go office running behind it. It is built with [Wails](https://wails.io) v3 a
   lands on the office's page anyway, the page sends itself to the browser and the window goes back
   to the harness. **Go › Sessions** (⌘⇧H) and **Go › Back** (⌘[) bring the window back from
   anywhere else.
+- **Settings in one place.** **Hive Deck › Settings…** (⌘,) opens the harness's Settings from
+  anywhere in the window, the same as **Settings** at the foot of the side.
 - **Keeps it running.** If the office stops by itself the window says so and starts it again, a
   second later at first and backing off to 30 seconds, back to a second after it has run for a
   minute.
