@@ -16,7 +16,8 @@ set -euo pipefail
 
 os="${1:?os}" arch="${2:?arch}" office="${3:?office binary}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
-version="$(sed -n 's/^  "version": "\(.*\)",$/\1/p' "$root/package.json")"
+# A release passes its tag's version; otherwise the app takes package.json's.
+version="${HIVE_DECK_VERSION:-$(sed -n 's/^  "version": "\(.*\)",$/\1/p' "$root/package.json")}"
 out="$root/dist/release"
 work="$(mktemp -d)"
 trap 'rm -rf "$work" "$root/desktop/bundle/agent-office"' EXIT

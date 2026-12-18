@@ -87,8 +87,8 @@ has no office built in and doesn't update itself: `git pull` and `make desktop` 
 Pull requests and pushes to `main` run CI. A merge, a version edit or a tag push alone never publishes a release.
 
 1. Open **Actions → Release → Run workflow** on `main`. Enter the next tag. Leave the approval box unchecked to see the changed components in the run summary without packaging anything.
-2. For a desktop release, first bump `package.json` in a PR. Enter the matching tag, for example `v0.0.2`. For a 3D web release, enter an independent tag such as `office-v0.0.1`. Leave the desktop version alone.
-3. Review the changes on main and rerun with approval checked to publish that version. The workflow takes the commit selected at dispatch, verifies the version and creates the tag when publishing. Do not push the tag first.
+2. For a desktop release, enter the new version as the tag, for example `v0.0.3`. There is no need to bump `package.json` first: the run builds with the tag's version and, once published, commits it to `package.json` on main along with the Homebrew cask. The tag must be newer than the last release and not older than `package.json`. For a 3D web release, enter an independent tag such as `office-v0.0.1`. Leave the desktop version alone.
+3. Review the changes on main and rerun with approval checked to publish that version. The workflow takes the commit selected at dispatch, checks the version and creates the tag when publishing. Do not push the tag first.
 
 The [planner](../scripts/release-plan.mjs) compares the entire diff since the last published version in that channel. The first web run uses the last desktop version. The plan skips packaging for outside docs, tests and version-only changes. The in-app guide is part of the harness. A 3D-only change skips desktop packaging. Shared code and backend changes count towards the desktop because it embeds the server and client. A mixed change can be released on each channel independently. Check that the web client and deployed server agree on the protocol before approving a web update.
 
