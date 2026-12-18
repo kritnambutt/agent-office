@@ -33,7 +33,8 @@ typecheck: ## Type-check the server and the client
 test: ## Run the tests
 	$(PNPM) test
 
-check: typecheck test build check-go ## Everything a change has to pass: typecheck, tests, build and the Go checks
+check: ## Everything a change has to pass: typecheck, tests, build and the Go checks (agents' hooks remember a pass)
+	@node scripts/agent-gate.mjs check
 
 doctor: ## Show the versions of everything the office uses
 	@for tool in node pnpm go git gh claude codex agy; do \
