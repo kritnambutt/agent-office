@@ -4,7 +4,7 @@
 
 Give a task to one agent or split it across a swarm. Agents coordinate on a shared board, and Squeeze trims command output to save tokens. Hive Deck keeps terminals alive across restarts and records tool calls, logs and costs so you can see what happened.
 
-The **harness** is the app itself: every project down the side with its sessions, the ones waiting on you first, a box to start a new session, teams and swarms from one goal, Settings for your rules, skills and MCP servers, and a Guide. It's the desktop app's window, and `/harness` in a browser.
+The **harness** is the app itself: every project down the side with its sessions, the ones waiting on you first, a box to start a new session, teams and swarms from one goal, Settings for your rules, skills and MCP servers, and a Guide. Both sides fold away (⌘B, ⌘⌥B), and the right panel shows the open session's live log, the office's browser and the artifacts beside its terminal. It's the desktop app's window, and `/harness` in a browser.
 
 On top of it come extras that show the same agents in other ways:
 

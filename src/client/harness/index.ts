@@ -31,7 +31,7 @@ import { routeTeamMessage } from './team';
 import { inspectRun, routeRunMessage, runCard } from './run';
 import { openPairPhone } from '../ui/pairphone';
 import { openGuide } from './guide';
-import { openBrowser } from './browser';
+import { installPanels } from './panels';
 import { artifactCount, artifactsView } from './artifacts';
 import { checkSetup } from '../ui/setup';
 
@@ -50,6 +50,15 @@ let selected: string | null = null;
 /** A session just started from the composer: its desk, to open its terminal once it's there. */
 let starting: string | null = null;
 
+// The sides fold away; the right one shows the open session's log, the browser and the artifacts (panels.ts).
+const panels = installPanels({
+  selected: () => selected,
+  openArtifact: (id) => {
+    closeTerminal();
+    arts.show(id);
+  },
+});
+
 const compose = composer(net, (desk) => {
   starting = desk;
 });
@@ -58,6 +67,7 @@ function showing() {
   main.classList.toggle('open', !!selected);
   if (!selected) compose.render();
   if (!arts.isOpen()) history.replaceState(null, '', selected ? `#${selected}` : location.pathname);
+  panels.session(selected);
   render();
 }
 
@@ -198,7 +208,7 @@ $('hx-pulls').addEventListener('click', () => openBoard('pulls', net, boardActio
 $('hx-queue').addEventListener('click', () => openQueue(net, { openTerminal: open }));
 $('hx-pair').addEventListener('click', () => openPairPhone());
 $('hx-guide').addEventListener('click', () => openGuide());
-$('hx-browser').addEventListener('click', () => (store.me.account ? toast('Only the office’s owner can use its browser', 'warn') : openBrowser()));
+$('hx-browser').addEventListener('click', () => (store.me.account ? toast('Only the office’s owner can use its browser', 'warn') : panels.show('browser')));
 $('hx-settings').addEventListener('click', () => openHarnessSettings(net));
 $('hx-artifacts').addEventListener('click', () => {
   closeTerminal();
