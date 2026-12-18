@@ -19,13 +19,14 @@ import (
 	"fmt"
 	"net"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/kritnambutt/hive-deck/internal/tscli"
 )
 
 // The states a Status can be in.
@@ -79,8 +80,12 @@ func New(dataDir, host string, port int, tailnet string) *Phone {
 		if bin == "" {
 			return "", errMissing
 		}
+		// Every call has an end: a tailscale that never answers (the Mac app's CLI waiting on the
+		// app, Serve waiting on the tailnet) must not hold the Pair a phone window on "Working…".
+		ctx, cancel := context.WithTimeout(ctx, callTimeout)
+		defer cancel()
 		var out, errOut bytes.Buffer
-		cmd := exec.CommandContext(ctx, bin, args...)
+		cmd := tscli.Command(ctx, bin, args...)
 		cmd.Stdout, cmd.Stderr = &out, &errOut
 		err := cmd.Run()
 		if err != nil && strings.TrimSpace(errOut.String()) != "" {
@@ -93,22 +98,11 @@ func New(dataDir, host string, port int, tailnet string) *Phone {
 
 var errMissing = errors.New("tailscale isn't installed")
 
-// Find is the tailscale command: on PATH, or where the Mac app and Homebrew put it.
-func Find() string {
-	if p, err := exec.LookPath("tailscale"); err == nil {
-		return p
-	}
-	for _, p := range []string{
-		"/Applications/Tailscale.app/Contents/MacOS/Tailscale",
-		"/opt/homebrew/bin/tailscale",
-		"/usr/local/bin/tailscale",
-	} {
-		if st, err := os.Stat(p); err == nil && !st.IsDir() {
-			return p
-		}
-	}
-	return ""
-}
+// callTimeout is the longest any one tailscale command may take.
+var callTimeout = 10 * time.Second
+
+// Find is the tailscale command (internal/tscli): "" when there's none.
+func Find() string { return tscli.Find() }
 
 // self is what `tailscale status --json` says of this computer.
 type self struct {

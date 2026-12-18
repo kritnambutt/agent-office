@@ -49,7 +49,7 @@ export function openPairPhone() {
             h('li', {}, 'In Safari: Share → ', h('b', {}, 'Add to Home Screen'), '. Open Hive Deck from there, and tap 🔔 to get a notification when an agent needs you.'),
             h('li', {}, 'No camera? Open ', h('code', {}, link), ' and type the code.'),
           ]
-        : [h('li', {}, 'Or on the same network: open ', h('code', {}, link), ' with this computer’s address in place of localhost, and type the code.')]),
+        : [h('li', {}, 'The QR code shows here once the office is on your Tailscale network. Scanning it signs the iPhone in and opens Hive Deck.')]),
     );
   };
 
@@ -90,7 +90,7 @@ export function openPairPhone() {
 
   const loadStatus = async () => {
     try {
-      const res = await fetch('/api/phone', { cache: 'no-store' });
+      const res = await fetch('/api/phone', { cache: 'no-store', signal: AbortSignal.timeout(30_000) });
       status = res.ok ? ((await res.json()) as PhoneStatus) : null;
     } catch {
       status = null;
@@ -102,11 +102,18 @@ export function openPairPhone() {
     busy = true;
     draw();
     try {
-      const res = await fetch('/api/phone', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ on }) });
+      // Never wait forever: the office gives up on Tailscale well before this.
+      const res = await fetch('/api/phone', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ on }),
+        signal: AbortSignal.timeout(45_000),
+      });
       const body = (await res.json().catch(() => ({}))) as PhoneStatus & { error?: string };
       status = res.ok ? body : { ...(status ?? { state: 'off' }), error: body.error ?? 'Could not change Tailscale' };
-    } catch {
-      status = { ...(status ?? { state: 'off' }), error: 'Server unreachable' };
+    } catch (e) {
+      const late = (e as Error).name === 'TimeoutError';
+      status = { ...(status ?? { state: 'off' }), error: late ? 'Tailscale didn’t answer. Check the Tailscale app on this computer is connected, then try again.' : 'Server unreachable' };
     } finally {
       busy = false;
       draw();
