@@ -41,6 +41,8 @@ var Routes = []Route{
 	agySwarmsRoute,
 	githubRoute,
 	changedFileRoute,
+	conversationRoute,
+	workFilesRoute,
 	searchRoute,
 	forwardsRoute,
 	imageRoute,

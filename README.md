@@ -9,7 +9,7 @@ The **harness** is the app itself: every project down the side with its sessions
 On top of it come extras that show the same agents in other ways:
 
 - **Agent Office** (`/`): the 3D office. A low-poly building with a floor per project, where each agent is a little person at a desk, typing while it edits and waving when it needs you. See [Agent Office (3D)](#extra-agent-office-3d).
-- **The phone view** (`/lite`): your sessions on a phone, installable as a home-screen app with push notifications when an agent needs you.
+- **The phone view** (`/lite`): your sessions on a phone as a chat, with the files they work on, installable as a home-screen app with push notifications when an agent needs you.
 - **Replay** (`/replay`): scrub back through what any agent did, with its context, tokens and cost.
 
 > **New here?** The [user guide](docs/knowledge/README.md) (in Thai) explains what the harness does, how to run it and how it works, swarms included. It's also in the harness under **Guide**, bottom left.
@@ -167,7 +167,7 @@ A 🧭 guided tour (English or Thai) runs the first time and from the ☰ menu. 
 
 ## Extra: the phone view
 
-`/lite` is the harness for a phone: your sessions and their terminals on a small screen, so you can leave the computer running and send its agents work from anywhere. **Pair a phone** in the harness (or **☰ › 🔑 Pair a phone** in the 3D office) shows a QR code: point the iPhone camera at it, tap the link, and the phone is signed in on the 2D view. Then Share → **Add to Home Screen** and tap 🔔 for push notifications when an agent needs you.
+`/lite` is the harness for a phone: your sessions on a small screen, so you can leave the computer running and keep working with its agents from anywhere. Tap a session for its **Chat** (the conversation as a chat app shows it, with a box to send the next prompt and attach a photo or file) and its **Files** (the folder it works in: look at a file, save it to the phone, or upload one), or its **Terminal**. **Pair a phone** in the harness (or **☰ › 🔑 Pair a phone** in the 3D office) shows a QR code: point the iPhone camera at it, tap the link, and the phone is signed in on the 2D view. Then Share → **Add to Home Screen** and tap 🔔 for push notifications when an agent needs you.
 
 The QR code needs an address the phone can reach. With [Tailscale](https://tailscale.com/download) (free) on the computer and the phone, signed in to the same account, **Put it on Tailscale** in the same window serves the office at `https://<computer>.<tailnet>.ts.net` with Tailscale Serve, which brings the https that the home-screen app and push need. The office itself still listens on this computer only, and the desktop app points Serve at its new port each time it starts. The first time, Tailscale may ask you to turn on HTTPS for your tailnet: the window links there. Details in [docs/features.md](docs/features.md).
 
