@@ -28,7 +28,8 @@ export function baseline(tag, releases, version) {
   }
   const prev = latest[next.target];
   if (prev && !newer(next, prev)) throw new Error('Version must be newer than ' + prev.tag);
-  if (next.target === 'desktop' && tag !== 'v' + version) throw new Error('Version must match package.json');
+  // The release sets package.json to the tag itself, but never back below a version main already has.
+  if (next.target === 'desktop' && newer(parse('v' + version), next)) throw new Error('Version must not be older than package.json (' + version + ')');
   // The desktop bundle contains the web view too. Never count an office-only release
   // as the desktop baseline or those changes would be lost from the next desktop.
   return { target: next.target, base: prev?.tag ?? latest.desktop?.tag };
@@ -45,7 +46,7 @@ export function scope(files, packageChanged) {
     else if (/^src\/client\/(harness|lite|replay)/.test(f)) parts.add('harness');
     else if (/^(desktop\/|scripts\/desktop-release\.sh$)/.test(f)) parts.add('desktop');
     else if (/^(cmd|internal)\//.test(f)) parts.add('backend');
-    else if (!/^(scripts\/release-plan\.mjs|\.gitignore|LICENSE)$/.test(f)) parts.add('shared');
+    else if (!/^(scripts\/(release-plan|set-version)\.mjs|\.gitignore|LICENSE)$/.test(f)) parts.add('shared');
   }
   return [...parts].sort();
 }
