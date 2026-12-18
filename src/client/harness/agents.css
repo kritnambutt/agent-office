@@ -1,0 +1,9 @@
+/* Settings › Agents (agents.ts): the rows are Setup's (setup.css); these are its own bits. */
+.agents .setup-actions { max-width: 230px; }
+.agents-miss { color: var(--amber, #a86b00); }
+.agents-err { color: var(--red, var(--bad)); }
+.agents-flow { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; padding: 9px 10px; border-radius: 7px; background: var(--surface-2, rgba(43, 45, 66, .06)); }
+.agents-flow a { color: var(--brand, var(--accent)); }
+.agents-paste { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--fg-2, var(--muted)); }
+.agents-code { flex: 1; min-width: 160px; padding: 5px 8px; font: 12px/1.4 ui-monospace, 'SF Mono', Menlo, monospace; color: var(--fg, var(--ink)); background: var(--bg, #fff); border: 1px solid var(--line, rgba(43, 45, 66, .18)); border-radius: 6px; }
+.agents-code:focus { outline: 2px solid var(--brand, var(--accent)); outline-offset: -1px; }

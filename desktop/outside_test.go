@@ -34,3 +34,26 @@ func TestToOpen(t *testing.T) {
 		t.Error("opened something before the office was ready")
 	}
 }
+
+func TestWantsFocus(t *testing.T) {
+	const at = "http://127.0.0.1:4319"
+	main := &application.OriginInfo{Origin: at + "/harness", IsMainFrame: true}
+	if !wantsFocus(focusMessage, main, at) {
+		t.Error("the harness can't bring the window back")
+	}
+	for name, c := range map[string]struct {
+		msg    string
+		from   *application.OriginInfo
+		office string
+	}{
+		"another message":   {"hive-deck:focus:x", main, at},
+		"from a frame":      {focusMessage, &application.OriginInfo{Origin: at + "/", IsMainFrame: false}, at},
+		"from another site": {focusMessage, &application.OriginInfo{Origin: "https://example.com/", IsMainFrame: true}, at},
+		"no origin":         {focusMessage, nil, at},
+		"office not ready":  {focusMessage, main, ""},
+	} {
+		if wantsFocus(c.msg, c.from, c.office) {
+			t.Errorf("%s: brought the window forward", name)
+		}
+	}
+}

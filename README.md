@@ -36,7 +36,7 @@ These links always fetch the newest release (all versions are on the [releases p
 - **Windows:** run the installer (no admin rights needed). It isn't signed yet, so SmartScreen may ask first: **More info › Run anyway**. The Windows build is new and less tested than macOS and Linux.
 - **Linux:** unpack it and run `hive-deck-desktop`. It needs GTK 4 and WebKitGTK 6 (`sudo apt install libgtk-4-1 libwebkitgtk-6.0-4` on Ubuntu 24.04). Builds after v0.0.1 include an optional menu icon. Run `./hive-deck-desktop --install-launcher` once from the folder where you keep the app.
 
-You still need **git**, the **GitHub CLI** (`gh auth login`) and at least one agent CLI signed in as you (`claude`, `codex`, `agy`, …); the app finds them through your login shell's `PATH`. More in [docs/desktop.md](docs/desktop.md).
+You still need **git**, the **GitHub CLI** (`gh auth login`) and at least one agent CLI (`claude`, `codex`, `agy`, …), which **Settings › Agents** signs in from the app; the app finds them through your login shell's `PATH`. More in [docs/desktop.md](docs/desktop.md).
 
 ### Install on macOS from the terminal
 
@@ -104,7 +104,7 @@ The harness opens **Setup** first when something its features need is missing (W
 
 ### Running agents
 
-- **Ten CLIs, one way of hiring.** Claude Code, Codex, Antigravity (`agy`), Gemini CLI, OpenCode (GitHub Copilot through it too), Grok, Muse, DeepSeek Harness, Pi and Cursor, each with its own model and effort. The office checks a CLI is installed and signed in before hiring it, and says which command signs it in when it isn't ([docs/agents.md](docs/agents.md)).
+- **Ten CLIs, one way of hiring.** Claude Code, Codex, Antigravity (`agy`), Gemini CLI, OpenCode (GitHub Copilot through it too), Grok, Muse, DeepSeek Harness, Pi and Cursor, each with its own model and effort. The office checks a CLI is installed and signed in before hiring it. **Settings › Agents** signs Claude Code, Codex, Antigravity and Cursor in with a button each: it opens the provider's own sign-in page in your browser and comes back to the app when you're done ([docs/agents.md](docs/agents.md#signing-in-from-settings--agents)).
 - **Terminals that outlive the office.** Each worker's terminal runs in a small host process of its own, so restarting or upgrading the office doesn't stop an agent; the new office picks every terminal back up, scrollback and all.
 - **A git worktree per worker.** A worker can get its own `office/<name>` branch cut from origin's latest, so parallel workers never share a checkout. The Changes window (**C**) diffs, commits and opens the pull request; workers whose PR merged can go home by themselves.
 - **Status you can trust.** Each CLI's hooks (or plugin, or ACP session) tell the office when a worker is working, needs you or is done. One that needs you lights a beacon, shows a banner, posts to your webhook and pushes to your phone.

@@ -113,10 +113,10 @@ func TestChecker(t *testing.T) {
 	fresh := func() *Checker { return NewChecker(command, dir, getenv, home, run) }
 
 	c := fresh()
-	if why := c.SignedOut("claude"); !strings.Contains(why, "Claude Code isn't signed in") || !strings.Contains(why, "claude auth login") {
+	if why := c.SignedOut("claude"); !strings.Contains(why, "Claude Code isn't signed in") || !strings.Contains(why, "Settings › Agents") {
 		t.Fatalf("claude: %q", why)
 	}
-	if why := c.SignedOut("codex"); !strings.Contains(why, "codex login") {
+	if why := c.SignedOut("codex"); !strings.Contains(why, "Settings › Agents") || !strings.Contains(why, "codex login") {
 		t.Fatalf("codex: %q", why)
 	}
 	// Asked again within the minute, the CLI isn't run again.
@@ -199,5 +199,65 @@ func TestPreamble(t *testing.T) {
 	c := &Custom{Rules: "Answer in Thai.", SkillsDir: "/s", Skills: []SkillInfo{{"release", "Cut a release"}}}
 	if p := c.Preamble(); p != "Rules for this session, from the office you work in:\n\nAnswer in Thai.\n\nSkills you can use are in /s: when a task fits one, read its SKILL.md first.\n- release: Cut a release\n" {
 		t.Fatalf("%q", p)
+	}
+}
+
+func TestAgyLogin(t *testing.T) {
+	home := t.TempDir()
+	env := map[string]string{}
+	getenv := func(k string) string { return env[k] }
+	var code int
+	var out string
+	var err error
+	was := runExit
+	runExit = func(file string, args []string, _ string) (int, string, error) {
+		if file != "agy" || strings.Join(args, " ") != "login --status" {
+			t.Fatalf("ran %s %v", file, args)
+		}
+		return code, out, err
+	}
+	t.Cleanup(func() { runExit = was })
+
+	for _, c := range []struct {
+		code int
+		out  string
+		err  error
+		want string
+	}{
+		{0, "", nil, "yes"},
+		{1, "Not signed in", nil, "no"},
+		// An agy that doesn't know --status can't say: a hire isn't stopped on that.
+		{1, "error: unknown flag: --status", nil, "?"},
+		{2, "", nil, "?"},
+		{-1, "", errors.New("timed out"), "?"},
+	} {
+		code, out, err = c.code, c.out, c.err
+		if got := signed(agyLogin(nil, "agy", "", getenv, home)); got != c.want {
+			t.Errorf("exit %d %q: %s, want %s", c.code, c.out, got, c.want)
+		}
+	}
+
+	// A Gemini API key counts only once agy is set up to use it.
+	code, out, err = 1, "", nil
+	env["GEMINI_API_KEY"] = "k"
+	if got := signed(agyLogin(nil, "agy", "", getenv, home)); got != "no" {
+		t.Errorf("a key on its own: %s", got)
+	}
+	dir := filepath.Join(home, ".gemini", "antigravity-cli")
+	os.MkdirAll(dir, 0o755)
+	os.WriteFile(filepath.Join(dir, "settings.json"), []byte(`{"modelProvider":"gemini"}`), 0o644)
+	if r := agyLogin(nil, "agy", "", getenv, home); signed(r) != "yes" || r.Route != RouteAPIKey {
+		t.Errorf("with modelProvider gemini: %+v", r)
+	}
+}
+
+func TestSignedOutPointsAtSettings(t *testing.T) {
+	r := Readiness{Provider: "codex", Name: "Codex", Installed: true, SignedIn: no(), SignInWith: "codex login", OneClick: true}
+	if why := signedOutWhy(r); !strings.Contains(why, "Settings › Agents") {
+		t.Errorf("codex: %q", why)
+	}
+	r = Readiness{Provider: "opencode", Name: "OpenCode", Installed: true, SignedIn: no(), SignInWith: "opencode auth login"}
+	if why := signedOutWhy(r); !strings.Contains(why, "run `opencode auth login` in a terminal") {
+		t.Errorf("opencode: %q", why)
 	}
 }

@@ -28,7 +28,9 @@ the Go office running behind it. It is built with [Wails](https://wails.io) v3 a
   `hive-deck:open:<url>` (`src/client/shared/outside.ts`); the app (`desktop/outside.go`) only
   opens http and https URLs, and only for the office's own page in the main frame. If the window
   lands on the office's page anyway, the page sends itself to the browser and the window goes back
-  to the harness. **Go › Sessions** (⌘⇧H) and **Go › Back** (⌘[) bring the window back from
+  to the harness. One more message, `hive-deck:focus`, brings the app's window to the front (same
+  checks): **Settings › Agents** sends it when a sign-in finished in the browser, so you land back
+  in the app. **Go › Sessions** (⌘⇧H) and **Go › Back** (⌘[) bring the window back from
   anywhere else.
 - **Keeps it running.** If the office stops by itself the window says so and starts it again, a
   second later at first and backing off to 30 seconds, back to a second after it has run for a

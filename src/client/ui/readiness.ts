@@ -8,6 +8,11 @@ export interface Readiness {
   signedIn: boolean | null;
   route?: string;
   signInWith?: string;
+  /** Settings › Agents signs it in, through its own browser sign-in. */
+  oneClick?: boolean;
+  /** The account or the credentials it uses, as its CLI names them. */
+  detail?: string;
+  name?: string;
 }
 
 const READINESS_TTL_MS = 60_000;
@@ -32,11 +37,17 @@ export function loadReadiness(): Promise<void> | undefined {
   return request;
 }
 
+/** Forgets the readiness it has, so the next load asks the office again (after a sign-in). */
+export function forgetReadiness(): void {
+  kept = undefined;
+}
+
 /** What the hire dialog says under a provider its CLI says is signed out, or not installed. */
 export function readinessNote(provider: AgentProvider): string {
   const r = kept?.list.find((x) => x.provider === provider);
   if (!r) return '';
   if (!r.installed) return 'Not installed on the office’s machine.';
+  if (r.signedIn === false && r.oneClick) return 'Not signed in: sign it in from Settings › Agents first.';
   if (r.signedIn === false) return r.signInWith ? `Not signed in: run \`${r.signInWith}\` on the office’s machine first.` : 'Not signed in on the office’s machine.';
   return '';
 }
