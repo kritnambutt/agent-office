@@ -8,7 +8,7 @@ import (
 	"github.com/kritnambutt/hive-deck/internal/providers"
 )
 
-// agentLoginRoute is Settings › Agents (internal/agentlogin): each agent CLI on this computer,
+// agentLoginRoute is Settings › Sign-ins (internal/agentlogin): each agent CLI on this computer,
 // whether it's signed in, and signing it in through its own browser sign-in, one provider at a time.
 //
 //	GET  /api/agents/login          {"agents": [readiness…], "flows": [sign-ins under way…], "oneClick": [providers…]}

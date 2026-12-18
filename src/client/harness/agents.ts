@@ -1,4 +1,4 @@
-// Settings › Agents: every agent CLI on the office's computer, whether it's installed and signed in,
+// Settings › Sign-ins: every agent CLI on the office's computer, whether it's installed and signed in,
 // and a Sign in button of its own for the ones that sign in through the browser (Claude Code,
 // Codex, Antigravity, Cursor). The office runs that CLI's own sign-in (internal/agentlogin), which
 // opens the provider's page in the browser; once the page hands the sign-in back to the CLI, this
@@ -196,10 +196,10 @@ export function agentsPanel(): AgentsPanel {
 
 let pane: AgentsPanel | null = null;
 
-/** Settings › Agents. */
+/** Settings › Sign-ins. */
 export function agentsPane(): HTMLElement[] {
   pane ??= agentsPanel();
-  return [h('h3', {}, 'Agents'), pane.el];
+  return [h('h3', {}, 'Sign-ins'), pane.el];
 }
 
 export function closeAgentsPane() {

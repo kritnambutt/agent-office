@@ -1,6 +1,8 @@
-// The harness's Settings: light or dark, the worker every session starts on, the office's own prompts, and the
-// rules, skills, MCP servers and plugins every session gets (CustomState), for the whole
-// machine or for the floor you're on. Admins change them; everyone else sees them.
+// The harness's Settings, every setting in one place: light or dark, notifications, dictation, pairing a
+// phone, the worker every session starts on and how many run at once, the office's own prompts, the
+// rules, skills, MCP servers and plugins every session gets (CustomState) for the whole machine or the
+// floor you're on, workflows, learning, the browser, the marketplace and setup. Admins change the
+// office-wide ones; everyone else sees them. Open it from the side, with ⌘, or from the app's menu.
 
 import type { Net } from '../net';
 import { store } from '../state';
@@ -16,24 +18,49 @@ import { closeImport, routeImportMessage } from './import';
 import { browserPane, closeBrowserSettings } from './browser-settings';
 import { closeSetupPane, setupPane } from '../ui/setup';
 import { closeMarket, marketPane } from './market';
+import { closeOfficeSettings, notifyPane, phonePane, workerLimits } from './settings-office';
+import { closeDictationSettings, dictationPane } from './settings-dictation';
 import { agentsPane, closeAgentsPane } from './agents';
 import { dropdown } from './choice';
 
-type Pane = 'look' | 'agents' | 'worker' | 'rules' | 'skills' | 'mcp' | 'plugins' | 'workflows' | 'learning' | 'web' | 'market' | 'setup';
-const PANES: { id: Pane; label: string }[] = [
-  { id: 'look', label: 'Appearance' },
-  { id: 'agents', label: 'Agents' },
-  { id: 'worker', label: 'Default worker' },
-  { id: 'rules', label: 'Rules' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'mcp', label: 'MCP servers' },
-  { id: 'plugins', label: 'Plugins' },
-  { id: 'workflows', label: 'Workflows' },
-  { id: 'learning', label: 'Learning' },
-  { id: 'web', label: 'Browser & web' },
-  { id: 'market', label: 'Marketplace' },
-  { id: 'setup', label: 'Setup' },
+export type Pane = 'look' | 'notify' | 'dictation' | 'phone' | 'signins' | 'worker' | 'rules' | 'skills' | 'mcp' | 'plugins' | 'workflows' | 'learning' | 'web' | 'market' | 'setup';
+/** The panes down the side, in groups. */
+const GROUPS: { label: string; panes: { id: Pane; label: string }[] }[] = [
+  {
+    label: 'General',
+    panes: [
+      { id: 'look', label: 'Appearance' },
+      { id: 'notify', label: 'Notifications' },
+      { id: 'dictation', label: 'Dictation' },
+      { id: 'phone', label: 'Phone' },
+    ],
+  },
+  {
+    label: 'Agents',
+    panes: [
+      { id: 'signins', label: 'Sign-ins' },
+      { id: 'worker', label: 'Workers' },
+      { id: 'rules', label: 'Rules' },
+      { id: 'skills', label: 'Skills' },
+      { id: 'mcp', label: 'MCP servers' },
+      { id: 'plugins', label: 'Plugins' },
+      { id: 'workflows', label: 'Workflows' },
+      { id: 'learning', label: 'Learning' },
+    ],
+  },
+  {
+    label: 'Tools',
+    panes: [
+      { id: 'web', label: 'Browser & web' },
+      { id: 'market', label: 'Marketplace' },
+      { id: 'setup', label: 'Setup' },
+    ],
+  },
 ];
+/** Whether an address's #settings/<pane> names a pane. */
+export const isPane = (id: string): id is Pane => GROUPS.some((g) => g.panes.some((p) => p.id === id));
+/** The panes that paint from CustomState, and so repaint when it comes in. */
+const CUSTOM: Pane[] = ['rules', 'skills', 'mcp', 'plugins'];
 const LOOKS: { id: Appearance; label: string }[] = [
   { id: 'system', label: 'System' },
   { id: 'light', label: 'Light' },
@@ -52,8 +79,15 @@ export function routeSettingsMessage(msg: ServerMsg) {
   routeLearnMessage(msg);
 }
 
-export function openHarnessSettings(net: Net, first: Pane = 'look') {
-  let pane = first;
+/** The open Settings, so a second ⌘, shows the pane asked for instead of opening another. */
+let showing: ((pane: Pane) => void) | null = null;
+
+export function openHarnessSettings(net: Net, first?: Pane) {
+  if (showing) {
+    if (first) showing(first);
+    return;
+  }
+  let pane: Pane = first ?? 'look';
   let custom: CustomState | null = null;
   let scope: 'machine' | 'floor' = 'machine';
   const nav = h('nav.hx-set-nav', { 'aria-label': 'Settings' });
@@ -62,9 +96,12 @@ export function openHarnessSettings(net: Net, first: Pane = 'look') {
 
   const tabs = () =>
     nav.replaceChildren(
-      ...PANES.map((p) =>
-        h('button.hx-set-tab', { type: 'button', class: p.id === pane ? 'on' : '', 'aria-current': p.id === pane ? 'page' : undefined, onclick: () => ((pane = p.id), paint()) }, p.label),
-      ),
+      ...GROUPS.flatMap((g) => [
+        h('h4.hx-set-group', {}, g.label),
+        ...g.panes.map((p) =>
+          h('button.hx-set-tab', { type: 'button', class: p.id === pane ? 'on' : '', 'aria-current': p.id === pane ? 'page' : undefined, onclick: () => ((pane = p.id), paint()) }, p.label),
+        ),
+      ]),
     );
 
   // ---- Light, dark, or as the computer is -------------------------------------------------------
@@ -101,7 +138,22 @@ export function openHarnessSettings(net: Net, first: Pane = 'look') {
       h('h3', {}, 'The office’s prompts'),
       h('p.hx-set-note', {}, `What the office tells workers by itself: naming a task, the worktree note, the boards. ${n ? `${n} rewritten.` : 'All on their defaults.'}`),
       h('div.hx-set-actions', {}, h('button.btn', { type: 'button', onclick: () => openPromptEditor(net) }, 'Edit the prompts')),
+      ...workerLimits(net),
     ];
+  };
+
+  const panes: Partial<Record<Pane, () => (HTMLElement | null)[]>> = {
+    look: lookPane,
+    notify: () => notifyPane(net),
+    dictation: () => dictationPane(() => pane === 'dictation' && paint(), () => ((pane = 'setup'), paint())),
+    phone: phonePane,
+    worker: workerPane,
+    workflows: () => workflowsPane(net, paint),
+    learning: () => learningPane(net, paint),
+    web: () => browserPane(paint),
+    market: marketPane,
+    setup: setupPane,
+    signins: agentsPane,
   };
 
   // ---- Rules, skills and MCP servers -------------------------------------------------------------
@@ -157,18 +209,34 @@ export function openHarnessSettings(net: Net, first: Pane = 'look') {
   const paint = () => {
     tabs();
     if (pane !== 'market') closeMarket();
-    if (pane !== 'agents') closeAgentsPane();
-    body.replaceChildren(...(pane === 'look' ? lookPane() : pane === 'agents' ? agentsPane() : pane === 'worker' ? workerPane() : pane === 'workflows' ? workflowsPane(net, paint) : pane === 'learning' ? learningPane(net, paint) : pane === 'web' ? browserPane(paint) : pane === 'setup' ? setupPane() : pane === 'market' ? marketPane() : customPane()).filter((e): e is HTMLElement => !!e));
+    if (pane !== 'signins') closeAgentsPane();
+    body.replaceChildren(...(panes[pane] ?? customPane)().filter((e): e is HTMLElement => !!e));
   };
   onCustom = (state) => {
     custom = state;
     if (!state.floor) scope = 'machine';
-    if (pane !== 'worker' && pane !== 'look' && pane !== 'agents' && pane !== 'workflows' && pane !== 'learning' && pane !== 'web' && pane !== 'setup' && pane !== 'market') paint();
+    if (CUSTOM.includes(pane)) paint();
   };
-  const offs = [store.on('prompts', () => pane === 'worker' && paint()), store.on('floor', () => (net.send({ t: 'custom.get' }), closeWorkflows(), closeLearning(), (pane === 'workflows' || pane === 'learning') && paint()))];
+  const on = (which: Pane[]) => () => which.includes(pane) && paint();
+  // The machine's news comes with every worker that starts or stops: only a new limit repaints.
+  const limitKey = () => `${store.machine.limit}|${store.machine.set?.at}|${store.machine.ceiling}`;
+  let limitWas = limitKey();
+  const offs = [
+    store.on('prompts', on(['worker'])),
+    store.on('machine', () => limitWas !== (limitWas = limitKey()) && on(['worker'])()),
+    store.on('leaveOnMerge', on(['worker'])),
+    store.on('projectsDir', on(['worker'])),
+    store.on('me', on(['worker', 'notify'])),
+    store.on('notify', on(['notify'])),
+    store.on('floor', () => (net.send({ t: 'custom.get' }), closeWorkflows(), closeLearning(), (pane === 'workflows' || pane === 'learning') && paint())),
+  ];
+  showing = (to) => ((pane = to), paint());
   openModal(el, {
     onClose: () => {
+      showing = null;
       onCustom = null;
+      closeOfficeSettings();
+      closeDictationSettings();
       closeImport();
       closeWorkflows();
       closeLearning();

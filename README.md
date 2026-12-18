@@ -4,7 +4,7 @@
 
 Give a task to one agent or split it across a swarm. Agents coordinate on a shared board, and Squeeze trims command output to save tokens. Hive Deck keeps terminals alive across restarts and records tool calls, logs and costs so you can see what happened.
 
-The **harness** is the app itself: every project down the side with its sessions, the ones waiting on you first, a box to start a new session, teams and swarms from one goal, Settings for your rules, skills and MCP servers, and a Guide. It's the desktop app's window, and `/harness` in a browser.
+The **harness** is the app itself: every project down the side with its sessions, the ones waiting on you first, a box to start a new session, teams and swarms from one goal, Settings for your rules, skills and MCP servers, and a Guide. Both sides fold away (⌘B, ⌘⌥B), and the right panel shows the open session's live log, the office's browser and the artifacts beside its terminal. It's the desktop app's window, and `/harness` in a browser.
 
 On top of it come extras that show the same agents in other ways:
 
@@ -36,7 +36,7 @@ These links always fetch the newest release (all versions are on the [releases p
 - **Windows:** run the installer (no admin rights needed). It isn't signed yet, so SmartScreen may ask first: **More info › Run anyway**. The Windows build is new and less tested than macOS and Linux.
 - **Linux:** unpack it and run `hive-deck-desktop`. It needs GTK 4 and WebKitGTK 6 (`sudo apt install libgtk-4-1 libwebkitgtk-6.0-4` on Ubuntu 24.04). Builds after v0.0.1 include an optional menu icon. Run `./hive-deck-desktop --install-launcher` once from the folder where you keep the app.
 
-You still need **git**, the **GitHub CLI** (`gh auth login`) and at least one agent CLI (`claude`, `codex`, `agy`, …), which **Settings › Agents** signs in from the app; the app finds them through your login shell's `PATH`. More in [docs/desktop.md](docs/desktop.md).
+You still need **git**, the **GitHub CLI** (`gh auth login`) and at least one agent CLI (`claude`, `codex`, `agy`, …), which **Settings › Sign-ins** signs in from the app; the app finds them through your login shell's `PATH`. More in [docs/desktop.md](docs/desktop.md).
 
 ### Install on macOS from the terminal
 
@@ -104,7 +104,7 @@ The harness opens **Setup** first when something its features need is missing (W
 
 ### Running agents
 
-- **Ten CLIs, one way of hiring.** Claude Code, Codex, Antigravity (`agy`), Gemini CLI, OpenCode (GitHub Copilot through it too), Grok, Muse, DeepSeek Harness, Pi and Cursor, each with its own model and effort. The office checks a CLI is installed and signed in before hiring it. **Settings › Agents** signs Claude Code, Codex, Antigravity and Cursor in with a button each: it opens the provider's own sign-in page in your browser and comes back to the app when you're done ([docs/agents.md](docs/agents.md#signing-in-from-settings--agents)).
+- **Ten CLIs, one way of hiring.** Claude Code, Codex, Antigravity (`agy`), Gemini CLI, OpenCode (GitHub Copilot through it too), Grok, Muse, DeepSeek Harness, Pi and Cursor, each with its own model and effort. The office checks a CLI is installed and signed in before hiring it. **Settings › Sign-ins** signs Claude Code, Codex, Antigravity and Cursor in with a button each: it opens the provider's own sign-in page in your browser and comes back to the app when you're done ([docs/agents.md](docs/agents.md#signing-in-from-settings--sign-ins)).
 - **Terminals that outlive the office.** Each worker's terminal runs in a small host process of its own, so restarting or upgrading the office doesn't stop an agent; the new office picks every terminal back up, scrollback and all.
 - **A git worktree per worker.** A worker can get its own `office/<name>` branch cut from origin's latest, so parallel workers never share a checkout. The Changes window (**C**) diffs, commits and opens the pull request; workers whose PR merged can go home by themselves.
 - **Status you can trust.** Each CLI's hooks (or plugin, or ACP session) tell the office when a worker is working, needs you or is done. One that needs you lights a beacon, shows a banner, posts to your webhook and pushes to your phone.
@@ -140,7 +140,7 @@ The harness opens **Setup** first when something its features need is missing (W
 
 ## Extra: Agent Office (3D)
 
-Agent Office is the same harness drawn as a building, at `/` (or **Agent Office** at the foot of the harness, which opens it in a new tab; from the desktop app it opens in your browser, signed in, while the app stays on your sessions). Each project is a floor and each agent is a person at a desk: typing while it edits, waving when it needs you, with its subagents standing behind its chair. Only the building and its people are drawn as a cartoon: the menus, panels and windows over it are plain UI in the harness's look, light or dark as **Settings › Appearance** in the harness says. Walk around with W A S D, sit at a desk to open its terminal, and press **I** for the building overview, a floor from above or every floor at once, where clicking an agent shows its task, steps, tools, tokens and cost.
+Agent Office is the same harness drawn as a building, at `/` (or **More › Agent Office** at the foot of the harness, which opens it in a new tab; from the desktop app it opens in your browser, signed in, while the app stays on your sessions). Each project is a floor and each agent is a person at a desk: typing while it edits, waving when it needs you, with its subagents standing behind its chair. Only the building and its people are drawn as a cartoon: the menus, panels and windows over it are plain UI in the harness's look, light or dark as **Settings › Appearance** in the harness says. Walk around with W A S D, sit at a desk to open its terminal, and press **I** for the building overview, a floor from above or every floor at once, where clicking an agent shows its task, steps, tools, tokens and cost.
 
 It also keeps everything from the base office it started as: shared live terminals, issue and PR boards, the task queue, meetings, voice, chat, screen sharing, a whiteboard and the dog ([docs/features.md](docs/features.md)).
 

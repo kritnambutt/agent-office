@@ -181,7 +181,7 @@ func TestLastWords(t *testing.T) {
 	}
 }
 
-// The hire dialog points at Settings › Agents for exactly the providers it signs in.
+// The hire dialog points at Settings › Sign-ins for exactly the providers it signs in.
 func TestOneClickMatchesProviders(t *testing.T) {
 	for p := range Specs {
 		if !providers.OneClick[p] {

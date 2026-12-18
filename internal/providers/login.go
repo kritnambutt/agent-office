@@ -29,7 +29,7 @@ type Readiness struct {
 	Detail string `json:"detail,omitempty"`
 	// SignInWith is the command that signs the CLI in, where it has one.
 	SignInWith string `json:"signInWith,omitempty"`
-	// OneClick is true when Settings › Agents signs it in, through its own browser sign-in.
+	// OneClick is true when Settings › Sign-ins signs it in, through its own browser sign-in.
 	OneClick bool `json:"oneClick,omitempty"`
 }
 
@@ -54,7 +54,7 @@ var signInCommands = map[string]string{
 	"antigravity": "agy login",
 }
 
-// OneClick are the providers Settings › Agents signs in (internal/agentlogin): the message about one
+// OneClick are the providers Settings › Sign-ins signs in (internal/agentlogin): the message about one
 // signed out points there instead of at a terminal.
 var OneClick = map[string]bool{"claude": true, "codex": true, "antigravity": true, "cursor": true}
 
@@ -478,7 +478,7 @@ func signedOutWhy(r Readiness) string {
 	}
 	why := r.Name + " isn't signed in on this machine"
 	if r.OneClick && r.SignInWith != "" {
-		why += ": sign it in from Settings › Agents, or run `" + r.SignInWith + "` in a terminal, first"
+		why += ": sign it in from Settings › Sign-ins, or run `" + r.SignInWith + "` in a terminal, first"
 	} else if r.SignInWith != "" {
 		why += ": run `" + r.SignInWith + "` in a terminal first"
 	}

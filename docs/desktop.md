@@ -20,7 +20,7 @@ the Go office running behind it. It is built with [Wails](https://wails.io) v3 a
   it's listening. The window then opens that URL: the harness, or, when the office has a shared
   password, a sign-in link that goes on to the harness so you never type it.
 - **Keeps the window on the harness.** The window is the harness and nothing else. **Agent
-  Office** at the foot of the harness (or **Go › Open Agent Office in Browser**, ⌘⇧O) opens the 3D
+  Office** under **More** at the foot of the harness (or **Go › Open Agent Office in Browser**, ⌘⇧O) opens the 3D
   office in your browser, already signed in as you: the page asks the office for a one-time pairing
   code, the same one **Pair a phone** makes, and hands `/login?pair#code=…` to the browser. The 2D
   view, the 2D/3D links on Replay, and links to other sites (a pull request on GitHub) open in the
@@ -29,9 +29,11 @@ the Go office running behind it. It is built with [Wails](https://wails.io) v3 a
   opens http and https URLs, and only for the office's own page in the main frame. If the window
   lands on the office's page anyway, the page sends itself to the browser and the window goes back
   to the harness. One more message, `hive-deck:focus`, brings the app's window to the front (same
-  checks): **Settings › Agents** sends it when a sign-in finished in the browser, so you land back
+  checks): **Settings › Sign-ins** sends it when a sign-in finished in the browser, so you land back
   in the app. **Go › Sessions** (⌘⇧H) and **Go › Back** (⌘[) bring the window back from
   anywhere else.
+- **Settings in one place.** **Hive Deck › Settings…** (⌘,) opens the harness's Settings from
+  anywhere in the window, the same as **Settings** at the foot of the side.
 - **Keeps it running.** If the office stops by itself the window says so and starts it again, a
   second later at first and backing off to 30 seconds, back to a second after it has run for a
   minute.

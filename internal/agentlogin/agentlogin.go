@@ -1,4 +1,4 @@
-// Package agentlogin is Settings › Agents: signing this computer's agent CLIs in from the app, one
+// Package agentlogin is Settings › Sign-ins: signing this computer's agent CLIs in from the app, one
 // provider at a time.
 //
 // Each provider's own CLI does the signing in, as it would in a terminal: `claude auth login`,
@@ -41,7 +41,7 @@ var Specs = map[string]Spec{
 	"cursor":      {Login: []string{"login"}, Logout: []string{"logout"}},
 }
 
-// OneClick says whether provider signs in from Settings › Agents.
+// OneClick says whether provider signs in from Settings › Sign-ins.
 func OneClick(provider string) bool {
 	_, ok := Specs[provider]
 	return ok

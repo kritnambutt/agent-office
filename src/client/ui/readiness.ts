@@ -8,7 +8,7 @@ export interface Readiness {
   signedIn: boolean | null;
   route?: string;
   signInWith?: string;
-  /** Settings › Agents signs it in, through its own browser sign-in. */
+  /** Settings › Sign-ins signs it in, through its own browser sign-in. */
   oneClick?: boolean;
   /** The account or the credentials it uses, as its CLI names them. */
   detail?: string;
@@ -47,7 +47,7 @@ export function readinessNote(provider: AgentProvider): string {
   const r = kept?.list.find((x) => x.provider === provider);
   if (!r) return '';
   if (!r.installed) return 'Not installed on the office’s machine.';
-  if (r.signedIn === false && r.oneClick) return 'Not signed in: sign it in from Settings › Agents first.';
+  if (r.signedIn === false && r.oneClick) return 'Not signed in: sign it in from Settings › Sign-ins first.';
   if (r.signedIn === false) return r.signInWith ? `Not signed in: run \`${r.signInWith}\` on the office’s machine first.` : 'Not signed in on the office’s machine.';
   return '';
 }

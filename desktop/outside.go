@@ -17,7 +17,7 @@ import (
 const openPrefix = "hive-deck:open:"
 
 // focusMessage is what a page sends to bring the app's window to the front: after a sign-in in the
-// browser has come back (Settings › Agents), so the person lands back in the app.
+// browser has come back (Settings › Sign-ins), so the person lands back in the app.
 const focusMessage = "hive-deck:focus"
 
 // officeAt is where the office is listening (scheme://host:port), once it says it's ready.

@@ -113,10 +113,10 @@ func TestChecker(t *testing.T) {
 	fresh := func() *Checker { return NewChecker(command, dir, getenv, home, run) }
 
 	c := fresh()
-	if why := c.SignedOut("claude"); !strings.Contains(why, "Claude Code isn't signed in") || !strings.Contains(why, "Settings › Agents") {
+	if why := c.SignedOut("claude"); !strings.Contains(why, "Claude Code isn't signed in") || !strings.Contains(why, "Settings › Sign-ins") {
 		t.Fatalf("claude: %q", why)
 	}
-	if why := c.SignedOut("codex"); !strings.Contains(why, "Settings › Agents") || !strings.Contains(why, "codex login") {
+	if why := c.SignedOut("codex"); !strings.Contains(why, "Settings › Sign-ins") || !strings.Contains(why, "codex login") {
 		t.Fatalf("codex: %q", why)
 	}
 	// Asked again within the minute, the CLI isn't run again.
@@ -253,7 +253,7 @@ func TestAgyLogin(t *testing.T) {
 
 func TestSignedOutPointsAtSettings(t *testing.T) {
 	r := Readiness{Provider: "codex", Name: "Codex", Installed: true, SignedIn: no(), SignInWith: "codex login", OneClick: true}
-	if why := signedOutWhy(r); !strings.Contains(why, "Settings › Agents") {
+	if why := signedOutWhy(r); !strings.Contains(why, "Settings › Sign-ins") {
 		t.Errorf("codex: %q", why)
 	}
 	r = Readiness{Provider: "opencode", Name: "OpenCode", Installed: true, SignedIn: no(), SignInWith: "opencode auth login"}

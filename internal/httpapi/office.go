@@ -77,7 +77,7 @@ type Office struct {
 	Voice *voice.Ears
 	// Deps is Settings › Setup: what the features need on this computer, and installing it (internal/deps).
 	Deps *deps.Manager
-	// Logins is Settings › Agents: signing this computer's agent CLIs in (internal/agentlogin).
+	// Logins is Settings › Sign-ins: signing this computer's agent CLIs in (internal/agentlogin).
 	Logins *agentlogin.Manager
 
 	done context.Context

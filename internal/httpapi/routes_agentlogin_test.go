@@ -9,7 +9,7 @@ import (
 	"github.com/kritnambutt/hive-deck/internal/agentlogin"
 )
 
-// Settings › Agents lists the CLIs, and only a same-origin POST for a one-click provider gets through.
+// Settings › Sign-ins lists the CLIs, and only a same-origin POST for a one-click provider gets through.
 func TestAgentLoginRoute(t *testing.T) {
 	o, srv := office(t)
 	o.Logins = agentlogin.New(agentlogin.Options{Command: func(string) string { return "" }})

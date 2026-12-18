@@ -26,12 +26,13 @@ import { plainLabels } from '../ui/plain';
 import { installAddProject, routeAddProjectMessage } from './add-project';
 import { renderSessions } from './sessions';
 import { composer } from './composer';
-import { openHarnessSettings, routeSettingsMessage } from './settings';
+import { installSettings, openSettingsAt } from './settings-open';
+import { routeSettingsMessage } from './settings';
 import { routeTeamMessage } from './team';
 import { inspectRun, routeRunMessage, runCard } from './run';
-import { openPairPhone } from '../ui/pairphone';
 import { openGuide } from './guide';
-import { openBrowser } from './browser';
+import { installPanels } from './panels';
+import { installMoreMenu } from './more-menu';
 import { artifactCount, artifactsView } from './artifacts';
 import { checkSetup } from '../ui/setup';
 
@@ -50,6 +51,15 @@ let selected: string | null = null;
 /** A session just started from the composer: its desk, to open its terminal once it's there. */
 let starting: string | null = null;
 
+// The sides fold away; the right one shows the open session's log, the browser and the artifacts (panels.ts).
+const panels = installPanels({
+  selected: () => selected,
+  openArtifact: (id?: string) => {
+    closeTerminal();
+    arts.show(id);
+  },
+});
+
 const compose = composer(net, (desk) => {
   starting = desk;
 });
@@ -58,6 +68,7 @@ function showing() {
   main.classList.toggle('open', !!selected);
   if (!selected) compose.render();
   if (!arts.isOpen()) history.replaceState(null, '', selected ? `#${selected}` : location.pathname);
+  panels.session(selected);
   render();
 }
 
@@ -196,14 +207,8 @@ function showMeeting(preset?: MeetingPreset) {
 $('hx-issues').addEventListener('click', () => openBoard('issues', net, boardActions()));
 $('hx-pulls').addEventListener('click', () => openBoard('pulls', net, boardActions()));
 $('hx-queue').addEventListener('click', () => openQueue(net, { openTerminal: open }));
-$('hx-pair').addEventListener('click', () => openPairPhone());
 $('hx-guide').addEventListener('click', () => openGuide());
-$('hx-browser').addEventListener('click', () => (store.me.account ? toast('Only the office’s owner can use its browser', 'warn') : openBrowser()));
-$('hx-settings').addEventListener('click', () => openHarnessSettings(net));
-$('hx-artifacts').addEventListener('click', () => {
-  closeTerminal();
-  arts.show();
-});
+installSettings(net);
 $('hx-new').addEventListener('click', () => {
   arts.hide();
   closeTerminal();
@@ -239,7 +244,8 @@ void (async () => {
   const want = location.hash.slice(1);
   if (want.startsWith('artifacts')) arts.show(want.split('/')[1]);
   else void artifactCount().then(artCount);
-  if (want && !want.startsWith('artifacts')) {
+  if (want.startsWith('settings')) openSettingsAt(net, want);
+  else if (want && !want.startsWith('artifacts')) {
     const off = store.on('workers', () => {
       off();
       if (store.workers.has(want)) open(want);
@@ -255,4 +261,5 @@ renderNav();
 // In the desktop app, the Agent Office and other sites open in the browser (shared/outside.ts).
 installOutside();
 installAddProject(net);
+installMoreMenu();
 (window as any).__harness = { store, net };
