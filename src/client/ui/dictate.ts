@@ -33,7 +33,14 @@ const TITLE = 'Dictate: hold to talk (or hold Ctrl+Space) and let go, and what y
 const LANGUAGE_KEY = 'agent-office.dictation-language';
 const THAI = 'th-TH';
 const THAI_OFFLINE = 'thai-offline';
-type Language = '' | typeof THAI | typeof THAI_OFFLINE;
+export type Language = '' | typeof THAI | typeof THAI_OFFLINE;
+
+/** The languages dictation listens in, for the ⌄ menu and Settings › Dictation. */
+export const languages = (): { id: Language; label: string }[] => [
+  { id: '', label: `Auto (${speechLang()})` },
+  { id: THAI, label: 'ไทย' },
+  { id: THAI_OFFLINE, label: 'ไทย Offline' },
+];
 
 let selectedLanguage: Language = '';
 try {
@@ -45,7 +52,11 @@ try {
 
 let thaiOfflinePreparing = false;
 
-function setLanguage(value: Language) {
+/** The language dictation listens in now. */
+export const dictationLanguage = (): Language => selectedLanguage;
+
+/** Picks the language dictation listens in, kept in this browser. */
+export function setLanguage(value: Language) {
   active?.abort();
   selectedLanguage = value;
   try {
@@ -65,9 +76,7 @@ function micMenu(): HTMLElement {
   const langSelect = h(
     'select.dictate-pick',
     { 'aria-label': 'Dictation language' },
-    h('option', { value: '' }, `Auto (${speechLang()})`),
-    h('option', { value: THAI, lang: 'th' }, 'ไทย'),
-    h('option', { value: THAI_OFFLINE, lang: 'th' }, 'ไทย Offline'),
+    ...languages().map((l) => h('option', { value: l.id, lang: l.id ? 'th' : undefined }, l.label)),
   ) as HTMLSelectElement;
   const note = h('p.dictate-menu-note', {});
   const langLabel = h('label', {}, 'Language', langSelect);

@@ -12,7 +12,7 @@
 .hx-app.left-min { --left-w: 52px; }
 .left-min .hx-side { position: relative; z-index: 5; padding: 10px 6px; }
 .left-min .hx-brand { flex-direction: column; gap: 4px; padding: 0 0 8px; }
-.left-min .hx-name, .left-min .hx-label-row, .left-min .hx-item .n, .left-min .hx-out-arrow { display: none; }
+.left-min .hx-name, .left-min .hx-label-row, .left-min .hx-item .n, .left-min .hx-out-arrow, .left-min .hx-kbd { display: none; }
 .left-min .hx-item { justify-content: center; padding: 8px 0; font-size: 0; }
 .left-min .hx-item svg { width: 18px; height: 18px; }
 .left-min .hx-floors { visibility: hidden; }

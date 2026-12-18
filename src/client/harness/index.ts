@@ -26,10 +26,10 @@ import { plainLabels } from '../ui/plain';
 import { installAddProject, routeAddProjectMessage } from './add-project';
 import { renderSessions } from './sessions';
 import { composer } from './composer';
-import { openHarnessSettings, routeSettingsMessage } from './settings';
+import { installSettings, openSettingsAt } from './settings-open';
+import { routeSettingsMessage } from './settings';
 import { routeTeamMessage } from './team';
 import { inspectRun, routeRunMessage, runCard } from './run';
-import { openPairPhone } from '../ui/pairphone';
 import { openGuide } from './guide';
 import { installPanels } from './panels';
 import { installMoreMenu } from './more-menu';
@@ -207,9 +207,8 @@ function showMeeting(preset?: MeetingPreset) {
 $('hx-issues').addEventListener('click', () => openBoard('issues', net, boardActions()));
 $('hx-pulls').addEventListener('click', () => openBoard('pulls', net, boardActions()));
 $('hx-queue').addEventListener('click', () => openQueue(net, { openTerminal: open }));
-$('hx-pair').addEventListener('click', () => openPairPhone());
 $('hx-guide').addEventListener('click', () => openGuide());
-$('hx-settings').addEventListener('click', () => openHarnessSettings(net));
+installSettings(net);
 $('hx-new').addEventListener('click', () => {
   arts.hide();
   closeTerminal();
@@ -245,7 +244,8 @@ void (async () => {
   const want = location.hash.slice(1);
   if (want.startsWith('artifacts')) arts.show(want.split('/')[1]);
   else void artifactCount().then(artCount);
-  if (want && !want.startsWith('artifacts')) {
+  if (want.startsWith('settings')) openSettingsAt(net, want);
+  else if (want && !want.startsWith('artifacts')) {
     const off = store.on('workers', () => {
       off();
       if (store.workers.has(want)) open(want);
