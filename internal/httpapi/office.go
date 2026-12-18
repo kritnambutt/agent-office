@@ -3,6 +3,7 @@ package httpapi
 
 import (
 	"context"
+	"github.com/kritnambutt/hive-deck/internal/agentlogin"
 	"github.com/kritnambutt/hive-deck/internal/phone"
 	"github.com/kritnambutt/hive-deck/internal/push"
 	"io/fs"
@@ -76,6 +77,8 @@ type Office struct {
 	Voice *voice.Ears
 	// Deps is Settings › Setup: what the features need on this computer, and installing it (internal/deps).
 	Deps *deps.Manager
+	// Logins is Settings › Sign-ins: signing this computer's agent CLIs in (internal/agentlogin).
+	Logins *agentlogin.Manager
 
 	done context.Context
 	stop context.CancelFunc
@@ -119,12 +122,17 @@ func New(cfg *config.Config, public fs.FS) *Office {
 	}
 	setup := deps.New(deps.NewEnv(cfg.DataDir, ears))
 	setup.CatalogURL = deps.CatalogSource(os.Getenv)
-	return &Office{Artifacts: arts, Voice: ears, Deps: setup, Phone: phone.New(cfg.DataDir, cfg.Host, cfg.Port, cfg.Tailnet), Ready: providers.NewChecker(cli, cfg.Dir, os.Getenv, home, nil), Swarms: swarms, Cfg: cfg, Accounts: acc, Auth: auth.New(cfg.Verifier, cfg.Salt, cfg.Secret, acc), Public: public, OfficeName: name, Models: providers.Catalogues(cli, cfg.Dir), APIToken: strings.TrimSpace(os.Getenv(APITokenEnv)), done: done, stop: stop}
+	ready := providers.NewChecker(cli, cfg.Dir, os.Getenv, home, nil)
+	logins := agentlogin.New(agentlogin.Options{Command: cli, Dir: cfg.Dir, Changed: ready.Forget})
+	return &Office{Artifacts: arts, Voice: ears, Deps: setup, Logins: logins, Phone: phone.New(cfg.DataDir, cfg.Host, cfg.Port, cfg.Tailnet), Ready: ready, Swarms: swarms, Cfg: cfg, Accounts: acc, Auth: auth.New(cfg.Verifier, cfg.Salt, cfg.Secret, acc), Public: public, OfficeName: name, Models: providers.Catalogues(cli, cfg.Dir), APIToken: strings.TrimSpace(os.Getenv(APITokenEnv)), done: done, stop: stop}
 }
 
 // Close ends what the routes keep open (the replay streams), as the office closes.
 func (o *Office) Close() {
 	o.stop()
+	if o.Logins != nil {
+		o.Logins.Close()
+	}
 	if o.Voice != nil {
 		o.Voice.Close()
 	}

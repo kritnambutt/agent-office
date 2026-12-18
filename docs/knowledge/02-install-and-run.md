@@ -6,7 +6,7 @@ Hive Deck ใช้ข้อมูลเดิมใน `.agent-office` แล�
 
 ## สิ่งที่ต้องมี
 
-- **agent CLI อย่างน้อยหนึ่งตัว** ที่ sign in แล้ว ในบัญชีผู้ใช้เดียวกับที่รัน office เช่น `claude`, `codex`, `agy`
+- **agent CLI อย่างน้อยหนึ่งตัว** ในบัญชีผู้ใช้เดียวกับที่รัน office เช่น `claude`, `codex`, `agy` แล้ว sign in จาก **Settings › Sign-ins** ในแอป (กดปุ่ม Sign in ของแต่ละตัว มันเปิดหน้า login ของเจ้านั้นใน browser แล้วเด้งกลับมาแอปเอง)
 - **git** และ **GitHub CLI** (`gh auth login`) ถ้าจะ clone repo หรือดู issue/PR
 - ถ้ารันจาก source: **Go 1.26+**, **Node.js 20+** (ใช้แค่ build หน้าเว็บ ไม่ได้ใช้รัน office) และ **make**
   ส่วน pnpm นั้น `make setup` ติดตั้งให้เอง

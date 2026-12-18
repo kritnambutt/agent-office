@@ -33,6 +33,7 @@ var Routes = []Route{
 	whoamiRoute,
 	pairRoute,
 	phoneRoute,
+	agentLoginRoute,
 	modelsRoute,
 	replayRoute,
 	profilesRoute,

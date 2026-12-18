@@ -16,6 +16,10 @@ import (
 // openPrefix starts the message a page sends to open a URL in the browser.
 const openPrefix = "hive-deck:open:"
 
+// focusMessage is what a page sends to bring the app's window to the front: after a sign-in in the
+// browser has come back (Settings › Sign-ins), so the person lands back in the app.
+const focusMessage = "hive-deck:focus"
+
 // officeAt is where the office is listening (scheme://host:port), once it says it's ready.
 var officeAt struct {
 	sync.Mutex
@@ -52,6 +56,12 @@ func toOpen(message string, from *application.OriginInfo, office string) (string
 	return u.String(), true
 }
 
+// wantsFocus says whether message asks for the window to come to the front, from the office's own
+// page in the window's main frame.
+func wantsFocus(message string, from *application.OriginInfo, office string) bool {
+	return message == focusMessage && office != "" && from != nil && from.IsMainFrame && sameOrigin(from.Origin, office)
+}
+
 func sameOrigin(page, office string) bool {
 	u, err := url.Parse(page)
 	return err == nil && u.Scheme+"://"+u.Host == office
@@ -59,7 +69,15 @@ func sameOrigin(page, office string) bool {
 
 // onMessage is the app's RawMessageHandler.
 func onMessage(app func() *application.App) func(application.Window, string, *application.OriginInfo) {
-	return func(_ application.Window, message string, from *application.OriginInfo) {
+	return func(w application.Window, message string, from *application.OriginInfo) {
+		if wantsFocus(message, from, officeOrigin()) {
+			if w != nil {
+				w.UnMinimise()
+				w.Show()
+				w.Focus()
+			}
+			return
+		}
 		u, ok := toOpen(message, from, officeOrigin())
 		if !ok {
 			return

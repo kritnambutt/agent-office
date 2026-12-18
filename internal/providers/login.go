@@ -29,6 +29,8 @@ type Readiness struct {
 	Detail string `json:"detail,omitempty"`
 	// SignInWith is the command that signs the CLI in, where it has one.
 	SignInWith string `json:"signInWith,omitempty"`
+	// OneClick is true when Settings › Sign-ins signs it in, through its own browser sign-in.
+	OneClick bool `json:"oneClick,omitempty"`
 }
 
 // The routes a provider's requests can take.
@@ -44,12 +46,17 @@ const (
 
 // signInCommands are how each CLI is signed in, from a terminal.
 var signInCommands = map[string]string{
-	"claude":   "claude auth login",
-	"codex":    "codex login",
-	"cursor":   "cursor-agent login",
-	"opencode": "opencode auth login",
-	"gemini":   "gemini",
+	"claude":      "claude auth login",
+	"codex":       "codex login",
+	"cursor":      "cursor-agent login",
+	"opencode":    "opencode auth login",
+	"gemini":      "gemini",
+	"antigravity": "agy login",
 }
+
+// OneClick are the providers Settings › Sign-ins signs in (internal/agentlogin): the message about one
+// signed out points there instead of at a terminal.
+var OneClick = map[string]bool{"claude": true, "codex": true, "antigravity": true, "cursor": true}
 
 // StatusRunner runs a CLI and gives what it printed on stdout and stderr, whatever its exit code.
 type StatusRunner func(file string, args []string, cwd string) (string, error)
@@ -88,7 +95,7 @@ var loginProbes = map[string]loginProbe{
 	"cursor":      cursorSignIn,
 	"opencode":    openCodeLogin,
 	"gemini":      geminiLogin,
-	"antigravity": geminiLogin,
+	"antigravity": agyLogin,
 	"grok":        envLogin("GROK_API_KEY", "XAI_API_KEY"),
 	"dsh":         envLogin("DEEPSEEK_API_KEY"),
 }
@@ -310,6 +317,56 @@ func geminiLogin(_ StatusRunner, _, _ string, getenv func(string) string, home s
 	return Readiness{}
 }
 
+// ExitRunner runs a CLI and gives its exit code and what it printed; err when it didn't run to an end.
+type ExitRunner func(file string, args []string, cwd string) (int, string, error)
+
+// runExit is the real ExitRunner.
+var runExit ExitRunner = func(file string, args []string, cwd string) (int, string, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), LoginStatusTimeout)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, file, args...)
+	cmd.Dir = cwd
+	out, err := cmd.CombinedOutput()
+	if ctx.Err() != nil {
+		return -1, "", ctx.Err()
+	}
+	if e, ok := err.(*exec.ExitError); ok {
+		return e.ExitCode(), string(out), nil
+	}
+	return 0, string(out), err
+}
+
+// agyUsage is an agy too old to know `login --status` saying so.
+var agyUsage = regexp.MustCompile(`(?i)unknown|usage|invalid|flag|not a command`)
+
+// agyLogin is Antigravity's CLI: a Gemini API key it's set up to use, else `agy login --status`,
+// which exits 0 signed in and 1 signed out.
+func agyLogin(_ StatusRunner, command, cwd string, getenv func(string) string, home string) Readiness {
+	if getenv("GEMINI_API_KEY") != "" {
+		if b, err := os.ReadFile(filepath.Join(home, ".gemini", "antigravity-cli", "settings.json")); err == nil {
+			var s struct {
+				ModelProvider string `json:"modelProvider"`
+			}
+			if json.Unmarshal(b, &s) == nil && s.ModelProvider == "gemini" {
+				return Readiness{SignedIn: yes(), Route: RouteAPIKey, Detail: "GEMINI_API_KEY"}
+			}
+		}
+	}
+	if getenv("AGY_ADC_AUTH") != "" {
+		return Readiness{Route: RouteGoogle, Detail: "AGY_ADC_AUTH"}
+	}
+	code, out, err := runExit(command, []string{"login", "--status"}, cwd)
+	switch {
+	case err != nil:
+		return Readiness{}
+	case code == 0:
+		return Readiness{SignedIn: yes(), Route: RouteGoogle}
+	case code == 1 && !agyUsage.MatchString(plain(out)):
+		return Readiness{SignedIn: no()}
+	}
+	return Readiness{}
+}
+
 // Checker works out each provider's readiness, asking its CLI at most once a minute.
 type Checker struct {
 	command func(provider string) string
@@ -352,11 +409,18 @@ func (c *Checker) Check(provider string) Readiness {
 	if probe := loginProbes[provider]; installed && probe != nil {
 		r = probe(c.run, command, c.cwd, c.getenv, c.home)
 	}
-	r.Provider, r.Name, r.Installed, r.SignInWith = provider, shared.ProviderNames[provider], installed, signInCommands[provider]
+	r.Provider, r.Name, r.Installed, r.SignInWith, r.OneClick = provider, shared.ProviderNames[provider], installed, signInCommands[provider], OneClick[provider]
 	c.mu.Lock()
 	c.kept[provider] = checked{r, c.now()}
 	c.mu.Unlock()
 	return r
+}
+
+// Forget drops what provider's CLI last said, so the next Check asks it again: after it signed in or out.
+func (c *Checker) Forget(provider string) {
+	c.mu.Lock()
+	delete(c.kept, provider)
+	c.mu.Unlock()
 }
 
 // All is every provider's readiness but custom's, the CLIs asked side by side.
@@ -413,7 +477,9 @@ func signedOutWhy(r Readiness) string {
 		return ""
 	}
 	why := r.Name + " isn't signed in on this machine"
-	if r.SignInWith != "" {
+	if r.OneClick && r.SignInWith != "" {
+		why += ": sign it in from Settings › Sign-ins, or run `" + r.SignInWith + "` in a terminal, first"
+	} else if r.SignInWith != "" {
 		why += ": run `" + r.SignInWith + "` in a terminal first"
 	}
 	return why + ", or hire with another CLI"

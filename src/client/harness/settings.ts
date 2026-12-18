@@ -20,9 +20,10 @@ import { closeSetupPane, setupPane } from '../ui/setup';
 import { closeMarket, marketPane } from './market';
 import { closeOfficeSettings, notifyPane, phonePane, workerLimits } from './settings-office';
 import { closeDictationSettings, dictationPane } from './settings-dictation';
+import { agentsPane, closeAgentsPane } from './agents';
 import { dropdown } from './choice';
 
-export type Pane = 'look' | 'notify' | 'dictation' | 'phone' | 'worker' | 'rules' | 'skills' | 'mcp' | 'plugins' | 'workflows' | 'learning' | 'web' | 'market' | 'setup';
+export type Pane = 'look' | 'notify' | 'dictation' | 'phone' | 'signins' | 'worker' | 'rules' | 'skills' | 'mcp' | 'plugins' | 'workflows' | 'learning' | 'web' | 'market' | 'setup';
 /** The panes down the side, in groups. */
 const GROUPS: { label: string; panes: { id: Pane; label: string }[] }[] = [
   {
@@ -37,6 +38,7 @@ const GROUPS: { label: string; panes: { id: Pane; label: string }[] }[] = [
   {
     label: 'Agents',
     panes: [
+      { id: 'signins', label: 'Sign-ins' },
       { id: 'worker', label: 'Workers' },
       { id: 'rules', label: 'Rules' },
       { id: 'skills', label: 'Skills' },
@@ -151,6 +153,7 @@ export function openHarnessSettings(net: Net, first?: Pane) {
     web: () => browserPane(paint),
     market: marketPane,
     setup: setupPane,
+    signins: agentsPane,
   };
 
   // ---- Rules, skills and MCP servers -------------------------------------------------------------
@@ -206,6 +209,7 @@ export function openHarnessSettings(net: Net, first?: Pane) {
   const paint = () => {
     tabs();
     if (pane !== 'market') closeMarket();
+    if (pane !== 'signins') closeAgentsPane();
     body.replaceChildren(...(panes[pane] ?? customPane)().filter((e): e is HTMLElement => !!e));
   };
   onCustom = (state) => {
@@ -239,6 +243,7 @@ export function openHarnessSettings(net: Net, first?: Pane) {
       closeBrowserSettings();
       closeSetupPane();
       closeMarket();
+      closeAgentsPane();
       offs.forEach((off) => off());
     },
   });

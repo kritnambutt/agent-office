@@ -26,6 +26,14 @@ function bridge(): Send | null {
 
 const send = bridge();
 
+/**
+ * Brings the desktop app's window to the front (`hive-deck:focus`): after a sign-in in the browser
+ * came back, so the person lands back in the app. Nothing in a browser.
+ */
+export function focusApp(): void {
+  send?.('hive-deck:focus');
+}
+
 /** Whether this page is in the desktop app's window. */
 export function inDesktop(): boolean {
   return send !== null;
