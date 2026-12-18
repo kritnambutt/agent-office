@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 4,
   "presets": [
     {
       "id": "video-editing",
@@ -43,6 +43,10 @@
         },
         {
           "need": "skills-video-generation"
+        },
+        {
+          "need": "mcp-higgsfield",
+          "off": true
         }
       ]
     },
@@ -62,6 +66,74 @@
         },
         {
           "need": "mcp-blender"
+        },
+        {
+          "need": "mcp-meshy",
+          "off": true
+        },
+        {
+          "need": "mcp-tripo",
+          "off": true
+        }
+      ]
+    },
+    {
+      "id": "web-app",
+      "title": "Building web apps",
+      "why": "Plan, build, test and review web apps step by step: Superpowers' way of working, with Vercel's React and design skills and Anthropic's frontend design.",
+      "items": [
+        {
+          "need": "node"
+        },
+        {
+          "need": "skills-superpowers"
+        },
+        {
+          "need": "skills-vercel"
+        },
+        {
+          "need": "skills-anthropic"
+        },
+        {
+          "need": "skills-openai-dev",
+          "off": true
+        },
+        {
+          "need": "skills-gemini",
+          "off": true
+        }
+      ]
+    },
+    {
+      "id": "notion",
+      "title": "Notion workspace",
+      "why": "Agents read and write your Notion: notes, meeting prep, research and turning specs into tasks.",
+      "items": [
+        {
+          "need": "mcp-notion"
+        },
+        {
+          "need": "skills-notion"
+        }
+      ]
+    },
+    {
+      "id": "jira",
+      "title": "Jira and Confluence",
+      "why": "Agents read and update Jira issues and Confluence pages. Uses Rovo credits.",
+      "items": [
+        {
+          "need": "mcp-atlassian"
+        }
+      ]
+    },
+    {
+      "id": "documents",
+      "title": "Documents and slides",
+      "why": "Agents make and edit Word, PDF, PowerPoint and Excel files with Anthropic's document skills.",
+      "items": [
+        {
+          "need": "skills-documents"
         }
       ]
     }
@@ -109,9 +181,125 @@
       "why": "Teaches agents to plan shots, write prompts Wan understands, make clips with office-video and put them together with ffmpeg.",
       "size": "under 1 MB",
       "plugin": "video-generation",
-      "repo": "https://github.com/kritnambutt/hive-deck-catalog",
+      "repo": "https://github.com/kritnambutt/hive-deck-skills",
       "paths": [
         "skills/video-generation"
+      ]
+    },
+    {
+      "id": "skills-superpowers",
+      "title": "Superpowers",
+      "why": "A way of building software in steps: brainstorm, write a plan, test first, debug systematically, review, verify before saying it's done. By Jesse Vincent, MIT.",
+      "size": "under 1 MB",
+      "plugin": "superpowers",
+      "repo": "https://github.com/obra/superpowers",
+      "paths": [
+        "skills/brainstorming",
+        "skills/dispatching-parallel-agents",
+        "skills/executing-plans",
+        "skills/finishing-a-development-branch",
+        "skills/receiving-code-review",
+        "skills/requesting-code-review",
+        "skills/subagent-driven-development",
+        "skills/systematic-debugging",
+        "skills/test-driven-development",
+        "skills/using-git-worktrees",
+        "skills/using-superpowers",
+        "skills/verification-before-completion",
+        "skills/writing-plans",
+        "skills/writing-skills"
+      ]
+    },
+    {
+      "id": "skills-documents",
+      "title": "Office documents",
+      "why": "Anthropic's skills for making and editing Word, PDF, PowerPoint and Excel files. Apache-2.0.",
+      "size": "about 2 MB",
+      "plugin": "documents",
+      "repo": "https://github.com/anthropics/skills",
+      "paths": [
+        "skills/docx",
+        "skills/pdf",
+        "skills/pptx",
+        "skills/xlsx"
+      ]
+    },
+    {
+      "id": "skills-anthropic",
+      "title": "Anthropic's design and builder skills",
+      "why": "Frontend design, posters and generative art, themes, web artifacts, testing web apps, and making new skills and MCP servers. Apache-2.0.",
+      "size": "about 3 MB",
+      "plugin": "anthropic-skills",
+      "repo": "https://github.com/anthropics/skills",
+      "paths": [
+        "skills/frontend-design",
+        "skills/canvas-design",
+        "skills/algorithmic-art",
+        "skills/theme-factory",
+        "skills/web-artifacts-builder",
+        "skills/webapp-testing",
+        "skills/skill-creator",
+        "skills/mcp-builder"
+      ]
+    },
+    {
+      "id": "skills-vercel",
+      "title": "Vercel's web skills",
+      "why": "React and Next.js performance, component patterns, React Native, view transitions, and reviews against Vercel's web design and writing guidelines. MIT.",
+      "size": "about 2 MB",
+      "plugin": "vercel-skills",
+      "repo": "https://github.com/vercel-labs/agent-skills",
+      "paths": [
+        "skills/react-best-practices",
+        "skills/composition-patterns",
+        "skills/react-native-skills",
+        "skills/react-view-transitions",
+        "skills/web-design-guidelines",
+        "skills/writing-guidelines"
+      ]
+    },
+    {
+      "id": "skills-gemini",
+      "title": "Gemini API skills",
+      "why": "Google's skills for building with the Gemini API: the SDK, the CLI, embeddings and RAG, and the Live API. Apache-2.0. Calling the API can cost money past its free tier.",
+      "size": "under 1 MB",
+      "plugin": "gemini-skills",
+      "repo": "https://github.com/google-gemini/gemini-skills",
+      "paths": [
+        "skills/gemini-api-dev",
+        "skills/gemini-api-cli",
+        "skills/gemini-embeddings-rag",
+        "skills/gemini-live-api-dev"
+      ]
+    },
+    {
+      "id": "skills-openai-dev",
+      "title": "OpenAI's developer skills",
+      "why": "Driving a real browser with Playwright, fixing failing GitHub checks, answering PR review comments, security reviews and threat models, and Linear. Apache-2.0.",
+      "size": "about 2 MB",
+      "plugin": "openai-skills",
+      "repo": "https://github.com/openai/skills",
+      "paths": [
+        "skills/.curated/playwright",
+        "skills/.curated/gh-fix-ci",
+        "skills/.curated/gh-address-comments",
+        "skills/.curated/security-best-practices",
+        "skills/.curated/security-threat-model",
+        "skills/.curated/linear"
+      ]
+    },
+    {
+      "id": "skills-notion",
+      "title": "Notion skills",
+      "why": "Notion's own skills: capture decisions into pages, prepare meetings, research across the workspace, and turn specs into plans and tasks. They work through the Notion connector. MIT-style licence.",
+      "size": "under 1 MB",
+      "plugin": "notion",
+      "repo": "https://github.com/openai/skills",
+      "paths": [
+        "skills/.curated/notion-knowledge-capture",
+        "skills/.curated/notion-meeting-intelligence",
+        "skills/.curated/notion-research-documentation",
+        "skills/.curated/notion-spec-to-implementation"
       ]
     }
   ],
@@ -133,6 +321,57 @@
       "env": {
         "DISABLE_TELEMETRY": "true"
       }
+    },
+    {
+      "id": "mcp-notion",
+      "name": "notion",
+      "title": "Notion",
+      "why": "Notion's official connector: search, read and write pages and databases in your workspace. Works on every Notion plan. The first time a worker uses it, it asks you to sign in (in Claude Code: /mcp).",
+      "size": "free",
+      "plugin": "notion",
+      "url": "https://mcp.notion.com/mcp"
+    },
+    {
+      "id": "mcp-atlassian",
+      "name": "atlassian",
+      "title": "Jira and Confluence",
+      "why": "Atlassian's official Rovo connector: read and update Jira issues and Confluence pages. The first time a worker uses it, it asks you to sign in (in Claude Code: /mcp). Each call uses Rovo credits from your organisation's allowance.",
+      "size": "uses Rovo credits",
+      "plugin": "atlassian",
+      "url": "https://mcp.atlassian.com/v2/mcp"
+    },
+    {
+      "id": "mcp-meshy",
+      "name": "meshy",
+      "title": "Meshy",
+      "why": "Meshy's official connector: 3D models from words or pictures, textures and rigging. A free Meshy account can connect; every model it makes uses Meshy credits. The first time a worker uses it, it asks you to sign in (in Claude Code: /mcp).",
+      "size": "uses Meshy credits",
+      "plugin": "3d-modelling",
+      "url": "https://mcp.meshy.ai/mcp"
+    },
+    {
+      "id": "mcp-tripo",
+      "name": "tripo",
+      "title": "Tripo",
+      "why": "Tripo's MCP server (alpha, runs on this computer): 3D models from words into Blender. Needs Tripo's own Blender add-on and a Tripo account; generations use Tripo credits.",
+      "size": "uses Tripo credits",
+      "plugin": "3d-modelling",
+      "after": [
+        "uv"
+      ],
+      "command": "uvx",
+      "args": [
+        "tripo-mcp"
+      ]
+    },
+    {
+      "id": "mcp-higgsfield",
+      "name": "higgsfield",
+      "title": "Higgsfield",
+      "why": "Higgsfield's official connector: images and video from many models (Kling, Veo, Seedance…). Needs a paid Higgsfield subscription, and every generation uses its credits. The first time a worker uses it, it asks you to sign in (in Claude Code: /mcp).",
+      "size": "paid subscription",
+      "plugin": "video-generation",
+      "url": "https://mcp.higgsfield.ai/mcp"
     }
   ]
 }

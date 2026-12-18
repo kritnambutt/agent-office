@@ -53,10 +53,12 @@ type CatalogSkill struct {
 
 // CatalogServer is an MCP server that runs on this computer.
 type CatalogServer struct {
-	ID      string            `json:"id"`
-	Name    string            `json:"name"`
-	Title   string            `json:"title"`
-	Why     string            `json:"why"`
+	ID    string `json:"id"`
+	Name  string `json:"name"`
+	Title string `json:"title"`
+	Why   string `json:"why"`
+	// Size says what it takes or costs, such as "uses paid credits", beside its name.
+	Size    string            `json:"size,omitempty"`
 	Plugin  string            `json:"plugin"`
 	After   []string          `json:"after,omitempty"`
 	Command string            `json:"command,omitempty"`
@@ -152,7 +154,7 @@ func (c Catalog) needs() []Need {
 	}
 	for _, s := range c.Servers {
 		out = append(out, Need{
-			ID: s.ID, Title: s.Title, Feature: "MCP servers", Why: s.Why, Kind: KindMCP, Pack: s.Plugin, After: s.After,
+			ID: s.ID, Title: s.Title, Feature: "MCP servers", Why: s.Why, Size: s.Size, Kind: KindMCP, Pack: s.Plugin, After: s.After,
 			Check: checkServer(s.Plugin, s.Name), Install: installServer(s.Plugin, s.Name, s.spec), Remove: removeServer(s.Plugin, s.Name),
 		})
 	}
