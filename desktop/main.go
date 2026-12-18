@@ -82,6 +82,9 @@ func main() {
 		MinWidth:  760,
 		MinHeight: 520,
 		HTML:      page("Starting Hive Deck…", "Your sessions open here in a moment."),
+		// The window only ever shows the office's own pages, so dictation's microphone needs no
+		// WebKit prompt at every start: macOS still asks once whether Hive Deck may use it.
+		Permissions: map[application.PermissionType]application.Permission{application.PermissionMicrophone: application.PermissionAllow},
 	})
 	show := func(fn func()) { application.InvokeAsync(fn) }
 	app.Menu.Set(menu(app, updates(app), win))

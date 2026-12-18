@@ -23,7 +23,7 @@ Anyone signed in can look; only whoever runs the office installs.
 | Installing tools (Mac) | Homebrew (`homebrew`) | Its own installer, opened in Terminal, because it asks for your password |
 | Dictation | Whisper (`whisper-server`) | Built from whisper.cpp 1.9.6's source (its SHA-256 checked) with cmake, about 1–2 minutes, into `~/.local/bin/whisper-server`. Homebrew's `whisper-cpp` leaves the server out, and whisper.cpp has no ready-made Mac build. cmake comes from Homebrew (or uv); a Mac without Apple's command line tools gets their installer opened |
 | Dictation | Whisper's speech model (`whisper-model`) | large-v3-turbo, 550 MB from Hugging Face, into `.agent-office/voice/`; a stopped download picks up where it left off |
-| Dictation | Microphone | The window asks for it; when it's blocked, it says where to turn it on |
+| Dictation | Microphone | The window asks for it; when it's blocked, it says where to turn it on. In the desktop app macOS asks once for Hive Deck, and the app never asks again at each start (WebKit's own prompt is off for the app's window) |
 | Downloads | yt-dlp (`yt-dlp`) | Homebrew, or yt-dlp's own build from its GitHub release (checked against its `SHA2-256SUMS`) into `~/.local/bin` |
 | Downloads | ffmpeg (`ffmpeg`) | Homebrew (elsewhere: your system's packages) |
 | Downloads | gallery-dl (`gallery-dl`) | Homebrew, else `uv tool install`, else `pipx install` |

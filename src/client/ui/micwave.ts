@@ -3,6 +3,7 @@
 // (getUserMedia and an AnalyserNode); the words still come from the recognizer (speech.ts).
 
 import { h } from './dom';
+import { micWorked } from '../shared/mic-allowed';
 
 const MIC_KEY = 'agent-office.dictation-mic';
 
@@ -143,6 +144,7 @@ export function wave(): Wave {
           return undefined;
         }
       }
+      micWorked(true);
       if (mine !== gen) {
         s.getTracks().forEach((t) => t.stop());
         return undefined;

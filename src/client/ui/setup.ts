@@ -9,6 +9,8 @@
 import './setup.css';
 import { store } from '../state';
 import { h, openModal, toast, type Modal } from './dom';
+import { inDesktop } from '../shared/outside';
+import { micWorked, micWorkedBefore } from '../shared/mic-allowed';
 
 interface JobView {
   state: 'queued' | 'running' | 'done' | 'failed' | 'canceled';
@@ -63,6 +65,8 @@ type MicState = 'granted' | 'prompt' | 'denied' | 'unknown';
 async function micState(): Promise<MicState> {
   try {
     const p = await navigator.permissions.query({ name: 'microphone' as PermissionName });
+    // In the app WebKit says 'prompt' at every start, though it won't ask: trust that it worked.
+    if (p.state === 'prompt' && inDesktop() && micWorkedBefore()) return 'granted';
     return p.state;
   } catch {
     return 'unknown';
@@ -73,8 +77,10 @@ async function askMic(): Promise<boolean> {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     stream.getTracks().forEach((t) => t.stop());
+    micWorked(true);
     return true;
   } catch {
+    micWorked(false);
     return false;
   }
 }
