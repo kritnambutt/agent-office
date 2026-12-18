@@ -27,7 +27,9 @@ macOS asks once, for the app the office runs under: **Hive Deck** when you use t
 | Accessibility | System Settings → Privacy & Security → Accessibility | clicking, typing, keys, and reading the front window's buttons |
 | Screen & System Audio Recording | System Settings → Privacy & Security → Screen & System Audio Recording | screenshots of other apps' windows |
 
-After allowing screen recording, quit and reopen the app. macOS ties the access to the app's signature, so a desktop build signed differently (or not at all) has to be allowed again.
+**Settings › Setup** shows whether each one is allowed, and **Allow** shows macOS's request and opens the pane. It asks a new process each time it looks, so a switch you turn on shows as allowed within a few seconds, with no restart: when macOS offers to **Quit & Reopen** Hive Deck after you allow screen recording, **Later** is fine. (A worker that was already running when you allowed it needs a new session to see the screen.)
+
+macOS ties the access to the app's signature, and the desktop app is ad-hoc signed, so each update is a different app to macOS: the switch for Hive Deck stays on in the list but no longer counts. Setup then says it's still not allowed and the button becomes **Ask again**, which clears Hive Deck's old entry (`tccutil reset Accessibility com.github.kritnambutt.hive-deck`, or `ScreenCapture`), asks again, and opens the pane, where you turn the switch on once more. From a terminal, remove the terminal's entry with − and add it again with +.
 
 ## The tools
 

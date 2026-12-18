@@ -28,7 +28,7 @@ Anyone signed in can look; only whoever runs the office installs.
 | Downloads | ffmpeg (`ffmpeg`) | Homebrew (elsewhere: your system's packages) |
 | Downloads | gallery-dl (`gallery-dl`) | Homebrew, else `uv tool install`, else `pipx install` |
 | Phone and public links (optional) | Tailscale (`tailscale`) | Opens its download page, or the app to sign in |
-| Computer use (Mac, optional) | Accessibility, Screen Recording | **Allow** shows macOS's request and opens the right pane of System Settings |
+| Computer use (Mac, optional) | Accessibility, Screen Recording | **Allow** shows macOS's request and opens the right pane of System Settings; the row turns to Allowed by itself, with no restart. Still not allowed after that (a switch left on from an earlier version of the app), **Ask again** clears the old entry and asks once more ([computer use](computer-use.md#what-macos-has-to-allow)) |
 
 Optional ones never open the window by themselves and aren't in **Install everything missing**. Installs run one at a time (Homebrew can't run twice at once); **Cancel** stops one, and **Details** shows the last of what it printed. Homebrew runs with `HOMEBREW_NO_AUTO_UPDATE=1` so an install doesn't wait on an update first.
 

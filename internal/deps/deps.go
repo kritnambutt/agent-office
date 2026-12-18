@@ -63,6 +63,8 @@ type Found struct {
 	Note  string `json:"note,omitempty"`  // what's wrong, or how it will be installed
 	// Blocked is why Install can't run now (another need it can't install itself is missing).
 	Blocked string `json:"blocked,omitempty"`
+	// OpenLabel is Open's button for now, when it isn't the need's own (Allow becomes Ask again).
+	OpenLabel string `json:"-"`
 }
 
 // Item is a need as the Setup window shows it.
@@ -272,6 +274,9 @@ func (m *Manager) items() []Item {
 		f := m.found(n, false)
 		ok[n.ID] = f.OK
 		it := Item{ID: n.ID, Title: n.Title, Feature: n.Feature, Why: n.Why, Size: n.Size, Kind: n.Kind, Optional: n.Optional, Found: f, CanInstall: n.Install != nil, CanRemove: n.Remove != nil && f.OK, OpenLabel: n.OpenLabel}
+		if f.OpenLabel != "" {
+			it.OpenLabel = f.OpenLabel
+		}
 		m.mu.Lock()
 		if j := m.jobs[n.ID]; j != nil {
 			it.Job = j.view()

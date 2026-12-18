@@ -77,15 +77,15 @@ func All() []Need {
 		{
 			ID: "accessibility", Title: "Accessibility", Feature: ForHands, Kind: KindPermission, Optional: true, OS: []string{"darwin"},
 			Why:       "Lets agents click and type for you, when you turn computer use on.",
-			Check:     func(e *Env) Found { return allowed(e.hands().Access().Accessibility) },
-			Open:      askAccess("Privacy_Accessibility"),
+			Check:     checkAccess(accessibility),
+			Open:      askAccess(accessibility),
 			OpenLabel: "Allow",
 		},
 		{
 			ID: "screen-recording", Title: "Screen Recording", Feature: ForHands, Kind: KindPermission, Optional: true, OS: []string{"darwin"},
 			Why:       "Lets agents see other apps' windows, when you turn computer use on.",
-			Check:     func(e *Env) Found { return allowed(e.hands().Access().ScreenRecording) },
-			Open:      askAccess("Privacy_ScreenCapture"),
+			Check:     checkAccess(screenRecording),
+			Open:      askAccess(screenRecording),
 			OpenLabel: "Allow",
 		},
 	}
@@ -96,13 +96,6 @@ func look(e *Env, name string) Found {
 		return Found{OK: true, Where: p}
 	}
 	return Found{Note: "Not installed"}
-}
-
-func allowed(ok bool) Found {
-	if ok {
-		return Found{OK: true, Where: "Allowed"}
-	}
-	return Found{Note: "Not allowed yet"}
 }
 
 // ---- Homebrew -----------------------------------------------------------------------------------
@@ -254,15 +247,4 @@ func openTailscale(e *Env) error {
 		return exec.Command("/usr/bin/open", "-a", "Tailscale").Start()
 	}
 	return errors.New("run `sudo tailscale up` to sign in")
-}
-
-// ---- macOS's permissions ------------------------------------------------------------------------
-
-// askAccess shows the system's request for what's missing, and the pane in System Settings where
-// the switch is (pane is its anchor, such as Privacy_Accessibility).
-func askAccess(pane string) func(*Env) error {
-	return func(e *Env) error {
-		e.hands().Ask()
-		return e.open("x-apple.systempreferences:com.apple.preference.security?" + pane)
-	}
 }

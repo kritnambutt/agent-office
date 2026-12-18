@@ -42,16 +42,16 @@ type Element struct {
 // Access is what macOS lets the office do.
 type Access struct {
 	// Accessibility lets it click and type.
-	Accessibility bool
+	Accessibility bool `json:"accessibility"`
 	// ScreenRecording lets it see other apps' windows.
-	ScreenRecording bool
+	ScreenRecording bool `json:"screenRecording"`
 }
 
 // Driver is the computer under the tools: the Mac's own (driver_darwin.go), or none.
 type Driver interface {
 	Access() Access
-	// Ask shows the system's requests for the access that is missing.
-	Ask()
+	// Ask shows the system's requests for the access want names (its true fields) that is missing.
+	Ask(want Access)
 	// Screen is the main display's size in points.
 	Screen() (Size, error)
 	// Capture is a PNG of the main display scaled to exactly size.
@@ -154,7 +154,7 @@ func (h *Hands) Do(tool string, a Args) ([]Content, error) {
 	defer h.mu.Unlock()
 	if tool != "screenshot" && tool != "wait" {
 		if acc := h.D.Access(); !acc.Accessibility {
-			h.D.Ask()
+			h.D.Ask(Access{Accessibility: true})
 			return nil, errors.New("macOS hasn't allowed this app to click and type: turn it on in System Settings → Privacy & Security → Accessibility (for Hive Deck, or the terminal that started the office), then try again")
 		}
 	}
@@ -295,7 +295,7 @@ func (h *Hands) Do(tool string, a Args) ([]Content, error) {
 // look is a screenshot, after what was just done.
 func (h *Hands) look(done string) ([]Content, error) {
 	if acc := h.D.Access(); !acc.ScreenRecording {
-		h.D.Ask()
+		h.D.Ask(Access{ScreenRecording: true})
 		return nil, errors.New(strings.TrimSpace(done + " macOS hasn't allowed this app to see the screen: turn it on in System Settings → Privacy & Security → Screen & System Audio Recording (for Hive Deck, or the terminal that started the office), then quit and reopen it"))
 	}
 	screen, err := h.D.Screen()

@@ -19,7 +19,7 @@ type fake struct {
 }
 
 func (f *fake) Access() Access        { return f.acc }
-func (f *fake) Ask()                  { f.asked++ }
+func (f *fake) Ask(Access)            { f.asked++ }
 func (f *fake) Screen() (Size, error) { return Size{1512, 982}, nil }
 func (f *fake) Capture(s Size) ([]byte, error) {
 	f.pic = s
