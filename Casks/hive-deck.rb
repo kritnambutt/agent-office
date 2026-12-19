@@ -7,9 +7,9 @@
 cask "hive-deck" do
   arch arm: "arm64", intel: "amd64"
 
-  version "0.0.8"
-  sha256 arm:   "17cd2f1d797b56c22498e0de5c96e8abe5b740cfa4a19af2ac9c276946688131",
-         intel: "5fac1a4e883046fc9c34d9eb4c09362dca29cd339a70972fc1cce53563c5c88f"
+  version "0.0.9"
+  sha256 arm:   "5b0917a0dcdd34d48797708996b590940a5306932aeabb0c4c046658508a2226",
+         intel: "1c4c9a4c4b5bff6a4c7afa04cd6373bda9d4ea607659b5efd2f6cb23433dce26"
 
   url "https://github.com/kritnambutt/hive-deck/releases/download/v#{version}/hive-deck-desktop-darwin-#{arch}.zip"
   name "Hive Deck"
