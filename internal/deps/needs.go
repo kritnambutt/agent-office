@@ -51,6 +51,18 @@ func All() []Need {
 			Check: checkModel, Install: installModel,
 		},
 		{
+			ID: "llama-server", Title: "llama.cpp", Feature: ForDictation, Kind: KindTool, Optional: true, After: []string{"homebrew"},
+			Why:   "Runs the small model that fixes words Whisper misheard, on this computer. Only for the 🎤 ⌄ menu's Fix misheard words.",
+			Size:  "about 30 MB, with Homebrew",
+			Check: checkLlama, Install: brewOnly("llama.cpp", "build llama.cpp, then set AGENT_OFFICE_LLAMA_SERVER"),
+		},
+		{
+			ID: "tidy-model", Title: "Typhoon 2.5 (4B)", Feature: ForDictation, Kind: KindModel, Optional: true,
+			Why:   "SCB 10X's Thai and English model (Apache 2.0) that fixes misheard words, such as ทะสอบ for ทดสอบ. Takes about 3 GB of memory while you dictate.",
+			Size:  "2.5 GB",
+			Check: checkTidyModel, Install: installTidyModel,
+		},
+		{
 			ID: "yt-dlp", Title: "yt-dlp", Feature: ForDownloads, Kind: KindTool,
 			Why:   "Lets agents download videos and sound from YouTube and a thousand other sites, and read their captions.",
 			Size:  "about 35 MB",
@@ -217,6 +229,34 @@ func installModel(ctx context.Context, e *Env, j *Job) error {
 	}
 	j.Step("Downloading " + voice.Model)
 	return e.Download(ctx, j, voice.ModelURL, filepath.Join(e.Ears.Dir, voice.Model), "")
+}
+
+func checkLlama(e *Env) Found {
+	if e.Ears == nil {
+		return Found{Note: "This office keeps no data"}
+	}
+	if st := e.Ears.TidyStatus(); st.Server != "" {
+		return Found{OK: true, Where: st.Server}
+	}
+	return Found{Note: "Not installed"}
+}
+
+func checkTidyModel(e *Env) Found {
+	if e.Ears == nil {
+		return Found{Note: "This office keeps no data"}
+	}
+	if st := e.Ears.TidyStatus(); st.Model != "" {
+		return Found{OK: true, Where: st.Model}
+	}
+	return Found{Note: "Not downloaded"}
+}
+
+func installTidyModel(ctx context.Context, e *Env, j *Job) error {
+	if e.Ears == nil {
+		return errors.New("this office keeps no data to put it in")
+	}
+	j.Step("Downloading " + voice.TidyModel)
+	return e.Download(ctx, j, voice.TidyModelURL, filepath.Join(e.Ears.Dir, voice.TidyModel), voice.TidyModelSum)
 }
 
 // ---- Tailscale ----------------------------------------------------------------------------------

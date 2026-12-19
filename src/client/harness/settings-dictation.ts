@@ -3,7 +3,7 @@
 
 import { h } from '../ui/dom';
 import { chooseMic, chosenMic, mics, type Mic } from '../ui/micwave';
-import { earsStatus, type EarsStatus } from '../ui/ears';
+import { earsStatus, languageNames, setTidy, tidyOn, type EarsStatus } from '../ui/ears';
 import { speechSupport } from '../ui/speech';
 import { dictationLanguage, languages, setLanguage, type Language } from '../ui/dictate';
 import { dropdown } from './choice';
@@ -34,11 +34,29 @@ export function dictationPane(repaint: () => void, toSetup: () => void): (HTMLEl
     unnamed ? h('p.hx-set-note', {}, 'Names show after you first allow the microphone.') : null,
     h('h3', {}, 'Language'),
     ears?.ready
-      ? h('p.hx-set-note', {}, 'Detected by itself, with Whisper on this computer.')
+      ? h('p.hx-set-note', {}, languageNames(ears.languages) ? `${languageNames(ears.languages)}, told apart by itself, with Whisper on this computer.` : 'Detected by itself, with Whisper on this computer.')
       : dropdown('Dictation language', languages(), dictationLanguage(), (id) => setLanguage(id as Language)),
     ears && !ears.ready
       ? h('div.hx-set-actions.hx-set-start', {}, h('span.hx-set-note', {}, `To detect the language by itself, set up Whisper on this computer.${ears.error ? ` ${ears.error}` : ''}`), h('button.btn', { type: 'button', onclick: toSetup }, 'Set up'))
       : null,
+    ...(ears?.ready && ears.tidy ? tidyRows(ears, repaint, toSetup) : []),
+  ];
+}
+
+/** Fixing misheard words with a small model on this computer, after Whisper (internal/voice/tidy.go). */
+function tidyRows(ears: EarsStatus, repaint: () => void, toSetup: () => void): HTMLElement[] {
+  const tidy = ears.tidy!;
+  const box = h('input', { type: 'checkbox', checked: tidyOn() && tidy.ready, disabled: !tidy.ready, 'aria-label': 'Fix misheard words' }) as HTMLInputElement;
+  box.addEventListener('change', () => {
+    setTidy(box.checked);
+    repaint();
+  });
+  return [
+    h('h3', {}, 'Fix misheard words'),
+    h('label.hx-set-start', {}, box, ' Fix words Whisper misheard, such as ทะสอบ → ทดสอบ'),
+    tidy.ready
+      ? h('p.hx-set-note', {}, tidy.error ?? 'Typhoon 2.5 (4B), a small Thai and English model, does it on this computer. A fix that changes too much is thrown away. It takes about 3 GB of memory while you dictate, and gives it back after 10 minutes of quiet.')
+      : h('div.hx-set-actions.hx-set-start', {}, h('span.hx-set-note', {}, 'Needs llama.cpp and the Typhoon model (2.5 GB) on this computer.'), h('button.btn', { type: 'button', onclick: toSetup }, 'Set up')),
   ];
 }
 

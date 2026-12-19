@@ -51,19 +51,26 @@ test('sound at the microphone rate is brought down to 16 kHz', () => {
   assert.equal(resample(same, RATE), same);
 });
 
-test('phrases are typed in the order they were said, however long each takes to hear', async () => {
+test('phrases are typed in the order they were said, each heard with what came before', async () => {
   const said: string[] = [];
   const problems: string[] = [];
-  const answers: ((r: { text: string } | { error: string }) => void)[] = [];
-  const h = new Hearing({ said: (t) => said.push(t), interim: () => undefined }, () => new Promise((resolve) => answers.push(resolve)), (p) => problems.push(p));
+  const asked: string[] = [];
+  const replies: ({ text: string } | { error: string })[] = [{ text: 'ทดสอบ' }, { error: 'busy' }, { text: 'ทดสอบ 1 2 3' }];
+  const h = new Hearing(
+    { said: (t) => said.push(t), interim: () => undefined },
+    async (_clip, before) => {
+      asked.push(before);
+      return replies[asked.length - 1];
+    },
+    (p) => problems.push(p),
+  );
   h.add(new Uint8Array(1));
   h.add(new Uint8Array(1));
   h.add(new Uint8Array(1));
-  answers[2]({ text: 'third' });
-  answers[1]({ error: 'busy' });
-  answers[0]({ text: 'แรก' });
+  assert.equal(h.busy, true);
   await h.done();
-  assert.deepEqual(said, ['แรก', 'third']);
+  assert.deepEqual(said, ['ทดสอบ', 'ทดสอบ 1 2 3']);
+  assert.deepEqual(asked, ['', 'ทดสอบ', 'ทดสอบ']);
   assert.deepEqual(problems, ['busy']);
   assert.equal(h.busy, false);
 });

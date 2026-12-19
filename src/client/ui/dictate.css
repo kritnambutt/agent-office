@@ -45,3 +45,5 @@
 .dictate-ears { display: grid; gap: 6px; font-size: 12px; line-height: 1.4; }
 .dictate-ears.hidden, .dictate-menu label.hidden, .dictate-ears .btn.hidden { display: none; }
 .dictate-ears .btn { justify-self: start; padding: 3px 10px; font-size: 12px; }
+.dictate-menu label.dictate-check { display: flex; flex-direction: row; align-items: center; gap: 6px; font-weight: 500; }
+.dictate-tidy > span { color: var(--muted); }

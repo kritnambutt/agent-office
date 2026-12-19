@@ -15,6 +15,33 @@ export interface EarsStatus {
   error?: string;
   /** What it listens for, as Whisper's codes ("th", "en"); none means any language. */
   languages?: string[];
+  /** The small model that fixes misheard words (internal/voice/tidy.go). */
+  tidy?: { ready: boolean; server: string; model: string; running: boolean; error?: string };
+}
+
+const TIDY_KEY = 'hive-deck.dictation.tidy';
+
+/** Whether the person turned on fixing misheard words, in this browser. */
+export function tidyOn(): boolean {
+  try {
+    return localStorage.getItem(TIDY_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setTidy(on: boolean) {
+  try {
+    if (on) localStorage.setItem(TIDY_KEY, '1');
+    else localStorage.removeItem(TIDY_KEY);
+  } catch {
+    // It holds for this page only.
+  }
+}
+
+/** Asks for the fix only where it's on and set up. */
+function tidying(): boolean {
+  return tidyOn() && known?.tidy?.ready === true;
 }
 
 /** "Thai and English", for the codes it listens for; "" for any language. */
@@ -48,9 +75,9 @@ export async function earsStatus(): Promise<EarsStatus | undefined> {
   }
 }
 
-/** Starts whisper-server ahead of the first phrase. */
+/** Starts whisper-server (and the model that fixes words, when that's on) ahead of the first phrase. */
 export function warmEars() {
-  void fetch('/api/voice/warm', { method: 'POST', credentials: 'same-origin' }).catch(() => undefined);
+  void fetch(`/api/voice/warm${tidying() ? '?tidy=1' : ''}`, { method: 'POST', credentials: 'same-origin' }).catch(() => undefined);
 }
 
 /** The rate Whisper hears at, and the length of one block the pause finder looks at (20 ms). */
@@ -169,12 +196,21 @@ export function resample(input: Float32Array, from: number): Float32Array {
   return out;
 }
 
-/** Sends a phrase to the office's Whisper: its words, or why not. */
-export type Hear = (clip: Uint8Array) => Promise<{ text: string } | { error: string }>;
+/**
+ * Sends a phrase to the office's Whisper, with what was said just ahead of it (Whisper hears a
+ * short phrase better knowing that): its words, or why not.
+ */
+export type Hear = (clip: Uint8Array, before: string) => Promise<{ text: string } | { error: string }>;
 
-const hearFromOffice: Hear = async (clip) => {
+/** How much of what came before goes with a phrase. */
+const BEFORE = 200;
+
+const hearFromOffice: Hear = async (clip, before) => {
   try {
-    const r = await fetch('/api/voice/hear', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'audio/wav' }, body: clip as BodyInit });
+    const q = new URLSearchParams();
+    if (before) q.set('before', before.slice(-BEFORE));
+    if (tidying()) q.set('tidy', '1');
+    const r = await fetch(`/api/voice/hear${q.size ? `?${q}` : ''}`, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'audio/wav' }, body: clip as BodyInit });
     const body = (await r.json()) as { text?: string; error?: string };
     return r.ok ? { text: body.text ?? '' } : { error: body.error ?? `The office answered ${r.status}` };
   } catch (err) {
@@ -183,13 +219,14 @@ const hearFromOffice: Hear = async (clip) => {
 };
 
 /**
- * Hands the phrases over in the order they were said, however long each one takes to hear, and
- * says when the last one is in.
+ * Hands the phrases over in the order they were said, and says when the last one is in. Each goes
+ * to Whisper once the one before it is written down, with what was said so far.
  */
 export class Hearing {
   private chain: Promise<void> = Promise.resolve();
   private pending = 0;
   private dropped = false;
+  private sofar = '';
 
   constructor(
     private on: Pick<ListenHandlers, 'said' | 'interim'>,
@@ -204,13 +241,15 @@ export class Hearing {
   add(clip: Uint8Array) {
     this.pending++;
     this.on.interim('Writing it down…');
-    const heard = this.hear(clip);
     this.chain = this.chain.then(async () => {
-      const r = await heard;
+      const r = this.dropped ? { text: '' } : await this.hear(clip, this.sofar);
       this.pending--;
       if (this.dropped) return;
       if ('error' in r) this.failed(r.error);
-      else if (r.text) this.on.said(r.text);
+      else if (r.text) {
+        this.sofar = `${this.sofar} ${r.text}`.trim().slice(-BEFORE);
+        this.on.said(r.text);
+      }
       if (!this.pending) this.on.interim('');
     });
   }
