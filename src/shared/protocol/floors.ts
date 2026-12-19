@@ -50,6 +50,8 @@ export interface FloorInfo {
   clone?: CloneProgress;
   /** The project the office was started in (`agent-office <dir>`): the office keeps its own data in its checkout. */
   local?: boolean;
+  /** The office's own scratch folder: sessions started with no project work here (see `floor.scratch`). */
+  scratch?: boolean;
   addedBy: string;
   addedAt: number;
   /**
@@ -152,6 +154,8 @@ export type FloorClientMsg =
   | { t: 'floor.repos'; refresh?: boolean }
   /** Clone a repository and make it a new floor; answered with `floor.added` once it's there. */
   | { t: 'floor.add'; repo: string }
+  /** Go to the floor for sessions with no project, a scratch folder of the office's, making it first if there's none. */
+  | { t: 'floor.scratch' }
   /** Stop a floor's clone before it's there (admins, or whoever added it); the one who added it hears `floor.added` with why. */
   | { t: 'floor.cancel'; floor: string }
   /** Take a floor off the building (admins only). Its checkout stays on disk; everyone on it rides to another floor. */

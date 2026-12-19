@@ -11,7 +11,7 @@ import { $, h, toast } from '../ui/dom';
 import { dictateParts } from '../ui/dictate';
 import { startTeam } from './team';
 import { agentMenus } from './model-picker';
-import { branchChip, modeChip, projectChip } from './session-chips';
+import { branchChip, modeChip, noProject, projectChip } from './session-chips';
 
 export interface Composer {
   /** Builds it again for the floor you're on now. */
@@ -19,6 +19,13 @@ export interface Composer {
   /** Puts text in the box and focuses it. With `issue`, the session takes that GitHub issue. */
   fill(text: string, issue?: number): void;
   focus(): void;
+}
+
+/** The line under the title: where the next session goes, or that there's no desk for it. */
+function where(project: string, desk: string | null | undefined) {
+  const place = noProject() ? 'With no project, in a scratch folder' : `In ${project}`;
+  if (!desk) return `Every desk ${noProject() ? 'for sessions with no project' : `in ${project}`} is taken. End a session first.`;
+  return `${place}, at ${desk}`;
 }
 
 /** `started` gets the desk the new session is going to, so its terminal can open once it's there. */
@@ -57,7 +64,7 @@ export function composer(net: Net, started: (deskId: string) => void): Composer 
       'form.hx-c',
       {},
       h('h1.hx-c-title', {}, 'What should we work on?'),
-      h('p.hx-c-where', {}, free ? `In ${floor.name}, at ${DESK_BY_ID.get(free.id)?.label ?? 'a free desk'}` : `Every desk in ${floor.name} is taken. End a session first.`),
+      h('p.hx-c-where', {}, where(floor.name, free && (DESK_BY_ID.get(free.id)?.label ?? 'a free desk'))),
       h('div.hx-c-box', {}, dictate.field, h('div.hx-c-bar', {}, mode.element, dictate.controls, go)),
       h('div.hx-c-under', {}, h('div.hx-c-where-row', {}, project.element, branch?.element ?? null), picker.element),
     );

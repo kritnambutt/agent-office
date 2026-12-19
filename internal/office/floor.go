@@ -136,6 +136,10 @@ func (f *Floor) info(people int, local bool) protocol.FloorInfo {
 		yes := true
 		i.Local = &yes
 	}
+	if f.def.Scratch {
+		yes := true
+		i.Scratch = &yes
+	}
 	return i
 }
 

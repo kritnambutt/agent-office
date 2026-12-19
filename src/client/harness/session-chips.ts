@@ -1,5 +1,5 @@
 // The composer's chips for where and how a new session starts, as Claude Code's desktop app has them:
-// the project it works in (pick another, or add one), whether it works on the project's current
+// the project it works in (pick another, add one, or none: the office's scratch folder), whether it works on the project's current
 // branch or in a new worktree of its own, and whether it's one session or a team running a workflow.
 
 import './session-chips.css';
@@ -15,22 +15,34 @@ import { caret, chipMenu, icon, menuItem, type ChipMenu } from './chip-menu';
 
 const FOLDER = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5c0-.6.4-1 1-1h3.2l1.3 1.5H13c.6 0 1 .4 1 1V12c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1z"/></svg>';
 const BRANCH = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="4.5" cy="3.5" r="1.5"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="5.5" r="1.5"/><path d="M4.5 5v6M11.5 7c0 2.5-3 2.5-7 4"/></svg>';
+const NONE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>';
 const PLUS = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>';
 const PEOPLE = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5.5" r="2"/><path d="M2.5 13c0-2 1.6-3.5 3.5-3.5S9.5 11 9.5 13"/><circle cx="11" cy="6" r="1.6"/><path d="M10.5 9.6c1.7 0 3 1.4 3 3.2"/></svg>';
 const PERSON = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.5" r="2.2"/><path d="M4 13.5c0-2.3 1.8-4 4-4s4 1.7 4 4"/></svg>';
 
 const glyph = (svg: string) => icon('sc-icon', svg);
 
-/** The project a new session works in: the floor you're on. Picking another goes there. */
+/** /Users/ada/x as ~/x, for a line under a menu item. */
+const tildeHome = (dir: string) => dir.replace(/^(\/Users|\/home)\/[^/]+(?=\/)/, '~');
+
+/** Whether the floor you're on is the scratch floor: a session there works in no project. */
+export const noProject = () => !!store.currentFloor()?.scratch;
+
+/**
+ * The project a new session works in: the floor you're on. Picking another goes there; "No project"
+ * goes to the office's scratch folder (making it the first time), as Claude Code's desktop app has
+ * "Don't work in a project".
+ */
 export function projectChip(net: Net): ChipMenu {
   return chipMenu({
     title: 'The project the session works in',
     align: 'left',
-    face: () => [glyph(FOLDER), h('span.mp-name', {}, store.currentFloor()?.name ?? 'No project'), caret()],
+    face: () => [glyph(noProject() ? NONE : FOLDER), h('span.mp-name', {}, noProject() ? 'No project' : (store.currentFloor()?.name ?? 'No project')), caret()],
     build(menu, close) {
       const search = h('input.mp-input.sc-search', { type: 'search', placeholder: 'Search projects', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Search projects' }) as HTMLInputElement;
       const list = h('div.mp-list');
       for (const f of store.floors) {
+        if (f.scratch) continue;
         const here = f.id === store.floor;
         const b = menuItem(f.name, here, () => {
           close();
@@ -53,6 +65,11 @@ export function projectChip(net: Net): ChipMenu {
         close();
         addProject(net);
       }, { lead: glyph(PLUS), note: store.me.admin ? 'Add a folder on the office’s machine' : 'Only an admin can add projects' }));
+      const scratch = store.floors.find((f) => f.scratch);
+      menu.append(menuItem('No project', noProject(), () => {
+        close();
+        if (!noProject()) net.send({ t: 'floor.scratch' });
+      }, { lead: glyph(NONE), note: `Work in a scratch folder${scratch ? ` (${tildeHome(scratch.dir)})` : ''}, outside every project` }));
     },
   });
 }

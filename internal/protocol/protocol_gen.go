@@ -496,6 +496,10 @@ type FloorAddMsg struct {
 	Repo string `json:"repo"`
 }
 
+type FloorScratchMsg struct {
+	T string `json:"t"`
+}
+
 type FloorCancelMsg struct {
 	T     string `json:"t"`
 	Floor string `json:"floor"`
@@ -1901,7 +1905,9 @@ type FloorInfo struct {
 	// How the clone is getting on, once git says.
 	Clone *CloneProgress `json:"clone,omitzero"`
 	// The project the office was started in (`agent-office <dir>`): the office keeps its own data in its checkout.
-	Local   *bool   `json:"local,omitzero"`
+	Local *bool `json:"local,omitzero"`
+	// The office's own scratch folder: sessions started with no project work here (see `floor.scratch`).
+	Scratch *bool   `json:"scratch,omitzero"`
 	AddedBy string  `json:"addedBy"`
 	AddedAt float64 `json:"addedAt"`
 	// For the elevator panel: who's there and what they're up to. `workers` counts the ones hired onto desks, bean bags and the meeting room's table, not the board agents at their kiosks.
@@ -3908,6 +3914,7 @@ var ClientMsgs = map[string]func() any{
 	"floor.go":              func() any { return new(FloorGoMsg) },
 	"floor.repos":           func() any { return new(ClientFloorReposMsg) },
 	"floor.add":             func() any { return new(FloorAddMsg) },
+	"floor.scratch":         func() any { return new(FloorScratchMsg) },
 	"floor.cancel":          func() any { return new(FloorCancelMsg) },
 	"floor.remove":          func() any { return new(FloorRemoveMsg) },
 	"floor.browse":          func() any { return new(FloorBrowseMsg) },

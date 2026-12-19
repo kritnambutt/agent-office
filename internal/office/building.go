@@ -32,6 +32,8 @@ type FloorDef struct {
 	Palette int     `json:"palette"`
 	AddedBy string  `json:"addedBy"`
 	AddedAt float64 `json:"addedAt"`
+	// Scratch marks the office's own scratch folder, where sessions with no project work (scratch.go).
+	Scratch bool `json:"scratch,omitzero"`
 }
 
 // dataDir is the folder the floor keeps its data in.
@@ -133,6 +135,7 @@ func (b *Building) load() {
 		if at, ok := s["addedAt"].(float64); ok {
 			def.AddedAt = at
 		}
+		def.Scratch = s["scratch"] == true
 		b.defs = append(b.defs, def)
 	}
 }
