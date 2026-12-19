@@ -13,6 +13,21 @@ export interface EarsStatus {
   model: string;
   running: boolean;
   error?: string;
+  /** What it listens for, as Whisper's codes ("th", "en"); none means any language. */
+  languages?: string[];
+}
+
+/** "Thai and English", for the codes it listens for; "" for any language. */
+export function languageNames(codes: string[] | undefined, locale = navigator.language): string {
+  if (!codes?.length) return '';
+  let names: string[];
+  try {
+    const dn = new Intl.DisplayNames([locale, 'en'], { type: 'language' });
+    names = codes.map((c) => dn.of(c) ?? c);
+  } catch {
+    names = codes;
+  }
+  return names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
 let known: EarsStatus | undefined;
