@@ -6,7 +6,7 @@ import type { Net } from '../net';
 import { store } from '../state';
 import { rolesFrom } from '../../shared/project';
 import type { AgentProvider, ServerMsg, Workflow, WorkflowPick } from '../../shared/protocol';
-import { h, toast } from '../ui/dom';
+import { toast } from '../ui/dom';
 import { officeChoice } from '../ui/provider';
 
 interface Pending {
@@ -21,37 +21,37 @@ let pending: Pending | null = null;
 /** The floor's workflows, for the composer's picker, and the one picked ('' lets the office choose). */
 let flows: { floor: string; list: Workflow[] } | null = null;
 let chosen = '';
-let pickers: HTMLSelectElement[] = [];
+const listeners = new Set<() => void>();
 
-function fill(select: HTMLSelectElement) {
-  const list = flows?.floor === store.floor ? flows.list : [];
-  select.replaceChildren(h('option', { value: '' }, 'Workflow: the office picks'),
-    ...list.map((w) => h('option', { value: w.name, title: w.about }, w.label)));
-  select.value = list.some((w) => w.name === chosen) ? chosen : '';
-}
-
-/** A picker of the floor's workflows, shown beside Team in the composer. */
-export function workflowPicker(net: Net): HTMLSelectElement {
-  const select = h('select.hx-c-flow', { 'aria-label': 'Workflow', title: 'Which workflow the team follows (Settings › Workflows)', onchange: () => (chosen = select.value) }) as HTMLSelectElement;
-  pickers = [...pickers.filter((p) => p.isConnected), select];
-  fill(select);
-  if (store.floor && flows?.floor !== store.floor) net.send({ t: 'workflow.list', floor: store.floor });
-  return select;
-}
+/** The floor's workflows (asked for once per floor; `changed` runs when they come in), and the pick. */
+export const teamFlows = {
+  list(net: Net): Workflow[] {
+    if (store.floor && flows?.floor !== store.floor) net.send({ t: 'workflow.list', floor: store.floor });
+    return flows?.floor === store.floor ? flows.list : [];
+  },
+  chosen: () => (flows?.floor === store.floor && flows.list.some((w) => w.name === chosen) ? chosen : ''),
+  choose: (name: string) => (chosen = name),
+  /** Runs `fn` when a list comes in, until `fn` returns false. */
+  watch(fn: () => boolean | void) {
+    const run = () => fn() === false && listeners.delete(run);
+    listeners.add(run);
+  },
+};
 
 /** Asks for a team for goal, with the workflow picked (or the one the goal's words point to);
  * done gets one line on what was picked once the project is starting. */
 export function startTeam(net: Net, floor: string, goal: string, done: (said: string) => void) {
   pending = { floor, goal, done };
   net.send({ t: 'project.inspect', floor });
-  net.send({ t: 'workflow.suggest', floor, goal, ...(chosen ? { workflow: chosen } : {}) });
+  const workflow = teamFlows.chosen();
+  net.send({ t: 'workflow.suggest', floor, goal, ...(workflow ? { workflow } : {}) });
 }
 
 /** The harness feeds every server message through here. */
 export function routeTeamMessage(net: Net, msg: ServerMsg) {
   if (msg.t === 'workflow.list' && msg.floor === store.floor) {
     flows = { floor: msg.floor, list: msg.workflows };
-    pickers.filter((p) => p.isConnected).forEach(fill);
+    for (const fn of [...listeners]) fn();
   }
   const p = pending;
   if (!p) return;

@@ -26,4 +26,3 @@
 .hx-run-chart summary { cursor: pointer; color: var(--faint); }
 .hx-run-chart .fc { margin-top: 8px; }
 /* The composer's workflow picker, beside Team. */
-.hx-c-flow { max-width: 220px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 7px; background: transparent; color: var(--fg); font: inherit; font-size: 12.5px; }

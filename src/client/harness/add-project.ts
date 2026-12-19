@@ -18,18 +18,20 @@ export function routeAddProjectMessage(msg: ServerMsg) {
   if (msg.t === 'floor.added') for (const fn of [...waiters]) if (fn(msg)) waiters.delete(fn);
 }
 
+/** Opens the folder picker to add projects (admins only), from the + beside Projects or the composer's project menu. */
+export function addProject(net: Net) {
+  if (!store.me.admin) return toast('Only an admin of this office can add projects from folders on its machine.', 'warn');
+  openFolderPicker({
+    net,
+    watchAdded: (fn) => (waiters.add(fn), () => waiters.delete(fn)),
+    // The first project: go to it.
+    done: (floors) => {
+      if (!store.floor && floors.length) net.send({ t: 'floor.go', floor: floors[0] });
+    },
+  });
+}
+
 /** The + beside Projects, and the button that stands in for an empty list. */
 export function installAddProject(net: Net, open = $('hx-add-project')) {
-  const add = () => {
-    if (!store.me.admin) return toast('Only an admin of this office can add projects from folders on its machine.', 'warn');
-    openFolderPicker({
-      net,
-      watchAdded: (fn) => (waiters.add(fn), () => waiters.delete(fn)),
-      // The first project: go to it.
-      done: (floors) => {
-        if (!store.floor && floors.length) net.send({ t: 'floor.go', floor: floors[0] });
-      },
-    });
-  };
-  open.addEventListener('click', add);
+  open.addEventListener('click', () => addProject(net));
 }
