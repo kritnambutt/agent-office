@@ -44,17 +44,38 @@ Pick one beside **Team** in the harness's composer (or let the office pick from 
 watch it in the card under the project's name: where it stands, who has questions for you, each handoff,
 and the whole run as a flowchart.
 
-## Making your own
+## Making your own: the workflow editor
 
-**Settings › Workflows** shows every workflow as a form: its label, keywords, how it runs, and its roles
-in order, each with its stage, what it does (Plan, Build, Lead or Check), the CLIs it prefers, **Asks me**,
-**I approve** and, for a check or an approval, where NO goes back to. Add, move and remove roles; the
-flowchart above the roles follows as you edit. **Edit as JSON** is the same workflow as text.
+**Settings › Workflows** shows every workflow as its diagram. **Open editor** (or double-click one)
+opens it full-window in the workflow editor, a diagram app like draw.io:
 
-**Ask AI** writes one for you: say what kind of job it's for (*"editing YouTube videos: script, rough
-cut, captions, music"*) and press **Write a new one**, or say what to change in the one open (*"drop the
-code review stage and add a design stage after the spec"*) and press **Change this one**. A model
-(`claude -p --model sonnet`, no tools) writes it into the form; nothing is saved until you save it.
+- **Shapes** down the left: **Process** (one step one worker does: a **Title**, which is the stage,
+  **Who does it** and a **Description**, which is what the worker is told to do), **Check** (a diamond: a
+  worker checks the step before it, PASS goes on, FAIL goes back), **You approve?** (a diamond: the run
+  waits for you, YES goes on, NO goes back), **Start**, **Done** and **Text** (a heading or a note the
+  run doesn't read). Click a shape to put it in right after the selected one (what followed moves down),
+  or drag it onto the diagram.
+- **Arrows.** Hover a shape and drag one of the dots on its sides onto another shape to connect them, or
+  into empty space to add a step there. Clicking the bottom dot adds the next step. An arrow out of a
+  diamond is its YES (PASS); the second one is its NO (FAIL), drawn dashed in orange, and it has to go
+  back to an earlier step of work. Select an arrow to switch which it is, or delete it.
+- **Side by side.** Steps that come from the same step and point to the same next one work at the same
+  time (up to 4), as one stage.
+- **Properties** on the right edit the selected shape: its title, who does it, its description, what it
+  does (Plans, Builds or Leads), the CLIs it prefers, **Talks with me first** (the "grill me"), and for a
+  diamond where NO goes back to. With nothing selected they edit the workflow itself: label, name,
+  keywords, how it runs, rounds, guidance and **Edit as JSON**.
+- **Ask AI** is a chat beside the diagram: say what to change (*"add a design step after the spec and
+  let me approve it"*) or tick **Make a new one** and say what kind of job it's for (*"editing YouTube
+  videos: script, rough cut, captions, music"*). A model (`claude -p --model sonnet`, no tools, no API
+  credits) redraws the diagram, keeping where you put the shapes it didn't change; Undo takes it back.
+- Drag the background to move around, ⌘ + scroll (or a pinch) to zoom, **Fit** to see it all, **Tidy up**
+  to lay it out again top to bottom, ⌘Z / ⇧⌘Z to undo and redo, Delete to remove what's selected.
+- What keeps the drawing from running (a step nothing points to, arrows that go round in a circle, steps
+  side by side that go different ways) is listed under the diagram with the shapes outlined in red, and
+  it can't be saved until it's fixed. **Save for this project** or **Save for this computer**; where
+  you put each shape and the text boxes are saved with it. Close it by mistake and your unsaved changes
+  come back the next time you open it.
 
 ## One worker or a swarm
 
@@ -108,7 +129,7 @@ fails, the run ends marked as failed, and the project dialog says so beside the 
 
 ## Writing your own
 
-Admins save workflows in **Settings › Workflows** (the form, or **Edit as JSON**), for the whole machine (in the office's data
+Admins save workflows in **Settings › Workflows** (the editor, or its **Edit as JSON**), for the whole machine (in the office's data
 folder, `workflows.json`) or for one project (its `.agent-office/workflows.json`). A floor's workflow
 replaces the machine's with the same name, and either replaces a built-in. **Copy as new** starts from the
 one you're reading.
@@ -136,6 +157,8 @@ one you're reading.
   three or more, and there are at most two checkers.
 - `prefer`: CLIs to try first for that role; otherwise the office's own worker.
 - `guidance`: up to 2,000 characters.
+- `layout` and `notes`: where the editor drew each shape (`role:<name>`, `approve:<stage>`, `start`,
+  `end`) and its text boxes. Only the diagram reads them; leave them out and it's laid out for you.
 
 ## Watching a team
 

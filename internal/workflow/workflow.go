@@ -8,6 +8,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"errors"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -206,6 +207,9 @@ func Check(w *protocol.Workflow) string {
 	if w.Guidance != nil && !text(*w.Guidance, MaxGuidance, false) {
 		return "Keep the guidance to 2000 characters."
 	}
+	if why := checkDiagram(w); why != "" {
+		return why
+	}
 	if w.Rounds != nil && (*w.Rounds < 1 || *w.Rounds > 5 || *w.Rounds != float64(int(*w.Rounds))) {
 		return "Choose 1 to 5 rounds of checks."
 	}
@@ -262,6 +266,32 @@ func Check(w *protocol.Workflow) string {
 			parts[i] = StagePart{Role: r.Role, Stage: r.Stage, Kind: r.Kind, Approve: r.Approve != nil && *r.Approve, Back: r.Back}
 		}
 		return CheckStages(parts)
+	}
+	return ""
+}
+
+// The most shapes and text boxes a workflow's diagram keeps, and the longest a text box can be.
+const (
+	MaxSpots    = 64
+	MaxNotes    = 30
+	MaxNoteText = 500
+)
+
+// checkDiagram says what's wrong with where the editor drew a workflow's shapes, if anything. The
+// run never reads it; it's only kept within bounds.
+func checkDiagram(w *protocol.Workflow) string {
+	if len(w.Layout) > MaxSpots || len(w.Notes) > MaxNotes {
+		return "The diagram has too many shapes or text boxes."
+	}
+	for _, s := range w.Layout {
+		if s.Id == "" || len(s.Id) > 120 || math.IsNaN(s.X) || math.IsNaN(s.Y) || math.Abs(s.X) > 1e6 || math.Abs(s.Y) > 1e6 {
+			return "The diagram has a shape in a place it can't be."
+		}
+	}
+	for _, n := range w.Notes {
+		if !text(n.Text, MaxNoteText, false) || math.IsNaN(n.X) || math.IsNaN(n.Y) || math.Abs(n.X) > 1e6 || math.Abs(n.Y) > 1e6 {
+			return "Keep each text box on the diagram to 500 characters."
+		}
 	}
 	return ""
 }

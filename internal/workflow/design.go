@@ -48,7 +48,7 @@ func Design(ctx context.Context, ask *smallmodel.Asker, request string, current 
 	b.WriteString("The person asks:\n" + request + "\n")
 	if current != nil {
 		w := *current
-		w.Source = nil
+		w.Source, w.Layout, w.Notes = nil, nil, nil
 		raw, _ := json.MarshalIndent(w, "", "  ")
 		b.WriteString("\nThe current workflow, to change as they ask:\n" + string(raw) + "\n")
 	}
@@ -62,6 +62,10 @@ func Design(ctx context.Context, ask *smallmodel.Asker, request string, current 
 	w := out.Workflow
 	if current != nil && ValidName(current.Name) {
 		w.Name = current.Name
+	}
+	if current != nil {
+		// The diagram stays as the person drew it: the editor places what the model added.
+		w.Layout, w.Notes = current.Layout, current.Notes
 	}
 	if !ValidName(w.Name) {
 		w.Name = "my-workflow"

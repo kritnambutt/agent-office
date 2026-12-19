@@ -11124,6 +11124,19 @@
      "type": "string",
      "description": "Lines every worker in it is told, after its brief: how to think about this kind of job."
     },
+    "layout": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/WorkflowSpot"
+     },
+     "description": "Where the editor drew each shape, and its text boxes (Settings › Workflows' diagram)."
+    },
+    "notes": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/WorkflowNote"
+     }
+    },
     "source": {
      "type": "string",
      "enum": [
@@ -11266,6 +11279,30 @@
      "additionalProperties": false
     }
    ]
+  },
+  "WorkflowNote": {
+   "type": "object",
+   "properties": {
+    "text": {
+     "type": "string"
+    },
+    "x": {
+     "type": "number"
+    },
+    "y": {
+     "type": "number"
+    },
+    "title": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "text",
+    "x",
+    "y"
+   ],
+   "additionalProperties": false,
+   "description": "A text box on the workflow's diagram that isn't part of the run: a heading (title, its first line) or a note."
   },
   "WorkflowPick": {
    "type": "object",
@@ -11449,6 +11486,27 @@
      "additionalProperties": false
     }
    ]
+  },
+  "WorkflowSpot": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "x": {
+     "type": "number"
+    },
+    "y": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "id",
+    "x",
+    "y"
+   ],
+   "additionalProperties": false,
+   "description": "Where the workflow editor drew one shape: a role's by 'role:<name>', an approval's by 'approve:<stage>', and 'start' and 'end'. Only the diagram reads it; the run doesn't."
   },
   "WorktreeCleanup": {
    "type": "string",
