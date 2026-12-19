@@ -1,0 +1,11 @@
+/* The composer's project, branch and session chips (session-chips.ts), drawn as model-picker.css's chips. */
+.sc-icon { display: inline-grid; flex: none; color: var(--faint); }
+.sc-icon svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.mp-item .sc-icon { align-self: flex-start; margin-top: 2px; }
+.mp-menu.mp-left { right: auto; left: 0; width: 320px; }
+.sc-search { margin-bottom: 2px; }
+.hx-c-where-row { display: flex; align-items: center; gap: 2px; margin-left: -8px; min-width: 0; }
+.hx-c-bar .mp-wrap:first-child { margin-left: -8px; }
+.mp[hidden] { display: none; }
+.mp-list.sc-flows { max-height: min(220px, 26vh); }
+.mp-menu.mp-left { overflow-y: auto; }

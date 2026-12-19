@@ -3,7 +3,15 @@
  */
 import { store } from '../state';
 
-/** The building's other projects a new worker can work in too, each in a worktree of its own (see WorkerInfo.repos). */
+/** Whether the office hires workers across repositories (see repoChoices). */
+const ACROSS_REPOS = false;
+
+/**
+ * The building's other projects a new worker can work in too, each in a worktree of its own (see
+ * WorkerInfo.repos). None for now: the Go office turns down a hire across repositories until that part
+ * of the port lands (workerSpawn in internal/office/workers.go), so nobody is offered what fails.
+ */
 export function repoChoices(): { id: string; name: string }[] {
+  if (!ACROSS_REPOS) return [];
   return store.floors.filter((f) => f.id !== store.floor && f.branch && !f.cloning).map((f) => ({ id: f.id, name: f.name }));
 }
