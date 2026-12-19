@@ -57,3 +57,39 @@ func TestWantsFocus(t *testing.T) {
 		}
 	}
 }
+
+func TestWantsFolders(t *testing.T) {
+	const at = "http://127.0.0.1:4319"
+	main := &application.OriginInfo{Origin: at + "/harness", IsMainFrame: true}
+	if !wantsFolders(pickMessage, main, at) {
+		t.Error("the harness can't open the folder picker")
+	}
+	for name, c := range map[string]struct {
+		msg    string
+		from   *application.OriginInfo
+		office string
+	}{
+		"another message":   {pickMessage + ":x", main, at},
+		"from a frame":      {pickMessage, &application.OriginInfo{Origin: at + "/", IsMainFrame: false}, at},
+		"from another site": {pickMessage, &application.OriginInfo{Origin: "https://example.com/", IsMainFrame: true}, at},
+		"no origin":         {pickMessage, nil, at},
+		"office not ready":  {pickMessage, main, ""},
+	} {
+		if wantsFolders(c.msg, c.from, c.office) {
+			t.Errorf("%s: opened the picker", name)
+		}
+	}
+}
+
+func TestPickedJS(t *testing.T) {
+	cases := map[string]picked{
+		`window.hiveDeckPickedFolders && window.hiveDeckPickedFolders({"paths":[]})`:                                {},
+		`window.hiveDeckPickedFolders && window.hiveDeckPickedFolders({"paths":["/a/b","/c \u003c/script\u003e"]})`: {Paths: []string{"/a/b", "/c </script>"}},
+		`window.hiveDeckPickedFolders && window.hiveDeckPickedFolders({"paths":[],"error":"no"})`:                   {Error: "no"},
+	}
+	for want, p := range cases {
+		if got := pickedJS(p); got != want {
+			t.Errorf("got  %s\nwant %s", got, want)
+		}
+	}
+}

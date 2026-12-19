@@ -339,8 +339,8 @@ func (b *Building) refuse(wanted string) string {
 	return ""
 }
 
-// addLocal makes the checkout already in the folder someone typed (~/code/app) a floor, as it is:
-// nothing is cloned.
+// addLocal makes the folder someone typed or picked (~/code/app) a floor, as it is, git checkout or
+// not: nothing is cloned.
 func (b *Building) addLocal(typed, by string, started func(FloorDef)) (FloorDef, string) {
 	dir, err := localCheckoutDir(typed, "")
 	if err != nil {
@@ -594,9 +594,10 @@ func newFloorData(officeData, id, dir string) string {
 
 var tildeSlash = regexp.MustCompile(`^~[\\/]`)
 
-// localCheckoutDir is the checkout someone typed the folder of (~/code/app): its top folder, as an
-// absolute path, or why it can't be a floor. It has to be the top of a git checkout, so workers get
-// worktrees of it. home "" is the home folder.
+// localCheckoutDir is the project folder someone typed or picked (~/code/app), as an absolute path,
+// or why it can't be a floor. Any folder will do: the top of a git checkout gives each worker a
+// worktree of it, and a folder without git is used as it is. A folder inside a checkout isn't one,
+// since its workers' worktrees would be of the whole checkout. home "" is the home folder.
 func localCheckoutDir(typed, home string) (string, error) {
 	if home == "" {
 		home, _ = os.UserHomeDir()
@@ -613,14 +614,18 @@ func localCheckoutDir(typed, home string) (string, error) {
 	if !st.IsDir() {
 		return "", fmt.Errorf("%s isn't a folder", dir)
 	}
+	real, _ := filepath.EvalSymlinks(dir)
+	if h, _ := filepath.EvalSymlinks(home); real == h || filepath.Dir(real) == real {
+		return "", fmt.Errorf("%s holds everything else: pick a project's own folder", dir)
+	}
 	cmd := exec.Command("git", "rev-parse", "--show-toplevel")
 	cmd.Dir = dir
 	out, err := cmd.Output()
 	if err != nil {
-		return "", fmt.Errorf("%s isn't a git checkout — the office gives each worker a worktree of it", dir)
+		// Not in a git checkout: a plain folder, which workers work in as it is.
+		return dir, nil
 	}
 	top := strings.TrimSpace(string(out))
-	real, _ := filepath.EvalSymlinks(dir)
 	if abs, _ := filepath.Abs(top); abs != real {
 		return "", fmt.Errorf("%s is inside the checkout at %s — add that folder instead", dir, top)
 	}

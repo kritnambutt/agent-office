@@ -380,12 +380,12 @@
    }
   },
   {
-   "step": "a folder that is not a checkout",
+   "step": "a folder inside a checkout",
    "sent": [
     {
      "who": "ada",
      "msg": {
-      "repo": "~/code",
+      "repo": "~/projects/beta/docs",
       "t": "floor.add"
      }
     }
@@ -394,8 +394,30 @@
    "got": {
     "ada": [
      {
-      "error": "<home>/code isn't a git checkout — the office gives each worker a worktree of it",
-      "repo": "~/code",
+      "error": "<home>/projects/beta/docs is inside the checkout at <home>/projects/beta — add that folder instead",
+      "repo": "~/projects/beta/docs",
+      "t": "floor.added"
+     }
+    ]
+   }
+  },
+  {
+   "step": "the home folder",
+   "sent": [
+    {
+     "who": "ada",
+     "msg": {
+      "repo": "~",
+      "t": "floor.add"
+     }
+    }
+   ],
+   "http": [],
+   "got": {
+    "ada": [
+     {
+      "error": "<home> holds everything else: pick a project's own folder",
+      "repo": "~",
       "t": "floor.added"
      }
     ]

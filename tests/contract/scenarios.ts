@@ -411,7 +411,9 @@ export const SCENARIOS: Scenario[] = [
       await s.step('ada comes in on alpha', () => s.enter('ada', at('alpha', 2, 2, 1)));
       await s.step('ada looks through the projects folder', () => s.send('ada', { t: 'floor.browse', dir: '~/projects' }), { until: () => !!s.last('ada', 'floor.folders') });
       await s.step('a folder that is not there', () => s.send('ada', { t: 'floor.browse', dir: '~/nope' }), { until: () => !!s.last('ada', 'floor.folders') });
-      await s.step('a folder that is not a checkout', () => s.send('ada', { t: 'floor.add', repo: '~/code' }), { until: () => !!s.last('ada', 'floor.added') });
+      // Any folder is a project, git or not (a folder without git is unit-tested in addfloor_test.go), but not one inside a checkout, nor the home folder.
+      await s.step('a folder inside a checkout', () => s.send('ada', { t: 'floor.add', repo: '~/projects/beta/docs' }), { until: () => !!s.last('ada', 'floor.added') });
+      await s.step('the home folder', () => s.send('ada', { t: 'floor.add', repo: '~' }), { until: () => !!s.last('ada', 'floor.added') });
       await s.step('something that is not a repository', () => s.send('ada', { t: 'floor.add', repo: 'not a repo' }), { until: () => !!s.last('ada', 'floor.added') });
       await s.step('ada adds the gamma checkout as a floor', () => s.send('ada', { t: 'floor.add', repo: '~/code/gamma' }), {
         until: () => !!s.last('ada', 'floor.added') && !!s.last('ada', 'floors', (m) => (m.floors as unknown[]).length === 3),

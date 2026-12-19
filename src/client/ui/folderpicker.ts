@@ -4,10 +4,11 @@ import type { Net } from '../net';
 import { store } from '../state';
 import { h, openModal, type Modal } from './dom';
 
-// The elevator's folder picker: look through the folders on the office's machine, tick the projects
-// already checked out there, and make them all floors at once, without typing a path. Each one is
-// used as it is (see floor.add with a folder): nothing is cloned or moved. Admins only, like the
-// folders they look through.
+// The elevator's folder picker: look through the folders on the office's machine, tick the project
+// folders there, git checkouts or not, and make them all floors at once, without typing a path. Each
+// one is used as it is (see floor.add with a folder): nothing is cloned or moved. Admins only, like
+// the folders they look through. The desktop app uses the computer's own picker instead
+// (harness/add-project.ts).
 
 type Added = Extract<ServerMsg, { t: 'floor.added' }>;
 type Folders = Extract<ServerMsg, { t: 'floor.folders' }>;
@@ -42,7 +43,7 @@ export function openFolderPicker(opts: FolderPickerOptions): void {
   let folders: FolderEntry[] = [];
   let loading = true;
   let error = '';
-  /** Ticked checkouts, by path, kept while you look in other folders. */
+  /** Ticked folders, by path, kept while you look in other folders. */
   const ticked = new Map<string, FolderEntry>();
   /** While it adds them: the ones left, and how it went. */
   let queue: FolderEntry[] | null = null;
@@ -69,7 +70,7 @@ export function openFolderPicker(opts: FolderPickerOptions): void {
   const floorNo = (id: string) => store.floors.findIndex((f) => f.id === id) + 1;
 
   const row = (f: FolderEntry) => {
-    const pickable = !!f.checkout && !f.floor;
+    const pickable = !f.floor;
     const box = h('input', { type: 'checkbox', 'aria-label': `Add ${f.name}`, disabled: !pickable || !!queue }) as HTMLInputElement;
     box.checked = ticked.has(f.path);
     const tick = () => {
@@ -97,7 +98,7 @@ export function openFolderPicker(opts: FolderPickerOptions): void {
       tag,
       open,
     );
-    // A checkout ticks; any other folder opens, to look for projects in it.
+    // A click ticks it, as in Finder; a double click or › opens it, to look for projects in it.
     el.addEventListener('click', () => (pickable ? tick() : !queue && browse(f.path)));
     el.addEventListener('dblclick', () => !queue && browse(f.path));
     return el;
@@ -113,7 +114,7 @@ export function openFolderPicker(opts: FolderPickerOptions): void {
     const n = ticked.size;
     const lines: HTMLElement[] = [];
     if (queue) lines.push(h('p.note.busy', {}, `⏳ Adding ${doing?.name ?? '…'} (${addedFloors.length + failed.length + 1} of ${addedFloors.length + failed.length + queue.length + (doing ? 1 : 0)})…`));
-    else lines.push(h('p.note', {}, 'Tick the projects to add: 📦 is a git checkout. Each one is used where it is, nothing is cloned or moved, and the office keeps its floor’s files in its own folder.'));
+    else lines.push(h('p.note', {}, 'Tick the project folders to add, with git or without (📦 is a git checkout); double-click one to look inside. Each is used where it is: nothing is cloned or moved.'));
     for (const e of [error, ...failed]) if (e) lines.push(h('p.err', {}, e));
     statusEl.replaceChildren(...lines);
     countEl.textContent = n ? [...ticked.values()].map((f) => f.name).join(', ') : 'Nothing ticked yet';

@@ -9,7 +9,7 @@
 
 const OPEN = 'hive-deck:open:';
 
-type Send = (message: string) => void;
+export type Send = (message: string) => void;
 
 /** How to reach the desktop app, when this page is in its window. */
 function bridge(): Send | null {
@@ -25,6 +25,9 @@ function bridge(): Send | null {
 }
 
 const send = bridge();
+
+/** Sends the desktop app a message through the window's script bridge; null in a browser. */
+export const sendToApp: Send | null = send;
 
 /**
  * Brings the desktop app's window to the front (`hive-deck:focus`): after a sign-in in the browser
