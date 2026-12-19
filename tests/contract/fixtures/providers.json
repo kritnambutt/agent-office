@@ -669,7 +669,7 @@
     {
      "who": "ada",
      "method": "GET",
-     "path": "/api/agents/antigravity/models",
+     "path": "/api/agents/muse/models",
      "status": 404,
      "type": "application/json",
      "reply": {

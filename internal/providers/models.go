@@ -335,11 +335,12 @@ var listers = map[string]func(ModelRunner, string, string) ([]ModelOption, error
 	"claude": func(_ ModelRunner, command, cwd string) ([]ModelOption, error) {
 		return fetchClaude(runClaudeInit, command, cwd)
 	},
-	"pi":       fetchPi,
-	"opencode": fetchOpenCode,
-	"codex":    fetchCodex,
-	"grok":     fetchGrok,
-	"cursor":   fetchCursor,
+	"pi":          fetchPi,
+	"opencode":    fetchOpenCode,
+	"codex":       fetchCodex,
+	"grok":        fetchGrok,
+	"cursor":      fetchCursor,
+	"antigravity": fetchAntigravity,
 }
 
 // Catalogue is one provider's models: asked for once however many ask at the same time, and kept.
