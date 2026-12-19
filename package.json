@@ -1,6 +1,6 @@
 {
   "name": "hive-deck",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "description": "A harness for running coding agents, coordinating swarms, reducing token use and reviewing activity.",
   "type": "module",
   "bin": {
