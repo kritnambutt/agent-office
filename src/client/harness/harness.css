@@ -121,6 +121,8 @@ body.harness svg { width: 16px; height: 16px; flex: none; fill: none; stroke: cu
 .hx-set-tab:hover { background: var(--hover); }
 .hx-set-tab.on { background: var(--active); font-weight: 500; }
 .hx-set-body { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 20px 24px 24px; }
+/* Keep every block at its full height so a long pane scrolls instead of a list (overflow: hidden) being squeezed and clipped. */
+.hx-set-body > * { flex-shrink: 0; }
 .hx-set-body h3 { margin: 12px 0 0; font-size: 14px; font-weight: 600; }
 .hx-set-body h3:first-child { margin-top: 0; }
 .hx-set-note { margin: 0; font-size: 13px; color: var(--faint); line-height: 1.5; }
