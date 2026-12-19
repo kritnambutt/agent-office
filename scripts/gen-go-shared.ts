@@ -43,6 +43,7 @@ const MODEL_SAMPLES = [
   '--model', 'a b', 'a\tb', '', 'x'.repeat(64), 'x'.repeat(65), 'x'.repeat(128), 'x'.repeat(129), 'x'.repeat(256), 'x'.repeat(257),
   `${'é'.repeat(100)}/${'x'.repeat(100)}`, 'a/b', '/b', 'a/', 'x/y/z', '.hidden/x', '-x/y', 'gpt\u200b5', 'deepseek v4', 'ünïcode-model',
   'model.with_dots-and-dashes', 'a:b/c', '😀', 'ok\u0007',
+  'claude-opus-4-8', 'claude-haiku-4-5-20251001', 'claude-fable-5', 'claude-opus-4-8-1', 'claude-Opus-4-8', 'claude-opus', 'claude-opus-4-8[1m]',
 ];
 
 /** A Go float64 literal for a number as JavaScript prints it. */

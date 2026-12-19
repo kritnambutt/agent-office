@@ -1,7 +1,8 @@
 import './provider.css';
 import type { AgentChoice, AgentEffort, AgentProvider, ProjectInfo, Usage, WorkerInfo } from '../../shared/protocol';
 import { AGENT_EFFORTS, isAgentEffort } from '../../shared/protocol';
-import { AGENT_PROVIDERS, CLAUDE_MODEL_NAMES, PROVIDER_META, claudeModelName, isAgentProvider, isClaudeModel, takesEffort, type ModelOption } from '../../shared/providers';
+import { AGENT_PROVIDERS, PROVIDER_META, claudeModelName, isAgentProvider, isClaudeModel, takesEffort, type ModelOption } from '../../shared/providers';
+import { aliasName } from './claude-names';
 import { store } from '../state';
 import { h } from './dom';
 import { loadReadiness, readinessNote } from './readiness';
@@ -22,7 +23,7 @@ const namesClaude = (provider: AgentProvider | undefined) => provider === 'claud
 /** What a model is called: "Opus 5.5" for Claude Code's `opus` or `claude-opus-5-5`, and the id itself for the others. */
 export function modelName(provider: AgentProvider | undefined, model: string): string {
   if (!namesClaude(provider)) return model;
-  return isClaudeModel(model) ? CLAUDE_MODEL_NAMES[model] : (claudeModelName(model) ?? model);
+  return isClaudeModel(model) ? aliasName(model) : (claudeModelName(model) ?? model);
 }
 
 /**
@@ -186,8 +187,12 @@ export function agentFields(project: ProjectInfo | null, id: string, initial: Ag
 
   const value = () => (options.includes(select.value as AgentProvider) ? (select.value as AgentProvider) : fallback);
   const meta = () => PROVIDER_META[value()];
-  /** Its models: the ones it always has, or the ones its CLI listed. */
-  const known = () => meta().models?.fixed ?? catalogues.get(value())?.list ?? [];
+  /** Its models: the ones it always has (and its older ones), or the ones its CLI listed. */
+  const known = (): readonly ModelOption[] => {
+    const field = meta().models;
+    if (!field?.fixed) return catalogues.get(value())?.list ?? [];
+    return [...field.fixed, ...(field.more ?? [])].map((m) => ({ ...m, name: modelName(value(), m.id) }));
+  };
   /** Typed in: for a provider whose model is, and for one whose list couldn't be had. */
   const typed = () => meta().models?.pick === 'typed' || !!(meta().models?.catalog && catalogues.get(value())?.failed);
   /** The model id the fields are on, whichever control is showing. */
