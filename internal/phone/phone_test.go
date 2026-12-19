@@ -131,3 +131,16 @@ func TestSetNeedsEnabling(t *testing.T) {
 		t.Fatalf("needs enabling = %+v wanted %v", s, p.Wanted())
 	}
 }
+
+// What Tailscale printed instead of its status shows in the window.
+func TestStatusUnreadable(t *testing.T) {
+	p := New("", "", 1, "")
+	p.Find = func() string { return "/bin/tailscale" }
+	p.Run = func(context.Context, ...string) (string, error) {
+		return "The Tailscale GUI failed to start: Cannot run Tailscale GUI. Another instance is already running.\n", nil
+	}
+	s := p.Status(context.Background())
+	if s.State != Stopped || s.Error != "Couldn't read Tailscale's status: The Tailscale GUI failed to start: Cannot run Tailscale GUI. Another instance is already running." {
+		t.Fatalf("unreadable = %+v", s)
+	}
+}
