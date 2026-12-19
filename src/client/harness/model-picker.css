@@ -49,3 +49,6 @@
 .mp-subwrap { position: relative; }
 .mp-sub { top: -6px; right: auto; left: calc(100% + 4px); width: 180px; }
 .mp-sub.left { left: auto; right: calc(100% + 4px); }
+/* An invisible bridge over the gap, so the mouse stays "in" while it crosses to the flyout. */
+.mp-sub::before { content: ''; position: absolute; top: 0; bottom: 0; right: 100%; width: 12px; }
+.mp-sub.left::before { right: auto; left: 100%; }
