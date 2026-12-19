@@ -27,5 +27,8 @@
 .hx-att-add svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
 
 .hx-c-box { position: relative; }
-.hx-c-box.dropping { border-color: var(--brand); border-style: dashed; box-shadow: 0 0 0 3px var(--ring); }
-.hx-c-box.dropping::after { content: 'Drop files to attach them'; position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--fg); font-size: 14px; font-weight: 500; pointer-events: none; }
+.hx-c-box.dropping { border-color: var(--brand); box-shadow: 0 0 0 3px var(--ring); }
+.hx-c-box.dropping::after { content: 'Drop files here'; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 7px 14px; border-radius: 999px; background: var(--brand); color: var(--brand-fg); font-size: 14px; font-weight: 500; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 14px rgba(0, 0, 0, .18); }
+/* The whole area a drop lands in, outlined over everything while files are dragged over the window. */
+.hx-att-drop { position: fixed; z-index: 40; border: 2px solid var(--brand); border-radius: 10px; background: color-mix(in srgb, var(--brand) 5%, transparent); pointer-events: none; }
+.hx-att-drop[hidden] { display: none; }

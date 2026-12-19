@@ -35,7 +35,10 @@ export interface Attachments {
   tray: HTMLElement;
   /** The + that opens the file picker. */
   button: HTMLElement;
-  /** Takes files dragged onto `zone` (the whole composer) and pictures pasted into `field`. */
+  /**
+   * Takes files dropped anywhere in the window while `zone` (the composer) shows, and pictures
+   * pasted into `field`.
+   */
   bind(zone: HTMLElement, field: () => HTMLTextAreaElement | null): void;
   /** Says what's in the way of starting, if anything: a file still on its way, or one that failed. */
   blocked(): string | null;
@@ -204,30 +207,45 @@ export function attachments(onChange: () => void = () => {}): Attachments {
     tray,
     button,
     bind(zone, field) {
+      // While the composer shows, the whole window takes a drop, as Claude's does: the area it's in
+      // (`zone`'s main panel) is outlined and the box says "Drop files here". With a session open
+      // the composer is hidden and its terminal takes drops itself.
+      const area = zone.closest('main') ?? zone;
+      const live = () => !!field()?.isConnected && zone.offsetParent !== null;
+      const shade = h('div.hx-att-drop', { hidden: true, 'aria-hidden': 'true' });
+      document.body.append(shade);
       let depth = 0;
-      const box = () => zone.querySelector('.hx-c-box');
+      const show = (on: boolean) => {
+        zone.querySelector('.hx-c-box')?.classList.toggle('dropping', on);
+        if (on) {
+          const r = area.getBoundingClientRect();
+          Object.assign(shade.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+        }
+        shade.hidden = !on;
+      };
       const end = () => {
         depth = 0;
-        box()?.classList.remove('dropping');
+        show(false);
       };
-      zone.addEventListener('dragenter', (e) => {
-        if (!hasFiles(e)) return;
+      document.addEventListener('dragenter', (e) => {
+        if (!hasFiles(e) || !live()) return;
         e.preventDefault();
-        depth++;
-        box()?.classList.add('dropping');
+        if (depth++ === 0) show(true);
       });
-      zone.addEventListener('dragover', (e) => {
-        if (!hasFiles(e)) return;
+      document.addEventListener('dragover', (e) => {
+        if (!hasFiles(e) || !live()) return;
         e.preventDefault();
         e.dataTransfer!.dropEffect = 'copy';
       });
-      zone.addEventListener('dragleave', (e) => {
-        if (hasFiles(e) && --depth <= 0) end();
+      document.addEventListener('dragleave', (e) => {
+        if (hasFiles(e) && depth > 0 && --depth === 0) end();
       });
-      zone.addEventListener('drop', (e) => {
+      document.addEventListener('dragend', end);
+      document.addEventListener('drop', (e) => {
         if (!hasFiles(e)) return;
-        e.preventDefault();
         end();
+        if (!live()) return;
+        e.preventDefault();
         const files = [...e.dataTransfer!.files];
         // In the app the office runs on this computer, so a file from Finder can stay where it is.
         const paths = nativeFiles() ? fileUrlPaths(e.dataTransfer!.getData('text/uri-list')) : [];
