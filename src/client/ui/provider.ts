@@ -141,7 +141,7 @@ function loadCatalogue(provider: AgentProvider): Promise<void> | undefined {
       const seen = new Set<string>();
       c.list = (Array.isArray(body.models) ? (body.models as Partial<ModelOption>[]) : [])
         .filter((m): m is ModelOption => !!m && !!valid?.(m.id) && !seen.has(m.id) && !!seen.add(m.id))
-        .map((m) => ({ id: m.id, name: typeof m.name === 'string' ? m.name : undefined, efforts: Array.isArray(m.efforts) ? m.efforts.filter(isAgentEffort) : undefined }));
+        .map((m) => ({ id: m.id, name: typeof m.name === 'string' ? m.name : undefined, efforts: Array.isArray(m.efforts) ? m.efforts.filter(isAgentEffort) : undefined, more: m.more === true || undefined, note: typeof m.note === 'string' ? m.note : undefined }));
       c.failed = false;
     })
     .catch(() => {
@@ -189,12 +189,12 @@ export function agentFields(project: ProjectInfo | null, id: string, initial: Ag
   const meta = () => PROVIDER_META[value()];
   /** Its models: the ones it always has (and its older ones), or the ones its CLI listed. */
   const known = (): readonly ModelOption[] => {
-    const field = meta().models;
-    if (!field?.fixed) return catalogues.get(value())?.list ?? [];
-    return [...field.fixed, ...(field.more ?? [])].map((m) => ({ ...m, name: modelName(value(), m.id) }));
+    const listed = catalogues.get(value())?.list;
+    if (listed?.length) return listed;
+    return (meta().models?.fixed ?? []).map((m) => ({ ...m, name: modelName(value(), m.id) }));
   };
-  /** Typed in: for a provider whose model is, and for one whose list couldn't be had. */
-  const typed = () => meta().models?.pick === 'typed' || !!(meta().models?.catalog && catalogues.get(value())?.failed);
+  /** Typed in: for a provider whose model is, and for one whose list couldn't be had (unless it has its own few to fall back on). */
+  const typed = () => meta().models?.pick === 'typed' || !!(meta().models?.catalog && !meta().models?.fixed && catalogues.get(value())?.failed);
   /** The model id the fields are on, whichever control is showing. */
   let chosen = '';
   /**

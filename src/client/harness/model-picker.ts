@@ -38,20 +38,23 @@ function current(project: ProjectInfo | null): AgentChoice {
 const tidy = (c: AgentChoice): AgentChoice => ({ provider: c.provider, ...(c.model ? { model: c.model } : {}), ...(c.effort ? { effort: c.effort } : {}) });
 
 /** Its models: the ones it always has, or the ones its CLI listed. */
-const main = (provider: AgentProvider): readonly ModelOption[] => PROVIDER_META[provider].models?.fixed ?? listed.get(provider) ?? [];
+const main = (provider: AgentProvider): readonly ModelOption[] => {
+  const list = listed.get(provider);
+  return list?.length ? list.filter((m) => !m.more) : (PROVIDER_META[provider].models?.fixed ?? []);
+};
 /** The older ones it takes too, behind "More models". */
-const older = (provider: AgentProvider): readonly ModelOption[] => PROVIDER_META[provider].models?.more ?? [];
+const older = (provider: AgentProvider): readonly ModelOption[] => listed.get(provider)?.filter((m) => m.more) ?? [];
 const known = (provider: AgentProvider): readonly ModelOption[] => [...main(provider), ...older(provider)];
 
-/** A model id is typed for a provider that takes one typed, and for one whose list couldn't be had. */
+/** A model id is typed for a provider that takes one typed, and for one whose list couldn't be had (Claude Code falls back on its aliases). */
 function typed(provider: AgentProvider): boolean {
   const field = PROVIDER_META[provider].models;
   if (!field) return false;
-  return field.pick === 'typed' || (!!field.catalog && listed.get(provider)?.length === 0);
+  return field.pick === 'typed' || (!!field.catalog && !field.fixed && listed.get(provider)?.length === 0);
 }
 
-/** Claude Code's go by what their alias stands for now (ui/claude-names.ts); a catalogue's by the name it gives. */
-const nameOf = (provider: AgentProvider, model: string) => (PROVIDER_META[provider].models?.fixed ? modelName(provider, model) : (known(provider).find((m) => m.id === model)?.name ?? modelName(provider, model)));
+/** What its CLI calls it; failing that, what the office knows it as (ui/provider.ts modelName). */
+const nameOf = (provider: AgentProvider, model: string) => (listed.get(provider)?.find((m) => m.id === model)?.name ?? modelName(provider, model));
 
 /** Asks the provider's CLI for its models, once; `then` runs when they're in. */
 function fetchModels(provider: AgentProvider, then: () => void) {

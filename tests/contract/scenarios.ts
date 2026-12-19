@@ -462,7 +462,7 @@ export const SCENARIOS: Scenario[] = [
       await s.step('ada hires a Gemini worker with its own model', () => s.send('ada', { t: 'worker.spawn', deskId: 'desk-2', provider: 'gemini', model: 'gemini-3-pro' }), { until: ready('gemini') });
       const gemini = hired('gemini')!.id;
       await s.step('the hire dialog asks for the models Codex lists', () => s.http('ada', 'GET', '/api/agents/codex/models'));
-      await s.step('and for a provider whose CLI lists none', () => s.http('ada', 'GET', '/api/agents/claude/models'));
+      await s.step('and for a provider whose CLI lists none', () => s.http('ada', 'GET', '/api/agents/antigravity/models'));
       const gone = () => s.all('ada', 'worker.remove').length === 2;
       await s.step('ada sends them home', () => {
         s.send('ada', { t: 'worker.kill', workerId: codex });
