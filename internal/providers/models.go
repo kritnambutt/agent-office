@@ -26,6 +26,10 @@ type ModelOption struct {
 	Name string `json:"name,omitempty"`
 	// Efforts are the reasoning efforts it takes, when its catalogue says (nil: every one).
 	Efforts []string `json:"efforts,omitempty"`
+	// More is an older one its CLI keeps behind "More models" (Claude Code's /model).
+	More bool `json:"more,omitempty"`
+	// Note is what its CLI says it's for ("For your toughest challenges").
+	Note string `json:"note,omitempty"`
 	// effortsKnown keeps an empty list, which says it takes none.
 	effortsKnown bool
 }
@@ -38,6 +42,12 @@ func (m ModelOption) MarshalJSON() ([]byte, error) {
 	}
 	if m.effortsKnown {
 		o.set("efforts", append([]string{}, m.Efforts...))
+	}
+	if m.More {
+		o.set("more", true)
+	}
+	if m.Note != "" {
+		o.set("note", m.Note)
 	}
 	return []byte(jsonText(o, "")), nil
 }
@@ -59,6 +69,11 @@ type ModelRunner func(file string, args []string, cwd string, max int64) (string
 // runModelCommand runs a CLI with its output going to a file rather than a pipe: a CLI that exits
 // with output still in a pipe loses the end of it, and OpenCode does on a long list.
 func runModelCommand(file string, args []string, cwd string, max int64) (string, error) {
+	return runModelCommandWith(file, args, cwd, max, "")
+}
+
+// runModelCommandWith is runModelCommand with input on its stdin, which then closes.
+func runModelCommandWith(file string, args []string, cwd string, max int64, input string) (string, error) {
 	dir, err := os.MkdirTemp("", "agent-office-models-")
 	if err != nil {
 		return "", err
@@ -72,7 +87,7 @@ func runModelCommand(file string, args []string, cwd string, max int64) (string,
 	ctx, cancel := context.WithTimeout(context.Background(), ModelCommandTimeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, file, args...)
-	cmd.Dir, cmd.Stdout = cwd, out
+	cmd.Dir, cmd.Stdout, cmd.Stdin = cwd, out, strings.NewReader(input)
 	if err := cmd.Run(); err != nil {
 		return "", err
 	}
@@ -317,6 +332,9 @@ func fetchPi(run ModelRunner, command, cwd string) ([]ModelOption, error) {
 
 // listers are the providers whose CLI lists its models, and how each is asked.
 var listers = map[string]func(ModelRunner, string, string) ([]ModelOption, error){
+	"claude": func(_ ModelRunner, command, cwd string) ([]ModelOption, error) {
+		return fetchClaude(runClaudeInit, command, cwd)
+	},
 	"pi":       fetchPi,
 	"opencode": fetchOpenCode,
 	"codex":    fetchCodex,

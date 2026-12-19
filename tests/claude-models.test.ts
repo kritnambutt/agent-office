@@ -1,20 +1,20 @@
-// Claude Code's models in the pickers: the aliases and the older models by id, as its /model lists
-// them, and the aliases' names learned from what sessions report, so they don't go stale.
+// Claude Code's models in the pickers: listed by Claude Code itself (server providers/claude_models.go),
+// with its aliases to fall back on, and the aliases' names learned from what sessions report.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CLAUDE_MODELS, CLAUDE_MODEL_NAMES, CLAUDE_OLDER_MODELS, PROVIDER_META, isValidClaudeModel } from '../src/shared/providers.js';
+import { CLAUDE_MODELS, CLAUDE_MODEL_NAMES, PROVIDER_META, isValidClaudeModel } from '../src/shared/providers.js';
 import { aliasName, claudeDefaultName, learnClaudeAliases } from '../src/client/ui/claude-names.js';
 
 test('Claude Code takes its aliases and full model ids, nothing else', () => {
-  for (const ok of [...CLAUDE_MODELS, ...CLAUDE_OLDER_MODELS, 'claude-haiku-4-5-20251001']) assert.equal(isValidClaudeModel(ok), true, ok);
-  for (const bad of ['Opus', 'claude-opus', 'claude-Opus-4-8', 'claude-opus-4-8[1m]', 'claude-opus-4-8 --x', '--model', 'gpt-5.5', '']) assert.equal(isValidClaudeModel(bad), false, bad);
+  for (const ok of [...CLAUDE_MODELS, 'claude-opus-4-8', 'claude-haiku-4-5-20251001', 'opus[1m]', 'claude-opus-4-8[1m]']) assert.equal(isValidClaudeModel(ok), true, ok);
+  for (const bad of ['Opus', 'default', 'claude-opus', 'claude-Opus-4-8', 'opus[2m]', 'claude-opus-4-8 --x', '--model', 'gpt-5.5', '']) assert.equal(isValidClaudeModel(bad), false, bad);
   assert.equal(PROVIDER_META.claude.validModel, isValidClaudeModel);
 });
 
-test('the picker lists the aliases, then the older models under More models', () => {
+test('its models come from Claude Code, with the aliases for when it cannot be asked', () => {
   const field = PROVIDER_META.claude.models!;
+  assert.equal(field.catalog, true);
   assert.deepEqual(field.fixed?.map((m) => m.id), ['opus', 'fable', 'sonnet', 'haiku']);
-  assert.deepEqual(field.more?.map((m) => m.name), ['Fable 5.1', 'Haiku 4.5', 'Sonnet 5', 'Opus 5', 'Fable 5', 'Opus 4.8', 'Opus 4.7', 'Opus 4.6']);
 });
 
 test('an alias is called what its sessions say it runs, never an older model or another family', () => {
