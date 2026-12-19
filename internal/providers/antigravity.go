@@ -153,7 +153,8 @@ var antigravity = register(&Adapter{
 		AddAntigravityHooks(l.Cwd, l.Info.Id)
 		args := l.Args
 		if m := model(l.Info); m != "" {
-			args = append(args, "--model", m)
+			// Its list gives one id per effort; the office lists each model once (antigravity_models.go).
+			args = append(args, "--model", AntigravityModel(m, effort(l.Info)))
 		}
 		if e := effort(l.Info); e != "" {
 			args = append(args, "--effort", e)
