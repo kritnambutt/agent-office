@@ -32,6 +32,13 @@ the Go office running behind it. It is built with [Wails](https://wails.io) v3 a
   checks): **Settings › Sign-ins** sends it when a sign-in finished in the browser, so you land back
   in the app. **Go › Sessions** (⌘⇧H) and **Go › Back** (⌘[) bring the window back from
   anywhere else.
+- **Adds projects with your own folder picker.** **New project** (the + beside Projects, or the
+  composer's project menu) opens the computer's folder picker over the window, Finder's on a Mac,
+  instead of the office's built-in one: pick one folder or several (⌘-click) and each becomes a
+  project, used where it is. Any folder will do, a git checkout or not; a folder without git just
+  gets no worktrees. The page asks with `hive-deck:pick-folders` (`src/client/shared/native-folders.ts`,
+  same checks as above) and the app (`desktop/folders.go`) hands the chosen paths back to the page.
+  In a browser, where a page can't learn a folder's path, the built-in picker is used instead.
 - **Settings in one place.** **Hive Deck › Settings…** (⌘,) opens the harness's Settings from
   anywhere in the window, the same as **Settings** at the foot of the side.
 - **Keeps it running.** If the office stops by itself the window says so and starts it again, a

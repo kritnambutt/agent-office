@@ -2,6 +2,7 @@ package office
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync/atomic"
@@ -77,5 +78,40 @@ func TestCloneInTheWay(t *testing.T) {
 	}
 	if len(b.list()) != 0 || len(b.pending()) != 0 {
 		t.Fatal("a floor came of it")
+	}
+}
+
+func TestAddPlainFolder(t *testing.T) {
+	home := t.TempDir()
+	plain := filepath.Join(home, "notes")
+	if err := os.MkdirAll(filepath.Join(plain, "sub"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	// Any folder is a project: one without git is used as it is.
+	if dir, err := localCheckoutDir(plain, home); err != nil || dir != plain {
+		t.Fatalf("plain folder: %q %v", dir, err)
+	}
+	if _, err := localCheckoutDir("~/notes", home); err != nil {
+		t.Fatalf("~/notes: %v", err)
+	}
+	// The home folder and the top of the disk hold everything else.
+	for _, at := range []string{home, "~", "/"} {
+		if _, err := localCheckoutDir(at, home); err == nil || !strings.Contains(err.Error(), "pick a project's own folder") {
+			t.Errorf("%s: %v", at, err)
+		}
+	}
+	// A folder inside a checkout isn't a project of its own.
+	repo := filepath.Join(home, "app")
+	if err := os.MkdirAll(filepath.Join(repo, "web"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := exec.Command("git", "init", "-q", repo).CombinedOutput(); err != nil {
+		t.Fatalf("git init: %v %s", err, out)
+	}
+	if dir, err := localCheckoutDir(repo, home); err != nil || dir != repo {
+		t.Fatalf("checkout: %q %v", dir, err)
+	}
+	if _, err := localCheckoutDir(filepath.Join(repo, "web"), home); err == nil || !strings.Contains(err.Error(), "inside the checkout") {
+		t.Fatalf("inside a checkout: %v", err)
 	}
 }
