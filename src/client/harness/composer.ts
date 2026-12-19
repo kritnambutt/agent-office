@@ -1,16 +1,16 @@
-// The harness's composer: what you see with no session open. Say what to work on, pick the CLI (the
-// office's default worker unless you change it), and a new session starts at a free desk on this
-// floor, its terminal opening as soon as it's there.
+// The harness's composer: what you see with no session open. Say what to work on, pick the agent,
+// model and effort under the box (Settings' default worker unless you pick another), and a new
+// session starts at a free desk on this floor, its terminal opening as soon as it's there.
 
 import type { Net } from '../net';
 import { store } from '../state';
 import { DESK_BY_ID, nextFreeSeat } from '../../shared/layout';
 import { $, h, toast } from '../ui/dom';
-import { providerPicker } from '../ui/provider';
 import { repoPicker, worktreePref } from '../ui/prompt';
 import { dictateParts } from '../ui/dictate';
 import { repoChoices } from '../shared/hiring';
 import { startTeam, workflowPicker } from './team';
+import { agentMenus } from './model-picker';
 
 export interface Composer {
   /** Builds it again for the floor you're on now. */
@@ -37,7 +37,7 @@ export function composer(net: Net, started: (deskId: string) => void): Composer 
     const draft = ta?.value ?? '';
     ta = h('textarea.hx-c-text', { rows: 3, placeholder: 'Describe a task, like fixing the flaky login test and opening a PR', 'aria-label': 'What to work on' }) as HTMLTextAreaElement;
     ta.value = draft;
-    const picker = providerPicker(p, 'hx-provider', 'CLI', true);
+    const picker = agentMenus(p);
     const wtBox = h('input', { type: 'checkbox', id: 'hx-wt' }) as HTMLInputElement;
     wtBox.checked = worktreePref();
     const wtRow = p.branch ? h('label.hx-c-wt', { for: 'hx-wt', title: 'A branch of its own, so sessions running side by side never collide' }, wtBox, 'Own worktree') : null;
@@ -59,8 +59,8 @@ export function composer(net: Net, started: (deskId: string) => void): Composer 
       {},
       h('h1.hx-c-title', {}, 'What should we work on?'),
       h('p.hx-c-where', {}, free ? `In ${floor.name}, at ${DESK_BY_ID.get(free.id)?.label ?? 'a free desk'}` : `Every desk in ${floor.name} is taken. End a session first.`),
-      h('div.hx-c-box', {}, dictate.field, h('div.hx-c-bar', {}, picker.element, teamRow, flow, wtRow, dictate.controls, go)),
-      h('div.hx-c-under', {}, h('span', {}, '⌘/Ctrl + Enter to start'), repos.element),
+      h('div.hx-c-box', {}, dictate.field, h('div.hx-c-bar', {}, teamRow, flow, wtRow, dictate.controls, go)),
+      h('div.hx-c-under', {}, repos.element, picker.element),
     );
     const submit = () => {
       const prompt = ta!.value.trim();
