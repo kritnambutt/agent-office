@@ -15,6 +15,22 @@ export interface WorkflowRole {
   back?: string;
 }
 
+/** Where the workflow editor drew one shape: a role's by 'role:<name>', an approval's by
+ * 'approve:<stage>', and 'start' and 'end'. Only the diagram reads it; the run doesn't. */
+export interface WorkflowSpot {
+  id: string;
+  x: number;
+  y: number;
+}
+
+/** A text box on the workflow's diagram that isn't part of the run: a heading (title, its first line) or a note. */
+export interface WorkflowNote {
+  text: string;
+  x: number;
+  y: number;
+  title?: boolean;
+}
+
 /** A way of working on one kind of job, as the user (or the office) wrote it down. */
 export interface Workflow {
   /** Short and unique: letters, digits and dashes. */
@@ -31,6 +47,9 @@ export interface Workflow {
   rounds?: number;
   /** Lines every worker in it is told, after its brief: how to think about this kind of job. */
   guidance?: string;
+  /** Where the editor drew each shape, and its text boxes (Settings › Workflows' diagram). */
+  layout?: WorkflowSpot[];
+  notes?: WorkflowNote[];
   /** Where it was written; only machine and floor ones can be changed. */
   source?: 'built-in' | 'machine' | 'floor';
 }

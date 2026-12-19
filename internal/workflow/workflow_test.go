@@ -192,3 +192,36 @@ func TestDesign(t *testing.T) {
 		t.Fatal("took a workflow that starts with a check")
 	}
 }
+
+func TestDiagram(t *testing.T) {
+	w, _ := Find(Builtins(), "bugfix")
+	w.Source = nil
+	w.Layout = []protocol.WorkflowSpot{{Id: "role:debugger", X: 120, Y: 80}}
+	yes := true
+	w.Notes = []protocol.WorkflowNote{{Text: "Bugs\nZebra note.", X: 400, Y: 20, Title: &yes}}
+	if why := Check(&w); why != "" {
+		t.Fatal(why)
+	}
+	long := w
+	long.Notes = []protocol.WorkflowNote{{Text: strings.Repeat("x", MaxNoteText+1)}}
+	if Check(&long) == "" {
+		t.Fatal("took a note too long")
+	}
+	many := w
+	many.Layout = make([]protocol.WorkflowSpot, MaxSpots+1)
+	if Check(&many) == "" {
+		t.Fatal("took too many shapes")
+	}
+	// The model never sees the diagram, and the places come back as they were.
+	ask := &smallmodel.Asker{Run: func(system, input, schema string) ([]byte, error) {
+		if strings.Contains(input, "role:debugger") || strings.Contains(input, "Zebra note") {
+			t.Fatalf("sent the diagram: %q", input)
+		}
+		return []byte(`{"why":"ok","name":"bugfix","label":"Bug fix","about":"x","keywords":["bug"],"shape":"solo","roles":[
+{"role":"Debugger","focus":"Fix it","kind":"build"},{"role":"Verifier","focus":"Check it","kind":"verify"}]}`), nil
+	}}
+	got, _, err := Design(context.Background(), ask, "make it shorter", &w)
+	if err != nil || len(got.Layout) != 1 || len(got.Notes) != 1 {
+		t.Fatalf("%+v %v", got, err)
+	}
+}

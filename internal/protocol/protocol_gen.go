@@ -1057,6 +1057,21 @@ type WorkflowRole struct {
 	Back    *string `json:"back,omitzero"`
 }
 
+// Where the workflow editor drew one shape: a role's by 'role:<name>', an approval's by 'approve:<stage>', and 'start' and 'end'. Only the diagram reads it; the run doesn't.
+type WorkflowSpot struct {
+	Id string  `json:"id"`
+	X  float64 `json:"x"`
+	Y  float64 `json:"y"`
+}
+
+// A text box on the workflow's diagram that isn't part of the run: a heading (title, its first line) or a note.
+type WorkflowNote struct {
+	Text  string  `json:"text"`
+	X     float64 `json:"x"`
+	Y     float64 `json:"y"`
+	Title *bool   `json:"title,omitzero"`
+}
+
 // A way of working on one kind of job, as the user (or the office) wrote it down.
 type Workflow struct {
 	// Short and unique: letters, digits and dashes.
@@ -1072,6 +1087,9 @@ type Workflow struct {
 	Rounds *float64 `json:"rounds,omitzero"`
 	// Lines every worker in it is told, after its brief: how to think about this kind of job.
 	Guidance *string `json:"guidance,omitzero"`
+	// Where the editor drew each shape, and its text boxes (Settings › Workflows' diagram).
+	Layout []WorkflowSpot `json:"layout,omitzero"`
+	Notes  []WorkflowNote `json:"notes,omitzero"`
 	// Where it was written; only machine and floor ones can be changed.
 	Source *string `json:"source,omitzero"`
 }
