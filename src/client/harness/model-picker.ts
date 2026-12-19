@@ -215,6 +215,17 @@ export function agentMenus(project: ProjectInfo | null): AgentMenus {
   };
 
   /** A row ("Effort  High ›", "More models ›") that opens its own small menu beside this one. */
+  /** The flyout that is open now, so two never show at once. */
+  let shown: { shut: () => void; sub: HTMLElement } | undefined;
+  /** The mouse's last two spots, to tell where it's heading. */
+  let was = { x: 0, y: 0 }, now = { x: 0, y: 0 };
+  element.addEventListener('pointermove', (e) => { was = now; now = { x: e.clientX, y: e.clientY }; });
+  /** Whether the mouse is moving sideways toward the open flyout (so a row it crosses shouldn't take over). */
+  const headingTo = (sub: HTMLElement) => {
+    const dx = now.x - was.x, dy = now.y - was.y;
+    const toward = sub.classList.contains('left') ? -dx : dx;
+    return toward > 0 && toward >= Math.abs(dy) / 2;
+  };
   const flyout = (label: string, value: string, fill: (sub: HTMLElement) => void) => {
     const row = h('button.mp-item.mp-more', { type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false' }, h('span.mp-label', {}, label), value ? h('span.mp-dim', {}, value) : null, icon('mp-next', NEXT));
     const sub = h('div.mp-menu.mp-sub', { role: 'menu', 'aria-label': label });
@@ -232,16 +243,40 @@ export function agentMenus(project: ProjectInfo | null): AgentMenus {
       const over = sub.getBoundingClientRect().bottom - (window.innerHeight - 8);
       if (over > 0) sub.style.top = `${-6 - over}px`;
     };
-    row.addEventListener('click', () => show(sub.hidden !== false));
-    row.addEventListener('pointerenter', () => show(true));
+    // Moving the mouse from the row to the menu beside it crosses a gap (and, going
+    // down to "Max", other rows), so leaving only closes it after a short grace.
+    let timer = 0;
+    const stay = () => clearTimeout(timer);
+    const shut = () => {
+      stay();
+      show(false);
+      if (shown?.sub === sub) shown = undefined;
+    };
+    const reveal = () => {
+      stay();
+      if (shown && shown.sub !== sub) shown.shut();
+      shown = { shut, sub };
+      show(true);
+    };
+    // Passing over this row on the way to another row's open flyout shouldn't swap them,
+    // so while the mouse heads toward that one, this row takes over only if it rests here.
+    let intent = 0;
+    row.addEventListener('click', reveal);
+    row.addEventListener('pointerenter', () => {
+      clearTimeout(intent);
+      if (shown && shown.sub !== sub && shown.sub.isConnected && headingTo(shown.sub)) intent = window.setTimeout(reveal, 250);
+      else reveal();
+    });
+    row.addEventListener('pointerleave', () => clearTimeout(intent));
     row.addEventListener('keydown', (e) => {
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
       e.preventDefault();
-      show(true);
+      reveal();
       sub.querySelector<HTMLElement>('.mp-item:not(:disabled)')?.focus();
     });
     const wrap = h('div.mp-subwrap', {}, row, sub);
-    wrap.addEventListener('pointerleave', () => show(false));
+    wrap.addEventListener('pointerenter', stay);
+    wrap.addEventListener('pointerleave', () => { stay(); timer = window.setTimeout(shut, 400); });
     return wrap;
   };
 
