@@ -93,3 +93,30 @@ func TestPickedJS(t *testing.T) {
 		}
 	}
 }
+
+func TestWantsFiles(t *testing.T) {
+	const at = "http://127.0.0.1:4319"
+	main := &application.OriginInfo{Origin: at + "/harness", IsMainFrame: true}
+	if !wantsFiles(pickFilesMessage, main, at) {
+		t.Error("the harness can't open the file picker")
+	}
+	for name, c := range map[string]struct {
+		msg    string
+		from   *application.OriginInfo
+		office string
+	}{
+		"the folder picker": {pickMessage, main, at},
+		"from a frame":      {pickFilesMessage, &application.OriginInfo{Origin: at + "/", IsMainFrame: false}, at},
+		"from another site": {pickFilesMessage, &application.OriginInfo{Origin: "https://example.com/", IsMainFrame: true}, at},
+		"no origin":         {pickFilesMessage, nil, at},
+		"office not ready":  {pickFilesMessage, main, ""},
+	} {
+		if wantsFiles(c.msg, c.from, c.office) {
+			t.Errorf("%s: opened the file picker", name)
+		}
+	}
+	want := `window.hiveDeckPickedFiles && window.hiveDeckPickedFiles({"paths":["/Users/me/Downloads/clip.mp4"]})`
+	if got := pickedFilesJS(picked{Paths: []string{"/Users/me/Downloads/clip.mp4"}}); got != want {
+		t.Errorf("got  %s\nwant %s", got, want)
+	}
+}

@@ -1,0 +1,31 @@
+/* Files attached in the composer (attachments.ts): chips above the text, the + under it, and the
+   box lit up while files are dragged over the composer. */
+
+.hx-att-tray { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 12px 0; }
+.hx-att-tray[hidden] { display: none; }
+.hx-att { position: relative; display: flex; align-items: center; gap: 10px; max-width: 320px; min-width: 0; padding: 7px 30px 7px 7px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
+.hx-att.failed { border-color: var(--red); }
+.hx-att-thumb { position: relative; flex: none; width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--surface); color: var(--faint); overflow: hidden; display: grid; place-items: center; }
+.hx-att-thumb img, .hx-att-thumb video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hx-att-mark { position: relative; display: grid; place-items: center; margin-top: -10px; }
+.hx-att-mark svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.hx-att-thumb.video .hx-att-mark svg { fill: currentColor; stroke: none; }
+.hx-att-thumb.video:has(video) .hx-att-mark, .hx-att-thumb.image:has(img) .hx-att-mark { margin-top: 0; color: #fff; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }
+.hx-att-kind { position: absolute; left: 0; right: 0; bottom: 3px; font-size: 9px; font-weight: 600; letter-spacing: .04em; text-align: center; color: var(--faint); }
+.hx-att-thumb:has(img) .hx-att-kind, .hx-att-thumb:has(video) .hx-att-kind { bottom: 0; padding: 1px 0; color: #fff; background: rgba(0, 0, 0, .45); }
+.hx-att-text { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.hx-att-name { font-size: 13px; font-weight: 500; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hx-att-where { font-size: 12px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.hx-att.failed .hx-att-where { color: var(--red); }
+.hx-att-bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--brand); transition: width .15s; }
+.hx-att:not(.sending) .hx-att-bar { display: none; }
+.hx-att-x { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--faint); font-size: 11px; line-height: 1; cursor: pointer; }
+.hx-att-x:hover, .hx-att-x:focus-visible { background: var(--hover); color: var(--fg); }
+
+.hx-att-add { flex: none; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--faint); cursor: pointer; }
+.hx-att-add:hover { background: var(--hover); color: var(--fg); }
+.hx-att-add svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+
+.hx-c-box { position: relative; }
+.hx-c-box.dropping { border-color: var(--brand); border-style: dashed; box-shadow: 0 0 0 3px var(--ring); }
+.hx-c-box.dropping::after { content: 'Drop files to attach them'; position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--fg); font-size: 14px; font-weight: 500; pointer-events: none; }

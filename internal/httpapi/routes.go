@@ -49,6 +49,7 @@ var Routes = []Route{
 	whiteboardFileRoute,
 	docsRoute,
 	termDropRoute,
+	attachRoute,
 	pushRoute,
 	browserRoute,
 	browserLiveRoute,

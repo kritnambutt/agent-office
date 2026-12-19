@@ -39,6 +39,14 @@ the Go office running behind it. It is built with [Wails](https://wails.io) v3 a
   gets no worktrees. The page asks with `hive-deck:pick-folders` (`src/client/shared/native-folders.ts`,
   same checks as above) and the app (`desktop/folders.go`) hands the chosen paths back to the page.
   In a browser, where a page can't learn a folder's path, the built-in picker is used instead.
+- **Attaches files with your own file picker.** The **+** in the composer opens the computer's file
+  picker (Finder's on a Mac) to attach files to a new session's prompt: pictures, videos (MP4),
+  documents, anything. They stay where they are, since the office runs on the same computer, and
+  each one's chip shows its name, type and folder (`~/Downloads`). Files dragged in from Finder are
+  used where they are too, when WebKit says where they came from; otherwise they're sent to the
+  office like in a browser. The page asks with `hive-deck:pick-files`
+  (`src/client/shared/native-files.ts`, same checks as above) and the app (`desktop/files.go`)
+  hands the chosen paths back.
 - **Settings in one place.** **Hive Deck › Settings…** (⌘,) opens the harness's Settings from
   anywhere in the window, the same as **Settings** at the foot of the side.
 - **Keeps it running.** If the office stops by itself the window says so and starts it again, a
