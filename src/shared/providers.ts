@@ -268,7 +268,7 @@ export const PROVIDER_META: Record<AgentProvider, ProviderMeta> = {
       catalog: true,
       unset: 'Default (Antigravity settings)',
       max: CODEX_MODEL_MAX,
-      hint: 'Optional model and effort for this worker; the list is what `agy models` offers your sign-in.',
+      hint: 'Optional model and effort for this worker; the models are what `agy models` offers your sign-in.',
       invalid: 'Use an Antigravity model id without whitespace (up to 128 characters).',
     },
     takesEffort: true,

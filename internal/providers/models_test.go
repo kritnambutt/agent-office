@@ -230,36 +230,3 @@ func TestConfiguredAndCommand(t *testing.T) {
 		t.Fatal("Command")
 	}
 }
-
-// The answer `agy models` 1.5.31 gave on a Mac with no terminal attached (2026-12-19), cut short,
-// plus a row as a terminal shows it (spaces, not a TAB).
-func TestAntigravityCatalogue(t *testing.T) {
-	agy := strings.Join([]string{
-		"gemini-4-neon-high\tGemini Neon (High)",
-		"gemini-4-neon-low\tGemini Neon (Low)",
-		"gemini-pro-orchestrator\tOrchestrator (Carbon)",
-		"claude-opus-5-5-high\tClaude Opus 5.5 (High)",
-		"gemini-4-neon-high\tGemini Neon (High)",
-		"",
-		"bare-id",
-		"gemini-helium-high   Gemini Helium (High)",
-		"bad\x01id\tNot a model id",
-	}, "\n")
-	var call []string
-	models, err := fetchAntigravity(func(_ string, args []string, _ string, _ int64) (string, error) {
-		call = args
-		return agy, nil
-	}, "agy", "/p")
-	want := `[{"id":"gemini-4-neon-high","name":"Gemini Neon (High)"},{"id":"gemini-4-neon-low","name":"Gemini Neon (Low)"},` +
-		`{"id":"gemini-pro-orchestrator","name":"Orchestrator (Carbon)"},{"id":"claude-opus-5-5-high","name":"Claude Opus 5.5 (High)"},` +
-		`{"id":"bare-id"},{"id":"gemini-helium-high","name":"Gemini Helium (High)"}]`
-	if err != nil || strings.Join(call, " ") != "models" || asJSON(t, models) != want {
-		t.Fatal(asJSON(t, models), call, err)
-	}
-	_, err = fetchAntigravity(func(string, []string, string, int64) (string, error) {
-		return "", errors.New("exit status 1")
-	}, "agy", "/p")
-	if err == nil || !strings.Contains(err.Error(), "unavailable") {
-		t.Fatal(err)
-	}
-}

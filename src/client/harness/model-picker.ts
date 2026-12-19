@@ -143,8 +143,8 @@ export function agentMenus(project: ProjectInfo | null): AgentMenus {
       // Claude Code's says what it ran on last time, as its /model does; a catalogue's, where its default comes from.
       const defaultNote = field.fixed ? (c.provider === 'claude' ? claudeDefaultName() : undefined) : field.unset.replace(/^Default \((.*)\)$/, '$1');
       list.append(item('Default', !c.model, () => choose({ ...c, model: undefined }), { note: defaultNote }));
-      // A catalogue's names can hide which id they are; Claude Code's few need no ids beside them.
-      for (const m of models) list.append(item(nameOf(c.provider, m.id), c.model === m.id, takeModel(m), { note: !field.fixed && m.name && m.name !== m.id ? m.id : undefined }));
+      // A catalogue's names can hide which id they are (or its own note says); Claude Code's few need no ids beside them.
+      for (const m of models) list.append(item(nameOf(c.provider, m.id), c.model === m.id, takeModel(m), { note: field.fixed ? undefined : (m.note ?? (m.name && m.name !== m.id ? m.id : undefined)) }));
       if (c.model && !known(c.provider).some((m) => m.id === c.model)) list.append(item(nameOf(c.provider, c.model), true, () => undefined));
       if (loading.has(c.provider)) list.append(h('div.mp-foot', {}, `Loading ${meta.label} models…`));
       menu.append(list);
@@ -205,7 +205,9 @@ export function agentMenus(project: ProjectInfo | null): AgentMenus {
     const takes = c.model ? known(c.provider).find((m) => m.id === c.model)?.efforts : undefined;
     const row = flyout(label, c.effort ? EFFORT_LABEL[c.effort] : 'Default', (sub) => {
       sub.append(h('div.mp-head', {}, label));
-      sub.append(item('Default', !c.effort, () => choose({ ...c, effort: undefined })));
+      // A model of agy's list is one of its efforts (`gemini-4-neon-high`): Default runs that one.
+      const runs = c.provider === 'antigravity' && takes?.length ? /-(low|medium|high|xhigh|max)$/.exec(c.model ?? '')?.[1] : undefined;
+      sub.append(item('Default', !c.effort, () => choose({ ...c, effort: undefined }), { note: runs ? EFFORT_LABEL[runs as AgentEffort] : undefined }));
       for (const e of AGENT_EFFORTS) sub.append(item(EFFORT_LABEL[e], c.effort === e, () => choose({ ...c, effort: e as AgentEffort }), { disabled: !!takes && !takes.includes(e) }));
     });
     const button = row.querySelector('button')!;
