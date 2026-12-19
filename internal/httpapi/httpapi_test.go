@@ -207,7 +207,7 @@ func TestModelsComeFromTheProvidersOwnCLI(t *testing.T) {
 	if res, body := c.do("GET", "/api/agents/codex/models", ""); res.StatusCode != 502 || body != `{"error":"Could not load Codex models"}` {
 		t.Fatalf("codex: %d %s", res.StatusCode, body)
 	}
-	for _, path := range []string{"/api/agents/antigravity/models", "/api/agents/nope/models", "/api/agents/grok/models/x", "/api/agents/grok"} {
+	for _, path := range []string{"/api/agents/muse/models", "/api/agents/nope/models", "/api/agents/grok/models/x", "/api/agents/grok"} {
 		if res, body := c.do("GET", path, ""); res.StatusCode != 404 || body != `{"error":"Not found"}` {
 			t.Errorf("%s: %d %s", path, res.StatusCode, body)
 		}

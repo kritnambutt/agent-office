@@ -264,10 +264,11 @@ export const PROVIDER_META: Record<AgentProvider, ProviderMeta> = {
     validModel: isValidCodexModel,
     invalidModel: 'Invalid Antigravity model (expected a model id from `agy models`, without whitespace)',
     models: {
-      pick: 'typed',
+      pick: 'list',
+      catalog: true,
       unset: 'Default (Antigravity settings)',
       max: CODEX_MODEL_MAX,
-      hint: 'Optional model id from `agy models`, and effort; leave empty to use your Antigravity settings.',
+      hint: 'Optional model and effort for this worker; the list is what `agy models` offers your sign-in.',
       invalid: 'Use an Antigravity model id without whitespace (up to 128 characters).',
     },
     takesEffort: true,

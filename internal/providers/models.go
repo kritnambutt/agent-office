@@ -330,16 +330,40 @@ func fetchPi(run ModelRunner, command, cwd string) ([]ModelOption, error) {
 	return unique(models), nil
 }
 
+// fetchAntigravity reads `agy models`: a model a line, `<id>\t<name>` (a TAB when not on a terminal,
+// which is how the office runs it; spaces on one), with "Fetching available models..." on stderr.
+// The effort is part of most ids (`gemini-4-neon-high`), and `agy` also takes `--effort`.
+func fetchAntigravity(run ModelRunner, command, cwd string) ([]ModelOption, error) {
+	out, err := run(command, []string{"models"}, cwd, modelCommandMax)
+	if err != nil {
+		return nil, errors.New("Antigravity model catalogue unavailable")
+	}
+	var models []ModelOption
+	for _, raw := range lines(out) {
+		line := jsTrim(raw)
+		id, name := line, ""
+		if i := strings.IndexFunc(line, jsSpace); i >= 0 {
+			id, name = line[:i], jsTrim(line[i:])
+		}
+		if !ValidModel("antigravity", id) {
+			continue
+		}
+		models = append(models, ModelOption{ID: id, Name: shownName(name, id)})
+	}
+	return unique(models), nil
+}
+
 // listers are the providers whose CLI lists its models, and how each is asked.
 var listers = map[string]func(ModelRunner, string, string) ([]ModelOption, error){
 	"claude": func(_ ModelRunner, command, cwd string) ([]ModelOption, error) {
 		return fetchClaude(runClaudeInit, command, cwd)
 	},
-	"pi":       fetchPi,
-	"opencode": fetchOpenCode,
-	"codex":    fetchCodex,
-	"grok":     fetchGrok,
-	"cursor":   fetchCursor,
+	"pi":          fetchPi,
+	"opencode":    fetchOpenCode,
+	"codex":       fetchCodex,
+	"grok":        fetchGrok,
+	"cursor":      fetchCursor,
+	"antigravity": fetchAntigravity,
 }
 
 // Catalogue is one provider's models: asked for once however many ask at the same time, and kept.
