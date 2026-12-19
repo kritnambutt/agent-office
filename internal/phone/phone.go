@@ -137,9 +137,12 @@ func (p *Phone) Status(ctx context.Context) Status {
 	out, err := p.Run(ctx, "status", "--json")
 	var st self
 	if jerr := json.Unmarshal([]byte(out), &st); jerr != nil {
+		// Say what Tailscale said instead, so the window shows something to go on.
 		msg := "Couldn't read Tailscale's status"
 		if err != nil {
 			msg = err.Error()
+		} else if said := firstLine(out); said != "" {
+			msg += ": " + said
 		}
 		return Status{State: Stopped, Error: msg}
 	}
@@ -152,6 +155,14 @@ func (p *Phone) Status(ctx context.Context) Status {
 		s.State, s.URL = On, "https://"+host
 	}
 	return s
+}
+
+func firstLine(s string) string {
+	line, _, _ := strings.Cut(strings.TrimSpace(s), "\n")
+	if len(line) > 160 {
+		line = line[:160] + "…"
+	}
+	return line
 }
 
 // serving says whether Serve sends https://host/ to this office.

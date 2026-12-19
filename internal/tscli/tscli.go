@@ -48,10 +48,14 @@ func isFile(p string) bool {
 	return err == nil && !st.IsDir()
 }
 
-// Command is bin with args, ended whole when ctx is: it and anything it started are killed, and
+// Command is bin with args, run as the command line (never as the Mac app), ended whole when ctx is: it and anything it started are killed, and
 // Wait gives up on their output a second after.
 func Command(ctx context.Context, bin string, args ...string) *exec.Cmd {
 	cmd := exec.CommandContext(ctx, bin, args...)
+	// The Mac app's binary picks CLI or app from its environment: with no TERM (an office the
+	// desktop app started), it tries to open a second app window, prints "The Tailscale GUI failed
+	// to start", and answers nothing. TAILSCALE_BE_CLI says which one we want.
+	cmd.Env = append(os.Environ(), "TAILSCALE_BE_CLI=1")
 	ownGroup(cmd)
 	cmd.WaitDelay = time.Second
 	return cmd

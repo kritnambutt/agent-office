@@ -64,3 +64,11 @@ func TestFindEnv(t *testing.T) {
 		t.Fatalf("Find = %q", got)
 	}
 }
+
+// The Mac app's binary answers as an app, not the command line, unless it's told.
+func TestCommandAsCLI(t *testing.T) {
+	out, err := Command(context.Background(), "/bin/sh", "-c", "echo $TAILSCALE_BE_CLI").Output()
+	if err != nil || strings.TrimSpace(string(out)) != "1" {
+		t.Fatalf("TAILSCALE_BE_CLI = %q, %v", out, err)
+	}
+}
