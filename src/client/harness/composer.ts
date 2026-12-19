@@ -2,7 +2,8 @@
 // the project and whether it works on the current branch or in a new worktree (left), and the agent,
 // model and effort (right, Settings' default worker unless you pick another). A new session starts at
 // a free desk on that project's floor, its terminal opening as soon as it's there. The chip in the box
-// starts a team on a workflow instead.
+// starts a team on a workflow instead. Files attached with the + (or dragged or pasted in) go with
+// the prompt as paths the agent opens (attachments.ts).
 
 import type { Net } from '../net';
 import { store } from '../state';
@@ -12,6 +13,7 @@ import { dictateParts } from '../ui/dictate';
 import { startTeam } from './team';
 import { agentMenus } from './model-picker';
 import { branchChip, modeChip, noProject, projectChip } from './session-chips';
+import { attachments } from './attachments';
 
 export interface Composer {
   /** Builds it again for the floor you're on now. */
@@ -33,6 +35,9 @@ export function composer(net: Net, started: (deskId: string) => void): Composer 
   const box = $('hx-compose');
   let ta: HTMLTextAreaElement | null = null;
   let issue: number | undefined;
+  // Kept across renders, like what's typed: picking another project doesn't take the files off.
+  const files = attachments();
+  files.bind(box, () => ta);
 
   const render = () => {
     const p = store.project;
@@ -65,15 +70,18 @@ export function composer(net: Net, started: (deskId: string) => void): Composer 
       {},
       h('h1.hx-c-title', {}, 'What should we work on?'),
       h('p.hx-c-where', {}, where(floor.name, free && (DESK_BY_ID.get(free.id)?.label ?? 'a free desk'))),
-      h('div.hx-c-box', {}, dictate.field, h('div.hx-c-bar', {}, mode.element, dictate.controls, go)),
+      h('div.hx-c-box', {}, files.tray, dictate.field, h('div.hx-c-bar', {}, files.button, mode.element, dictate.controls, go)),
       h('div.hx-c-under', {}, h('div.hx-c-where-row', {}, project.element, branch?.element ?? null), picker.element),
     );
     const submit = () => {
-      const prompt = ta!.value.trim();
-      if (!prompt) return ta!.focus();
+      if (!ta!.value.trim() && !files.any()) return ta!.focus();
+      const waiting = files.blocked();
+      if (waiting) return toast(waiting, 'warn');
+      const prompt = files.prompt(ta!.value);
       if (mode.team() && store.floor) {
         startTeam(net, store.floor, prompt, (said) => toast(said));
         ta!.value = '';
+        files.clear();
         return toast('Picking a team for this task…');
       }
       if (!picker.valid()) return;
@@ -90,6 +98,7 @@ export function composer(net: Net, started: (deskId: string) => void): Composer 
         issue,
       });
       ta!.value = '';
+      files.clear();
       issue = undefined;
       started(desk);
     };

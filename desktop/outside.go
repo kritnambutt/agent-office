@@ -82,6 +82,10 @@ func onMessage(app func() *application.App) func(application.Window, string, *ap
 			pickFolders(app(), w)
 			return
 		}
+		if wantsFiles(message, from, officeOrigin()) {
+			pickFiles(app(), w)
+			return
+		}
 		u, ok := toOpen(message, from, officeOrigin())
 		if !ok {
 			return
