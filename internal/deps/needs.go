@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/kritnambutt/hive-deck/internal/phone"
+	"github.com/kritnambutt/hive-deck/internal/tscli"
 	"github.com/kritnambutt/hive-deck/internal/voice"
 )
 
@@ -227,7 +228,9 @@ func checkTailscale(e *Env) Found {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
 	defer cancel()
-	out, _ := exec.CommandContext(ctx, bin, "status", "--json").Output()
+	// tscli runs the Mac app's binary as the command line: started plainly from the desktop app,
+	// it answers as the app instead ("The Tailscale GUI failed to start") and Setup said not connected.
+	out, _ := tscli.Command(ctx, bin, "status", "--json").Output()
 	var st struct{ BackendState string }
 	_ = json.Unmarshal(out, &st)
 	if st.BackendState == "Running" {
