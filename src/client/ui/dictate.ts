@@ -6,7 +6,7 @@
 import './dictate.css';
 import { h, onModalChange, toast } from './dom';
 import { chooseMic, chosenMic, mics, wave } from './micwave';
-import { earsReady, earsStatus, hearWithWhisper, languageNames, warmEars, type EarsStatus } from './ears';
+import { earsReady, earsStatus, hearWithWhisper, languageNames, setTidy, tidyOn, warmEars, type EarsStatus } from './ears';
 import { openSetup } from './setup';
 import { checkOnDevice, listen, onDeviceReady, prepareOnDevice, PushToTalk, speechLang, speechSupport, spliceSpoken, type ListenHandlers, type Listening } from './speech';
 
@@ -83,12 +83,23 @@ function micMenu(): HTMLElement {
   const earsText = h('span', {});
   const earsBtn = h('button.btn.dictate-ears-setup', { type: 'button' }, 'Set up') as HTMLButtonElement;
   const earsLine = h('div.dictate-ears', {}, earsText, earsBtn);
+  const tidyBox = h('input', { type: 'checkbox' }) as HTMLInputElement;
+  const tidyText = h('span', {});
+  const tidyBtn = h('button.btn.dictate-ears-setup', { type: 'button' }, 'Set up') as HTMLButtonElement;
+  const tidyLine = h(
+    'div.dictate-ears.dictate-tidy',
+    {},
+    h('label.dictate-check', { title: 'After Whisper, a small model on this computer (Typhoon 2.5, 4B) fixes words it misheard, such as ทะสอบ for ทดสอบ. A fix that changes too much is thrown away.' }, tidyBox, 'Fix misheard words'),
+    tidyText,
+    tidyBtn,
+  );
   const pop = h(
     'div.dictate-menu.hidden',
     { role: 'dialog', 'aria-label': 'Dictation settings' },
     h('label', {}, 'Microphone', micSelect),
     langLabel,
     earsLine,
+    tidyLine,
     note,
   );
   /** Whisper on the office's computer: ready, or a way to the Setup window, which installs it. */
@@ -103,7 +114,23 @@ function micMenu(): HTMLElement {
     const spoken = languageNames(st.languages);
     if (st.ready) earsText.textContent = spoken ? `Language: ${spoken}, told apart by itself, with Whisper on this computer.` : 'Language: detected by itself, with Whisper on this computer.';
     else earsText.textContent = `To detect the language by itself, set up Whisper on this computer.${st.error ? ` ${st.error}` : ''}`;
+    // Fixing misheard words comes after Whisper, so it shows once Whisper is there.
+    const tidy = st.tidy;
+    tidyLine.classList.toggle('hidden', !st.ready || !tidy);
+    tidyBox.checked = tidyOn();
+    tidyBox.disabled = !tidy?.ready;
+    tidyBtn.classList.toggle('hidden', !!tidy?.ready);
+    if (!tidy?.ready) tidyText.textContent = 'Needs llama.cpp and the Typhoon model (2.5 GB), on this computer.';
+    else tidyText.textContent = tidy.error ? tidy.error : 'With Typhoon 2.5 on this computer; about 3 GB of memory while you dictate.';
   };
+  tidyBox.addEventListener('change', () => {
+    setTidy(tidyBox.checked);
+    if (tidyBox.checked) warmEars();
+  });
+  tidyBtn.addEventListener('click', () => {
+    close();
+    openSetup('Dictation');
+  });
   earsBtn.addEventListener('click', () => {
     close();
     openSetup('Dictation');
