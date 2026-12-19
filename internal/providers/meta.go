@@ -50,7 +50,7 @@ func ValidModel(provider, model string) bool {
 	n := len(utf16.Encode([]rune(model)))
 	switch provider {
 	case "claude":
-		return slices.Contains([]string{"fable", "opus", "sonnet", "haiku"}, model)
+		return slices.Contains([]string{"fable", "opus", "sonnet", "haiku"}, model) || claudeID.MatchString(model)
 	case "opencode":
 		if n == 0 || n > 256 || hasSpaceOrControl(model) {
 			return false
@@ -85,6 +85,7 @@ var (
 	openCodeHead = regexp.MustCompile(`^[A-Za-z0-9_.][A-Za-z0-9_.-]*$`)
 	plainID      = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
 	codexID      = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:/-]*$`)
+	claudeID     = regexp.MustCompile(`^claude-[a-z]+-\d{1,2}(?:-\d{1,2})?(?:-\d{8})?$`)
 	piID         = regexp.MustCompile(`^[A-Za-z0-9._:/@+][A-Za-z0-9._:/@+-]*$`)
 	cursorID     = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*(?:\[[A-Za-z0-9._-]+=[A-Za-z0-9._-]+(?:,[A-Za-z0-9._-]+=[A-Za-z0-9._-]+)*\])?$`)
 )

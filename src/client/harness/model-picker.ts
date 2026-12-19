@@ -11,6 +11,7 @@ import { store } from '../state';
 import { h } from '../ui/dom';
 import { EFFORT_LABEL, PROVIDER_LABEL, catalogueModels, modelName, officeChoice, providerUsageNote, supportedProviders, type ProviderPicker } from '../ui/provider';
 import { loadReadiness, readinessNote } from '../ui/readiness';
+import { claudeDefaultName, learnClaudeAliases } from '../ui/claude-names';
 
 /** What was picked here, kept while the window is open (the composer is built again on every floor change). */
 let picked: AgentChoice | null = null;
@@ -37,7 +38,10 @@ function current(project: ProjectInfo | null): AgentChoice {
 const tidy = (c: AgentChoice): AgentChoice => ({ provider: c.provider, ...(c.model ? { model: c.model } : {}), ...(c.effort ? { effort: c.effort } : {}) });
 
 /** Its models: the ones it always has, or the ones its CLI listed. */
-const known = (provider: AgentProvider): readonly ModelOption[] => PROVIDER_META[provider].models?.fixed ?? listed.get(provider) ?? [];
+const main = (provider: AgentProvider): readonly ModelOption[] => PROVIDER_META[provider].models?.fixed ?? listed.get(provider) ?? [];
+/** The older ones it takes too, behind "More models". */
+const older = (provider: AgentProvider): readonly ModelOption[] => PROVIDER_META[provider].models?.more ?? [];
+const known = (provider: AgentProvider): readonly ModelOption[] => [...main(provider), ...older(provider)];
 
 /** A model id is typed for a provider that takes one typed, and for one whose list couldn't be had. */
 function typed(provider: AgentProvider): boolean {
@@ -46,7 +50,8 @@ function typed(provider: AgentProvider): boolean {
   return field.pick === 'typed' || (!!field.catalog && listed.get(provider)?.length === 0);
 }
 
-const nameOf = (provider: AgentProvider, model: string) => known(provider).find((m) => m.id === model)?.name ?? modelName(provider, model);
+/** Claude Code's go by what their alias stands for now (ui/claude-names.ts); a catalogue's by the name it gives. */
+const nameOf = (provider: AgentProvider, model: string) => (PROVIDER_META[provider].models?.fixed ? modelName(provider, model) : (known(provider).find((m) => m.id === model)?.name ?? modelName(provider, model)));
 
 /** Asks the provider's CLI for its models, once; `then` runs when they're in. */
 function fetchModels(provider: AgentProvider, then: () => void) {
@@ -124,18 +129,27 @@ export function agentMenus(project: ProjectInfo | null): AgentMenus {
   const modelMenu = (menu: HTMLElement) => {
     const c = current(project);
     fetchModels(c.provider, paint);
+    learnClaudeAliases(store.workers.values());
     const meta = PROVIDER_META[c.provider];
     const field = meta.models;
     if (field) {
       menu.append(h('div.mp-head', {}, 'Model'));
       const list = h('div.mp-list');
-      const models = known(c.provider);
-      list.append(item('Default', !c.model, () => choose({ ...c, model: undefined }), { note: field.fixed ? undefined : field.unset.replace(/^Default \((.*)\)$/, '$1') }));
+      const models = main(c.provider);
+      const takeModel = (m: ModelOption) => () => choose({ ...c, model: m.id, effort: m.efforts && c.effort && !m.efforts.includes(c.effort) ? undefined : c.effort });
+      // Claude Code's says what it ran on last time, as its /model does; a catalogue's, where its default comes from.
+      const defaultNote = field.fixed ? (c.provider === 'claude' ? claudeDefaultName() : undefined) : field.unset.replace(/^Default \((.*)\)$/, '$1');
+      list.append(item('Default', !c.model, () => choose({ ...c, model: undefined }), { note: defaultNote }));
       // A catalogue's names can hide which id they are; Claude Code's few need no ids beside them.
-      for (const m of models) list.append(item(m.name ?? m.id, c.model === m.id, () => choose({ ...c, model: m.id, effort: m.efforts && c.effort && !m.efforts.includes(c.effort) ? undefined : c.effort }), { note: !field.fixed && m.name && m.name !== m.id ? m.id : undefined }));
-      if (c.model && !models.some((m) => m.id === c.model)) list.append(item(nameOf(c.provider, c.model), true, () => undefined));
+      for (const m of models) list.append(item(nameOf(c.provider, m.id), c.model === m.id, takeModel(m), { note: !field.fixed && m.name && m.name !== m.id ? m.id : undefined }));
+      if (c.model && !known(c.provider).some((m) => m.id === c.model)) list.append(item(nameOf(c.provider, c.model), true, () => undefined));
       if (loading.has(c.provider)) list.append(h('div.mp-foot', {}, `Loading ${meta.label} models…`));
       menu.append(list);
+      const more = older(c.provider);
+      if (more.length) {
+        const on = more.find((m) => m.id === c.model);
+        menu.append(flyout('More models', on ? nameOf(c.provider, on.id) : '', (sub) => more.forEach((m) => sub.append(item(nameOf(c.provider, m.id), m === on, takeModel(m))))));
+      }
       if (typed(c.provider)) menu.append(typedRow(c, list));
     } else if (meta.unpicked) {
       menu.append(h('div.mp-foot', {}, meta.unpicked));
@@ -186,13 +200,23 @@ export function agentMenus(project: ProjectInfo | null): AgentMenus {
     const meta = PROVIDER_META[c.provider];
     const label = meta.effortLabel ?? 'Effort';
     const takes = c.model ? known(c.provider).find((m) => m.id === c.model)?.efforts : undefined;
-    const row = h('button.mp-item.mp-more', { type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', disabled: takes?.length === 0 }, h('span.mp-label', {}, label), h('span.mp-dim', {}, c.effort ? EFFORT_LABEL[c.effort] : 'Default'), icon('mp-next', NEXT));
-    if (takes?.length === 0) row.title = 'This model has no reasoning effort to pick';
+    const row = flyout(label, c.effort ? EFFORT_LABEL[c.effort] : 'Default', (sub) => {
+      sub.append(h('div.mp-head', {}, label));
+      sub.append(item('Default', !c.effort, () => choose({ ...c, effort: undefined })));
+      for (const e of AGENT_EFFORTS) sub.append(item(EFFORT_LABEL[e], c.effort === e, () => choose({ ...c, effort: e as AgentEffort }), { disabled: !!takes && !takes.includes(e) }));
+    });
+    const button = row.querySelector('button')!;
+    button.disabled = takes?.length === 0;
+    if (takes?.length === 0) button.title = 'This model has no reasoning effort to pick';
+    return row;
+  };
+
+  /** A row ("Effort  High ›", "More models ›") that opens its own small menu beside this one. */
+  const flyout = (label: string, value: string, fill: (sub: HTMLElement) => void) => {
+    const row = h('button.mp-item.mp-more', { type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false' }, h('span.mp-label', {}, label), value ? h('span.mp-dim', {}, value) : null, icon('mp-next', NEXT));
     const sub = h('div.mp-menu.mp-sub', { role: 'menu', 'aria-label': label });
     sub.hidden = true;
-    sub.append(h('div.mp-head', {}, label));
-    sub.append(item('Default', !c.effort, () => choose({ ...c, effort: undefined })));
-    for (const e of AGENT_EFFORTS) sub.append(item(EFFORT_LABEL[e], c.effort === e, () => choose({ ...c, effort: e as AgentEffort }), { disabled: !!takes && !takes.includes(e) }));
+    fill(sub);
     const show = (on: boolean) => {
       sub.hidden = !on;
       row.setAttribute('aria-expanded', String(on));
@@ -274,6 +298,7 @@ export function agentMenus(project: ProjectInfo | null): AgentMenus {
   };
   document.addEventListener('pointerdown', outside);
 
+  learnClaudeAliases(store.workers.values());
   paint();
   void loadReadiness()?.then(paint);
   fetchModels(current(project).provider, paint);

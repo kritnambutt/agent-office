@@ -14,10 +14,34 @@ export function isAgentProvider(value: unknown): value is AgentProvider {
 
 /** A Claude model alias the hire dialog and queue can request explicitly (see server/agents.ts). */
 export type ClaudeModel = 'fable' | 'opus' | 'sonnet' | 'haiku';
-export const CLAUDE_MODELS: readonly ClaudeModel[] = ['fable', 'opus', 'sonnet', 'haiku'];
+/** In the order Claude Code's /model lists them. */
+export const CLAUDE_MODELS: readonly ClaudeModel[] = ['opus', 'fable', 'sonnet', 'haiku'];
 export function isClaudeModel(value: unknown): value is ClaudeModel {
   return value === 'fable' || value === 'opus' || value === 'sonnet' || value === 'haiku';
 }
+
+/** A full Claude model id (`claude-opus-4-8`, `claude-haiku-4-5-20251001`), which `--model` takes too. */
+const CLAUDE_ID = /^claude-[a-z]+-\d{1,2}(?:-\d{1,2})?(?:-\d{8})?$/;
+
+/** What `claude --model` is given: one of the aliases, or a model's full id. */
+export function isValidClaudeModel(value: unknown): value is string {
+  return isClaudeModel(value) || (typeof value === 'string' && CLAUDE_ID.test(value));
+}
+
+/**
+ * The older models under "More models" in Claude Code's /model, newest first, by their full ids:
+ * an alias always means its family's latest, so these are asked for by id.
+ */
+export const CLAUDE_OLDER_MODELS: readonly string[] = [
+  'claude-fable-5-1',
+  'claude-haiku-4-5',
+  'claude-sonnet-5',
+  'claude-opus-5',
+  'claude-fable-5',
+  'claude-opus-4-8',
+  'claude-opus-4-7',
+  'claude-opus-4-6',
+];
 
 /**
  * The model each alias stands for in Claude Code today, for the windows to say which one a worker
@@ -26,10 +50,10 @@ export function isClaudeModel(value: unknown): value is ClaudeModel {
  * session reports instead (see claudeModelName).
  */
 export const CLAUDE_MODEL_NAMES: Record<ClaudeModel, string> = {
-  fable: 'Fable 5.1',
   opus: 'Opus 5.5',
+  fable: 'Fable 5.2',
   sonnet: 'Sonnet 5.5',
-  haiku: 'Haiku 4.5',
+  haiku: 'Haiku 5.5',
 };
 
 /**
@@ -137,6 +161,8 @@ export interface ModelField {
   pick: 'list' | 'typed';
   /** The ones it always has (Claude Code's aliases). */
   fixed?: readonly ModelOption[];
+  /** Older ones it also takes, behind "More models" (Claude Code's earlier models, by id). */
+  more?: readonly ModelOption[];
   /** Its CLI lists them: the office asks it, at /api/agents/<provider>/models. */
   catalog?: boolean;
   /** What leaving it alone gets: "Default (Grok settings)". */
@@ -188,11 +214,12 @@ export const PROVIDER_META: Record<AgentProvider, ProviderMeta> = {
     label: 'Claude Code',
     name: 'Claude Code',
     bin: 'claude',
-    validModel: isClaudeModel,
-    invalidModel: 'Invalid Claude model (expected fable, opus, sonnet or haiku)',
+    validModel: isValidClaudeModel,
+    invalidModel: 'Invalid Claude model (expected fable, opus, sonnet, haiku or a model id such as claude-opus-4-8)',
     models: {
       pick: 'list',
       fixed: CLAUDE_MODELS.map((id) => ({ id, name: CLAUDE_MODEL_NAMES[id] })),
+      more: CLAUDE_OLDER_MODELS.map((id) => ({ id, name: claudeModelName(id) })),
       unset: 'Default (--agent-args)',
       hint: 'The cost panel tracks each model separately.',
     },
