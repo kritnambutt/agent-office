@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BLOCK, Hearing, Phrases, RATE, resample, wav } from '../src/client/ui/ears.js';
+import { BLOCK, Hearing, languageNames, Phrases, RATE, resample, wav } from '../src/client/ui/ears.js';
 
 const quiet = () => new Float32Array(BLOCK).fill(0.001);
 const loud = () => Float32Array.from({ length: BLOCK }, (_, i) => 0.2 * Math.sin(i / 3));
@@ -66,4 +66,12 @@ test('phrases are typed in the order they were said, however long each takes to 
   assert.deepEqual(said, ['แรก', 'third']);
   assert.deepEqual(problems, ['busy']);
   assert.equal(h.busy, false);
+});
+
+test('names the languages Whisper listens for', () => {
+  assert.equal(languageNames(['th', 'en'], 'en'), 'Thai and English');
+  assert.equal(languageNames(['th', 'ja', 'en'], 'en'), 'Thai, Japanese and English');
+  assert.equal(languageNames(['th'], 'en'), 'Thai');
+  assert.equal(languageNames([], 'en'), '');
+  assert.equal(languageNames(undefined, 'en'), '');
 });

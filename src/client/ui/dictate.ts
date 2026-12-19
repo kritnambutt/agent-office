@@ -6,7 +6,7 @@
 import './dictate.css';
 import { h, onModalChange, toast } from './dom';
 import { chooseMic, chosenMic, mics, wave } from './micwave';
-import { earsReady, earsStatus, hearWithWhisper, warmEars, type EarsStatus } from './ears';
+import { earsReady, earsStatus, hearWithWhisper, languageNames, warmEars, type EarsStatus } from './ears';
 import { openSetup } from './setup';
 import { checkOnDevice, listen, onDeviceReady, prepareOnDevice, PushToTalk, speechLang, speechSupport, spliceSpoken, type ListenHandlers, type Listening } from './speech';
 
@@ -100,7 +100,8 @@ function micMenu(): HTMLElement {
     earsLine.classList.remove('hidden');
     langLabel.classList.toggle('hidden', st.ready);
     earsBtn.classList.toggle('hidden', st.ready);
-    if (st.ready) earsText.textContent = 'Language: detected by itself, with Whisper on this computer.';
+    const spoken = languageNames(st.languages);
+    if (st.ready) earsText.textContent = spoken ? `Language: ${spoken}, told apart by itself, with Whisper on this computer.` : 'Language: detected by itself, with Whisper on this computer.';
     else earsText.textContent = `To detect the language by itself, set up Whisper on this computer.${st.error ? ` ${st.error}` : ''}`;
   };
   earsBtn.addEventListener('click', () => {

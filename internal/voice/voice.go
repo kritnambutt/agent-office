@@ -1,5 +1,6 @@
 // Package voice is the office's ears: speech to text on this computer with whisper.cpp, which works
-// out the language by itself (Thai, English, or both in one sentence). The office runs
+// out the language by itself (Thai, English, or both in one sentence), from the languages this
+// computer is set up for (langs.go). The office runs
 // whisper.cpp's own server (`whisper-server`, which the Setup window builds: internal/deps) on loopback when
 // someone first dictates, and stops it after a while of quiet to give the memory back. The page
 // records the microphone, cuts it into phrases where you pause, and sends each one here as a WAV
@@ -64,6 +65,8 @@ type Status struct {
 	Running bool `json:"running"`
 	// Error is what went wrong last, for the person to read.
 	Error string `json:"error,omitempty"`
+	// Languages is what it listens for, as Whisper's codes ("th", "en"); none means any of Whisper's.
+	Languages []string `json:"languages,omitempty"`
 }
 
 // Heard is one phrase as text.
@@ -83,6 +86,8 @@ type Ears struct {
 	LookPath func(string) (string, error)
 	// Client talks to the server; http.DefaultClient when nil.
 	Client *http.Client
+	// Spoken is the languages this computer is set up for (langs.go); the Mac's settings when nil.
+	Spoken func() []string
 
 	mu       sync.Mutex
 	lastErr  string
@@ -91,6 +96,8 @@ type Ears struct {
 	exited   chan struct{}
 	idle     *time.Timer
 	starting chan struct{}
+	langs    []string
+	langsSet bool
 }
 
 // New is the ears for an office whose data is in dataDir.
@@ -108,6 +115,18 @@ func (e *Ears) client() *http.Client {
 		return e.Client
 	}
 	return http.DefaultClient
+}
+
+// languages is what it listens for (langs.go), read from the computer once; e.mu is held.
+func (e *Ears) languages() []string {
+	if !e.langsSet {
+		spoken := e.Spoken
+		if spoken == nil {
+			spoken = macLanguages()
+		}
+		e.langs, e.langsSet = SpokenLanguages(e.env, spoken), true
+	}
+	return e.langs
 }
 
 // server is the whisper-server binary, or "".
@@ -155,7 +174,7 @@ func (e *Ears) model() string {
 func (e *Ears) Status() Status {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	s := Status{Server: e.server(), Model: e.model(), Running: e.cmd != nil, Error: e.lastErr}
+	s := Status{Server: e.server(), Model: e.model(), Running: e.cmd != nil, Error: e.lastErr, Languages: e.languages()}
 	s.Ready = s.Server != "" && s.Model != ""
 	return s
 }
@@ -297,7 +316,8 @@ func (e *Ears) Warm() {
 	}()
 }
 
-// Hear turns one phrase (a WAV) into text.
+// Hear turns one phrase (a WAV) into text, in one of the languages it listens for: when Whisper
+// guesses another, it hears the phrase again in the likeliest of those.
 func (e *Ears) Hear(ctx context.Context, wav []byte) (Heard, error) {
 	if len(wav) < 44 || string(wav[:4]) != "RIFF" || string(wav[8:12]) != "WAVE" {
 		return Heard{}, errors.New("that isn't a WAV")
@@ -306,30 +326,57 @@ func (e *Ears) Hear(ctx context.Context, wav []byte) (Heard, error) {
 	if err != nil {
 		return Heard{}, err
 	}
+	e.mu.Lock()
+	langs := e.languages()
+	e.mu.Unlock()
+	first := "auto"
+	if len(langs) == 1 {
+		first = langs[0]
+	}
+	out, probs, err := e.infer(ctx, base, wav, first)
+	if err != nil {
+		return Heard{}, err
+	}
+	if again := pick(langs, probs); first == "auto" && again != "" {
+		if out, _, err = e.infer(ctx, base, wav, again); err != nil {
+			return Heard{}, err
+		}
+	}
+	out.Text = Clean(out.Text)
+	return out, nil
+}
+
+// infer asks whisper-server for one phrase in lang ("auto" for its own guess), with the likelihood
+// of each language it worked out.
+func (e *Ears) infer(ctx context.Context, base string, wav []byte, lang string) (Heard, map[string]float64, error) {
 	var body bytes.Buffer
 	mw := multipart.NewWriter(&body)
 	fw, _ := mw.CreateFormFile("file", "phrase.wav")
 	_, _ = fw.Write(wav)
 	_ = mw.WriteField("response_format", "verbose_json")
 	_ = mw.WriteField("temperature", "0")
+	_ = mw.WriteField("language", lang)
+	_ = mw.WriteField("prompt", prompts[lang])
 	_ = mw.Close()
 	req, _ := http.NewRequestWithContext(ctx, "POST", base+"/inference", &body)
 	req.Header.Set("Content-Type", mw.FormDataContentType())
 	resp, err := e.client().Do(req)
 	if err != nil {
-		return Heard{}, fmt.Errorf("whisper-server didn't answer: %w", err)
+		return Heard{}, nil, fmt.Errorf("whisper-server didn't answer: %w", err)
 	}
 	defer resp.Body.Close()
 	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	if resp.StatusCode != 200 {
-		return Heard{}, fmt.Errorf("whisper-server answered %s: %s", resp.Status, strings.TrimSpace(string(raw)))
+		return Heard{}, nil, fmt.Errorf("whisper-server answered %s: %s", resp.Status, strings.TrimSpace(string(raw)))
 	}
-	var out Heard
+	var out struct {
+		Heard
+		Probs map[string]float64 `json:"language_probabilities"`
+	}
 	if err := json.Unmarshal(raw, &out); err != nil {
-		return Heard{}, fmt.Errorf("whisper-server's answer: %w", err)
+		return Heard{}, nil, fmt.Errorf("whisper-server's answer: %w", err)
 	}
-	out.Text = Clean(out.Text)
-	return out, nil
+	return out.Heard, out.Probs, nil
 }
 
 // silences are what whisper writes for a phrase with no words in it.
